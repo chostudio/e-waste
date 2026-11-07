@@ -20,7 +20,7 @@
 | Orchestrator | `Job` and `Artifact` models with a status field, and Celery tasks per stage (Redis broker) | Each stage task validates its input artifact, runs the agent, writes the output artifact, and enqueues the next stage |
 | Media worker | ffmpeg plus a sharpness filter | Pulls about 8 to 12 sharp keyframes, plus crops of anything that looks like a label |
 | Agents | Claude via the Anthropic SDK with tool use | Sonnet for Detector, Researcher, Teardown; Opus for Ideator and Manual; Haiku for frame triage |
-| 3D | Blender, run headless in a worker with the Blender MCP add-on | Exports `.glb` with one named animation per step |
+| 3D | Blender in a headless worker job, driven through a narrow MCP tool adapter around Blender's Python API | Isolated OpenShift Job; exports `.glb` with one named animation per step and `.usdz` for iOS AR |
 | Storage | Postgres + S3-compatible object store | Video, frames, artifacts, `.glb` |
 
 ## Job state machine
@@ -155,7 +155,7 @@ Each idea lists the parts it uses (by `PartsList.id`), the extras, the tools, a 
 
 The `anim` block describes what moves, not how it is keyframed. The Modeler turns it into keyframes, so the plan stays readable and checkable.
 
-### 6 · Modeler (Blender MCP)
+### 6 · Modeler (MCP tools + headless Blender)
 
 **In:** `VerifiedProduct` (reference images and dimensions), `PartsList`, `StepGraph`.
 **Out:** `manual.glb` (for the in-app viewer), `manual.usdz` (for AR Quick Look), and `manifest.json`, which maps each step number to an animation clip name and a camera preset.
@@ -172,7 +172,7 @@ After that:
 - Each part is a separate object named after its `PartsList.id`. Imported models get rescaled to real dimensions using the reported bounding box.
 - Each step becomes its own Action, placed on an NLA track, and exports as a named glTF animation (`teardown_03`, `build_02`).
 - Before export, the agent calls `look` to render a check frame for each step and compares it against the step's intent. This is the Modeler's self-review gate.
-- Blender runs headless in a worker container with the MCP add-on enabled. The server is started from a timer, because a headless Blender has no UI to start it from.
+- In the cloud, the Modeler submits a short-lived OpenShift Job that runs Blender in background mode. A private MCP adapter exposes only the required modeling operations through Blender's Python API. Do not assume the desktop add-on works headlessly; keep that setup for local development unless it is verified in the target image. The worker runs without a public MCP route and has CPU, memory, time, and filesystem limits.
 
 ### Viewer behaviour
 
