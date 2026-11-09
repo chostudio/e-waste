@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "usage-log",
+      "description": "When the agent finishes a turn, append time, branch and change size to docs/kiro/usage-log.md. The log feeds the Kiroween write-up.",
+      "trigger": "Stop",
+      "action": { "type": "command", "command": "bash scripts/kiro/usage-log.sh" },
+      "timeout": 15
+    }
+  ]
+}

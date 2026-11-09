@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "validate-contracts",
+      "description": "Validate every JSON Schema and every example after the agent edits a schema. Command action: costs no Kiro credits.",
+      "trigger": "PostFileSave",
+      "matcher": "schemas/.+\\.json$",
+      "action": { "type": "command", "command": "uv run -q --with jsonschema python schemas/check.py" },
+      "timeout": 120
+    }
+  ]
+}

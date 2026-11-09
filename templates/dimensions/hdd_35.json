@@ -1,0 +1,33 @@
+{
+  "category": "3.5in hard drive",
+  "units": "mm",
+  "note": "Default dimensions for the parametric HDD in the bpy worker. Values marked 'measure' have no public source: measure the demo drive once and replace them. Sources and caveats: docs/research/12-reuse-3d-assets.md.",
+  "parts": {
+    "base":            { "x": 147.0, "y": 101.6, "z": 20.0, "basis": "SFF-8301 envelope; base height is an estimate within the 26.1 mm total" },
+    "lid":             { "x": 147.0, "y": 101.6, "z": 1.5,  "basis": "envelope from SFF-8301; thickness: measure" },
+    "pcb":             { "x": 100.0, "y": 70.0,  "z": 1.6,  "basis": "measure" },
+    "platter_1":       { "diameter": 95.0, "inner_diameter": 25.0, "thickness": 1.27, "basis": "commonly cited, unverified; diameter is at most 97" },
+    "platter_clamp":   { "diameter": 32.0, "inner_diameter": 25.0, "thickness": 2.0,  "basis": "measure" },
+    "spindle_motor":   { "diameter": 25.0, "thickness": 12.0, "basis": "measure" },
+    "head_arm":        { "x": 60.0, "y": 12.0, "z": 3.0, "basis": "measure" },
+    "vcm_top_plate":   { "x": 40.0, "y": 30.0, "z": 3.0, "basis": "measure" },
+    "vcm_magnet_bottom": { "x": 38.0, "y": 28.0, "z": 3.0, "basis": "measure" }
+  },
+  "holes": {
+    "thread": "6-32 UNC-2B",
+    "bottom_lateral_pitch": 95.25,
+    "bottom_edge_inset": 3.18,
+    "bottom_lengthwise_pitch_required": 41.28,
+    "side_pitch": 101.6,
+    "side_height": 6.35,
+    "side_offset": 28.5,
+    "basis": "SFF-8301 table 4-1 and WD white paper; which A-number marks which feature is inferred"
+  },
+  "tools": {
+    "torx_t8_tip": 2.40,
+    "torx_t6_tip": 1.75
+  },
+  "build_extras": {
+    "clock_movement": { "x": 56.0, "y": 56.0, "z": 16.0, "shaft_thread": "M8", "max_dial_thickness": 6.0, "basis": "typical kit; read the user's kit spec when given" }
+  }
+}

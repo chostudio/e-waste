@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "post-task-checks",
+      "description": "After each spec task: schema check, then backend and web checks for whichever parts exist yet, all in replay mode. Command action: costs no Kiro credits.",
+      "trigger": "PostTaskExec",
+      "action": { "type": "command", "command": "bash scripts/kiro/post-task.sh" },
+      "timeout": 600
+    }
+  ]
+}
