@@ -10,10 +10,10 @@
     "specs": {
       "battery": "Li-ion 3.7 V, from the base sticker",
       "charge_input": "DC 5 V over micro-USB, from the base sticker",
-      "size": "Estimated from frames 0 and 2, because no product page or sticker gives it; the user measures it with a ruler when confirming"
+      "size": "About 150 mm wide, 70 mm front to back and 60 mm tall (stored above as w, h, d along the scene's X, Y and Z axes, Z up). Estimated from frames 0 and 2, because no product page or sticker gives it; unverified"
     }
   },
-  "hint": "Do not retry for a brand or model: the base sticker in frame 6 is the only label and it carries no brand or model, and no frame shows a logo. Ask the user to confirm the category 'portable Bluetooth speaker' and to measure the case, instead of asking for a label photo or a typed model number.",
+  "hint": "Do not retry for a brand or model: the base sticker in frame 6 is the only label and it carries no brand or model, and no frame shows a logo. Keep the category 'portable Bluetooth speaker'.",
   "feature_checks": [
     {
       "feature": "label_layout",

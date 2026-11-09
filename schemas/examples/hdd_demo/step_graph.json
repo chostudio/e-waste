@@ -9,9 +9,9 @@
       "parts": ["lid"],
       "tool": "spudger",
       "fasteners": 0,
-      "instruction": "Lay the drive label-side up on a towel. Press along the label with a fingertip until you feel a small dip: that is a lid screw hidden under the label, often near the middle. Peel back just that part of the label with the spudger tip, or cut a small hole in it, so you can reach the screw.",
+      "instruction": "Lay the drive label-side up on a towel. Press along the label with a fingertip until you feel a small dip: that is a lid screw hidden under the label, often near the middle. Peel back just that part of the label with the spudger tip, or push the tip of your Torx T8 driver through the label at the dip, so you can reach the screw.",
       "warnings": [
-        "If the drive still runs, wipe it before you open it; otherwise treat this platter as still holding the old drive's files."
+        "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable."
       ],
       "depends_on": [],
       "anim": { "target": "lid", "type": "none", "duration_s": 1.5, "tool_anim": "spudger_pry" },
@@ -43,7 +43,9 @@
       "parts": ["head_dock"],
       "tool": "small Torx set",
       "instruction": "Find the small plastic ramp at the outer edge of the platter, where the tips of the head arm rest. If a screw holds it down, undo it with the small Torx set. Lift the ramp straight up, and keep the head tips from dragging across the platter.",
-      "warnings": [],
+      "warnings": [
+        "Hold the arm by its thick body, not by the thin head tips, which have sharp edges."
+      ],
       "depends_on": ["teardown_02"],
       "anim": { "target": "head_dock", "type": "translate", "vector_mm": [0, 0, 40], "duration_s": 1.5, "tool_anim": "none" },
       "camera": { "focus": "head_dock", "angle": "close" },
@@ -107,10 +109,10 @@
       "title": "Lift out the platter by its edges",
       "action": "lift",
       "parts": ["platter_1"],
-      "tool": null,
+      "tool": "spudger",
       "instruction": "Check that the head tips are clear of the platter; if they rest on it, nudge the arm aside with the spudger. Hold the platter by its outer edge, with two fingers on opposite sides, and lift it straight up off the motor. Lay it face-up on a soft, clean cloth so the mirror surface does not scratch.",
       "warnings": [
-        "If the drive still runs, wipe it before you open it; otherwise treat this platter as still holding the old drive's files.",
+        "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart.",
         "Hold the arm by its thick body, not by the thin head tips, which have sharp edges."
       ],
       "depends_on": ["teardown_02", "teardown_03", "teardown_06"],
@@ -124,13 +126,13 @@
       "phase": "teardown",
       "title": "Lift out the head arm",
       "action": "remove",
-      "parts": ["head_arm", "head_flex_block"],
+      "parts": ["head_arm"],
       "tool": "small Torx set",
-      "instruction": "Lift the arm up off its pivot post. The head contact block comes out with it, still hanging from the ribbon cable, so hold the block in your other hand and keep the cable slack. If the arm does not come free, look for a screw on top of the post and undo it with the small Torx set. If there is none, a screw may hold the post from below, under the controller board: do step 10 first, then come back. The lower magnet still pulls on the coil at the back of the arm, so lift slowly.",
+      "instruction": "Lift the arm up off its pivot post. The head contact block you freed in step 5 comes out with it, still hanging from the ribbon cable, so hold the block in your other hand and keep the cable slack. If the arm does not come free, look for a screw on top of the post and undo it with the small Torx set. If it still does not come free, do not force it: leave the arm and the lower magnet in the drive, because the clock needs neither. The coil at the back of the arm sits just above the lower magnet, so lift slowly and keep your steel driver away from the magnet.",
       "warnings": [
         "Hold the arm by its thick body, not by the thin head tips, which have sharp edges."
       ],
-      "depends_on": ["teardown_02", "teardown_04", "teardown_05", "teardown_06", "teardown_07"],
+      "depends_on": ["teardown_02", "teardown_03", "teardown_04", "teardown_05", "teardown_06", "teardown_07"],
       "anim": { "target": "head_arm", "type": "translate", "vector_mm": [25, 20, 30], "duration_s": 2, "tool_anim": "none" },
       "camera": { "focus": "head_arm", "angle": "iso_front" },
       "source": "S1#step12"
@@ -148,7 +150,7 @@
         "Keep your fingers out of the gap as the magnet comes free, because it snaps onto nearby steel hard enough to pinch.",
         "Keep the salvaged magnets away from children, and 15 cm (6 in) from medical implants."
       ],
-      "depends_on": ["teardown_02", "teardown_04", "teardown_05", "teardown_06", "teardown_07", "teardown_08"],
+      "depends_on": ["teardown_02", "teardown_03", "teardown_04", "teardown_05", "teardown_06", "teardown_07", "teardown_08"],
       "anim": { "target": "vcm_magnet_bottom", "type": "translate", "vector_mm": [0, 0, 40], "duration_s": 1.5, "tool_anim": "spudger_pry" },
       "camera": { "focus": "vcm_magnet_bottom", "angle": "close" },
       "source": "S1#step14"
@@ -163,7 +165,9 @@
       "tool": "small Torx set",
       "fasteners": 4,
       "instruction": "Turn the drive over so the green circuit board faces up. Undo its four screws with the small Torx set and lift the board off. Keep it as decoration only; it does not go into the clock.",
-      "warnings": [],
+      "warnings": [
+        "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable."
+      ],
       "depends_on": [],
       "anim": { "target": "pcb", "type": "translate", "vector_mm": [0, 0, -40], "duration_s": 1.5, "tool_anim": "screwdriver_spin" },
       "camera": { "focus": "pcb", "angle": "iso_back" },
@@ -179,10 +183,10 @@
       "tool": null,
       "instruction": "Put the platter face-up on a clean, soft cloth on your bench, away from the drive. Wipe it with a dry microfibre cloth in straight lines from the centre outward; a little isopropyl alcohol on the cloth, not on the platter, lifts fingerprints. From now on, hold it only by the edges.",
       "warnings": [
-        "If the drive still runs, wipe it before you open it; otherwise treat this platter as still holding the old drive's files."
+        "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart."
       ],
       "depends_on": ["teardown_07"],
-      "anim": { "target": "platter_1", "type": "translate", "vector_mm": [0, -150, -59.765], "duration_s": 2 },
+      "anim": { "target": "platter_1", "type": "translate", "vector_mm": [0, -150, -57.83], "duration_s": 2 },
       "camera": { "focus": "platter_1", "angle": "iso_front" }
     },
     {
@@ -195,7 +199,7 @@
       "tool": null,
       "instruction": "Check your kit's spec first: the shaft thread is M8, and the dial may be at most 6 mm thick. Push the shaft through the platter's 25 mm centre hole from the back. The shaft is much thinner than the hole, so the platter slides around on it; the washers in the next step fix that.",
       "warnings": [
-        "If the drive still runs, wipe it before you open it; otherwise treat this platter as still holding the old drive's files."
+        "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart."
       ],
       "depends_on": ["build_01"],
       "anim": { "target": "inv_clock_movement", "type": "translate", "vector_mm": [-95, -20, 0], "duration_s": 1.5 },
@@ -211,7 +215,7 @@
       "tool": null,
       "instruction": "Take the movement back out. Slide one fender washer onto the shaft, push the shaft through the platter again from the back, then slide the second washer on from the front. The two washers and the platter together must be no thicker than the kit's 6 mm limit; with 1.5 mm washers the stack is about 4.3 mm.",
       "warnings": [
-        "If the drive still runs, wipe it before you open it; otherwise treat this platter as still holding the old drive's files."
+        "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart."
       ],
       "depends_on": ["build_02"],
       "anim": { "target": "inv_fender_washers", "type": "translate", "vector_mm": [-95, 55, 16], "duration_s": 1.5 },
@@ -227,7 +231,7 @@
       "tool": null,
       "instruction": "Thread the kit's hex nut onto the shaft over the front washer, finger-tight. Before the last turn, slide the platter until its edge is the same distance from the shaft all the way round, and turn the movement so its hanger points to the top. Then tighten the nut by hand until the platter no longer moves; do not use pliers near the platter.",
       "warnings": [
-        "If the drive still runs, wipe it before you open it; otherwise treat this platter as still holding the old drive's files."
+        "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart."
       ],
       "depends_on": ["build_03"],
       "anim": { "target": "inv_clock_movement", "type": "rotate", "axis": [0, 0, 1], "angle_deg": 20, "duration_s": 1.5 },
@@ -255,12 +259,12 @@
       "action": "set",
       "parts": ["inv_aa_battery", "inv_clock_movement", "platter_1"],
       "tool": null,
-      "instruction": "Put the new AA battery into the back of the movement, matching its + end to the + mark. Set the time with the knob on the back of the movement, never by pushing the hands. Hang the clock by the movement's hanger on a nail or screw, and check that it sits level.",
+      "instruction": "Put the new AA battery into the holder on the back of the movement, matching its + end to the + mark. Set the time with the knob on the back of the movement, never by pushing the hands. Hang the clock by the movement's hanger on a nail or screw, and check that it sits level.",
       "warnings": [
-        "If the drive still runs, wipe it before you open it; otherwise treat this platter as still holding the old drive's files."
+        "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart."
       ],
       "depends_on": ["build_05"],
-      "anim": { "target": "inv_aa_battery", "type": "translate", "vector_mm": [-150, 55, 0.75], "duration_s": 1.5 },
+      "anim": { "target": "inv_aa_battery", "type": "translate", "vector_mm": [-138, 55, -14.5], "duration_s": 1.5 },
       "camera": { "focus": "inv_aa_battery", "angle": "iso_back" }
     }
   ]

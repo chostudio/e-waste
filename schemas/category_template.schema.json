@@ -31,7 +31,7 @@
       "items": {
         "type": "string"
       },
-      "description": "Lowercase strings matched as substrings of the Detector's lowercased category. The Teardown picks the template with the longest matching alias; a tie, or no match, asks the user to pick the category. Include the wordings the Detector produces, e.g. '2.5in sata hard drive' and 'usb charger'."
+      "description": "Lowercase strings matched as substrings of the Detector's lowercased category. At the product-confirm pause the orchestrator picks the template with the longest matching alias; a tie, or no match, asks the user to pick the category. Include the wordings the Detector produces, e.g. '2.5in sata hard drive' and 'usb charger'."
     },
     "typical_identifiers": {
       "type": "array",
@@ -86,10 +86,12 @@
             "type": "array",
             "items": {
               "$ref": "common.schema.json#/$defs/PartId"
-            }
+            },
+            "description": "Every part that must come off before this one: the full transitive closure, not only the parts directly in the way."
           },
           "notes": {
-            "type": "string"
+            "type": "string",
+            "description": "Free text in our own words. A note that starts with 'Variant rule:' tells the Teardown when to drop this part and what goes with it."
           }
         }
       }

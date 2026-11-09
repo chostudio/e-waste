@@ -2,10 +2,18 @@
   "job_outcome": "proceed",
   "findings": [
     {
+      "target": "device",
+      "hazard_class": "data_bearing_media",
+      "outcome": "note",
+      "required_step": "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable.",
+      "origin": "rule",
+      "rule_id": "data_bearing_media"
+    },
+    {
       "target": "platter_1",
       "hazard_class": "data_bearing_media",
       "outcome": "note",
-      "required_step": "If the drive still runs, wipe it before you open it; otherwise treat this platter as still holding the old drive's files.",
+      "required_step": "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart.",
       "origin": "rule",
       "rule_id": "data_bearing_media"
     },

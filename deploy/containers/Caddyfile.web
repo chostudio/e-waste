@@ -1,0 +1,29 @@
+# Baked into the e-waste-web image (OpenShift). Plain HTTP on 8080: the Route terminates TLS.
+# The judges' VM mounts deploy/vm/Caddyfile over this file instead.
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:8080 {
+	encode zstd gzip
+
+	# Django: the API, the admin, and the admin's static files (served by the app under /static/).
+	@backend path /api/* /admin/* /static/*
+	handle @backend {
+		reverse_proxy {$API_UPSTREAM}
+	}
+
+	handle {
+		root * /srv/client
+		try_files {path} /index.html
+		file_server
+	}
+
+	# Go's built-in type table lacks these; AR Quick Look will not open a USDZ served with another type.
+	@usdz path *.usdz
+	header @usdz Content-Type model/vnd.usdz+zip
+	@glb path *.glb
+	header @glb Content-Type model/gltf-binary
+}

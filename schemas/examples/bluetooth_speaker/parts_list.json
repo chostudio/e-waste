@@ -221,6 +221,12 @@
       "kind": "solder joints of unknown composition",
       "severity": "low",
       "source": "T1"
+    },
+    {
+      "part": "driver",
+      "kind": "speaker magnet, exposed when a build reuses the driver as a magnet",
+      "severity": "low",
+      "source": "T1"
     }
   ]
 }

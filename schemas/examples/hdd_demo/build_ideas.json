@@ -1,5 +1,5 @@
 {
-  "round": 1,
+  "round": 2,
   "ideas": [
     {
       "idea_id": "idea_1",
@@ -13,7 +13,8 @@
       "time_minutes": 15,
       "safety_notes": [
         "Keep the salvaged magnets away from children, and 15 cm (6 in) from medical implants.",
-        "If the drive still runs, wipe it before you open it; otherwise treat this platter as still holding the old drive's files."
+        "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable.",
+        "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart."
       ]
     },
     {
@@ -23,15 +24,16 @@
       "pitch": "Fit your clock kit through the platter's centre hole, centred by two fender washers: a mirror-finish wall clock, no drilling.",
       "parts_used": ["platter_1", "inv_clock_movement", "inv_clock_hands", "inv_fender_washers", "inv_aa_battery"],
       "extras": [
-        { "name": "Quartz clock movement kit", "qty": 1, "est_cost_usd": 8.0 },
-        { "name": "M8 fender washer, 40 mm", "qty": 2, "est_cost_usd": 1.0 },
-        { "name": "AA battery", "qty": 1, "est_cost_usd": 0.5 }
+        { "name": "Quartz clock movement kit", "qty": 1, "est_cost_usd": 8.0, "inventory_id": "inv_clock_movement" },
+        { "name": "M8 fender washer, 40 mm", "qty": 2, "est_cost_usd": 1.0, "inventory_id": "inv_fender_washers" },
+        { "name": "AA battery", "qty": 1, "est_cost_usd": 0.5, "inventory_id": "inv_aa_battery" }
       ],
       "tools": [],
       "difficulty": 2,
       "time_minutes": 30,
       "safety_notes": [
-        "If the drive still runs, wipe it before you open it; otherwise treat this platter as still holding the old drive's files."
+        "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable.",
+        "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart."
       ]
     },
     {
@@ -41,16 +43,17 @@
       "pitch": "Drill through the lid's centre and mount the platter clock on it, so the brushed aluminium frames the mirror. Needs a drill.",
       "parts_used": ["platter_1", "lid", "inv_clock_movement", "inv_clock_hands", "inv_fender_washers", "inv_aa_battery"],
       "extras": [
-        { "name": "Quartz clock movement kit", "qty": 1, "est_cost_usd": 8.0 },
-        { "name": "M8 fender washer, 40 mm", "qty": 2, "est_cost_usd": 1.0 },
-        { "name": "AA battery", "qty": 1, "est_cost_usd": 0.5 }
+        { "name": "Quartz clock movement kit", "qty": 1, "est_cost_usd": 8.0, "inventory_id": "inv_clock_movement" },
+        { "name": "M8 fender washer, 40 mm", "qty": 2, "est_cost_usd": 1.0, "inventory_id": "inv_fender_washers" },
+        { "name": "AA battery", "qty": 1, "est_cost_usd": 0.5, "inventory_id": "inv_aa_battery" }
       ],
       "tools": ["drill with a 10 mm bit"],
       "difficulty": 3,
       "time_minutes": 60,
       "safety_notes": [
         "Clamp the lid to the bench and wear safety glasses while you drill.",
-        "If the drive still runs, wipe it before you open it; otherwise treat this platter as still holding the old drive's files."
+        "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable.",
+        "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart."
       ]
     }
   ],

@@ -19,17 +19,20 @@
       {
         "name": "Stereo 5 V class-D amplifier board with volume knob",
         "qty": 1,
-        "est_cost_usd": 3
+        "est_cost_usd": 3,
+        "inventory_id": "inv_amp_board"
       },
       {
         "name": "USB-A power lead with bare wires",
         "qty": 1,
-        "est_cost_usd": 3
+        "est_cost_usd": 3,
+        "inventory_id": "inv_usb_power_lead"
       },
       {
         "name": "3.5 mm stereo audio cable",
         "qty": 1,
-        "est_cost_usd": 2
+        "est_cost_usd": 2,
+        "inventory_id": "inv_aux_cable"
       }
     ],
     "tools": [

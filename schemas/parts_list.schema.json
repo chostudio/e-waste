@@ -4,37 +4,99 @@
   "title": "PartsList",
   "description": "Teardown output. Holds references and our own wording only, never copied iFixit text. access_path lists the parts that must come off first; it sets the teardown order and the exploded-view direction.",
   "type": "object",
-  "required": ["device", "sources", "parts", "fasteners", "tools_required", "hazards"],
+  "required": [
+    "device",
+    "sources",
+    "parts",
+    "fasteners",
+    "tools_required",
+    "hazards"
+  ],
   "additionalProperties": false,
   "properties": {
     "device": {
       "type": "object",
-      "required": ["brand", "model", "source_match"],
+      "required": [
+        "brand",
+        "model",
+        "source_match"
+      ],
       "additionalProperties": false,
       "properties": {
-        "brand": { "type": "string" },
-        "model": { "type": "string" },
-        "source_match": { "enum": ["exact", "family", "category", "template"] }
+        "brand": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "source_match": {
+          "enum": [
+            "exact",
+            "family",
+            "category",
+            "template"
+          ]
+        }
       }
     },
-    "sources": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/SourceRef" } },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/SourceRef"
+      }
+    },
     "parts": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["id", "name", "qty", "salvage_value", "reusable_as", "access_path", "source"],
+        "required": [
+          "id",
+          "name",
+          "qty",
+          "salvage_value",
+          "reusable_as",
+          "access_path",
+          "source"
+        ],
         "additionalProperties": false,
         "properties": {
-          "id": { "$ref": "common.schema.json#/$defs/PartId" },
-          "name": { "type": "string" },
-          "qty": { "type": "integer", "minimum": 1 },
-          "salvage_value": { "$ref": "common.schema.json#/$defs/Severity" },
-          "reusable_as": { "type": "array", "items": { "type": "string" } },
-          "access_path": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/PartId" } },
-          "source": { "$ref": "common.schema.json#/$defs/SourcePointer" },
-          "basis": { "$ref": "common.schema.json#/$defs/Basis" },
-          "notes": { "type": "string" }
+          "id": {
+            "$ref": "common.schema.json#/$defs/PartId"
+          },
+          "name": {
+            "type": "string"
+          },
+          "qty": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "salvage_value": {
+            "$ref": "common.schema.json#/$defs/Severity"
+          },
+          "reusable_as": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "access_path": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/PartId"
+            },
+            "description": "Every part that must come off before this one: the full transitive closure, not only the parts directly in the way."
+          },
+          "source": {
+            "$ref": "common.schema.json#/$defs/SourcePointer"
+          },
+          "basis": {
+            "$ref": "common.schema.json#/$defs/Basis"
+          },
+          "notes": {
+            "type": "string"
+          }
         }
       }
     },
@@ -42,29 +104,64 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["type", "count", "for", "source"],
+        "required": [
+          "type",
+          "count",
+          "for",
+          "source"
+        ],
         "additionalProperties": false,
         "properties": {
-          "type": { "type": "string", "description": "e.g. 'Torx T8'; 'Torx, size unverified' when the source does not say." },
-          "count": { "type": "integer", "minimum": 1 },
-          "for": { "$ref": "common.schema.json#/$defs/PartId" },
-          "notes": { "type": "string" },
-          "source": { "type": "string" }
+          "type": {
+            "type": "string",
+            "description": "e.g. 'Torx T8'; 'Torx, size unverified' when the source does not say."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "for": {
+            "$ref": "common.schema.json#/$defs/PartId"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
         }
       }
     },
-    "tools_required": { "type": "array", "items": { "type": "string" } },
+    "tools_required": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "hazards": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["part", "kind", "severity"],
+        "required": [
+          "part",
+          "kind",
+          "severity"
+        ],
         "additionalProperties": false,
         "properties": {
-          "part": { "$ref": "common.schema.json#/$defs/PartId" },
-          "kind": { "type": "string", "description": "Free text from the source, e.g. 'pinch'. The safety gate maps it to a hazard_class." },
-          "severity": { "$ref": "common.schema.json#/$defs/Severity" },
-          "source": { "$ref": "common.schema.json#/$defs/SourcePointer" }
+          "part": {
+            "$ref": "common.schema.json#/$defs/PartId"
+          },
+          "kind": {
+            "type": "string",
+            "description": "Free text from the source, e.g. 'pinch'. The safety gate maps it to a hazard_class."
+          },
+          "severity": {
+            "$ref": "common.schema.json#/$defs/Severity"
+          },
+          "source": {
+            "$ref": "common.schema.json#/$defs/SourcePointer"
+          }
         }
       }
     }

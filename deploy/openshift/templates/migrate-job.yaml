@@ -1,0 +1,29 @@
+# Django migrations, run once per release as a separate step: never from the api pods, because migrations running
+# in parallel can corrupt the database. Run it after the new image is pushed and Postgres is ready:
+#   job=$(oc create -f deploy/openshift/templates/migrate-job.yaml -o name)
+#   oc wait --for=condition=complete "$job" --timeout=300s && oc logs "$job"
+# In the Sandbox, run the :sandbox image the overlay deploys instead of :prod:
+#   job=$(sed 's#e-waste-app:prod#e-waste-app:sandbox#' deploy/openshift/templates/migrate-job.yaml | oc create -f - -o name)
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: migrate-
+  labels: { app: migrate }
+spec:
+  activeDeadlineSeconds: 300
+  ttlSecondsAfterFinished: 3600
+  backoffLimit: 0
+  template:
+    metadata: { labels: { app: migrate } }
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      containers:
+        - name: migrate
+          image: quay.io/ORG/e-waste-app:prod
+          imagePullPolicy: Always
+          command: ["python", "manage.py", "migrate", "--noinput"]
+          envFrom: [{ secretRef: { name: e-waste-env } }]
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: 500m, memory: 512Mi }

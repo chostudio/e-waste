@@ -11,6 +11,8 @@ spec:
       containers:
         - name: worker
           image: quay.io/ORG/e-waste-app
+          # Tags are mutable (:prod, :sandbox), so check the registry on every start.
+          imagePullPolicy: Always
           command: ["celery", "-A", "config", "worker", "-Q", "default", "-c", "2"]
           envFrom: [{ secretRef: { name: e-waste-env } }]
           resources:
@@ -30,6 +32,7 @@ spec:
       containers:
         - name: worker
           image: quay.io/ORG/e-waste-app
+          imagePullPolicy: Always
           command: ["celery", "-A", "config", "worker", "-Q", "research", "-c", "2"]
           envFrom: [{ secretRef: { name: e-waste-env } }]
           resources:
@@ -50,11 +53,16 @@ spec:
       containers:
         - name: worker
           image: quay.io/ORG/e-waste-app
+          imagePullPolicy: Always
           command: ["celery", "-A", "config", "worker", "-Q", "modeling", "-c", "1"]
           envFrom: [{ secretRef: { name: e-waste-env } }]
           env:
+            # One Blender Job per model, from deploy/openshift/templates/blender-job.yaml.
             - { name: BLENDER_RUNNER, value: openshift-job }
-            - { name: BLENDER_IMAGE, value: quay.io/ORG/e-waste-blender:prod }
+            # The images that Job runs: Blender, and this app image for its S3 fetch and upload steps.
+            # The images: transformer does not touch env values, so overlays patch both by name.
+            - { name: BLENDER_IMAGE, value: "quay.io/ORG/e-waste-blender:prod" }
+            - { name: APP_IMAGE, value: "quay.io/ORG/e-waste-app:prod" }
           resources:
             requests: { cpu: 100m, memory: 256Mi }
             limits: { cpu: 500m, memory: 512Mi }

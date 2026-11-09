@@ -13,7 +13,7 @@ Ran on 2026-11-09 on a 4-core Ubuntu VPS, CPU only, with `uv run --python 3.13 -
 | Static GLB size | 118 KB, no compression |
 | Cycles CPU thumbnail, 16 samples, 320×240 | about 6 seconds |
 | USDZ export of the exploded pose | 74 KB, Blender's own USD exporter |
-| `manifest.json` validates against `schemas/model_manifest.schema.json` | yes (`schemas/examples/hdd_demo/model_manifest.json` is this file) |
+| `manifest.json` validates against `schemas/model_manifest.schema.json` | yes (`schemas/examples/hdd_demo/model_manifest.json` started as this file and now covers the full 17-part, 16-step demo) |
 | Whole run including the one-time 384 MB `bpy` download | under 5 minutes; the build itself takes seconds |
 
 Caveats: the `bpy` wheel warns that MeshOptimizer is unavailable, so meshopt compression must happen in glTF Transform afterwards. The Cycles thumbnail is dark because the spike has one sun lamp and a dark world; the real worker needs a three-point light or an HDRI. The platter, clamp, magnet and arm sizes are placeholders marked `measure` in the dimension table.

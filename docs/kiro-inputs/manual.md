@@ -4,14 +4,20 @@ Paste the section below into a new Kiro spec (requirements-first) named `manual`
 
 ---
 
-Build the Manual stage. It reads a `PartsList`, a `ChosenBuild` and a `SafetyReport`, and writes a `StepGraph` (`schemas/step_graph.schema.json`) with teardown steps first, then build steps.
+Build the Manual stage. It reads a `PartsList`, a `ChosenBuild`, a `SafetyReport` and the `UserInventory` (`schemas/user_inventory.schema.json`), and writes a `StepGraph` (`schemas/step_graph.schema.json`) with teardown steps first, then build steps.
 
 **Requirements (EARS).**
 
-1. THE Manual SHALL derive the teardown order by walking `PartsList.access_path`, and stop once every part the build needs is free.
+1. THE Manual SHALL write a full-salvage teardown, ordered by walking `PartsList.access_path`:
+   - it SHALL free every PartsList part that the ChosenBuild uses;
+   - it SHALL also take out every other part whose `source` points at a cited source, meaning a `PartsList.sources` entry whose `kind` is not `template`, so the user keeps every documented part and not only the build's;
+   - a part that only the category template lists (its `source` is the template entry) SHALL stay in the device unless the build uses it or it lies on the `access_path` of a part that the build uses or that comes out, because no cited step shows how to remove it;
+   - salvage SHALL skip every part in `SafetyReport.forbidden_parts` and every part whose `access_path` includes a `block_part` target.
+
+   The teardown ends when the last of these parts is out.
 2. THE Manual SHALL route around every `block_part` target and never instruct opening it.
 3. THE Manual SHALL put each `SafetyReport.required_step` into the warnings of the first step that touches the target part.
-4. THE Manual SHALL read sizes from `UserInventory.extras[].spec`, such as the clock-shaft diameter and thread, instead of assuming them.
+4. THE Manual SHALL read sizes from `UserInventory.extras[].spec`, such as the clock-shaft diameter and thread, instead of assuming them. WHEN a build step needs a size that no `spec` gives, THE step SHALL tell the user to measure it.
 5. EACH step SHALL carry an `anim` block that describes what moves:
    - `translate` uses a `vector_mm` along the part's removal direction;
    - `rotate` uses an axis and an angle;
@@ -27,7 +33,10 @@ Build the Manual stage. It reads a `PartsList`, a `ChosenBuild` and a `SafetyRep
 
 - A topological sort of `depends_on` exists.
 - Teardown order is consistent with `access_path`.
+- Every part the ChosenBuild uses is free after the last teardown step, or is used in place: it stays assembled with the parts around it and the build steps say so (the pc_fan impeller and the bluetooth_speaker driver are examples).
+- No teardown step takes out a part that only the category template lists, unless the build uses it or it lies on the `access_path` of a part that the build uses or that comes out.
+- A part in `SafetyReport.forbidden_parts` comes out only when it lies on the `access_path` of a part that the build uses or of another part that comes out.
 - Every SafetyReport finding with a part target appears in some step's warnings.
 - Build steps never use a forbidden part.
 
-**Demo expectation.** The HDD → platter clock manual has about 8 teardown steps and 6 build steps. Teardown step 1 is the hidden screw under the label.
+**Demo expectation.** The HDD → platter clock manual has 10 teardown steps and 6 build steps, as in `schemas/examples/hdd_demo/step_graph.json`. Teardown step 1 is the hidden screw under the label. Steps 1, 2, 3, 6 and 7 free the platter. Steps 4, 5, 8, 9 and 10 take out the upper magnet plate, the head contact block, the head arm, the lower magnet and the controller board, each cited to a guide step. The spindle motor and the base casting stay in the drive, because only the category template lists them.

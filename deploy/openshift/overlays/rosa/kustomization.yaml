@@ -1,0 +1,8 @@
+# Optional ROSA day (one day, only after the credit check in docs/deployment.md): interview story and B-roll.
+# It runs the base unchanged, on the :prod images the judges' VM also runs.
+# Add on the day, not before: the namespace, and the eks.amazonaws.com/role-arn annotation on the service accounts
+# that call AWS (STS pod identity), once the IAM role exists.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base

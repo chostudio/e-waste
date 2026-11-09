@@ -46,7 +46,7 @@
       "instruction": "Lift the fan out by its frame and feed the wire and plug out after it. Hold it by the frame, never by the blades.",
       "warnings": [],
       "depends_on": ["teardown_02"],
-      "anim": { "target": "fan_frame", "type": "translate", "vector_mm": [0, 0, 40], "duration_s": 1.5 },
+      "anim": { "target": "fan_frame", "type": "translate", "vector_mm": [0, 0, 47.5], "duration_s": 1.5 },
       "camera": { "focus": "fan_frame", "angle": "iso_front" },
       "source": "T1"
     },
@@ -147,7 +147,7 @@
         "Match red to red and black to black: swapped wires can stop the fan or damage its circuit."
       ],
       "depends_on": ["build_02"],
-      "anim": { "target": "inv_usb_cable", "type": "translate", "vector_mm": [0, 12, 0], "duration_s": 1.5 },
+      "anim": { "target": "inv_usb_cable", "type": "translate", "vector_mm": [0, 80, 21], "duration_s": 1.5 },
       "camera": { "focus": "fan_lead", "angle": "close" }
     },
     {
@@ -194,7 +194,7 @@
       "parts": ["fan_frame", "fan_impeller"],
       "tool": null,
       "fasteners": 0,
-      "instruction": "Unplug the USB plug first. Hold the fan by its frame and stand it on one edge. Look for a small arrow on the side of the frame that shows which way the air flows, and turn the fan so that arrow points at you. If there is no arrow, the air usually comes out of the side with the label. Then plug it back in.",
+      "instruction": "Unplug the USB plug first. Hold the fan by its frame and stand it on one edge. Most fans have two small arrows moulded into one side of the frame: one runs around the edge and shows which way the blades spin, and the other points straight through the fan and shows which way the air blows. Turn the fan so the airflow arrow points at you. If you find no arrows, the air usually comes out of the side with the label. Then plug it back in.",
       "warnings": [
         "Keep your fingers clear of the blades while the fan is plugged in."
       ],

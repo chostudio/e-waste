@@ -49,13 +49,13 @@
       "note": "3.5-inch envelope with the lid screws around the edge."
     }
   ],
-  "confidence": 1.0,
-  "confidence_basis": ["ocr_model_agree", "lookup_validated", "visual_features_match"],
+  "confidence": 0.7,
+  "confidence_basis": ["ocr_model_agree", "visual_features_match"],
   "sources": [
     {
       "id": "S1",
       "kind": "manufacturer_page",
-      "title": "Western Digital product page for WD5000AAKX, found by a manufacturer-site search for the model string (unresolved: URL not recorded in this fixture, so nothing here rests on it alone)"
+      "title": "Western Digital product page for WD5000AAKX, found by a manufacturer-site search for the model string. No result of that lookup is recorded in this fixture (its URL is not in docs/research), so no fact here rests on it and lookup_validated is not claimed. The drive has no FCC ID, and no UPC was scanned, so the FCCID.io and UPCitemdb lookups have nothing to check either"
     },
     {
       "id": "S2",

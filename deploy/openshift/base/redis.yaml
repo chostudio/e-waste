@@ -11,10 +11,14 @@ spec:
       containers:
         - name: redis
           image: docker.io/library/redis:7
+          # Broker only: no snapshots, and /data on an emptyDir the random UID can write.
+          args: ["redis-server", "--save", "", "--appendonly", "no"]
+          volumeMounts: [{ name: data, mountPath: /data }]
           ports: [{ containerPort: 6379 }]
           resources:
             requests: { cpu: 50m, memory: 128Mi }
             limits: { cpu: 250m, memory: 256Mi }
+      volumes: [{ name: data, emptyDir: {} }]
 ---
 apiVersion: v1
 kind: Service

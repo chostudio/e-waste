@@ -1,0 +1,108 @@
+{
+  "units": "mm",
+  "parts": [
+    {
+      "id": "front_shell",
+      "shape": "plate",
+      "dims": { "x": 150, "y": 4, "z": 60 },
+      "position": [0, -33, 30],
+      "material": "plastic_black",
+      "parent": null
+    },
+    {
+      "id": "rear_shell",
+      "shape": "plate",
+      "dims": { "x": 150, "y": 4, "z": 60 },
+      "position": [0, 33, 30],
+      "material": "plastic_black",
+      "parent": null
+    },
+    {
+      "id": "passive_radiator",
+      "shape": "disc",
+      "dims": { "diameter": 45, "thickness": 4 },
+      "position": [0, 29, 30],
+      "rotation_deg": [90, 0, 0],
+      "material": "rubber",
+      "parent": "rear_shell"
+    },
+    {
+      "id": "base_pad",
+      "shape": "plate",
+      "dims": { "x": 120, "y": 50, "z": 2 },
+      "position": [0, 0, 1],
+      "material": "rubber",
+      "parent": null
+    },
+    {
+      "id": "battery",
+      "shape": "box",
+      "dims": { "x": 34, "y": 8, "z": 48 },
+      "position": [48, -27, 30],
+      "material": "aluminium_brushed",
+      "parent": null
+    },
+    {
+      "id": "main_pcb",
+      "shape": "plate",
+      "dims": { "x": 60, "y": 40, "z": 1.6 },
+      "position": [0, 5, 54],
+      "material": "pcb_green",
+      "parent": null
+    },
+    {
+      "id": "button_pad",
+      "shape": "plate",
+      "dims": { "x": 50, "y": 14, "z": 3 },
+      "position": [0, -10, 57.5],
+      "material": "rubber",
+      "parent": null
+    },
+    {
+      "id": "driver",
+      "shape": "cylinder",
+      "dims": { "diameter": 45, "thickness": 22 },
+      "position": [0, -20, 30],
+      "rotation_deg": [90, 0, 0],
+      "material": "magnet_grey",
+      "parent": null
+    },
+    {
+      "id": "inv_amp_board",
+      "shape": "box",
+      "dims": { "x": 30, "y": 12, "z": 20 },
+      "position": [115, -5, 10],
+      "material": "pcb_green",
+      "parent": "rear_shell"
+    },
+    {
+      "id": "inv_usb_power_lead",
+      "shape": "box",
+      "dims": { "x": 3, "y": 25, "z": 3 },
+      "position": [40, 47.5, 52],
+      "material": "rubber",
+      "parent": "rear_shell"
+    },
+    {
+      "id": "inv_aux_cable",
+      "shape": "box",
+      "dims": { "x": 3, "y": 25, "z": 3 },
+      "position": [54, 47.5, 52],
+      "material": "rubber",
+      "parent": "rear_shell"
+    },
+    {
+      "id": "spudger",
+      "shape": "cached_asset",
+      "asset_ref": "spudger",
+      "position": [-150, 0, 3.0],
+      "material": "plastic_black",
+      "parent": null
+    }
+  ],
+  "export": {
+    "glb": true,
+    "usdz_exploded": true,
+    "thumbnail": true
+  }
+}

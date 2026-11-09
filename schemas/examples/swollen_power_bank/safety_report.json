@@ -22,12 +22,12 @@
   "disposal": {
     "reason": "The case is bulging because the lithium-ion pack inside has swollen, and a swollen pack can catch fire if it is opened, pressed or charged, so we stopped the teardown, and keeping it at home is not safe either.",
     "do_now": [
-      "Stop charging it and unplug every cable from it.",
+      "If it hisses, smokes, leaks or feels hot, do not touch it: move away and call 911.",
+      "Stop charging it: unplug the charger at the wall socket first, then pull the cable out of the power bank without pressing on the case.",
       "Without pressing on the case, set it on a non-flammable surface such as a ceramic tile, a metal tray or a concrete floor, away from anything that burns, from heat and sun, and from children and pets.",
-      "If it hisses, smokes, leaks or feels hot, do not touch it again: move away and call 911.",
       "Contact the manufacturer for disposal instructions; no brand is printed on this one, so ask the seller you bought it from, and do not agree to mail it back.",
       "Call your county or city household hazardous-waste program, say the battery is swollen, and ask when and how to bring it in.",
-      "When you take it in, slide it into its own plastic bag without pressing on the case, and cover the ports with electrical tape."
+      "When you take it in, lay electrical tape over the ports without pressing on the case or the split seam, then slide it into its own plastic bag."
     ],
     "do_not": [
       "Do not put it in the trash.",
@@ -41,11 +41,12 @@
     "dropoff_options": [
       {
         "kind": "household_hazardous_waste",
-        "label": "Household hazardous-waste collection run by your county or city: call first, say the battery is swollen, and ask how to bring it in."
+        "label": "Household hazardous-waste collection run by the county or city for ZIP 97331: call first, say the battery is swollen, and ask how to bring it in. The linked EPA page explains why lithium-ion batteries go to hazardous-waste collection and how to bag and tape them; it is not a site finder.",
+        "url": "https://www.epa.gov/recycle/used-lithium-ion-batteries"
       },
       {
         "kind": "oregon_ecycles",
-        "label": "Oregon E-Cycles site finder: call and ask whether a site near you takes a damaged lithium battery before you go; the program's free drop-off covers computers, monitors, TVs and printers.",
+        "label": "Oregon E-Cycles site finder: on the linked page, search the Locate Now tool for ZIP 97331 or call the toll-free number, and ask whether the site takes a swollen lithium battery before you go; the program's free drop-off covers computers, monitors, TVs and printers.",
         "url": "https://www.oregon.gov/deq/ecycles/Pages/default.aspx",
         "phone": "888-769-0149"
       }

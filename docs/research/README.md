@@ -1,6 +1,6 @@
 # Research: how to build e-waste for Kiroween 2026
 
-Researched 2026-11-08 by ten parallel research lanes, one topic each. Each lane report cites every factual claim with a URL and a verbatim quote. This page pulls the reports together into one plan. It also lists the decisions the team still has to make. Nothing here changes `README.md` or `docs/*.md` yet: every change below is a **proposal** until the team picks it.
+Researched 2026-11-08 by ten parallel research lanes, one topic each. Each lane report cites every factual claim with a URL and a verbatim quote. This page pulls the reports together into one plan. It also lists the decisions the team still has to make. The team accepted D1–D10 on 2026-11-09, and `README.md` and `docs/*.md` now follow them.
 
 ## Reports
 
@@ -29,7 +29,7 @@ Written 2026-11-09, after the team accepted decisions D1–D10 as the base. Each
 | 14 | [Kiro winners](14-kiro-winners.md) | What 18 winners' `.kiro` folders and write-ups contain; a credit budget; a write-up outline |
 | 15 | [Deployment templates](15-reuse-deploy.md) | UBI images, ffmpeg source, Podman Quadlet on one VM, Kustomize, Tekton, GitHub Actions, secrets |
 
-What round 2 changed: the judges' VM costs about $127 (one x86 `t3.large`), not $290, because Blender has no arm64 Linux build; vaul is unmaintained, so the step sheet uses react-modal-sheet; MinIO's license changed, so SeaweedFS is the dev object store; django-fsm 5.x and Viewflow carry AGPL-family licenses, so the state machine uses django-fsm-2. The outputs of round 2 live outside this folder: `.kiro/` (steering, hooks, MCP config), `schemas/`, `docs/kiro-inputs/`, `deploy/`, `spikes/` and `docs/submission/`.
+What round 2 changed: the judges' VM costs about $127 for 2026-12-04 to 2027-01-29 (one x86 `t3.large`), not $290, because Blender has no arm64 Linux build; vaul is unmaintained, so the step sheet uses react-modal-sheet; MinIO's license changed, so SeaweedFS is the dev object store; django-fsm 5.x and Viewflow carry AGPL-family licenses, so the state machine uses django-fsm-2. The outputs of round 2 live outside this folder: `.kiro/` (steering, hooks, MCP config), `schemas/`, `docs/kiro-inputs/`, `deploy/`, `spikes/` and `docs/submission/`.
 
 Evidence for each report is in [`evidence/`](evidence/) as `{id, claim, url, quote}` entries.
 
@@ -52,7 +52,7 @@ Statements marked "(inference)" or "(unverified)" in the reports are not in the 
 ## The facts that drive the plan
 
 1. **Kiroween 2026 is open now.** Submissions close **Friday 4 December 2026, 2:00 PM PT**: 26 days from 8 November. There are no extensions, and the project must be built inside the submission period (from 30 October) [01].
-2. **The app must stay usable for judges until 29 January 2027.** Judges must be able to use it free of charge until then. So the plan to "run the cluster only for the demo window" in `docs/deployment.md` does not meet the rules [01].
+2. **The app must stay usable for judges until 29 January 2027.** Judges must be able to use it free of charge until then. So the original plan to run the cluster only for the demo window did not meet the rules [01]; see D5.
 3. **The repository must become public** on GitHub, with an open-source license shown in the About section and `/.kiro` committed at the root [01].
 4. **The video must run under 3 minutes**, be public on YouTube, and show no third-party trademarks. The current demo script is about 3 minutes and opens on a Western Digital label [01].
 5. **Judging has two stages.** First a pass/fail check of theme fit and Kiro use. Then five criteria, each worth 20%: Potential Impact, Technological Implementation (depth and variety of Kiro use), Design, Innovation, and Presentation [01].
@@ -75,7 +75,7 @@ Each row is a proposal with the reason behind it. The team decides.
 | D2 | How the 3D manual is built | (a) Blender bakes one glTF clip per step; (b) Blender exports a static GLB with one named node per part, plus `manifest.json`; the viewer animates steps at runtime | **(b).** Blender's glTF exporter drops material animation, so ghosting must happen in the viewer anyway. AR Quick Look and Scene Viewer play only one timeline. Runtime steps make ghosting, exploded view and cameras one code path [06][07]. |
 | D3 | How the Modeler drives Blender | (a) MCP for Blender add-on in the cloud; (b) a fixed bpy worker that takes a typed scene plan (JSON) | **(b).** The add-on refuses to serve commands under `blender -b`, its socket has no authentication, and its telemetry may train AI models. Keep the MCP add-on for local work inside Kiro only [06][02]. |
 | D4 | What AR shows | (a) per-step clips; (b) the static exploded model, or one looping teardown | **(b).** Per-step clips cannot play in AR Quick Look or Scene Viewer [06][07]. |
-| D5 | Where judges' traffic runs (4 Dec – 29 Jan) | (a) ROSA, about $1,557; (b) one EC2 VM running the same UBI images under Podman, about $290; (c) Developer Sandbox, free | **(b).** The Sandbox expires after 30 days and the judging window is 56 days. OpenShift stays for building, learning and the video: Sandbox free, plus one optional ROSA day for about $27 [08]. |
+| D5 | Where judges' traffic runs (2026-12-04 – 2027-01-29) | (a) ROSA, about $1,557; (b) one EC2 VM running the same UBI images under Podman, about $127 (one x86 `t3.large`, re-priced in round 2; round 1 said about $290) [15]; (c) Developer Sandbox, free | **(b).** The Sandbox expires after 30 days, and the app must stay up from 2026-12-04 to 2027-01-29, 57 days (1,368 hours) [08][15]. Judging itself runs 2026-12-16 to 2027-01-29 [01]. The VM is x86 because Blender has no arm64 Linux build [15]. OpenShift stays for building, learning and the video: Sandbox free, plus one optional ROSA day for about $27 [08]. |
 | D6 | Model provider | (a) Claude on Bedrock with credits; (b) Claude on Bedrock or the Anthropic API, paid in cash; (c) Amazon Nova as a fallback | **Test (a) with one Haiku call in week 1, then check Billing → Credits.** A full job costs about $0.45 (cached) to $0.76 (uncached) and 100 development runs cost $45–76, so (b) is affordable if credits do not apply [09]. |
 | D7 | Progress updates to the client | (a) Django Channels WebSockets; (b) polling a job-status endpoint | **(b) for v1.** It runs on plain WSGI and survives cellular networks and proxies. Add Channels later only if the demo needs it. Lane 09 assumed Channels; lane 07 found polling simpler, and this page sides with lane 07 [07][09]. |
 | D8 | Product name | Keep "e-waste", or one of: Resurrectronics, Partsmith, Frankenkit, Reanimator, Gadget Afterlife | **Rename before submission.** "e-waste" names the problem, not the product, and existing apps already use it. The candidates had only a quick collision check, not a trademark search [03]. |

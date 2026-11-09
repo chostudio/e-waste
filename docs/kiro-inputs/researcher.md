@@ -15,6 +15,8 @@ Build the Researcher stage. It verifies the Detector's candidates against real p
 
 Before the agent starts, deterministic lookups run in code: FCC IDs go to FCCID.io and UPC/EAN codes to UPCitemdb. Their results are attached to the agent's input.
 
+In replay mode (`LLM_PROVIDER=replay`, or a job with its `replay` flag), every tool and lookup returns its recorded result and makes no network call, and the model request names each result by its tool call, not its content (the `llm-replay` spec input, requirements 4 and 12). So replay spends no search credit and does not break when a page changes.
+
 **Requirements (EARS).**
 
 1. FOR each candidate, THE Researcher SHALL find the official product page and at least 2 reference images. It SHALL then score four features, each as `match`, `mismatch` or `unclear`: label layout, connectors or ports, logo position, and shape.
@@ -29,7 +31,7 @@ Before the agent starts, deterministic lookups run in code: FCC IDs go to FCCID.
    - at 0.8 or above, show one candidate to confirm;
    - from 0.5 to 0.8, show the top 3;
    - below 0.5, ask for a photo of the label or a typed model number.
-6. AFTER two mismatches, THE job SHALL move to `awaiting_product_confirm` with the best candidates.
+6. WHEN the Detector has been rerun twice and the Researcher still returns a mismatch, THE job SHALL move to `awaiting_product_confirm` with the best candidates. That is at most 2 Detector retries, as in the `orchestrator` spec input's requirement 3.
 7. THE fetch tools SHALL refuse private, loopback, link-local and cloud-metadata addresses, checking again after DNS resolution.
 8. THE system SHALL cache:
    - normalized identifier → VerifiedProduct, for 30 days;

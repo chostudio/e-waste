@@ -140,12 +140,14 @@
       ],
       "access_path": [
         "lid",
+        "head_dock",
         "vcm_top_plate",
         "head_flex_block",
         "platter_clamp",
         "platter_1"
       ],
-      "source": "S1#step12"
+      "source": "S1#step12",
+      "notes": "The head contact block comes out with it, still tied to it by the ribbon cable."
     },
     {
       "id": "vcm_magnet_bottom",
@@ -157,6 +159,7 @@
       ],
       "access_path": [
         "lid",
+        "head_dock",
         "vcm_top_plate",
         "head_flex_block",
         "platter_clamp",
@@ -174,10 +177,37 @@
         "turntable, needs driver"
       ],
       "access_path": [
+        "lid",
+        "head_dock",
+        "platter_clamp",
         "platter_1"
       ],
       "source": "T1",
       "basis": "template"
+    },
+    {
+      "id": "base",
+      "name": "Base casting",
+      "qty": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "paperweight",
+        "desk clock stand"
+      ],
+      "access_path": [
+        "pcb",
+        "lid",
+        "head_dock",
+        "vcm_top_plate",
+        "head_flex_block",
+        "platter_clamp",
+        "platter_1",
+        "head_arm",
+        "vcm_magnet_bottom"
+      ],
+      "source": "T1",
+      "basis": "template",
+      "notes": "What is left once everything else is out; the spindle motor usually stays pressed into it."
     }
   ],
   "fasteners": [

@@ -7,7 +7,10 @@
     "battery bank",
     "portable charger",
     "usb battery pack",
-    "phone battery pack"
+    "phone battery pack",
+    "phone power bank",
+    "charger power bank",
+    "portable phone charger"
   ],
   "typical_identifiers": [
     "model_number",
@@ -26,7 +29,7 @@
         "cable organizer"
       ],
       "access_path": [],
-      "notes": "Usually held by snap clips along the seam, sometimes also glue. Tube-shaped models open at an end cap instead. Start at the port end with a plastic pick."
+      "notes": "Usually held by snap clips along the seam, sometimes also glue. Tube-shaped models open at an end cap instead. Start at the port end with a plastic pick and keep only its tip in the seam: the cells sit just under the long sides."
     },
     {
       "id": "pcb",
@@ -67,7 +70,7 @@
         "shell_top",
         "pcb"
       ],
-      "notes": "One flat pouch cell or several round cells wired side by side. Never reused and never powers a build. If the case bulges, feels hot, hisses, leaks or smells, the pack counts as damaged and the job stops before anyone opens the case."
+      "notes": "One flat pouch cell or several round cells wired side by side. Never reused and never powers a build. If the case bulges, has a split seam, feels hot, hisses, leaks or smells odd, the pack counts as damaged and the job stops before anyone opens the case."
     },
     {
       "id": "shell_bottom",
@@ -128,7 +131,7 @@
     {
       "part": "cell_pack",
       "hazard_class": "lithium_cell",
-      "note": "An intact pack is opened around with plastic tools only, its leads are taped, and it is bagged for hazardous-waste collection. A bulging, hot, hissing, leaking or bad-smelling pack is classed damaged_lithium instead of lithium_cell, and blocks the job."
+      "note": "An intact pack is opened around with plastic tools only, its leads are taped, and it is bagged for hazardous-waste collection. A bulging, hot, hissing, leaking or bad-smelling pack is damaged_lithium instead and blocks the job."
     },
     {
       "part": "pcb",
@@ -136,5 +139,5 @@
       "note": "Applies when desoldering the sockets or LEDs; assume an unbranded board may use leaded solder."
     }
   ],
-  "confirm_photo": "If the case bulges, feels hot, hisses or smells odd, do not open or press it: stop and report that in the app. Otherwise wait until the app has cleared the safety check, then lift off the top shell with a plastic pick (or pull the end cap on a tube-shaped one) and photograph the open power bank from straight above, so the board, the two leads and the cell pack all show. If the pack inside looks puffy, stop and report that in the app before touching anything else."
+  "confirm_photo": "If the case bulges, has a split seam, feels hot, hisses, leaks or smells odd, do not open or press it: stop and report that in the app. Otherwise wait until the app shows that the safety check has passed. Then open it with a plastic pick, starting at the port end, where the board sits: push the pick in no more than about 3 mm and do not pry along the long sides, where the cells sit just underneath. On a tube-shaped one, pull the end cap at the port end instead. If the shell does not lift with light force, it may be glued: stop and report that in the app instead of forcing it. Photograph the open power bank from straight above, so the board, the two leads and the cell pack all show. If the pack inside looks puffy, stop and report that in the app before touching anything else."
 }

@@ -3,6 +3,7 @@ Requires=ewaste-secrets.service redis.service postgres.service
 After=ewaste-secrets.service redis.service postgres.service
 
 [Container]
+ContainerName=worker-research
 Image=quay.io/ORG/e-waste-app:prod
 AutoUpdate=registry
 Network=ewaste.network

@@ -21,6 +21,9 @@ Spend design and demo time on these. Device identification and "LEGO-style 3D ma
 
 The pipeline pauses for the user twice: confirming the product, and choosing the build. Everything between those pauses runs on its own.
 
+- When no single category template matches the product, the user picks the category, or "none of these", on the product-confirm screen. That is part of decision 1, not a third pause.
+- A device whose PartsList uses template parts also asks for one confirmation photo, shown beside the first ideation round. The job never waits for it.
+
 ## Hackathon context
 
 The project is built for Kiroween 2026, Resurrection category: dead technology brought back to life. Submissions close 2026-12-04, 2:00 PM PT. Judges score Potential Impact, Kiro use, Design, Innovation and Presentation equally, and must be able to use the app free until 2027-01-29. The demo is a dead 3.5-inch hard drive turned into a platter wall clock (`docs/demo-project.md`).

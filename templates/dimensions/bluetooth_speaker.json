@@ -1,0 +1,108 @@
+{
+  "category": "Portable Bluetooth speaker",
+  "units": "mm",
+  "note": "Default dimensions for the parametric Bluetooth speaker in the bpy worker. The category template templates/categories/bluetooth_speaker.json points here through dimensions_ref. Placement follows the ScenePlan convention in schemas/scene_plan.schema.json: the speaker stands on its base with its bottom face on z = 0 and its centre on X = Y = 0, so the envelope spans x -75 to 75, y -35 to 35 and z 0 to 60. The grille faces -Y, the rear shell and its ports face +Y, and the buttons are on top (+Z). Every part's 'offset' is the [x, y, z] centre of its shape, in world coordinates with the speaker closed; a ScenePlan 'parent' only makes a part follow its parent's motion. Cylinders and discs are built with their axis along Z; 'rotation_deg' [90, 0, 0] turns that axis onto Y. v1 primitives have no hollow shell, so each half of the case is drawn as its main wall only (the grille wall and the back wall) and the parts inside stay visible. Every speaker part stays inside the envelope without the worker's 10% margin. No value here has a source in docs/research: the envelope is the estimate in schemas/examples/bluetooth_speaker/verified_product.json, and values marked 'measure' are guesses; measure one speaker and replace them.",
+  "explode_note": "Explode vectors in the example manifest (schemas/examples/bluetooth_speaker/model_manifest.json) follow requirement 4 of docs/kiro-inputs/bpy-worker.md: a part gets a non-zero vector only when a StepGraph step translates it, and the vector points along that move. base_pad moves along -Z, the direction teardown_01 peels it. rear_shell moves along +Y, the direction teardown_03 and teardown_05 take it. The battery moves along [0, 0.8, 0.6], the direction teardown_06 lifts it. Every other part keeps [0, 0, 0]: front_shell is the base of the exploded view; driver and button_pad stay in the front shell (teardown_09) and no step moves them; main_pcb is only unscrewed (teardown_08) and faded out (teardown_09), never translated; passive_radiator stays glued in the rear shell and follows its parent; build extras and tools keep [0, 0, 0], as inv_ items do in hdd_demo.",
+  "envelope": {
+    "x": 150.0,
+    "y": 70.0,
+    "z": 60.0,
+    "basis": "w, h and d of the unbranded speaker in schemas/examples/bluetooth_speaker/verified_product.json, estimated from the user's video: measure"
+  },
+  "parts": {
+    "front_shell": {
+      "shape": "plate",
+      "x": 150.0,
+      "y": 4.0,
+      "z": 60.0,
+      "offset": [0.0, -33.0, 30.0],
+      "basis": "drawn as the grille wall only, the full width and height of the case, y -35 to -31. Wall thickness: measure"
+    },
+    "rear_shell": {
+      "shape": "plate",
+      "x": 150.0,
+      "y": 4.0,
+      "z": 60.0,
+      "offset": [0.0, 33.0, 30.0],
+      "basis": "drawn as the back wall only, y 31 to 35, where the old charge-port slot and audio-jack hole are. Wall thickness: measure"
+    },
+    "passive_radiator": {
+      "shape": "disc",
+      "diameter": 45.0,
+      "thickness": 4.0,
+      "offset": [0.0, 29.0, 30.0],
+      "rotation_deg": [90.0, 0.0, 0.0],
+      "parent": "rear_shell",
+      "basis": "drawn the same size as the driver, glued to the inside of the back wall (y 27 to 31). Its ScenePlan parent is rear_shell, so it leaves and returns with the shell. Diameter: measure"
+    },
+    "base_pad": {
+      "shape": "plate",
+      "x": 120.0,
+      "y": 50.0,
+      "z": 2.0,
+      "offset": [0.0, 0.0, 1.0],
+      "basis": "measure; drawn between the two walls, from z 0 to 2"
+    },
+    "battery": {
+      "shape": "box",
+      "x": 34.0,
+      "y": 8.0,
+      "z": 48.0,
+      "offset": [48.0, -27.0, 30.0],
+      "basis": "one flat pouch cell standing against the inside of the grille wall, to the right of the driver (x 31 to 65, y -31 to -23). The template also allows a round cell. Size: measure"
+    },
+    "main_pcb": {
+      "shape": "plate",
+      "x": 60.0,
+      "y": 40.0,
+      "z": 1.6,
+      "offset": [0.0, 5.0, 54.0],
+      "basis": "1.6 mm is a common board thickness; outline: measure. Drawn flat under the top, above the driver (z 53.2 to 54.8), with its port edge facing the back wall at y 25"
+    },
+    "button_pad": {
+      "shape": "plate",
+      "x": 50.0,
+      "y": 14.0,
+      "z": 3.0,
+      "offset": [0.0, -10.0, 57.5],
+      "basis": "measure. Drawn between the main board and the top of the case (z 56 to 59), so it comes out only after the board"
+    },
+    "driver": {
+      "shape": "cylinder",
+      "diameter": 45.0,
+      "thickness": 22.0,
+      "offset": [0.0, -20.0, 30.0],
+      "rotation_deg": [90.0, 0.0, 0.0],
+      "basis": "the template expects 40 to 52 mm across; 45 is a mid value. Depth from the cone to the back of the magnet: measure. Drawn behind the grille wall, centred (y -31 to -9, z 7.5 to 52.5)"
+    }
+  },
+  "build_extras": {
+    "inv_amp_board": {
+      "shape": "box",
+      "x": 30.0,
+      "y": 12.0,
+      "z": 20.0,
+      "offset": [115.0, -5.0, 10.0],
+      "parent": "rear_shell",
+      "basis": "30 x 20 mm board from the user's inventory spec, standing on edge; 12 mm covers the parts and the knob shaft: measure. It rests on the bench beside the speaker (x 100 to 130, z 0 to 20), outside the device envelope, which scene_plan.schema.json allows for build extras. Its ScenePlan parent is rear_shell, so it follows the shell's 60 mm move back; the glue step (build_08) moves it [-68, 30, 28], against the inside of the back wall beside the passive radiator, and it closes with the shell to x 32 to 62, y 19 to 31, z 28 to 48"
+    },
+    "inv_usb_power_lead": {
+      "shape": "box",
+      "x": 3.0,
+      "y": 25.0,
+      "z": 3.0,
+      "offset": [40.0, 47.5, 52.0],
+      "parent": "rear_shell",
+      "basis": "3 mm thick, from the user's inventory spec; drawn as a 25 mm stub just behind the back wall at the height of the old charge-port slot (y 35 to 60), outside the envelope as build extras may be. Its ScenePlan parent is rear_shell; the solder step (build_06) pulls it 20 mm in, so the closed speaker has it through the back wall at y 15 to 40. Port height: measure"
+    },
+    "inv_aux_cable": {
+      "shape": "box",
+      "x": 3.0,
+      "y": 25.0,
+      "z": 3.0,
+      "offset": [54.0, 47.5, 52.0],
+      "parent": "rear_shell",
+      "basis": "3 mm thick, from the user's inventory spec; drawn like the USB lead, 14 mm to its right at the old audio-jack hole. The solder step (build_05) pulls it 20 mm in. Port height: measure"
+    }
+  }
+}

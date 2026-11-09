@@ -1,0 +1,204 @@
+{
+  "glb_key": "models/bluetooth_speaker/bluetooth_speaker.glb",
+  "usdz_key": "models/bluetooth_speaker/bluetooth_speaker_exploded.usdz",
+  "exploded_glb_key": "models/bluetooth_speaker/bluetooth_speaker_exploded.glb",
+  "thumbnail_key": "models/bluetooth_speaker/bluetooth_speaker_thumb.png",
+  "parts": [
+    {
+      "id": "front_shell",
+      "node_name": "front_shell",
+      "bbox_mm": { "min": [-75.0, -35.0, 0.0], "max": [75.0, -31.0, 60.0] },
+      "explode_vector": [0.0, 0.0, 0.0]
+    },
+    {
+      "id": "rear_shell",
+      "node_name": "rear_shell",
+      "bbox_mm": { "min": [-75.0, 31.0, 0.0], "max": [75.0, 35.0, 60.0] },
+      "explode_vector": [0.0, 1.0, 0.0]
+    },
+    {
+      "id": "passive_radiator",
+      "node_name": "passive_radiator",
+      "bbox_mm": { "min": [-22.5, 27.0, 7.5], "max": [22.5, 31.0, 52.5] },
+      "explode_vector": [0.0, 0.0, 0.0]
+    },
+    {
+      "id": "base_pad",
+      "node_name": "base_pad",
+      "bbox_mm": { "min": [-60.0, -25.0, 0.0], "max": [60.0, 25.0, 2.0] },
+      "explode_vector": [0.0, 0.0, -1.0]
+    },
+    {
+      "id": "battery",
+      "node_name": "battery",
+      "bbox_mm": { "min": [31.0, -31.0, 6.0], "max": [65.0, -23.0, 54.0] },
+      "explode_vector": [0.0, 0.8, 0.6]
+    },
+    {
+      "id": "main_pcb",
+      "node_name": "main_pcb",
+      "bbox_mm": { "min": [-30.0, -15.0, 53.2], "max": [30.0, 25.0, 54.8] },
+      "explode_vector": [0.0, 0.0, 0.0]
+    },
+    {
+      "id": "button_pad",
+      "node_name": "button_pad",
+      "bbox_mm": { "min": [-25.0, -17.0, 56.0], "max": [25.0, -3.0, 59.0] },
+      "explode_vector": [0.0, 0.0, 0.0]
+    },
+    {
+      "id": "driver",
+      "node_name": "driver",
+      "bbox_mm": { "min": [-22.5, -31.0, 7.5], "max": [22.5, -9.0, 52.5] },
+      "explode_vector": [0.0, 0.0, 0.0]
+    },
+    {
+      "id": "inv_amp_board",
+      "node_name": "inv_amp_board",
+      "bbox_mm": { "min": [100.0, -11.0, 0.0], "max": [130.0, 1.0, 20.0] },
+      "explode_vector": [0.0, 0.0, 0.0]
+    },
+    {
+      "id": "inv_usb_power_lead",
+      "node_name": "inv_usb_power_lead",
+      "bbox_mm": { "min": [38.5, 35.0, 50.5], "max": [41.5, 60.0, 53.5] },
+      "explode_vector": [0.0, 0.0, 0.0]
+    },
+    {
+      "id": "inv_aux_cable",
+      "node_name": "inv_aux_cable",
+      "bbox_mm": { "min": [52.5, 35.0, 50.5], "max": [55.5, 60.0, 53.5] },
+      "explode_vector": [0.0, 0.0, 0.0]
+    },
+    {
+      "id": "spudger",
+      "node_name": "spudger",
+      "bbox_mm": { "min": [-155.0, -60.0, 0.0], "max": [-145.0, 60.0, 6.0] },
+      "explode_vector": [0.0, 0.0, 0.0]
+    }
+  ],
+  "steps": [
+    {
+      "id": "teardown_01",
+      "anim": { "target": "base_pad", "type": "translate", "vector_mm": [0, 0, -40], "duration_s": 2, "tool_anim": "spudger_pry" },
+      "camera": "close_base"
+    },
+    {
+      "id": "teardown_02",
+      "anim": { "target": "rear_shell", "type": "none", "tool_anim": "screwdriver_spin" },
+      "camera": "under_case"
+    },
+    {
+      "id": "teardown_03",
+      "anim": { "target": "rear_shell", "type": "translate", "vector_mm": [0, 20, 0], "duration_s": 2, "tool_anim": "spudger_pry" },
+      "camera": "iso_back_seam"
+    },
+    {
+      "id": "teardown_04",
+      "anim": { "target": "battery", "type": "none", "tool_anim": "spudger_pry" },
+      "camera": "close_battery"
+    },
+    {
+      "id": "teardown_05",
+      "anim": { "target": "rear_shell", "type": "translate", "vector_mm": [0, 40, 0], "duration_s": 2, "tool_anim": "none" },
+      "camera": "iso_back_open"
+    },
+    {
+      "id": "teardown_06",
+      "anim": { "target": "battery", "type": "translate", "vector_mm": [0, 40, 30], "duration_s": 2, "tool_anim": "spudger_pry" },
+      "camera": "close_battery_out"
+    },
+    {
+      "id": "teardown_07",
+      "anim": { "target": "battery", "type": "fade_out", "duration_s": 1.5 },
+      "camera": "close_battery_out"
+    },
+    {
+      "id": "teardown_08",
+      "anim": { "target": "main_pcb", "type": "none", "tool_anim": "screwdriver_spin" },
+      "camera": "close_pcb"
+    },
+    {
+      "id": "teardown_09",
+      "anim": { "target": "main_pcb", "type": "fade_out", "duration_s": 1.5 },
+      "camera": "close_pcb"
+    },
+    {
+      "id": "build_01",
+      "anim": { "target": "button_pad", "type": "none", "duration_s": 1 },
+      "camera": "close_button_pad"
+    },
+    {
+      "id": "build_02",
+      "anim": { "target": "inv_aux_cable", "type": "fade_in", "duration_s": 1.5 },
+      "camera": "close_cables"
+    },
+    {
+      "id": "build_03",
+      "anim": { "target": "inv_usb_power_lead", "type": "fade_in", "duration_s": 1.5 },
+      "camera": "iso_back_open"
+    },
+    {
+      "id": "build_04",
+      "anim": { "target": "inv_amp_board", "type": "fade_in", "duration_s": 1.5 },
+      "camera": "close_amp_bench"
+    },
+    {
+      "id": "build_05",
+      "anim": { "target": "inv_aux_cable", "type": "translate", "vector_mm": [0, -20, 0], "duration_s": 1.5 },
+      "camera": "solder_bench"
+    },
+    {
+      "id": "build_06",
+      "anim": { "target": "inv_usb_power_lead", "type": "translate", "vector_mm": [0, -20, 0], "duration_s": 1.5 },
+      "camera": "solder_bench"
+    },
+    {
+      "id": "build_07",
+      "anim": { "target": "inv_amp_board", "type": "none", "duration_s": 1 },
+      "camera": "close_amp_bench"
+    },
+    {
+      "id": "build_08",
+      "anim": { "target": "inv_amp_board", "type": "translate", "vector_mm": [-68, 30, 28], "duration_s": 2 },
+      "camera": "iso_back_open"
+    },
+    {
+      "id": "build_09",
+      "anim": { "target": "rear_shell", "type": "translate", "vector_mm": [0, -60, 0], "duration_s": 2 },
+      "camera": "iso_back_closing"
+    },
+    {
+      "id": "build_10",
+      "anim": { "target": "rear_shell", "type": "none", "tool_anim": "screwdriver_spin" },
+      "camera": "under_case"
+    },
+    {
+      "id": "build_11",
+      "anim": { "target": "base_pad", "type": "translate", "vector_mm": [0, 0, 40], "duration_s": 2 },
+      "camera": "close_base"
+    }
+  ],
+  "cameras": {
+    "close_base": { "position": [140.0, -170.0, -60.0], "target": [0.0, 0.0, -20.0] },
+    "under_case": { "position": [110.0, -130.0, -150.0], "target": [0.0, 0.0, 0.0] },
+    "iso_back_seam": { "position": [230.0, 250.0, 170.0], "target": [0.0, 45.0, 30.0] },
+    "close_battery": { "position": [170.0, 160.0, 150.0], "target": [48.0, -27.0, 40.0] },
+    "iso_back_open": { "position": [260.0, 320.0, 190.0], "target": [0.0, 60.0, 30.0] },
+    "close_battery_out": { "position": [190.0, 190.0, 190.0], "target": [48.0, 13.0, 60.0] },
+    "close_pcb": { "position": [120.0, 180.0, 170.0], "target": [0.0, 5.0, 54.0] },
+    "close_button_pad": { "position": [90.0, 150.0, 160.0], "target": [0.0, -10.0, 57.5] },
+    "close_cables": { "position": [200.0, 230.0, 150.0], "target": [47.0, 100.0, 52.0] },
+    "close_amp_bench": { "position": [260.0, 160.0, 110.0], "target": [115.0, 55.0, 10.0] },
+    "solder_bench": { "position": [260.0, 260.0, 170.0], "target": [80.0, 75.0, 30.0] },
+    "iso_back_closing": { "position": [240.0, 300.0, 180.0], "target": [0.0, 30.0, 30.0] }
+  },
+  "attribution": [
+    {
+      "asset": "spudger: Sketchfab model 'Spuder 22/01/2023'",
+      "license": "CC BY 4.0",
+      "author": "TsuyamaiBoido",
+      "url": "https://sketchfab.com/3d-models/21dff65c27e345f88da699fe75ab4267"
+    }
+  ]
+}

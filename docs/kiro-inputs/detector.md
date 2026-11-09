@@ -20,7 +20,7 @@ Build the Detector stage. It turns the media worker's keyframes, label crops and
 3. THE Detector SHALL always give a `category`, even when the brand is unknown.
 4. WHEN OCR read the same identifier string, THE Detector SHALL set `ocr_agrees: true` for that identifier.
 5. WHEN no label text is readable, THE Detector SHALL set `label_found: false` and give a `refilm_hint`. This is a normal path, not an error.
-6. WHEN the Researcher returns a mismatch with a `hint`, THE Detector SHALL run once more with the hint, the next-sharpest frame in each bucket, and rotated crops. Rerunning on identical inputs would only replay the same fixture.
+6. WHEN the Researcher returns a mismatch with a `hint`, THE Detector SHALL run again with the hint, the next-sharpest unused frame in each bucket, and rotated crops, at most twice per job (the orchestrator's limit). Rerunning on identical inputs would only replay the same fixture.
 7. THE Detector SHALL send at most 20 image blocks per request, each base64-encoded and under 5 MB.
 8. THE Detector SHALL record the frame indices it relied on in `frames_used`.
 

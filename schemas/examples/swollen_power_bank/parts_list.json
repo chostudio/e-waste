@@ -74,7 +74,7 @@
       ],
       "source": "T1",
       "basis": "template",
-      "notes": "Swollen in this unit (see hazards). Not confirmed by a photo: the template's confirm photo of the opened case is asked for only after the safety check clears, and this job is blocked, so the case is never opened."
+      "notes": "Swollen in this unit (see hazards). Not confirmed by a photo: the template's confirm photo tells the user not to open a bulging case and to open any case only once the app shows the safety check has passed, and this job is blocked, so the case is never opened."
     },
     {
       "id": "shell_bottom",

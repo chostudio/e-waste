@@ -5,9 +5,9 @@
     "bluetooth speaker",
     "portable bluetooth speaker",
     "portable speaker",
-    "wireless speaker",
-    "bt speaker",
-    "mini speaker"
+    "portable wireless speaker",
+    "bluetooth wireless speaker",
+    "bt speaker"
   ],
   "typical_identifiers": [
     "model_number",
@@ -15,7 +15,7 @@
     "other"
   ],
   "radio_device": true,
-  "dimensions_ref": null,
+  "dimensions_ref": "templates/dimensions/bluetooth_speaker.json",
   "parts": [
     {
       "id": "base_pad",
@@ -207,7 +207,12 @@
       "part": "main_pcb",
       "hazard_class": "lead_solder",
       "note": "Applies whenever someone cuts or desolders at the board's joints; assume an unbranded board may use leaded solder."
+    },
+    {
+      "part": "driver",
+      "hazard_class": "loose_magnets",
+      "note": "The driver carries a strong magnet. Applies when a build exposes it, for example a magnetic screw tray, and on every step that handles the driver: keep it away from children and 15 cm (6 in) from medical implants."
     }
   ],
-  "confirm_photo": "If the case bulges, feels hot or smells odd, do not open or press it: stop and report that in the app. Otherwise wait until the app has cleared the safety check, unplug the charging and audio cables, peel the base pad, take out the screws under it and open the seam with a plastic spudger only (or pull the end cap on a round one). Lift the rear shell a few centimetres and look for any wire or cell fixed to it; if there is one, lay the shell beside the speaker without pulling on the wires. Before touching the cell, photograph the open speaker from straight above, so the cell and its plug or leads, the main board, every driver and any passive radiator show. If the cell looks puffy, stop and report that in the app before touching anything else."
+  "confirm_photo": "If the case bulges, feels hot or smells odd, do not open or press it: stop and report that in the app. Otherwise wait until the app has cleared the safety check, unplug the charging and audio cables, peel the base pad, take out the screws under it and open the seam with a plastic spudger only (or pull the end cap on a round one). Open the seam only about 2 cm; if you cannot see the cell, its plug or leads and the main board, swing the rear shell open a little further, only as far as the wires allow. The cell is still plugged in, so do not lay the shell down, pull it away or pull on any wire. Before touching the cell, photograph through the opening from above, so the cell and its plug or leads and the main board show, plus every driver and passive radiator you can see. If the cell looks puffy, stop and report that in the app before touching anything else."
 }

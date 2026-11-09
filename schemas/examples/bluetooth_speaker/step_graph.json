@@ -37,16 +37,16 @@
       "id": "teardown_03",
       "n": 3,
       "phase": "teardown",
-      "title": "Open the case at the seam",
+      "title": "Open the seam a few centimetres",
       "action": "pry",
       "parts": ["rear_shell"],
       "tool": "plastic spudger",
-      "instruction": "Push a plastic spudger into the seam between the front and rear shells at a bottom corner and twist it gently to release the first clip. Work around the seam one clip at a time. Open it only a few centimetres and look inside before you go further. If the cell or any wire is fixed to the rear shell, do not pull: hold the shell where it is, do the next step to unplug the battery first, then lift the shell away. Otherwise lift the rear shell straight back and set it down; the passive radiator stays glued inside it.",
+      "instruction": "Push a plastic spudger into the seam between the front and rear shells at a bottom corner and twist it gently to release the first clip. Work around the seam one clip at a time. Open the case only about 2 cm, then stop and look inside: find the cell, its red and black wires, and the small plug where they meet the main board. Check whether the cell or any wire is fixed to the rear shell. Keep the rear shell close while you do the next step; if you cannot see the plug, swing the shell open a little further without stretching any wire.",
       "warnings": [
         "Use only plastic tools in the seam, because the lithium-ion cell sits just behind it."
       ],
       "depends_on": ["teardown_02"],
-      "anim": { "target": "rear_shell", "type": "translate", "vector_mm": [0, 60, 0], "duration_s": 2, "tool_anim": "spudger_pry" },
+      "anim": { "target": "rear_shell", "type": "translate", "vector_mm": [0, 20, 0], "duration_s": 2, "tool_anim": "spudger_pry" },
       "camera": { "focus": "rear_shell", "angle": "iso_back" },
       "source": "T1"
     },
@@ -58,9 +58,9 @@
       "action": "disconnect",
       "parts": ["battery"],
       "tool": "plastic spudger",
-      "instruction": "Find the battery: a flat or round cell stuck to the inside of the front shell, with a red and a black wire that end in a small white plug on the main board. Look at it before you touch it. Then push the plug out of its socket with the flat end of the plastic spudger, nudging each side a little at a time. If there is no plug and the wires are soldered to the board, stop and ask an experienced maker before you cut anything.",
+      "instruction": "Through the opening, find the battery: a flat or round cell, usually stuck to the inside of the front shell, with a red and a black wire that end in a small white plug on the main board. Look at it before you touch it. Then push the plug out of its socket with the flat end of the plastic spudger, nudging each side a little at a time. If there is no plug and the wires are soldered to the board, do not cut or desolder them: stop, and ask an experienced maker or take the whole speaker to hazardous-waste collection.",
       "warnings": [
-        "Plastic tools. Tape and bag it, and take it to hazardous-waste collection. It never powers a build.",
+        "Handle the cell with plastic tools only, tape its plug or leads, bag it for hazardous-waste collection and never use it to power a build.",
         "Stop and report it in the app if the cell is swollen, punctured, leaking or warm.",
         "Never pull the plug out by its wires."
       ],
@@ -73,23 +73,40 @@
       "id": "teardown_05",
       "n": 5,
       "phase": "teardown",
+      "title": "Set the rear shell aside",
+      "action": "place",
+      "parts": ["rear_shell"],
+      "tool": null,
+      "instruction": "With the battery unplugged, lift the rear shell straight back and set it down behind the speaker, inside facing you; the passive radiator stays glued inside it. If the cell turned out to be stuck to the rear shell instead, leave it there: you lift it off the shell in the next step.",
+      "warnings": [
+        "Do not pull on any wire as you move the shell."
+      ],
+      "depends_on": ["teardown_04"],
+      "anim": { "target": "rear_shell", "type": "translate", "vector_mm": [0, 40, 0], "duration_s": 2, "tool_anim": "none" },
+      "camera": { "focus": "rear_shell", "angle": "iso_back" },
+      "source": "T1"
+    },
+    {
+      "id": "teardown_06",
+      "n": 6,
+      "phase": "teardown",
       "title": "Lift the battery out with a plastic pick",
       "action": "lift",
       "parts": ["battery"],
       "tool": "plastic opening pick",
       "instruction": "Slide a plastic opening pick under the short end of the cell and work it slowly along the foam tape until the cell comes free. Lift it out by its edges. If it will not let go, stop pulling and work the pick a little further along the tape instead of forcing it.",
       "warnings": [
-        "Plastic tools. Tape and bag it, and take it to hazardous-waste collection. It never powers a build.",
+        "Handle the cell with plastic tools only, tape its plug or leads, bag it for hazardous-waste collection and never use it to power a build.",
         "Never bend, squeeze or puncture the cell, and never lever against it with metal."
       ],
-      "depends_on": ["teardown_04"],
+      "depends_on": ["teardown_05"],
       "anim": { "target": "battery", "type": "translate", "vector_mm": [0, 40, 30], "duration_s": 2, "tool_anim": "spudger_pry" },
       "camera": { "focus": "battery", "angle": "close" },
       "source": "T1"
     },
     {
-      "id": "teardown_06",
-      "n": 6,
+      "id": "teardown_07",
+      "n": 7,
       "phase": "teardown",
       "title": "Tape the plug and bag the battery",
       "action": "place",
@@ -97,17 +114,17 @@
       "tool": "electrical tape",
       "instruction": "Wrap electrical tape around the plug on the battery wires until no metal shows. Put the cell alone in a zip-top bag, seal it, and keep it away from metal, heat and children. Take it to your household hazardous-waste collection; the rest of this manual never uses it.",
       "warnings": [
-        "Plastic tools. Tape and bag it, and take it to hazardous-waste collection. It never powers a build.",
+        "Handle the cell with plastic tools only, tape its plug or leads, bag it for hazardous-waste collection and never use it to power a build.",
         "Never put the cell in the trash, a curbside bin or the mail."
       ],
-      "depends_on": ["teardown_05"],
+      "depends_on": ["teardown_06"],
       "anim": { "target": "battery", "type": "fade_out", "duration_s": 1.5 },
       "camera": { "focus": "battery", "angle": "close" },
       "source": "T1"
     },
     {
-      "id": "teardown_07",
-      "n": 7,
+      "id": "teardown_08",
+      "n": 8,
       "phase": "teardown",
       "title": "Remove the 2 main board screws",
       "action": "unscrew",
@@ -116,16 +133,16 @@
       "fasteners": 2,
       "instruction": "The main board sits behind the top buttons, with the charge port and the audio jack along one edge. Remove its 2 screws and keep them with the others.",
       "warnings": [
-        "Wash hands. No food at the bench."
+        "Wash your hands after touching the board and keep food off the bench."
       ],
-      "depends_on": ["teardown_06"],
+      "depends_on": ["teardown_07"],
       "anim": { "target": "main_pcb", "type": "none", "tool_anim": "screwdriver_spin" },
       "camera": { "focus": "main_pcb", "angle": "close" },
       "source": "T1"
     },
     {
-      "id": "teardown_08",
-      "n": 8,
+      "id": "teardown_09",
+      "n": 9,
       "phase": "teardown",
       "title": "Cut the speaker wires and lift out the board",
       "action": "remove",
@@ -133,78 +150,94 @@
       "tool": "flush cutters",
       "instruction": "Two wires run from the board to the back of the driver, usually red and black. Cut each one right where it meets the board, so the wires stay as long as possible on the driver side. Lift the board out and set it aside; this build does not use it. Keep it for an e-waste recycler, never the trash. Leave the driver and the button pad in the front shell.",
       "warnings": [
-        "Wash hands. No food at the bench."
+        "Wash your hands after touching the board and keep food off the bench."
       ],
-      "depends_on": ["teardown_07"],
+      "depends_on": ["teardown_08"],
       "anim": { "target": "main_pcb", "type": "fade_out", "duration_s": 1.5 },
-      "camera": { "focus": "main_pcb", "angle": "iso_back" },
+      "camera": { "focus": "main_pcb", "angle": "close" },
       "source": "T1"
     },
     {
       "id": "build_01",
-      "n": 9,
+      "n": 10,
+      "phase": "build",
+      "title": "Seat the button pad in its holes",
+      "action": "press",
+      "parts": ["button_pad"],
+      "tool": null,
+      "instruction": "With the main board gone, nothing holds the silicone button pad from behind. Press it back into the button holes in the top of the front shell until each button sits flush, so the holes stay sealed. The old buttons no longer do anything; the knob on the new board switches the speaker on. If the pad will not stay put, add two small dots of hot glue along its edge.",
+      "warnings": [
+        "Do not touch the glue gun nozzle or fresh glue until they cool."
+      ],
+      "depends_on": ["teardown_09"],
+      "anim": { "target": "button_pad", "type": "none", "duration_s": 1 },
+      "camera": { "focus": "button_pad", "angle": "close" }
+    },
+    {
+      "id": "build_02",
+      "n": 11,
       "phase": "build",
       "title": "Cut and strip the audio cable",
       "action": "remove",
       "parts": ["inv_aux_cable"],
       "tool": "wire stripper",
-      "instruction": "With the flush cutters, cut one plug off the 3.5 mm cable about 2 cm from the plug; the other plug stays on and goes into your phone or laptop. Strip 3 cm of the outer jacket from the cut end. Inside are a left wire, a right wire and a bare ground braid; colours vary, but red is usually right. Twist the ground strands together and strip 5 mm from each coloured wire.",
+      "instruction": "With the flush cutters, cut one plug off the 3.5 mm cable about 2 cm from the plug; the other plug stays on and goes into your phone or laptop. Strip 3 cm of the outer jacket from the cut end. Inside are a left wire, a right wire and a bare ground braid; colours vary, but red is usually right. Twist the ground strands together and strip 5 mm from each coloured wire. If the inner wires are shiny coloured or copper strands with no plastic sleeve, they are coated with enamel and the stripper takes nothing off: leave them as they are, because the solder step burns the coating away.",
       "warnings": [],
-      "depends_on": ["teardown_08"],
+      "depends_on": ["teardown_09"],
       "anim": { "target": "inv_aux_cable", "type": "fade_in", "duration_s": 1.5 },
       "camera": { "focus": "inv_aux_cable", "angle": "close" }
     },
     {
-      "id": "build_02",
-      "n": 10,
+      "id": "build_03",
+      "n": 12,
       "phase": "build",
       "title": "Feed both cables into the rear shell",
       "action": "insert",
       "parts": ["rear_shell", "inv_usb_power_lead", "inv_aux_cable"],
       "tool": null,
-      "instruction": "From the outside, push the bare end of the USB power lead in through the old charge-port slot and the cut end of the audio cable in through the old round audio-jack hole. Pull about 10 cm of each inside and tie a loose knot in each cable just inside the shell, so a tug pulls on the knot instead of the solder joints.",
+      "instruction": "Fold back the rubber flap that covers the old charge-port slot and audio-jack hole; once the cables run through, they hold it open. From the outside, push the bare end of the USB power lead in through the old charge-port slot and the cut end of the audio cable in through the old round audio-jack hole. Pull about 10 cm of each inside and tie a loose knot in each cable just inside the shell, so a tug pulls on the knot instead of the solder joints.",
       "warnings": [],
-      "depends_on": ["build_01"],
+      "depends_on": ["build_02"],
       "anim": { "target": "inv_usb_power_lead", "type": "fade_in", "duration_s": 1.5 },
       "camera": { "focus": "rear_shell", "angle": "iso_back" }
     },
     {
-      "id": "build_03",
-      "n": 11,
+      "id": "build_04",
+      "n": 13,
       "phase": "build",
       "title": "Solder the driver to the amplifier board",
       "action": "fasten",
       "parts": ["driver", "inv_amp_board"],
       "tool": "soldering iron",
-      "instruction": "Strip 5 mm from the end of each driver wire. Solder the red wire, or the one on the driver terminal marked + or with a red dot, to the L+ pad, and the other wire to the L- pad. Leave R+ and R- empty. Hold the iron on each joint for 2 to 3 seconds, then let it cool without moving.",
+      "instruction": "Set the amplifier board on the bench beside the speaker. Strip 5 mm from the end of each driver wire. Solder the red wire, or the one on the driver terminal marked + or with a red dot, to the L+ pad, and the other wire to the L- pad. Leave R+ and R- empty. Hold the iron on each joint for 2 to 3 seconds, then let it cool without moving.",
       "warnings": [
         "Keep the driver's magnet away from children, and 15 cm (6 in) from medical implants.",
         "Solder in a ventilated spot and wash your hands afterwards.",
         "Put the hot iron back in its stand every time you let go of it."
       ],
-      "depends_on": ["teardown_08"],
+      "depends_on": ["teardown_09"],
       "anim": { "target": "inv_amp_board", "type": "fade_in", "duration_s": 1.5 },
       "camera": { "focus": "inv_amp_board", "angle": "close" }
     },
     {
-      "id": "build_04",
-      "n": 12,
+      "id": "build_05",
+      "n": 14,
       "phase": "build",
       "title": "Solder the audio cable to the inputs",
       "action": "fasten",
       "parts": ["inv_aux_cable", "inv_amp_board"],
       "tool": "soldering iron",
-      "instruction": "Solder the left wire to the L pad, the right wire to R and the twisted ground braid to G, the input pads next to the volume knob. Check that no loose strand touches a neighbouring pad. With one driver the speaker plays only the left channel, so some sounds in a song can be missing; turn on mono audio in your phone's accessibility settings to hear both channels.",
+      "instruction": "If the audio wires are enamel-coated strands, first hold each tip in a small blob of solder on the hot iron until the coating bubbles away and the tip turns silver. Solder the left wire to the L pad, the right wire to R and the twisted ground braid to G, the input pads next to the volume knob. Check that no loose strand touches a neighbouring pad. With one driver the speaker plays only the left channel, so some sounds in a song can be missing; turn on mono audio in your phone's accessibility settings to hear both channels.",
       "warnings": [
         "Solder in a ventilated spot and wash your hands afterwards."
       ],
-      "depends_on": ["build_02", "build_03"],
+      "depends_on": ["build_03", "build_04"],
       "anim": { "target": "inv_aux_cable", "type": "translate", "vector_mm": [0, -20, 0], "duration_s": 1.5 },
       "camera": { "focus": "inv_amp_board", "angle": "close" }
     },
     {
-      "id": "build_05",
-      "n": 13,
+      "id": "build_06",
+      "n": 15,
       "phase": "build",
       "title": "Solder the USB lead to the power pads",
       "action": "fasten",
@@ -215,13 +248,13 @@
         "Solder in a ventilated spot and wash your hands afterwards.",
         "Keep the USB lead unplugged until the next step."
       ],
-      "depends_on": ["build_02", "build_03"],
+      "depends_on": ["build_03", "build_04"],
       "anim": { "target": "inv_usb_power_lead", "type": "translate", "vector_mm": [0, -20, 0], "duration_s": 1.5 },
       "camera": { "focus": "inv_amp_board", "angle": "close" }
     },
     {
-      "id": "build_06",
-      "n": 14,
+      "id": "build_07",
+      "n": 16,
       "phase": "build",
       "title": "Test the sound before closing",
       "action": "set",
@@ -232,29 +265,29 @@
         "Keep the driver's magnet away from children, and 15 cm (6 in) from medical implants.",
         "Start with your phone's volume low."
       ],
-      "depends_on": ["build_04", "build_05"],
+      "depends_on": ["build_05", "build_06"],
       "anim": { "target": "inv_amp_board", "type": "none", "duration_s": 1 },
       "camera": { "focus": "inv_amp_board", "angle": "close" }
     },
     {
-      "id": "build_07",
-      "n": 15,
+      "id": "build_08",
+      "n": 17,
       "phase": "build",
-      "title": "Glue the amplifier inside the rear shell",
+      "title": "Glue the amplifier in and seal the cable holes",
       "action": "place",
-      "parts": ["inv_amp_board", "rear_shell"],
+      "parts": ["inv_amp_board", "rear_shell", "passive_radiator", "inv_usb_power_lead", "inv_aux_cable"],
       "tool": "hot glue gun",
-      "instruction": "Put a coin-sized blob of hot glue on the inside of the rear shell, away from the passive radiator, and press the bare back of the board into it for 30 seconds. Leave the volume knob switched on.",
+      "instruction": "Put a coin-sized blob of hot glue on the inside of the rear shell, beside the passive radiator but not on it, and press the bare back of the board into it for 30 seconds. Keep glue and wires off the radiator's rubber surface: it has to move freely, and a wire resting on it buzzes. Then, from the inside, fill the gap around each cable where it passes through the back wall with hot glue, so no air leaks out there, which would weaken the bass from the passive radiator, and the cable cannot slide. Leave the volume knob switched on.",
       "warnings": [
         "Do not touch the glue gun nozzle or fresh glue until they cool."
       ],
-      "depends_on": ["build_06"],
-      "anim": { "target": "inv_amp_board", "type": "translate", "vector_mm": [0, 30, 0], "duration_s": 2 },
+      "depends_on": ["build_07"],
+      "anim": { "target": "inv_amp_board", "type": "translate", "vector_mm": [-68, 30, 28], "duration_s": 2 },
       "camera": { "focus": "rear_shell", "angle": "iso_back" }
     },
     {
-      "id": "build_08",
-      "n": 16,
+      "id": "build_09",
+      "n": 18,
       "phase": "build",
       "title": "Close the case",
       "action": "press",
@@ -262,13 +295,13 @@
       "tool": null,
       "instruction": "Tuck the slack wires inside, line the rear shell up with the front shell and press along the seam until every clip snaps in. Check that no wire is caught in the seam.",
       "warnings": [],
-      "depends_on": ["build_07"],
+      "depends_on": ["build_01", "build_08"],
       "anim": { "target": "rear_shell", "type": "translate", "vector_mm": [0, -60, 0], "duration_s": 2 },
       "camera": { "focus": "rear_shell", "angle": "iso_back" }
     },
     {
-      "id": "build_09",
-      "n": 17,
+      "id": "build_10",
+      "n": 19,
       "phase": "build",
       "title": "Put the 4 screws back",
       "action": "fasten",
@@ -277,21 +310,23 @@
       "fasteners": 4,
       "instruction": "Turn the speaker upside down and drive the 4 screws back in. Stop as soon as each one is snug, because plastic threads strip easily.",
       "warnings": [],
-      "depends_on": ["build_08"],
+      "depends_on": ["build_09"],
       "anim": { "target": "rear_shell", "type": "none", "tool_anim": "screwdriver_spin" },
       "camera": { "focus": "rear_shell", "angle": "close" }
     },
     {
-      "id": "build_10",
-      "n": 18,
+      "id": "build_11",
+      "n": 20,
       "phase": "build",
       "title": "Stick the base pad back on",
       "action": "press",
       "parts": ["base_pad"],
       "tool": null,
       "instruction": "Press the rubber pad back over the screws for 10 seconds. If it no longer sticks, add four small dots of hot glue first. Plug in the USB lead and the audio cable, and play.",
-      "warnings": [],
-      "depends_on": ["build_09"],
+      "warnings": [
+        "Do not touch the glue gun nozzle or fresh glue until they cool."
+      ],
+      "depends_on": ["build_10"],
       "anim": { "target": "base_pad", "type": "translate", "vector_mm": [0, 0, 40], "duration_s": 2 },
       "camera": { "focus": "base_pad", "angle": "close" }
     }

@@ -5,7 +5,7 @@
       "id": "fan_frame",
       "shape": "ring",
       "dims": { "diameter": 120, "inner_diameter": 116, "thickness": 25 },
-      "position": [0, 0, 0],
+      "position": [0, 0, 12.5],
       "rotation_deg": [0, 0, 0],
       "material": "plastic_black",
       "parent": null
@@ -13,8 +13,8 @@
     {
       "id": "fan_impeller",
       "shape": "disc",
-      "dims": { "diameter": 112, "thickness": 19 },
-      "position": [0, 0, -1.5],
+      "dims": { "diameter": 112, "thickness": 18 },
+      "position": [0, 0, 10.5],
       "material": "plastic_white",
       "parent": "fan_frame"
     },
@@ -22,7 +22,7 @@
       "id": "fan_lead",
       "shape": "box",
       "dims": { "x": 18, "y": 4, "z": 1.5 },
-      "position": [29, 0, 11.5],
+      "position": [29, 0, 24],
       "material": "rubber",
       "parent": "fan_frame"
     },
@@ -30,7 +30,7 @@
       "id": "fan_connector",
       "shape": "box",
       "dims": { "x": 14, "y": 7.6, "z": 4.5 },
-      "position": [45, 0, 11.25],
+      "position": [45, 0, 22.75],
       "material": "plastic_white",
       "parent": "fan_frame"
     },
@@ -38,7 +38,7 @@
       "id": "inv_usb_cable",
       "shape": "box",
       "dims": { "x": 14, "y": 4, "z": 4 },
-      "position": [45, -12, 11.5],
+      "position": [45, -80, 2],
       "material": "rubber",
       "parent": "fan_frame"
     }

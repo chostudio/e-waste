@@ -39,7 +39,8 @@
               "ring",
               "plate",
               "cached_asset"
-            ]
+            ],
+            "description": "'ring' reads diameter and inner_diameter; 'disc' and 'cylinder' are solid; 'plate' and 'box' read x, y, z. position is the shape's centre and its origin, which a rotate turns about."
           },
           "dims": {
             "type": "object",
@@ -98,7 +99,8 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "Optional part id. position and rotation_deg are world coordinates at rest, children included; a child follows its parent's step anims and explode offset."
           }
         },
         "allOf": [

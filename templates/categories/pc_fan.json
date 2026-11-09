@@ -7,9 +7,10 @@
     "pc case fan",
     "computer fan",
     "chassis fan",
-    "cooling fan",
-    "120 mm fan",
-    "12 v dc fan"
+    "pc cooling fan",
+    "computer cooling fan",
+    "case cooling fan",
+    "chassis cooling fan"
   ],
   "typical_identifiers": ["model_number", "part_number"],
   "radio_device": false,

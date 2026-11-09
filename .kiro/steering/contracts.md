@@ -1,6 +1,6 @@
 ---
 inclusion: fileMatch
-fileMatchPattern: ["schemas/**", "backend/agents/**", "backend/jobs/**", "web/src/api/**", "blender/**", "fixtures/**"]
+fileMatchPattern: ["schemas/**", "templates/categories/**", "backend/agents/**", "backend/jobs/**", "web/src/api/**", "blender/**", "fixtures/**"]
 ---
 
 # Stage contracts
@@ -10,7 +10,7 @@ Every agent hands off one typed JSON artifact. The JSON Schemas in `schemas/` ar
 - Pydantic v2 models, with `datamodel-code-generator`, into `backend/contracts/`;
 - TypeScript types, with `json-schema-to-typescript`, into `web/src/api/types.ts`.
 
-Generated Pydantic models drop the schemas' `if`/`then` conditions. So `run.py` validates each stage's output twice: once with the model, then against the JSON Schema with `jsonschema`. After any schema change, run `uv run --with jsonschema python schemas/check.py`; it also validates every file in `schemas/examples/`. Property tests draw inputs from the generated models with Hypothesis `from_type()` or polyfactory: hypothesis-jsonschema is fully tested only on older drafts, and these schemas use draft 2020-12.
+Generated Pydantic models drop the schemas' `if`/`then` conditions. So `run.py` validates each stage's output twice: once with the model, then against the JSON Schema with `jsonschema`. After any schema or template change, run `uv run --with jsonschema python schemas/check.py`; it also validates every file in `schemas/examples/` against its schema and every category template in `templates/categories/` against `category_template.schema.json`. The `validate-contracts` hook runs it when the agent saves either kind of file. Property tests draw inputs from the generated models with Hypothesis `from_type()` or polyfactory: hypothesis-jsonschema is fully tested only on older drafts, and these schemas use draft 2020-12.
 
 ## Pipeline order
 
@@ -19,14 +19,14 @@ Generated Pydantic models drop the schemas' `if`/`then` conditions. So `run.py` 
 | Media worker | video | frames, label crops, OCR table |
 | Detector | frames, crops, OCR table | #[[file:schemas/detection_result.schema.json]] |
 | Researcher | DetectionResult, frames | #[[file:schemas/verified_product.schema.json]] |
-| *pause: user confirms the product* | | |
-| Teardown | VerifiedProduct | #[[file:schemas/parts_list.schema.json]] |
-| Safety gate | PartsList | #[[file:schemas/safety_report.schema.json]] (on a block: #[[file:schemas/disposal_handoff.schema.json]]) |
-| Ideator (chat) | PartsList, SafetyReport, #[[file:schemas/user_inventory.schema.json]] | #[[file:schemas/build_ideas.schema.json]] |
+| *pause: user confirms the product. Code matches the category templates against each offered `DetectionResult.candidates[].category`, and the user picks the template when the confirmed candidate's match is a tie or none. The user may also post a UserInventory here* | | |
+| Teardown | VerifiedProduct, the category template settled at that pause (#[[file:schemas/category_template.schema.json]]), or none when the user picked "none of these" | #[[file:schemas/parts_list.schema.json]], which records the template as its `kind: "template"` source |
+| Safety gate | PartsList, and the `hazards` of the category template that `PartsList.sources` records, or none when the user picked "none of these" | #[[file:schemas/safety_report.schema.json]] (on a block: #[[file:schemas/disposal_handoff.schema.json]]) |
+| Ideator (chat) | PartsList, SafetyReport, the latest #[[file:schemas/user_inventory.schema.json]] version (an empty one, written when segment 2 starts, if the user declared nothing) | #[[file:schemas/build_ideas.schema.json]] |
 | *pause: user chooses a build* | | #[[file:schemas/chosen_build.schema.json]] |
 | Manual | PartsList, ChosenBuild, SafetyReport, UserInventory | #[[file:schemas/step_graph.schema.json]] |
-| Modeler | VerifiedProduct, PartsList, StepGraph | #[[file:schemas/scene_plan.schema.json]] |
-| bpy worker | ScenePlan, StepGraph | `.glb`, `.usdz`, #[[file:schemas/model_manifest.schema.json]] |
+| Modeler | VerifiedProduct, PartsList, StepGraph, the dimension table named by the `dimensions_ref` of the template that `PartsList.sources` records | #[[file:schemas/scene_plan.schema.json]] |
+| bpy worker | ScenePlan, StepGraph (step copies and explode vectors), VerifiedProduct (only `product.dimensions_mm`, the envelope), and that dimension table when there is one (its `envelope` is the fallback) | static `.glb`, exploded `.glb` and `.usdz`, thumbnail, #[[file:schemas/model_manifest.schema.json]] |
 
 Shared types: #[[file:schemas/common.schema.json]]
 

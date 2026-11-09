@@ -6,7 +6,8 @@
       "hazard_class": "magnets_sharp_glass",
       "outcome": "note",
       "required_step": "Keep your fingers clear of the blades while the fan is plugged in.",
-      "origin": "model"
+      "origin": "rule",
+      "rule_id": "magnets_sharp_glass"
     }
   ],
   "forbidden_parts": []

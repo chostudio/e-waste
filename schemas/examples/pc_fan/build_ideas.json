@@ -20,7 +20,7 @@
       "pitch": "Wire the fan to a USB cable for a desk breeze. USB gives 5 V, not 12 V, so it usually spins slower and quieter.",
       "parts_used": ["fan_frame", "fan_impeller", "fan_lead", "inv_usb_cable"],
       "extras": [
-        { "name": "Sacrificial USB cable", "qty": 1, "est_cost_usd": 3 }
+        { "name": "Sacrificial USB cable", "qty": 1, "est_cost_usd": 3, "inventory_id": "inv_usb_cable" }
       ],
       "tools": ["wire strippers", "electrical tape"],
       "difficulty": 2,
@@ -38,7 +38,7 @@
       "pitch": "The same USB fan with soldered joints instead of twisted ones, so it survives being moved around. Needs a soldering iron.",
       "parts_used": ["fan_frame", "fan_impeller", "fan_lead", "inv_usb_cable"],
       "extras": [
-        { "name": "Sacrificial USB cable", "qty": 1, "est_cost_usd": 3 }
+        { "name": "Sacrificial USB cable", "qty": 1, "est_cost_usd": 3, "inventory_id": "inv_usb_cable" }
       ],
       "tools": ["soldering iron with solder", "wire strippers", "electrical tape"],
       "difficulty": 3,

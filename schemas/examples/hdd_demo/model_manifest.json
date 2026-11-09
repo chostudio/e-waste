@@ -1,8 +1,21 @@
 {
   "glb_key": "models/hdd_demo/hdd_clock.glb",
-  "usdz_key": "models/hdd_demo/hdd_clock.usdz",
+  "exploded_glb_key": "models/hdd_demo/hdd_clock_exploded.glb",
+  "usdz_key": "models/hdd_demo/hdd_clock_exploded.usdz",
   "thumbnail_key": "models/hdd_demo/hdd_clock_thumb.png",
   "parts": [
+    {
+      "id": "base",
+      "node_name": "base",
+      "bbox_mm": { "min": [-73.5, -50.8, 1.6], "max": [73.5, 50.8, 4.6] },
+      "explode_vector": [0.0, 0.0, 0.0]
+    },
+    {
+      "id": "spindle_motor",
+      "node_name": "spindle_motor",
+      "bbox_mm": { "min": [-32.5, -12.5, 4.6], "max": [-7.5, 12.5, 16.6] },
+      "explode_vector": [0.0, 0.0, 0.0]
+    },
     {
       "id": "lid",
       "node_name": "lid",
@@ -12,49 +25,49 @@
     {
       "id": "head_dock",
       "node_name": "head_dock",
-      "bbox_mm": { "min": [5.0, 41.0, 16.0], "max": [15.0, 47.0, 21.0] },
+      "bbox_mm": { "min": [5.0, 41.0, 14.6], "max": [15.0, 47.0, 19.6] },
       "explode_vector": [0.0, 0.0, 1.0]
     },
     {
       "id": "vcm_top_plate",
       "node_name": "vcm_top_plate",
-      "bbox_mm": { "min": [32.0, -13.0, 21.6], "max": [72.0, 17.0, 24.6] },
-      "explode_vector": [0.0, 0.0, 1.0]
-    },
-    {
-      "id": "head_flex_block",
-      "node_name": "head_flex_block",
-      "bbox_mm": { "min": [54.0, 23.0, 12.0], "max": [66.0, 33.0, 16.0] },
-      "explode_vector": [0.57, 0.456, 0.684]
-    },
-    {
-      "id": "platter_clamp",
-      "node_name": "platter_clamp",
-      "bbox_mm": { "min": [-36.0, -16.0, 18.535], "max": [-4.0, 16.0, 20.535] },
-      "explode_vector": [0.0, 0.0, 1.0]
-    },
-    {
-      "id": "platter_1",
-      "node_name": "platter_1",
-      "bbox_mm": { "min": [-67.5, -47.5, 17.265], "max": [27.5, 47.5, 18.535] },
+      "bbox_mm": { "min": [32.0, -7.0, 21.6], "max": [72.0, 23.0, 24.6] },
       "explode_vector": [0.0, 0.0, 1.0]
     },
     {
       "id": "head_arm",
       "node_name": "head_arm",
-      "bbox_mm": { "min": [-1.725, 3.884, 18.6], "max": [57.725, 40.116, 21.6] },
-      "explode_vector": [0.57, 0.456, 0.684]
+      "bbox_mm": { "min": [13.2751, 10.3836, 16.6], "max": [72.7249, 46.6164, 19.6] },
+      "explode_vector": [0.5698, 0.4558, 0.6838]
+    },
+    {
+      "id": "head_flex_block",
+      "node_name": "head_flex_block",
+      "bbox_mm": { "min": [54.0, 25.0, 4.6], "max": [66.0, 35.0, 8.6] },
+      "explode_vector": [0.0, 0.0, 1.0]
+    },
+    {
+      "id": "platter_clamp",
+      "node_name": "platter_clamp",
+      "bbox_mm": { "min": [-36.0, -16.0, 16.6], "max": [-4.0, 16.0, 18.6] },
+      "explode_vector": [0.0, 0.0, 1.0]
+    },
+    {
+      "id": "platter_1",
+      "node_name": "platter_1",
+      "bbox_mm": { "min": [-67.5, -47.5, 15.33], "max": [27.5, 47.5, 16.6] },
+      "explode_vector": [0.0, 0.0, 1.0]
     },
     {
       "id": "vcm_magnet_bottom",
       "node_name": "vcm_magnet_bottom",
-      "bbox_mm": { "min": [33.0, -12.0, 4.5], "max": [71.0, 16.0, 7.5] },
+      "bbox_mm": { "min": [33.0, -6.0, 4.6], "max": [71.0, 22.0, 7.6] },
       "explode_vector": [0.0, 0.0, 1.0]
     },
     {
       "id": "pcb",
       "node_name": "pcb",
-      "bbox_mm": { "min": [-40.0, -35.0, 0.4], "max": [60.0, 35.0, 2.0] },
+      "bbox_mm": { "min": [-40.0, -35.0, 0.0], "max": [60.0, 35.0, 1.6] },
       "explode_vector": [0.0, 0.0, -1.0]
     },
     {
@@ -84,7 +97,7 @@
     {
       "id": "torx_screwdriver",
       "node_name": "torx_screwdriver",
-      "bbox_mm": { "min": [-123.566, -104.522, 0.045], "max": [-96.434, 104.522, 26.755] },
+      "bbox_mm": { "min": [-123.5, -104.5, 0.0], "max": [-96.5, 104.5, 27.0] },
       "explode_vector": [0.0, 0.0, 0.0]
     },
     {
@@ -147,7 +160,7 @@
     },
     {
       "id": "build_01",
-      "anim": { "target": "platter_1", "type": "translate", "vector_mm": [0, -150, -59.765], "duration_s": 2 },
+      "anim": { "target": "platter_1", "type": "translate", "vector_mm": [0, -150, -57.83], "duration_s": 2 },
       "camera": "build_iso_front_platter_1"
     },
     {
@@ -172,31 +185,31 @@
     },
     {
       "id": "build_06",
-      "anim": { "target": "inv_aa_battery", "type": "translate", "vector_mm": [-150, 55, 0.75], "duration_s": 1.5 },
+      "anim": { "target": "inv_aa_battery", "type": "translate", "vector_mm": [-138, 55, -14.5], "duration_s": 1.5 },
       "camera": "build_iso_back_inv_aa_battery"
     }
   ],
   "cameras": {
     "close_lid": { "position": [60.0, -80.0, 95.35], "target": [0.0, 0.0, 25.35] },
     "iso_front_lid": { "position": [150.0, -190.0, 165.35], "target": [0.0, 0.0, 25.35] },
-    "close_head_dock": { "position": [70.0, -36.0, 88.5], "target": [10.0, 44.0, 18.5] },
-    "close_vcm_top_plate": { "position": [112.0, -78.0, 93.1], "target": [52.0, 2.0, 23.1] },
-    "close_head_flex_block": { "position": [120.0, -52.0, 84.0], "target": [60.0, 28.0, 14.0] },
-    "top_platter_clamp": { "position": [-20.0, -20.0, 249.535], "target": [-20.0, 0.0, 19.535] },
-    "iso_front_platter_1": { "position": [130.0, -190.0, 157.9], "target": [-20.0, 0.0, 17.9] },
-    "iso_front_head_arm": { "position": [178.0, -168.0, 160.1], "target": [28.0, 22.0, 20.1] },
-    "close_vcm_magnet_bottom": { "position": [112.0, -78.0, 76.0], "target": [52.0, 2.0, 6.0] },
-    "iso_back_pcb": { "position": [-140.0, 190.0, -138.8], "target": [10.0, 0.0, 1.2] },
+    "close_head_dock": { "position": [70.0, -36.0, 87.1], "target": [10.0, 44.0, 17.1] },
+    "close_vcm_top_plate": { "position": [112.0, -72.0, 93.1], "target": [52.0, 8.0, 23.1] },
+    "close_head_flex_block": { "position": [120.0, -50.0, 76.6], "target": [60.0, 30.0, 6.6] },
+    "top_platter_clamp": { "position": [-20.0, -20.0, 247.6], "target": [-20.0, 0.0, 17.6] },
+    "iso_front_platter_1": { "position": [130.0, -190.0, 155.965], "target": [-20.0, 0.0, 15.965] },
+    "iso_front_head_arm": { "position": [193.0, -161.5, 158.1], "target": [43.0, 28.5, 18.1] },
+    "close_vcm_magnet_bottom": { "position": [112.0, -72.0, 76.1], "target": [52.0, 8.0, 6.1] },
+    "iso_back_pcb": { "position": [-140.0, 190.0, -139.2], "target": [10.0, 0.0, 0.8] },
     "build_iso_front_platter_1": { "position": [130.0, -340.0, 158.135], "target": [-20.0, -150.0, 18.135] },
     "build_iso_back_inv_clock_movement": { "position": [-170.0, 40.0, -132.0], "target": [-20.0, -150.0, 8.0] },
     "build_front_inv_fender_washers": { "position": [-20.0, -370.0, 48.135], "target": [-20.0, -150.0, 18.135] },
     "build_close_inv_fender_washers": { "position": [40.0, -230.0, 88.135], "target": [-20.0, -150.0, 18.135] },
     "build_top_inv_clock_hands": { "position": [-20.0, -150.5, 252.0], "target": [-20.0, -130.5, 22.0] },
-    "build_iso_back_inv_aa_battery": { "position": [-170.0, 40.0, -132.0], "target": [-20.0, -150.0, 8.0] }
+    "build_iso_back_inv_aa_battery": { "position": [-158.0, 40.0, -147.25], "target": [-8.0, -150.0, -7.25] }
   },
   "attribution": [
     {
-      "asset": "torx_screwdriver: Poly Haven 'Screwdriver' model, with a parametric Torx T8 tip in place of its flat blade",
+      "asset": "torx_screwdriver: Poly Haven model 'Screwdriver', with its flat blade replaced by a parametric Torx T8 tip",
       "license": "CC0",
       "author": "PierreB3D",
       "url": "https://polyhaven.com/a/screwdriver"

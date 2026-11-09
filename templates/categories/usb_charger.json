@@ -1,15 +1,30 @@
 {
   "category": "usb_charger",
-  "label": "USB wall charger (mains, often no-name)",
+  "label": "USB wall charger (plugs into mains, no battery inside)",
   "aliases": [
+    "usb charger",
+    "usb-c charger",
+    "usb c charger",
+    "usb-c pd charger",
     "usb wall charger",
     "wall charger",
     "usb power adapter",
     "usb-c power adapter",
     "usb wall adapter",
     "usb-c wall adapter",
+    "usb power supply",
     "charging brick",
-    "charger block"
+    "charger block",
+    "smartphone charger",
+    "cell phone charger",
+    "cellphone charger",
+    "cellular phone charger",
+    "mobile phone charger",
+    "android phone charger",
+    "phone wall charger",
+    "phone usb charger",
+    "phone usb-c charger",
+    "phone power adapter"
   ],
   "typical_identifiers": [
     "model_number",
@@ -24,10 +39,10 @@
       "qty_typical": 1,
       "salvage_value": "low",
       "reusable_as": [
-        "5 V USB power for a low-power build, used sealed"
+        "5 V USB power for a low-power build, used sealed (a listed wall charger with no battery inside only)"
       ],
       "access_path": [],
-      "notes": "This is the only way the charger is reused: closed, as it came. Reuse it only if the shell is uncracked and unscorched, nothing rattles inside, and it still powers a USB device; check that with a plug-in USB power meter, never by probing inside. A damaged or dead charger goes to e-waste collection, never back into an outlet."
+      "notes": "Check first that it holds no battery. If the label gives a capacity in mAh or Wh, it has a row of charge-level lights or a percent display, or it powers a USB device while unplugged from the wall, a lithium battery is inside and this template does not fit: stop and change the category in the app (a power bank). A charger with both wall prongs and a battery fits no template: keep it closed and take it to hazardous-waste collection. A real wall charger is reused only one way: closed, as it came. Reuse it only if the shell carries a safety listing mark from a testing lab (for example UL, ETL or CSA), is uncracked and unscorched, nothing rattles inside, and it still powers a USB device; check that last point with a plug-in USB power meter, never by probing inside. A charger without a listing mark, or a damaged or dead one, goes to e-waste collection, never back into an outlet."
     },
     {
       "id": "mains_board",
@@ -70,5 +85,5 @@
       "note": "Do not open the shell; reuse the charger only as a sealed unit."
     }
   ],
-  "confirm_photo": "The closed charger from every side, including the prongs, the USB port and any printed text, so cracks or scorch marks show. Do not open, pry or cut the shell for this photo."
+  "confirm_photo": "The closed charger from every side, including the prongs or mains cord, every port, any lights and all printed text, so cracks, scorch marks, a battery capacity in mAh or Wh and any safety listing mark show. If the text gives a capacity in mAh or Wh, or the charger has a row of charge-level lights, it holds a battery: stop and change the category in the app. Do not open, pry or cut the shell for this photo."
 }

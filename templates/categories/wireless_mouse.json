@@ -11,7 +11,18 @@
     "2.4ghz mouse",
     "rf mouse",
     "wireless computer mouse",
-    "wireless travel mouse"
+    "wireless travel mouse",
+    "wireless laser mouse",
+    "wireless gaming mouse",
+    "wireless ergonomic mouse",
+    "wireless vertical mouse",
+    "wireless mini mouse",
+    "wireless notebook mouse",
+    "cordless laser mouse",
+    "bluetooth optical mouse",
+    "bluetooth laser mouse",
+    "2.4g mouse",
+    "rechargeable mouse"
   ],
   "typical_identifiers": ["fcc_id", "model_number", "part_number", "other"],
   "radio_device": true,
@@ -24,7 +35,7 @@
       "salvage_value": "low",
       "reusable_as": [],
       "access_path": [],
-      "notes": "Missing on mice with a built-in rechargeable battery."
+      "notes": "Missing on many mice with a built-in rechargeable battery; some rechargeable mice still have a small underside door that only stores the receiver, and that door counts as battery_door. If your mouse has no such door, there is nothing to open here."
     },
     {
       "id": "batteries",
@@ -33,7 +44,7 @@
       "salvage_value": "low",
       "reusable_as": [],
       "access_path": ["battery_door"],
-      "notes": "Take them out before anything else. They never power a build; spent ones go to battery recycling. If a cell is marked lithium, treat it as a lithium cell."
+      "notes": "Take them out before anything else. They never power a build; spent ones go to battery recycling. If a cell or the contacts are crusted white or blue, the cell has leaked: wear gloves, keep your hands away from your eyes, bag the cells, and wash your hands afterwards. Tape the ends of any cell marked lithium or Li-ion and take it to battery or hazardous-waste collection. Variant rule (power source), which settles batteries, coin_cell and rechargeable_cell together: Teardown decides it from the VerifiedProduct's category, model name and specs alone, before it writes the PartsList; the confirm photo comes later and never changes it. When they say the mouse runs on AA or AAA cells, Teardown drops coin_cell and rechargeable_cell. When they name a coin cell, such as a CR2032, it drops batteries and rechargeable_cell. When they say rechargeable, built-in battery or USB charging, it drops batteries and coin_cell. When they say none of these, or more than one, it keeps all three. Dropping a part removes it from parts and from every access_path, and removes every fastener and hazard that names it."
     },
     {
       "id": "coin_cell",
@@ -42,7 +53,7 @@
       "salvage_value": "low",
       "reusable_as": [],
       "access_path": ["battery_door"],
-      "notes": "Only in coin-cell mice. Take it out before the shell comes off. It never powers a build."
+      "notes": "Only in coin-cell mice. Take it out before the shell comes off. It never powers a build. Kept or dropped by the power-source variant rule in batteries' notes."
     },
     {
       "id": "usb_receiver",
@@ -69,7 +80,7 @@
       "salvage_value": "low",
       "reusable_as": [],
       "access_path": ["battery_door", "batteries", "coin_cell", "feet_pads"],
-      "notes": "Take every battery, including a coin cell, out before you open the shell. If the mouse has a charging port and the shell bulges, the seam has split or the battery looks puffy, stop and report that in the app instead of opening it further. Use a plastic tool; the front edge often hooks into clips, so lift the back first."
+      "notes": "Take every battery behind the battery door, including a coin cell, out before you open the shell; a built-in battery stays in place until later. If the mouse has a charging port and the shell bulges, the seam has split or the battery looks puffy, stop and report that in the app instead of opening it further. Use a plastic tool; the front edge often hooks into clips, so lift the back first."
     },
     {
       "id": "scroll_wheel",
@@ -87,7 +98,7 @@
       "salvage_value": "low",
       "reusable_as": [],
       "access_path": ["battery_door", "batteries", "coin_cell", "feet_pads", "top_shell"],
-      "notes": "Only in rechargeable mice, which have a charging port instead of a battery door. A flat silver or foil-wrapped pouch. It never powers a build. If it is swollen, punctured, leaking or hot, stop and report that in the app: it counts as damaged and blocks the job."
+      "notes": "Only in rechargeable mice, which have a charging port; some of them also have a battery door. A flat silver or foil-wrapped pouch, or a small pack. It never powers a build. If it is swollen, punctured, leaking or hot, stop and report that in the app: it counts as damaged and blocks the job. Kept or dropped by the power-source variant rule in batteries' notes. In a few mice the pack sits behind the battery door on a small plug: then unplug it by the plug's plastic body with a plastic tool and take it out before you open the shell. If its wires are soldered to the board, main_board's notes say what changes."
     },
     {
       "id": "main_board",
@@ -96,7 +107,7 @@
       "salvage_value": "low",
       "reusable_as": ["decor"],
       "access_path": ["battery_door", "batteries", "coin_cell", "feet_pads", "top_shell", "scroll_wheel", "rechargeable_cell"],
-      "notes": "The switches, scroll encoder and power switch are soldered to this board. If the built-in battery's wires are soldered to it, the board leaves with the battery: Teardown then drops main_board, microswitches, scroll_encoder and power_switch from the PartsList and from every access_path, and nothing on the board is desoldered. Never use a soldering iron on a board that still has a battery attached."
+      "notes": "The switches, scroll encoder and power switch are soldered to this board. If the built-in battery's wires are soldered to the board, the board and the battery come out together, as rechargeable_cell's fastener notes describe, and both go to hazardous-waste collection; nothing on that board is desoldered, so its switches, encoder and power switch stay on it. Never use a soldering iron on a board that still has a battery attached."
     },
     {
       "id": "microswitches",
@@ -105,7 +116,7 @@
       "salvage_value": "medium",
       "reusable_as": ["limit switch for a small machine", "push button for a game controller or microcontroller project"],
       "access_path": ["battery_door", "batteries", "coin_cell", "feet_pads", "top_shell", "scroll_wheel", "rechargeable_cell", "main_board"],
-      "notes": "Small clicky switches under the left, right and middle buttons; mice with side buttons have more. Freeing them needs desoldering, and only from a board with no battery attached."
+      "notes": "Small clicky switches under the left, right and middle buttons; mice with side buttons have more. Freeing them needs desoldering, and only from a board with no battery attached (see main_board's notes)."
     },
     {
       "id": "scroll_encoder",
@@ -114,7 +125,7 @@
       "salvage_value": "medium",
       "reusable_as": ["rotary knob input for a microcontroller project"],
       "access_path": ["battery_door", "batteries", "coin_cell", "feet_pads", "top_shell", "scroll_wheel", "rechargeable_cell", "main_board"],
-      "notes": "The small box the wheel axle turns. Some mice use an optical sensor here instead, which is hard to reuse. Freeing it needs desoldering, and only from a board with no battery attached."
+      "notes": "The small box the wheel axle turns. Some mice use an optical sensor here instead, which is hard to reuse. Freeing it needs desoldering, and only from a board with no battery attached (see main_board's notes)."
     },
     {
       "id": "power_switch",
@@ -123,7 +134,7 @@
       "salvage_value": "medium",
       "reusable_as": ["on/off switch for a build powered by new batteries"],
       "access_path": ["battery_door", "batteries", "coin_cell", "feet_pads", "top_shell", "scroll_wheel", "rechargeable_cell", "main_board"],
-      "notes": "Its slider pokes through the bottom shell. Freeing it needs desoldering, and only from a board with no battery attached."
+      "notes": "Its slider pokes through the bottom shell. Freeing it needs desoldering, and only from a board with no battery attached (see main_board's notes)."
     },
     {
       "id": "bottom_shell",
@@ -234,5 +245,5 @@
       "note": "Wash your hands after desoldering and keep food off the bench."
     }
   ],
-  "confirm_photo": "If the mouse has a charging port and its shell bulges, its seam has split or it will not sit flat, do not open it: stop and report that in the app. Otherwise take every battery out, lift off the top shell with a plastic tool only, and photograph the open mouse from straight above with the shell laid beside it, so the circuit board, the switches under the buttons and the battery bay or built-in battery are all in view. If the built-in battery looks puffy, stop and report that in the app instead."
+  "confirm_photo": "If the mouse has a charging port and its shell bulges, its seam has split or it will not sit flat, do not open it: stop and report that in the app. Otherwise take out any batteries or coin cell behind the battery door; if a cell or the contacts are crusted white or blue, the cells have leaked, so wear gloves, bag the cells and wash your hands afterwards. If a cell is marked lithium or Li-ion, tape its ends and report that in the app. Peel back the glide feet and take out the screws under them, and under any label in the battery bay, with a Phillips #0 or #1 screwdriver (a few mice use Torx T6). Then lift the top shell with a plastic tool only, back edge first, leaving any built-in battery in place, and photograph the open mouse from straight above with the shell laid beside it, so the circuit board, the switches under the buttons and the battery bay or built-in battery are all in view. If the built-in battery looks puffy, punctured or leaking, or feels hot, stop and report that in the app instead. If its wires are soldered to the circuit board, leave the board and the battery together: the switches stay on that board, so pick a build that does not need them."
 }

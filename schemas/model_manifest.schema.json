@@ -66,7 +66,7 @@
           },
           "explode_vector": {
             "$ref": "common.schema.json#/$defs/Vec3",
-            "description": "Unit-ish direction derived from access_path; the viewer multiplies it by the explode slider."
+            "description": "Unit vector of the part's first teardown translate; zero for tools, inv_ items and static parts. The viewer offsets the part by vector x 80 mm x slider; a child's offset adds to its parent's. The exploded GLB and USDZ show the slider at 1."
           }
         }
       }

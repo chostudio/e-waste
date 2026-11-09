@@ -3,13 +3,31 @@
   "label": "3.5-inch hard drive",
   "aliases": [
     "3.5in sata hard drive",
+    "3.5-inch sata hard drive",
+    "3.5 inch sata hard drive",
+    "3.5\" sata hard drive",
+    "3.5in sata hard disk",
+    "3.5-inch sata hard disk",
+    "3.5 inch sata hard disk",
+    "3.5\" sata hard disk",
+    "3.5in sata hdd",
+    "3.5-inch sata hdd",
+    "3.5 inch sata hdd",
+    "3.5\" sata hdd",
     "3.5in hard drive",
     "3.5-inch hard drive",
     "3.5 inch hard drive",
     "3.5\" hard drive",
+    "3.5in hard disk",
+    "3.5-inch hard disk",
+    "3.5 inch hard disk",
+    "3.5\" hard disk",
     "3.5in hdd",
     "3.5-inch hdd",
+    "3.5 inch hdd",
+    "3.5\" hdd",
     "desktop hard drive",
+    "desktop hard disk",
     "desktop hdd"
   ],
   "typical_identifiers": ["model_number", "part_number"],
@@ -59,7 +77,7 @@
       "salvage_value": "low",
       "reusable_as": [],
       "access_path": ["lid", "vcm_top_plate"],
-      "notes": "Where the head arm's ribbon cable meets the base, next to the pivot."
+      "notes": "Where the head arm's ribbon cable meets the base, next to the pivot. Unscrewing it frees it from the base, but the ribbon cable still ties it to the arm, so it comes out with the arm."
     },
     {
       "id": "platter_clamp",
@@ -77,7 +95,7 @@
       "salvage_value": "high",
       "reusable_as": ["clock face", "mirror"],
       "access_path": ["lid", "head_dock", "platter_clamp"],
-      "notes": "Mirror-finish disc with a centre hole. Larger drives stack several; name the extra ones platter_2, platter_3 and lift them out from the top down. Still holds the old data."
+      "notes": "Mirror-finish disc with a centre hole. Larger drives stack several; name the extra ones platter_2, platter_3 and lift them out from the top down. Still holds the old data. Most 3.5-inch platters are aluminium, but some drives use glass. If the platter might be glass, tighten anything through its centre hole by hand only, with a washer on each side, and wear safety glasses, because glass shatters into sharp pieces."
     },
     {
       "id": "head_arm",
@@ -85,8 +103,8 @@
       "qty_typical": 1,
       "salvage_value": "medium",
       "reusable_as": ["display piece"],
-      "access_path": ["lid", "vcm_top_plate", "head_flex_block", "platter_clamp", "platter_1"],
-      "notes": "Comes out after the platter. The head tips are thin and sharp."
+      "access_path": ["lid", "head_dock", "vcm_top_plate", "head_flex_block", "platter_clamp", "platter_1"],
+      "notes": "Comes out after the platter, with the head contact block hanging from its ribbon cable. The head tips are thin and sharp."
     },
     {
       "id": "vcm_magnet_bottom",
@@ -94,7 +112,7 @@
       "qty_typical": 1,
       "salvage_value": "high",
       "reusable_as": ["fridge magnet"],
-      "access_path": ["lid", "vcm_top_plate", "head_flex_block", "platter_clamp", "platter_1", "head_arm"],
+      "access_path": ["lid", "head_dock", "vcm_top_plate", "head_flex_block", "platter_clamp", "platter_1", "head_arm"],
       "notes": "Held down by its own pull and sometimes by glue; lever it up slowly with a spudger."
     },
     {
@@ -103,8 +121,17 @@
       "qty_typical": 1,
       "salvage_value": "medium",
       "reusable_as": ["turntable, needs driver"],
-      "access_path": ["platter_1"],
+      "access_path": ["lid", "head_dock", "platter_clamp", "platter_1"],
       "notes": "Usually stays in the base casting. It needs a working motor driver to spin; the drive's own board does this only while the drive works, so a dead drive's motor needs a separate driver board."
+    },
+    {
+      "id": "base",
+      "name": "Base casting",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": ["paperweight", "desk clock stand"],
+      "access_path": ["pcb", "lid", "head_dock", "vcm_top_plate", "head_flex_block", "platter_clamp", "platter_1", "head_arm", "vcm_magnet_bottom"],
+      "notes": "The aluminium frame that is left once everything else is out. The spindle motor usually stays pressed into it."
     }
   ],
   "fasteners_typical": [
@@ -145,9 +172,14 @@
   "tools_typical": ["Torx T8", "Torx T6", "Torx T4", "spudger"],
   "hazards": [
     {
+      "part": "device",
+      "hazard_class": "data_bearing_media",
+      "note": "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable."
+    },
+    {
       "part": "platter_1",
       "hazard_class": "data_bearing_media",
-      "note": "Wipe the drive before teardown if it still works; otherwise warn that the platter still holds the old data."
+      "note": "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart."
     },
     {
       "part": "vcm_top_plate",

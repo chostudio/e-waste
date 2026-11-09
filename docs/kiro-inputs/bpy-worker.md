@@ -1,34 +1,39 @@
 # Spec input: bpy-worker
 
-Paste the section below into a new Kiro spec (design-first) named `bpy-worker`. The steering file `.kiro/steering/blender.md` loads automatically for `blender/**`.
+Paste the section below into a new Kiro spec (design-first) named `bpy-worker`. The steering file `.kiro/steering/blender.md` loads automatically for `blender/**`. The `blender-dev` custom agent in `.kiro/agents/` is set up for this work.
 
 ---
 
 Build the headless Blender worker.
 
-- **Input:** a `ScenePlan` (`schemas/scene_plan.schema.json`) and the `StepGraph`.
-- **Output:** a static GLB, an exploded USDZ, a thumbnail, and a `ModelManifest` (`schemas/model_manifest.schema.json`).
+- **Input:** a `ScenePlan` (`schemas/scene_plan.schema.json`), the `StepGraph`, the device envelope `VerifiedProduct.product.dimensions_mm`, and, when the job's category template names one, its dimension table.
+- **Output:** a static GLB, an exploded GLB and an exploded USDZ, a thumbnail, and a `ModelManifest` (`schemas/model_manifest.schema.json`).
 
-It runs as `blender -b --factory-startup --python blender/worker.py -- <plan.json> <out_dir>` and executes the plan with fixed code. It never runs model-written Python.
+It runs as `blender -b --factory-startup --python-exit-code 1 --python blender/worker.py -- <in_dir> <out_dir>`, where `<in_dir>` holds `scene_plan.json`, `step_graph.json`, `verified_product.json` and, when there is one, the dimension table as `dimensions.json`. Without `--python-exit-code 1`, an uncaught exception would still exit 0. It executes the plan with fixed code and never runs model-written Python.
 
 **Requirements (EARS).**
 
-1. THE worker SHALL create one object per ScenePlan part, named with the part id. It SHALL build parametric shapes (`box`, `cylinder`, `disc`, `ring`, `plate`) from `dims`, and load `cached_asset` parts from `assets/`.
-2. THE worker SHALL store each part's metadata as custom properties, so it exports to glTF `extras`.
-3. THE worker SHALL export a static GLB with no animations, converting millimetres to metres.
-4. THE worker SHALL compute each part's bounding box in millimetres and an explode vector from its `access_path` direction, and write both to the manifest.
+1. THE worker SHALL create one object per ScenePlan part, named with the part id. It SHALL build parametric shapes (`box`, `cylinder`, `disc`, `ring`, `plate`) from `dims`, and load `cached_asset` parts (tools and build extras) from `assets/`. `position` and `rotation_deg` are in device (world) coordinates even when `parent` is set: `parent` only groups nodes, and the worker SHALL keep each child's world transform when it parents it.
+2. THE worker SHALL store each part's ScenePlan metadata as custom properties, so it exports to glTF `extras`: `part_id` (the ScenePlan `id`), `shape` and `material`, plus `asset_ref` for `cached_asset` parts. It SHALL store nothing the ScenePlan does not carry: salvage value and sources stay in the PartsList, which the worker never reads.
+3. THE worker SHALL export a static GLB of the assembled device with no animations, converting millimetres to metres, and write its key to `glb_key`.
+4. THE worker SHALL compute each part's bounding box in millimetres and its explode vector, and write both to the manifest. Tools (`cached_asset` parts that are not `inv_` items), build extras (`inv_` ids) and static context parts get a zero vector. Every other part gets the unit vector of the `anim.vector_mm` of the first teardown step whose `anim.target` is that part and whose `anim.type` is `translate`, or a zero vector when no such step exists. The worker reads no PartsList, so `access_path` is not an input.
 5. THE worker SHALL copy each StepGraph step's `anim` and a camera preset name into `manifest.steps`, and write camera presets as `{position, target}`.
-6. THE worker SHALL export one static exploded pose as USDZ.
+6. WHEN `export.usdz_exploded` is true (the default), THE worker SHALL export one static exploded pose twice: as a GLB for Android Scene Viewer (`exploded_glb_key`) and as a USDZ for AR Quick Look (`usdz_key`). Otherwise both keys are null.
 7. WHEN `export.thumbnail` is true, THE worker SHALL render a 320 px thumbnail with Cycles on CPU.
-8. THE worker SHALL exit non-zero, with a JSON error naming the part, when a part falls outside the device envelope by more than 10%, or when an id is duplicated.
+8. THE worker SHALL exit non-zero, with a JSON error naming the part, when a device part falls more than 10% outside the envelope, or when an id is duplicated. The envelope is `VerifiedProduct.product.dimensions_mm`, which the schema does not require. When it is missing, the worker SHALL use the `envelope` of `dimensions.json` (x, y, z read as w, h, d), and with neither it SHALL skip the envelope check and log a warning instead of failing. The envelope follows the ScenePlan coordinate convention: x in [-w/2, w/2], y in [-h/2, h/2], z in [0, d]. Build extras (`inv_` ids) and tools (`cached_asset` parts that are not `inv_` items) rest on a bench beside the device and are exempt, as in the `modeler` spec input's requirement 2. Static context parts are device parts and are checked.
 9. THE worker SHALL finish the demo HDD plan in under 60 seconds on 2 vCPU, so the Job's 600-second deadline never fires.
 
 **Properties and tests.**
 
 - For any valid ScenePlan, every part id appears once in the manifest.
-- The GLB passes glTF-Validator with zero errors.
-- Node names equal the part ids.
+- Both GLBs pass glTF-Validator with zero errors.
+- Node names equal the part ids, and each node's `extras.part_id` equals its name, in both GLBs.
+- For any plan, the envelope check rejects a device part placed more than 10% outside the envelope and never rejects a tool or an `inv_` extra, wherever it sits.
+- For any plan, every object's world position equals its ScenePlan `position`, with or without a `parent`.
+- For any plan and StepGraph, a tool, an `inv_` extra or a part that no teardown step translates has a zero explode vector, and every other part's vector is the unit vector of its first teardown `translate`.
 
-The demo plan is built from `templates/dimensions/hdd_35.json`.
+The demo plan is `schemas/examples/hdd_demo/scene_plan.json`. Its sizes come from `templates/dimensions/hdd_35.json`, the file that the `hdd_35` category template's `dimensions_ref` names.
+
+**Runner contract (already used by `deploy/`).** The modeling worker starts the bpy worker according to `BLENDER_RUNNER`: `none` (tests: skip Blender, use the pre-baked demo files), `podman` (judges' VM: one container from `BLENDER_IMAGE` through the Podman socket, sharing the `BLENDER_WORK_VOLUME` volume), or `openshift-job` (create a Job from `deploy/openshift/templates/blender-job.yaml`, replacing `IN_PREFIX` and `OUT_PREFIX` with the job's S3 prefixes and using `APP_IMAGE` for the fetch and upload containers). The worker container itself never holds S3 credentials.
 
 **Out of scope.** Baked per-step clips. They are a stretch goal: AR plays only one timeline, and the viewer builds the step clips.

@@ -1,5 +1,5 @@
 # Headless Blender worker: official Linux x86-64 tarball on UBI 9, CPU only, arbitrary UID.
-# Build: podman build -f deploy/containers/Containerfile.blender -t e-waste-blender \
+# Build from the repo root: podman build -f deploy/containers/Containerfile.blender -t e-waste-blender \
 #   --build-arg BLENDER_VERSION=5.2.3 --build-arg BLENDER_SHA256=... .
 # Take the SHA-256 from https://download.blender.org/release/Blender5.2/ (the .sha256 file next to the tarball).
 # There is no arm64 Linux build, so the judges' VM is x86-64.
@@ -17,9 +17,13 @@ RUN curl -fsSLo /b.tar.xz "https://download.blender.org/release/Blender${BLENDER
 COPY blender/ /opt/worker/
 COPY templates/ /opt/worker/templates/
 COPY assets/ /opt/worker/assets/
-# Blender writes config and temp files; point both at a group-writable directory.
+COPY deploy/containers/blender-entrypoint.sh /usr/local/bin/blender-worker
+# Blender writes config and temp files; point both at group-writable directories under /work.
+# The image creates them for runs without a volume; the entrypoint recreates them when a volume hides them.
 ENV BLENDER_USER_RESOURCES=/work/blender-user TMPDIR=/work/tmp PATH=/opt/blender:$PATH
-RUN mkdir -p /work/blender-user /work/tmp && chown -R 1001:0 /work /opt/worker && chmod -R g=u /work /opt/worker
+RUN chmod 0755 /usr/local/bin/blender-worker \
+ && mkdir -p /work/blender-user /work/tmp && chown -R 1001:0 /work /opt/worker && chmod -R g=u /work /opt/worker
 USER 1001
 WORKDIR /opt/worker
-ENTRYPOINT ["blender", "-b", "--factory-startup", "--python-exit-code", "1", "--python", "/opt/worker/worker.py", "--"]
+# Runs: blender -b --factory-startup --python-exit-code 1 --python /opt/worker/worker.py -- <arguments>
+ENTRYPOINT ["/usr/local/bin/blender-worker"]

@@ -8,10 +8,18 @@
     "earbuds charging case",
     "earphone charging case",
     "tws charging case",
+    "wireless earbud",
+    "true wireless earbud",
+    "bluetooth earbud",
+    "tws earbud",
+    "tws earphone",
     "airpods case",
     "airpods charging case",
+    "airpods pro",
     "airpods pro case",
-    "airpods pro charging case"
+    "airpods pro charging case",
+    "galaxy buds",
+    "pixel buds"
   ],
   "typical_identifiers": [
     "model_number",
@@ -161,7 +169,7 @@
     {
       "part": "charging_board",
       "hazard_class": "lithium_cell",
-      "note": "When the cell is soldered to this board, tape the joints and bag the board with the cell; it never goes into a build."
+      "note": "The cell's tabs are often soldered to this board, which makes board and cell one pack: tape the joints, bag them together and take them to hazardous-waste collection. The board never goes into a build, even when the cell came off by a plug."
     },
     {
       "part": "earbuds",

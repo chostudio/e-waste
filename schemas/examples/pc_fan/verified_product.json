@@ -28,8 +28,8 @@
     },
     {
       "feature": "label_layout",
-      "result": "match",
-      "note": "Round hub sticker with only voltage and current, as on generic fans."
+      "result": "unclear",
+      "note": "Round hub sticker with only voltage and current. An unbranded fan has no product page or reference images, so there is no label to compare it against."
     },
     {
       "feature": "logo_position",
@@ -38,8 +38,8 @@
     }
   ],
   "hint": "Both candidates fit every frame; only the size differs, and no frame shows a scale. Do not retry for a brand or model: the hub label has none. Ask the user to measure one edge of the frame (120 or 140 mm) at the confirm step.",
-  "confidence": 0.2,
-  "confidence_basis": ["visual_features_match"],
+  "confidence": 0.0,
+  "confidence_basis": [],
   "sources": [
     {
       "id": "S1",

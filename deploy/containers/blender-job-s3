@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Move a Blender Job's files between S3 and the Job's volumes (deploy/openshift/templates/blender-job.yaml).
+
+Usage:
+  blender-job-s3 get <prefix> <dir>   download every object under <prefix> into <dir>
+  blender-job-s3 put <dir> <prefix>   upload every file under <dir> to <prefix>
+
+The bucket is S3_BUCKET. S3_ENDPOINT_URL is set only for a store other than AWS S3. Credentials come from the
+standard AWS chain. Blender itself never touches S3, so its container needs no client and no credentials.
+"""
+
+import mimetypes
+import os
+import sys
+from pathlib import Path
+
+import boto3
+
+# Python's own table may lack these. AR Quick Look opens a USDZ from a presigned URL only with the right type.
+mimetypes.add_type("model/gltf-binary", ".glb")
+mimetypes.add_type("model/vnd.usdz+zip", ".usdz")
+
+
+def _key_prefix(prefix: str) -> str:
+    return prefix.strip("/") + "/"
+
+
+def get(s3, bucket: str, prefix: str, target: Path) -> None:
+    prefix = _key_prefix(prefix)
+    target.mkdir(parents=True, exist_ok=True)
+    count = 0
+    for page in s3.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=prefix):
+        for obj in page.get("Contents", []):
+            rel = obj["Key"].removeprefix(prefix)
+            if not rel or rel.endswith("/"):
+                continue
+            dest = (target / rel).resolve()
+            if not dest.is_relative_to(target.resolve()):
+                sys.exit(f"refusing key outside {target}: {obj['Key']}")
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            s3.download_file(bucket, obj["Key"], str(dest))
+            count += 1
+    if count == 0:
+        sys.exit(f"nothing under s3://{bucket}/{prefix}")
+
+
+def put(s3, bucket: str, source: Path, prefix: str) -> None:
+    prefix = _key_prefix(prefix)
+    files = sorted(p for p in source.rglob("*") if p.is_file())
+    if not files:
+        sys.exit(f"nothing to upload in {source}")
+    for path in files:
+        content_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+        key = prefix + path.relative_to(source).as_posix()
+        s3.upload_file(str(path), bucket, key, ExtraArgs={"ContentType": content_type})
+
+
+def main(argv: list[str]) -> None:
+    if len(argv) != 3 or argv[0] not in ("get", "put"):
+        sys.exit(__doc__)
+    s3 = boto3.client("s3", endpoint_url=os.environ.get("S3_ENDPOINT_URL") or None)
+    bucket = os.environ["S3_BUCKET"]
+    if argv[0] == "get":
+        get(s3, bucket, argv[1], Path(argv[2]))
+    else:
+        put(s3, bucket, Path(argv[1]), argv[2])
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

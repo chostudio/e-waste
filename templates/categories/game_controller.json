@@ -1,6 +1,6 @@
 {
   "category": "game_controller",
-  "label": "Wireless game controller with a rechargeable pack",
+  "label": "Wireless game controller with a rechargeable pack or AA cells",
   "aliases": [
     "game controller",
     "gamepad",
@@ -30,7 +30,7 @@
         "curved enclosure for a small handheld build"
       ],
       "access_path": [],
-      "notes": "Held by a few screws, sometimes one hidden under a label or in the battery bay, plus clips along the seam. Start at the grips with a plastic pick and work toward the top. Lift it gently: ribbon cables may still join the two halves. The model number and FCC ID are often molded into the back or the battery bay."
+      "notes": "This template is for the hand-held controller itself; a charging dock, stand or cable does not fit it, so change the category in the app instead. If the controller has a battery door, take the batteries or pack out through it before you touch any screw. Held by a few screws, sometimes one hidden under a label or in the battery bay, plus clips along the seam. Start at the grips with a plastic pick and work toward the top. Lift it gently: ribbon cables may still join the two halves. The model number and FCC ID are often molded into the back or the battery bay."
     },
     {
       "id": "battery_pack",
@@ -41,7 +41,7 @@
       "access_path": [
         "back_shell"
       ],
-      "notes": "Joined to the main board by a small plug with two or three wires. Pull the plug body with your fingers or a plastic spudger, never the wires. Some controllers take the pack through a battery door instead of inside the shell. Never reused and never powers a build. If the pack is swollen, punctured, leaking or hot, stop and report it in the app: the job ends there."
+      "notes": "A pack inside the shell joins the main board by a small plug with two or three wires: pull the plug body with your fingers or a plastic spudger, never the wires. A controller with a battery door holds AA cells or a clip-in pack there instead, already out before the shell opened. Never reused and never powers a build. If the pack is swollen, punctured, leaking or hot, stop and report it in the app: the job ends there."
     },
     {
       "id": "trigger_assemblies",
@@ -69,7 +69,7 @@
         "back_shell",
         "battery_pack"
       ],
-      "notes": "Small low-voltage DC motors sitting in the grips, wired or soldered to the main board. Unplug the battery first, then clip each wire close to the board to keep its length."
+      "notes": "Small low-voltage DC motors sitting in the grips, wired or soldered to the main board. Unplug the battery first, put on safety glasses, then clip each wire close to the board to keep its length."
     },
     {
       "id": "main_board",
@@ -98,7 +98,7 @@
         "battery_pack",
         "main_board"
       ],
-      "notes": "Soldered through the board. Freeing them takes a soldering iron, a desoldering pump and some patience; a beginner can instead keep them on the board and solder wires to their pins. Keep the rubber thumb caps."
+      "notes": "On most controllers they are soldered through the board; a few plug each stick in by a ribbon cable instead, and then nothing needs desoldering. Freeing a soldered stick takes a soldering iron, a desoldering pump, safety glasses and some patience; a beginner can instead keep the sticks on the board and solder wires to their pins. Keep the rubber thumb caps."
     },
     {
       "id": "button_membranes",
@@ -162,9 +162,10 @@
     },
     {
       "type": "Plug-in connector",
-      "count_min": 1,
+      "count_min": 0,
       "count_max": 1,
-      "for": "battery_pack"
+      "for": "battery_pack",
+      "notes": "None when the cells sit behind a battery door."
     },
     {
       "type": "Pivot pins and springs",
@@ -192,8 +193,10 @@
     },
     {
       "type": "Through-hole solder joints",
+      "count_min": 20,
+      "count_max": 28,
       "for": "thumbstick_modules",
-      "notes": "Several pins per stick; only needed if the sticks leave the board."
+      "notes": "An estimate of about 10 to 14 per soldered stick: three pins for each of its two potentiometers, the push switch's pins and the metal mounting legs. Free every joint before you lift a stick. Only needed if the sticks leave the board."
     }
   ],
   "tools_typical": [
@@ -204,6 +207,7 @@
     "plastic spudger",
     "tweezers",
     "flush cutters",
+    "safety glasses",
     "soldering iron and desoldering pump (only to free the thumbsticks)",
     "electrical tape",
     "zip-top plastic bag"
@@ -220,5 +224,5 @@
       "note": "Wash your hands after soldering or desoldering and keep food off the bench."
     }
   ],
-  "confirm_photo": "The opened controller from the back with the rear shell lifted off, so the battery pack, the main board and both vibration motors show. If the battery pack looks puffy, stop and report that in the app instead."
+  "confirm_photo": "The opened controller from the back with the rear shell lifted off, so the main board, both vibration motors and any battery pack inside show; take batteries out through a battery door first. If the battery pack looks puffy, stop and report that in the app instead."
 }

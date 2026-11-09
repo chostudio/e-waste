@@ -11,12 +11,15 @@ spec:
       containers:
         - name: api
           image: quay.io/ORG/e-waste-app
+          # Tags are mutable (:prod, :sandbox), so check the registry on every start.
+          imagePullPolicy: Always
           ports: [{ containerPort: 8080 }]
           envFrom:
             - secretRef: { name: e-waste-env }
           resources:
             requests: { cpu: 200m, memory: 512Mi }
             limits: { cpu: "1", memory: 1Gi }
+          # GET /api/health comes from the orchestrator spec: 200 while Django is up, no database write.
           readinessProbe:
             httpGet: { path: /api/health, port: 8080 }
 ---
@@ -28,6 +31,7 @@ spec:
   selector: { app: api }
   ports: [{ port: 8080, targetPort: 8080 }]
 ---
+# The app's public origin is the web Route (web.yaml), which proxies /api/* here. This Route reaches the API alone.
 apiVersion: route.openshift.io/v1
 kind: Route
 metadata:

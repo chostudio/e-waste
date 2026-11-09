@@ -1,36 +1,37 @@
 {
   "glb_key": "models/pc_fan/pc_fan.glb",
   "usdz_key": "models/pc_fan/pc_fan_exploded.usdz",
+  "exploded_glb_key": "models/pc_fan/pc_fan_exploded.glb",
   "thumbnail_key": "models/pc_fan/pc_fan_thumb.png",
   "parts": [
     {
       "id": "fan_frame",
       "node_name": "fan_frame",
-      "bbox_mm": { "min": [-60.0, -60.0, -12.5], "max": [60.0, 60.0, 12.5] },
-      "explode_vector": [0.0, 0.0, 0.0]
+      "bbox_mm": { "min": [-60.0, -60.0, 0.0], "max": [60.0, 60.0, 25.0] },
+      "explode_vector": [0.0, 0.0, 1.0]
     },
     {
       "id": "fan_impeller",
       "node_name": "fan_impeller",
-      "bbox_mm": { "min": [-56.0, -56.0, -11.0], "max": [56.0, 56.0, 8.0] },
+      "bbox_mm": { "min": [-56.0, -56.0, 1.5], "max": [56.0, 56.0, 19.5] },
       "explode_vector": [0.0, 0.0, 0.0]
     },
     {
       "id": "fan_lead",
       "node_name": "fan_lead",
-      "bbox_mm": { "min": [20.0, -2.0, 10.75], "max": [38.0, 2.0, 12.25] },
+      "bbox_mm": { "min": [20.0, -2.0, 23.25], "max": [38.0, 2.0, 24.75] },
       "explode_vector": [0.0, 0.0, 0.0]
     },
     {
       "id": "fan_connector",
       "node_name": "fan_connector",
-      "bbox_mm": { "min": [38.0, -3.8, 9.0], "max": [52.0, 3.8, 13.5] },
+      "bbox_mm": { "min": [38.0, -3.8, 20.5], "max": [52.0, 3.8, 25.0] },
       "explode_vector": [0.0, 0.0, 1.0]
     },
     {
       "id": "inv_usb_cable",
       "node_name": "inv_usb_cable",
-      "bbox_mm": { "min": [38.0, -14.0, 9.5], "max": [52.0, -10.0, 13.5] },
+      "bbox_mm": { "min": [38.0, -82.0, 0.0], "max": [52.0, -78.0, 4.0] },
       "explode_vector": [0.0, 0.0, 0.0]
     }
   ],
@@ -47,7 +48,7 @@
     },
     {
       "id": "teardown_03",
-      "anim": { "target": "fan_frame", "type": "translate", "vector_mm": [0, 0, 40], "duration_s": 1.5 },
+      "anim": { "target": "fan_frame", "type": "translate", "vector_mm": [0, 0, 47.5], "duration_s": 1.5 },
       "camera": "iso_front"
     },
     {
@@ -77,7 +78,7 @@
     },
     {
       "id": "build_03",
-      "anim": { "target": "inv_usb_cable", "type": "translate", "vector_mm": [0, 12, 0], "duration_s": 1.5 },
+      "anim": { "target": "inv_usb_cable", "type": "translate", "vector_mm": [0, 80, 21], "duration_s": 1.5 },
       "camera": "close_lead"
     },
     {
@@ -97,14 +98,14 @@
     }
   ],
   "cameras": {
-    "close_header": { "position": [128.0, -110.0, 90.25], "target": [45.0, 0.0, 11.25] },
-    "iso_back": { "position": [-180.0, 220.0, 140.0], "target": [0.0, 0.0, 0.0] },
-    "iso_front": { "position": [180.0, -220.0, 200.0], "target": [0.0, 0.0, 30.0] },
-    "top_blades": { "position": [0.0, -20.0, 270.0], "target": [0.0, 0.0, 40.0] },
-    "close_plug": { "position": [126.0, -110.0, 152.25], "target": [45.0, 0.0, 63.25] },
-    "close_lead": { "position": [118.0, -120.0, 150.0], "target": [38.0, 0.0, 51.5] },
-    "close_cable": { "position": [125.0, -132.0, 150.0], "target": [45.0, -12.0, 51.5] },
-    "front": { "position": [0.0, -320.0, 40.0], "target": [0.0, 0.0, 40.0] }
+    "close_header": { "position": [128.0, -110.0, 101.75], "target": [45.0, 0.0, 22.75] },
+    "iso_back": { "position": [-180.0, 220.0, 152.5], "target": [0.0, 0.0, 12.5] },
+    "iso_front": { "position": [180.0, -220.0, 220.0], "target": [0.0, 0.0, 50.0] },
+    "top_blades": { "position": [0.0, -20.0, 290.0], "target": [0.0, 0.0, 60.0] },
+    "close_plug": { "position": [126.0, -110.0, 171.25], "target": [45.0, 0.0, 82.25] },
+    "close_lead": { "position": [118.0, -120.0, 170.0], "target": [38.0, 0.0, 71.5] },
+    "close_cable": { "position": [125.0, -200.0, 148.0], "target": [45.0, -80.0, 49.5] },
+    "front": { "position": [0.0, -320.0, 60.0], "target": [0.0, 0.0, 60.0] }
   },
   "attribution": []
 }
