@@ -1,0 +1,356 @@
+[
+  {
+    "id": 1,
+    "claim": "Kiroween 2026 submissions close on December 4, 2026 at 2:00 pm Pacific.",
+    "url": "https://kiroween.devpost.com/rules",
+    "quote": "October 30, 2026 (9:00 am Pacific Time) – December 4, 2026 (2:00 pm Pacific Time)"
+  },
+  {
+    "id": 2,
+    "claim": "Judges must get access through a website link, a functioning demo, or a test build.",
+    "url": "https://kiroween.devpost.com/rules",
+    "quote": "Access must be provided to an Entrant’s working Project for judging and testing by providing a link to a website, functioning demo, or a test build."
+  },
+  {
+    "id": 3,
+    "claim": "The project must stay available, free and unrestricted, until the judging period ends.",
+    "url": "https://kiroween.devpost.com/rules",
+    "quote": "The Entrant must make the Project available free of charge and without any restriction, for testing, evaluation and use by the Sponsor, Administrator and Judges until the Judging Period ends."
+  },
+  {
+    "id": 4,
+    "claim": "The Kiroween 2026 judging period runs from December 16, 2026 to January 29, 2027.",
+    "url": "https://kiroween.devpost.com/rules",
+    "quote": "December 16, 2026 (1:00 pm Pacific Time) – January 29, 2027 (1:00 pm Pacific Time)"
+  },
+  {
+    "id": 5,
+    "claim": "The new @react-three/native package is described by its maintainer as pre-alpha and unusable.",
+    "url": "https://github.com/pmndrs/native",
+    "quote": "Right now its raw, pre alpha and unusable."
+  },
+  {
+    "id": 6,
+    "claim": "The pmndrs team cites significant ExpoGL performance issues as the reason to move native work toward WebGPU.",
+    "url": "https://github.com/pmndrs/native",
+    "quote": "With SIGNIFICANT performance issues with ExpoGL most of us internally are pretty anti-React-Native."
+  },
+  {
+    "id": 7,
+    "claim": "The native Canvas builds pointer events from the first changed touch only, so multi-touch gestures lose fingers.",
+    "url": "https://github.com/pmndrs/native/issues/3",
+    "quote": "built from the first changed touch only, so simultaneous fingers get lost and pointers go stale."
+  },
+  {
+    "id": 8,
+    "claim": "An open issue reports R3F native rendering fine in development builds but a blank canvas in iOS Preview builds.",
+    "url": "https://github.com/pmndrs/native/issues/5",
+    "quote": "Things are working just fine in development builds. No errors, everything rendered as expected. Only when opening a new Preview build causes a blank canvas, no loading of any models."
+  },
+  {
+    "id": 9,
+    "claim": "Scene Viewer plays only the first animation in a glTF file.",
+    "url": "https://developers.google.com/ar/develop/scene-viewer",
+    "quote": "contains multiple animations, Scene Viewer plays only the first animation."
+  },
+  {
+    "id": 10,
+    "claim": "model-viewer's on-the-fly USDZ generation does not support animations.",
+    "url": "https://raw.githubusercontent.com/google/model-viewer/master/packages/modelviewer.dev/data/docs.json",
+    "quote": "However, USDZ generation is not perfect, for instance animations are not yet supported, so in some cases supplying ios-src may give better results."
+  },
+  {
+    "id": 11,
+    "claim": "iPhones default to 1080p at 30 fps, which takes about 65 MB per minute.",
+    "url": "https://www.macrumors.com/how-to/save-storage-space-recording-video-iphone-ipad/",
+    "quote": "Typically, iPhones default to shooting video in 1080p HD at 30 frames per second. Using these settings, a minute of video takes up 65MB of your storage."
+  },
+  {
+    "id": 12,
+    "claim": "AWS recommends multipart upload for objects of 100 MB or more.",
+    "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html",
+    "quote": "It's a best practice to use multipart upload for objects that are 100 MB or larger instead of uploading them in a single operation."
+  },
+  {
+    "id": 13,
+    "claim": "Django streaming (as SSE needs) must use an async iterator when served under ASGI.",
+    "url": "https://docs.djangoproject.com/en/stable/ref/request-response/",
+    "quote": "When serving under WSGI, this should be a sync iterator. When serving under ASGI, then it should be an async iterator."
+  },
+  {
+    "id": 14,
+    "claim": "Channels apps run in an ASGI server such as Daphne.",
+    "url": "https://channels.readthedocs.io/en/latest/deploying.html",
+    "quote": "Channels (ASGI) applications deploy similarly to WSGI applications - you load them into a server, like Daphne, and you can scale the number of server processes up and down."
+  },
+  {
+    "id": 15,
+    "claim": "Judges are not required to test the project and may judge from the description, images and video.",
+    "url": "https://kiroween.devpost.com/rules",
+    "quote": "Judges are not required to test the Project and may choose to judge based solely on the text description, images, and video provided in the Submission."
+  },
+  {
+    "id": 16,
+    "claim": "TestFlight external testing requires the first build to be approved by App Review.",
+    "url": "https://developer.apple.com/testflight/",
+    "quote": "have your first build already approved by App Review for TestFlight"
+  },
+  {
+    "id": 17,
+    "claim": "Free Apple signing (Personal Team) provisioning profiles expire after 7 days.",
+    "url": "https://expo.dev/blog/apple-developer-program-explained-free-vs-paid",
+    "quote": "Apple's free provisioning profiles expire 7 days after they are created."
+  },
+  {
+    "id": 18,
+    "claim": "As of the SDK 58 upgrade guide, the new Expo Go was still weeks away from the stores and supports only SDK 58.",
+    "url": "https://expo.dev/blog/how-to-upgrade-to-sdk-58",
+    "quote": "The new Expo Go comes to the App Store and Google Play in the next few weeks, and it supports only SDK 58."
+  },
+  {
+    "id": 19,
+    "claim": "eas go builds a private Expo Go that is distributed through your own Apple Developer account on TestFlight.",
+    "url": "https://expo.dev/changelog/expo-go-and-app-store-may-2026",
+    "quote": "This EAS CLI command creates your own build of Expo Go that is then uploaded and made available to you through your Apple Developer account on TestFlight."
+  },
+  {
+    "id": 20,
+    "claim": "Expo SDK 58 ships React Native 0.88.",
+    "url": "https://expo.dev/blog/how-to-upgrade-to-sdk-58",
+    "quote": "SDK 58 upgrades React Native from 0.86 to 0.88"
+  },
+  {
+    "id": 21,
+    "claim": "In current Expo SDKs the New Architecture is always on.",
+    "url": "https://docs.expo.dev/guides/new-architecture/",
+    "quote": "The New Architecture is always enabled and cannot be disabled."
+  },
+  {
+    "id": 22,
+    "claim": "expo-gl is included in Expo Go (SDK 58 docs).",
+    "url": "https://docs.expo.dev/versions/latest/sdk/gl-view.md",
+    "quote": "Android, iOS, Web, Included in Expo Go Recommended version: ~58.0.4"
+  },
+  {
+    "id": 23,
+    "claim": "A development build lets the app use any native library, unlike Expo Go.",
+    "url": "https://docs.expo.dev/develop/development-builds/introduction/",
+    "quote": "where you are free to use any native libraries and change any native configuration."
+  },
+  {
+    "id": 24,
+    "claim": "The R3F docs still state that Fiber works with React Native.",
+    "url": "https://raw.githubusercontent.com/pmndrs/react-three-fiber/master/docs/getting-started/installation.mdx",
+    "quote": "Fiber is compatible with React v18 and v19 and works with ReactDOM and React Native."
+  },
+  {
+    "id": 25,
+    "claim": "The maintainer says getting R3F running on native almost never works out of the box.",
+    "url": "https://github.com/pmndrs/native",
+    "quote": "Getting a package up in Native is incredibly difficult and requires many tools and platforms and almost NEVER works out of the box."
+  },
+  {
+    "id": 26,
+    "claim": "drei's native useGLTF broke on Expo SDK 53 / React 19 because of an outdated BlobManager usage.",
+    "url": "https://github.com/pmndrs/drei/issues/2493",
+    "quote": "useGLTF is currently broken on Expo SDK 53 and React 19 due to an outdated usage of BlobManager"
+  },
+  {
+    "id": 27,
+    "claim": "Expo SDK 54's expo-file-system change broke R3F native loaders; the old API moved behind a new import path.",
+    "url": "https://github.com/pmndrs/react-three-fiber/issues/3583",
+    "quote": "Old API is still available but import needs to be changed to"
+  },
+  {
+    "id": 28,
+    "claim": "R3F fixed the SDK 54 loader break with a fallback import that works across Expo versions.",
+    "url": "https://github.com/pmndrs/react-three-fiber/pull/3599",
+    "quote": "This keeps the polyfill working across both older and newer Expo releases."
+  },
+  {
+    "id": 29,
+    "claim": "The reported workaround for the blank canvas disables click handlers on meshes.",
+    "url": "https://github.com/pmndrs/native/issues/5",
+    "quote": "this makes it render on both iPhone and android, but it stops any click handlers on the meshes"
+  },
+  {
+    "id": 30,
+    "claim": "drei OrbitControls on React Native fail to pan, get stuck in dolly mode and crash.",
+    "url": "https://github.com/pmndrs/native/issues/3",
+    "quote": "don't pan the camera correctly on React-native. More importantly, it stays stuck in dolly mode and eventually crash."
+  },
+  {
+    "id": 31,
+    "claim": "Even with a patch, the October 2026 reporter judged OrbitControls on native not good enough for a real app.",
+    "url": "https://github.com/pmndrs/native/issues/3",
+    "quote": "still isn't great, and I don't think it's good enough for real usage in a native app"
+  },
+  {
+    "id": 32,
+    "claim": "react-native-filament renders with Metal on iOS, while expo-gl uses Apple's deprecated OpenGL ES.",
+    "url": "https://raw.githubusercontent.com/margelo/react-native-filament/main/README.md",
+    "quote": "On iOS react-native-filament uses Metal, where expo-gl is using the [deprecated OpenGL ES](https://developer.apple.com/documentation/opengles) apple framework"
+  },
+  {
+    "id": 33,
+    "claim": "react-native-filament's Animator selects a clip by index.",
+    "url": "https://margelo.github.io/react-native-filament/docs/guides/animator",
+    "quote": "The animation index to play (alternatively you can provide a useSharedValue)"
+  },
+  {
+    "id": 34,
+    "claim": "ViroReact is an AR/VR library for React Native and Expo.",
+    "url": "https://github.com/ReactVision/viro",
+    "quote": "ViroReact is the leading library for building AR and VR experiences and applications using React Native and Expo."
+  },
+  {
+    "id": 35,
+    "claim": "A WebKit engineer stated AR Quick Look is not supported in WKWebView; the bug is still open.",
+    "url": "https://bugs.webkit.org/show_bug.cgi?id=240117",
+    "quote": "Yeah, AR Quick Look isn't yet supported in WKWebView :( We'll fix it when we can."
+  },
+  {
+    "id": 36,
+    "claim": "Apple's article says a rel=ar link works in Safari or in an in-app web view.",
+    "url": "https://developer.apple.com/tutorials/data/documentation/arkit/previewing-a-model-with-ar-quick-look.md",
+    "quote": "When the user clicks the link in Safari or within a web view that’s displayed in your app, iOS presents your scene in an AR Quick Look view on your behalf."
+  },
+  {
+    "id": 37,
+    "claim": "A plain link to a USDZ file opens Safari's thumbnail page first; a second tap opens the live view.",
+    "url": "https://webkit.org/blog/8421/viewing-augmented-reality-assets-in-safari-for-ios/",
+    "quote": "Upon tapping that link, Safari on iOS will navigate to a page that shows a static thumbnail of the 3D asset."
+  },
+  {
+    "id": 38,
+    "claim": "USDZ must be served with the model/vnd.usdz+zip MIME type for Safari to treat it as AR content.",
+    "url": "https://webkit.org/blog/8421/viewing-augmented-reality-assets-in-safari-for-ios/",
+    "quote": "For Safari to recognize AR content it must be served over HTTP with the appropriate MIME-type."
+  },
+  {
+    "id": 39,
+    "claim": "expo-web-browser opens pages in SFSafariViewController on iOS and Custom Tabs on Android.",
+    "url": "https://docs.expo.dev/versions/latest/sdk/webbrowser.md",
+    "quote": "On Android, it uses `ChromeCustomTabs` and on iOS, it uses `SFSafariViewController` or `ASWebAuthenticationSession`, depending on the method you call."
+  },
+  {
+    "id": 40,
+    "claim": "The same 2022 report observed SFSafariViewController opening USDZ in AR Quick Look correctly.",
+    "url": "https://bugs.webkit.org/show_bug.cgi?id=240117",
+    "quote": "iOS Twitter (SFSafariViewController): correctly displays USDZ in AR QuickLook"
+  },
+  {
+    "id": 41,
+    "claim": "In a native app, AR Quick Look is opened through QLPreviewController.",
+    "url": "https://developer.apple.com/tutorials/data/documentation/arkit/previewing-a-model-with-ar-quick-look.md",
+    "quote": "In your app, you enable AR Quick Look by providing <doc://com.apple.documentation/documentation/QuickLook/QLPreviewController> with a supported input file."
+  },
+  {
+    "id": 42,
+    "claim": "expo-web-browser is included in Expo Go.",
+    "url": "https://docs.expo.dev/versions/latest/sdk/webbrowser.md",
+    "quote": "Android, iOS, Web, Included in Expo Go Recommended version: ~58.0.7"
+  },
+  {
+    "id": 43,
+    "claim": "Scene Viewer intents are handled by the Google app pre-installed on ARCore-supported Android devices.",
+    "url": "https://developers.google.com/ar/develop/scene-viewer",
+    "quote": "app that comes pre-installed on ARCore supported Android devices."
+  },
+  {
+    "id": 44,
+    "claim": "expo-intent-launcher can pass a data URI to an Android intent.",
+    "url": "https://docs.expo.dev/versions/latest/sdk/intent-launcher/",
+    "quote": "A URI specifying the data that the intent should operate upon."
+  },
+  {
+    "id": 45,
+    "claim": "Quick Look plays the animations embedded in the USDZ file.",
+    "url": "https://webkit.org/blog/8421/viewing-augmented-reality-assets-in-safari-for-ios/",
+    "quote": "Any animations embedded in the USDZ will play in the live view."
+  },
+  {
+    "id": 46,
+    "claim": "The HTML capture attribute asks the browser to capture new media with a chosen camera.",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/capture",
+    "quote": "The capture attribute specifies that, optionally, a new file should be captured, and which device should be used to capture that new media of a type defined by the accept attribute."
+  },
+  {
+    "id": 47,
+    "claim": "drei's useAnimations returns the clip names and an actions map for a loaded glTF.",
+    "url": "https://raw.githubusercontent.com/pmndrs/drei/master/docs/abstractions/use-animations.mdx",
+    "quote": "const { ref, mixer, names, actions, clips } = useAnimations(animations)"
+  },
+  {
+    "id": 48,
+    "claim": "model-viewer selects which animation plays by name.",
+    "url": "https://raw.githubusercontent.com/google/model-viewer/master/packages/modelviewer.dev/data/docs.json",
+    "quote": "Selects an animation to play by name. This animation will play when the"
+  },
+  {
+    "id": 49,
+    "claim": "Without ios-src, model-viewer generates the USDZ for Quick Look itself.",
+    "url": "https://raw.githubusercontent.com/google/model-viewer/master/packages/modelviewer.dev/data/docs.json",
+    "quote": "Including quick-look here without an ios-src (our default) will generate a USDZ on the fly rather than downloading a separate ios-src file."
+  },
+  {
+    "id": 50,
+    "claim": "expo-camera's recordAsync saves the video to the cache directory and stops if the camera is flipped.",
+    "url": "https://docs.expo.dev/versions/latest/sdk/camera/",
+    "quote": "Starts recording a video that will be saved to cache directory. Videos are rotated to match device's orientation. Flipping camera during a recording results in stopping it."
+  },
+  {
+    "id": 51,
+    "claim": "recordAsync stops at the maxDuration or maxFileSize limit.",
+    "url": "https://docs.expo.dev/versions/latest/sdk/camera.md",
+    "quote": "The Promise is returned if `stopRecording` was invoked, one of `maxDuration` and `maxFileSize` is reached or camera preview is stopped."
+  },
+  {
+    "id": 52,
+    "claim": "If the requested videoQuality is unavailable, expo-camera picks the highest available.",
+    "url": "https://docs.expo.dev/versions/latest/sdk/camera/",
+    "quote": "If the chosen quality is not available for a device, the highest available is chosen."
+  },
+  {
+    "id": 53,
+    "claim": "A single S3 PUT can upload an object up to 5 GB.",
+    "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/upload-objects.html",
+    "quote": "operation, you can upload a single object up to 5 GB in size."
+  },
+  {
+    "id": 54,
+    "claim": "A presigned URL made with temporary credentials expires when those credentials expire.",
+    "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+    "quote": "If you created a presigned URL by using a temporary token, then the URL expires when the token expires."
+  },
+  {
+    "id": 55,
+    "claim": "With STS AssumeRole, presigned URLs expire with the role session, by default after 1 hour.",
+    "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+    "quote": "When using AWS Security Token Service (AWS STS) AssumeRole, the presigned URL expires when the role session ends, which by default is 1 hour."
+  },
+  {
+    "id": 56,
+    "claim": "Browser uploads to S3 from another origin require a CORS configuration on the bucket.",
+    "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/cors.html",
+    "quote": "Cross-origin resource sharing (CORS) defines a way for client web applications that are loaded in one domain to interact with resources in a different domain."
+  },
+  {
+    "id": 57,
+    "claim": "expo-file-system's File API can create an upload task whose progress the app can subscribe to.",
+    "url": "https://docs.expo.dev/versions/latest/sdk/filesystem/",
+    "quote": "Use this when you need to inspect task state, cancel the upload, or subscribe to progress manually."
+  },
+  {
+    "id": 58,
+    "claim": "React Native supports WebSockets out of the box.",
+    "url": "https://reactnative.dev/docs/network",
+    "quote": "a protocol which provides full-duplex communication channels over a single TCP connection"
+  },
+  {
+    "id": 59,
+    "claim": "React Native has no built-in EventSource; react-native-sse implements SSE over XMLHttpRequest.",
+    "url": "https://github.com/binaryminds/react-native-sse",
+    "quote": "Your missing EventSource implementation for React Native! React-Native-SSE library supports TypeScript."
+  }
+]

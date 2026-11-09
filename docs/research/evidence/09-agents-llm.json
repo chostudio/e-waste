@@ -1,0 +1,332 @@
+[
+  {
+    "id": 1,
+    "claim": "Claude model IDs on Bedrock's Messages-API (Mantle) endpoint carry an anthropic. prefix, e.g. anthropic.claude-opus-5-5.",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock.md",
+    "quote": "Model IDs in Claude in Amazon Bedrock carry an `anthropic.` provider prefix."
+  },
+  {
+    "id": 2,
+    "claim": "The Mantle endpoint uses the same request body shape as the Claude API.",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock.md",
+    "quote": "It uses standard SSE streaming and the same request body shape as the Claude API."
+  },
+  {
+    "id": 3,
+    "claim": "On bedrock-runtime, Opus 5.5 outside London needs a geo (us.) or global inference profile ID.",
+    "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-opus-5-5.html",
+    "quote": "From any other Region, use a geo or global inference profile ID."
+  },
+  {
+    "id": 4,
+    "claim": "Only some Claude models are open to all Bedrock customers; Opus 5.5, Sonnet 5.5 and Haiku 5.5 are not on that list.",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock.md",
+    "quote": "Claude Fable 5.1, Claude Fable 5, Claude Opus 4.8, Claude Sonnet 5, Claude Opus 4.7, and Claude Haiku 4.5 are open to all Amazon Bedrock customers."
+  },
+  {
+    "id": 5,
+    "claim": "The Bedrock global endpoint covers Opus 5.5, Sonnet 5.5 and Haiku 5.5.",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock.md",
+    "quote": "The global endpoint is available for Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Opus 4.7, Claude Sonnet 5.5, Claude Sonnet 5, Claude Haiku 5.5, and Claude Haiku 4.5."
+  },
+  {
+    "id": 6,
+    "claim": "us-west-2 (Oregon) supports global, US-profile and in-region routing.",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock.md",
+    "quote": "`us-west-2` | US West (Oregon) | Global, US, In-region only"
+  },
+  {
+    "id": 7,
+    "claim": "Regional Bedrock endpoints cost 10 percent more than global ones.",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock.md",
+    "quote": "Regional endpoints carry a 10 percent pricing premium over global endpoints."
+  },
+  {
+    "id": 8,
+    "claim": "Anthropic: use AnthropicBedrockMantle for new projects; AnthropicBedrock is for the InvokeModel API.",
+    "url": "https://platform.claude.com/docs/en/api/sdks/python.md",
+    "quote": "Use `AnthropicBedrockMantle` for new projects; `AnthropicBedrock` remains for existing applications using the Bedrock `InvokeModel` API."
+  },
+  {
+    "id": 9,
+    "claim": "AWS recommends the bedrock-runtime endpoint for new applications.",
+    "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-opus-5-5.html",
+    "quote": "Whenever possible, we recommend using the bedrock-runtime endpoint for new applications."
+  },
+  {
+    "id": 10,
+    "claim": "First-party list prices: Opus 5.5 $4/$20, Sonnet 5.5 $2/$10, Haiku 5.5 from $0.10/$0.50 per MTok.",
+    "url": "https://platform.claude.com/docs/en/about-claude/models/overview.md",
+    "quote": "$4 / input MTok, $20 / output MTok | $2 / input MTok, $10 / output MTok | From $0.10 / input MTok, From $0.50 / output MTok"
+  },
+  {
+    "id": 11,
+    "claim": "Cache reads on Opus 5.5 and Sonnet 5.5 cost 5% of base input ($0.20 and $0.10 per MTok).",
+    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+    "quote": "On Claude Opus 5.5 and Claude Sonnet 5.5, a cache hit costs 5% of the standard input price ($0.20 USD per million tokens on Claude Opus 5.5, $0.10 USD on Claude Sonnet 5.5)."
+  },
+  {
+    "id": 12,
+    "claim": "5-minute cache writes cost 1.25x base input and pay off after one read.",
+    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+    "quote": "A cache hit costs 10% of the standard input price, which means caching pays off after one cache read for the 5-minute duration (1.25x write)"
+  },
+  {
+    "id": 13,
+    "claim": "Haiku 5.5 charges higher prices for any request whose prompt exceeds 100,000 tokens.",
+    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+    "quote": "Claude Haiku 5.5 is priced by prompt length: a request whose prompt is over 100,000 tokens pays higher prices."
+  },
+  {
+    "id": 14,
+    "claim": "Bedrock global price for Opus 5.5 is $4 / $20 per 1M tokens (aggregator).",
+    "url": "https://custom.typingmind.com/tools/estimate-llm-usage-costs/amazon-bedrock/global-anthropic-claude-opus-5-5",
+    "quote": "Claude Opus 5.5 (Global) is priced at $4.00/1M input tokens and $20.00/1M output tokens."
+  },
+  {
+    "id": 15,
+    "claim": "AWS's Price List API meters Claude token usage on Bedrock as AWS Marketplace software usage.",
+    "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-east-1/index.json",
+    "quote": "AWS Marketplace software usage|us-east-1|Input Tokens - Standard, Global"
+  },
+  {
+    "id": 16,
+    "claim": "Prompt caching is listed as stable on Amazon Bedrock.",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md",
+    "quote": "Claude Models on Google Cloud (Anthropic managed): stable Amazon Bedrock: stable Amazon Bedrock (InvokeModel): stable"
+  },
+  {
+    "id": 17,
+    "claim": "On Bedrock, images must be base64 with a 5 MB per-image limit.",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/vision.md",
+    "quote": "Only base64 image sources; per-image limit 5 MB (base64-encoded) and a lower total request size."
+  },
+  {
+    "id": 18,
+    "claim": "A 1920x1080 frame costs 2,691 visual tokens on the high-resolution tier (1,560 if downsized to 1456x819).",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/vision.md",
+    "quote": "1920x1080 px (2.07 megapixels) | 1456x819 px | 1,560 | Not resized | 2,691"
+  },
+  {
+    "id": 19,
+    "claim": "Default Bedrock quota for Claude is 2M input TPM, raisable to 5M input / 500k output TPM without Anthropic approval.",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock.md",
+    "quote": "Default quota is 2 million input tokens per minute (TPM). You can request up to 5 million input TPM and 500,000 output TPM without additional Anthropic approval."
+  },
+  {
+    "id": 20,
+    "claim": "Opus 5.5 on Bedrock is billed through AWS Marketplace, under the model provider rather than Bedrock.",
+    "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-opus-5-5.html",
+    "quote": "This model is a third-party model offered and billed through AWS Marketplace. Charges appear on your AWS bill and in AWS Cost Explorer under the model provider (not under Amazon Bedrock)."
+  },
+  {
+    "id": 21,
+    "claim": "AWS promotional credit terms list AWS Marketplace among excluded charges unless AWS authorizes it.",
+    "url": "https://aws.amazon.com/awscredits/",
+    "quote": "AWS Managed Services, Ineligible AWS Support, AWS Marketplace, AWS Professional Services, AWS Training, AWS Certification,"
+  },
+  {
+    "id": 22,
+    "claim": "AWS Activate credits can be used for third-party Bedrock models.",
+    "url": "https://aws.amazon.com/aws-startups/learn/everything-you-need-to-know-about-aws-activate-credits/",
+    "quote": "AWS Activate Credits can also be used for third-party models available on Amazon Bedrock"
+  },
+  {
+    "id": 23,
+    "claim": "Amazon's own models are not sold through AWS Marketplace.",
+    "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html",
+    "quote": "Models from the following providers aren't sold through AWS Marketplace and don't have product keys"
+  },
+  {
+    "id": 24,
+    "claim": "The Python SDK exports both AnthropicBedrock and AnthropicBedrockMantle (plus async variants).",
+    "url": "https://raw.githubusercontent.com/anthropics/anthropic-sdk-python/main/src/anthropic/lib/bedrock/__init__.py",
+    "quote": "from ._mantle import ( AnthropicBedrockMantle as AnthropicBedrockMantle, AsyncAnthropicBedrockMantle as AsyncAnthropicBedrockMantle, )"
+  },
+  {
+    "id": 25,
+    "claim": "Credential order: explicit args, then AWS_BEARER_TOKEN_BEDROCK, then the AWS credential chain.",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock.md",
+    "quote": "Otherwise, the `AWS_BEARER_TOKEN_BEDROCK` environment variable takes priority over the client’s AWS credential chain"
+  },
+  {
+    "id": 26,
+    "claim": "Mantle IAM policies grant bedrock-mantle:CreateInference.",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock.md",
+    "quote": "The permissions policy grants `bedrock-mantle:CreateInference` only on the allowed model ARNs."
+  },
+  {
+    "id": 27,
+    "claim": "Marketplace subscribe permissions are needed only until a model is enabled in the account.",
+    "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html",
+    "quote": "Users don't need AWS Marketplace subscription permissions to invoke models after they've been enabled."
+  },
+  {
+    "id": 28,
+    "claim": "Structured outputs are stable on Amazon Bedrock.",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md",
+    "quote": "Claude Models on Google Cloud (Anthropic managed): stable Amazon Bedrock: stable Amazon Bedrock (InvokeModel): stable"
+  },
+  {
+    "id": 29,
+    "claim": "Bedrock does not support server-side tools, including web search and web fetch.",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock.md",
+    "quote": "Server-side tools (code execution, web search, web fetch, advisor)"
+  },
+  {
+    "id": 30,
+    "claim": "Bedrock does not support the Files API or URL image sources.",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock.md",
+    "quote": "Input sources (URL sources for images and documents, Files API)"
+  },
+  {
+    "id": 31,
+    "claim": "Bedrock does not support Message Batches or the Models API.",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock.md",
+    "quote": "API endpoints (Message Batches, Models, Admin, Compliance, Usage and Cost)"
+  },
+  {
+    "id": 32,
+    "claim": "Claude Platform on AWS has feature parity with the first-party API.",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws.md",
+    "quote": "Claude Platform on AWS uses Claude API endpoints directly, which means you get full feature parity with the first-party Claude API"
+  },
+  {
+    "id": 33,
+    "claim": "Opus 5.5 rejects forced tool_choice; use auto plus strict tools or structured outputs.",
+    "url": "https://platform.claude.com/docs/en/models/opus-5-5/migration-guide.md",
+    "quote": "Replace `tool_choice` types `any` and `tool` with `auto` plus strict tool use or structured outputs."
+  },
+  {
+    "id": 34,
+    "claim": "client.messages.parse() takes a Pydantic model, sends output_config.format, validates, returns parsed_output.",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md",
+    "quote": "The SDK transforms the model’s schema, sends it as `output_config.format`, validates the response, and returns the parsed model in `parsed_output`."
+  },
+  {
+    "id": 35,
+    "claim": "Unsupported JSON Schema features return a 400.",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md",
+    "quote": "If you use an unsupported feature, you’ll receive a 400 error with details."
+  },
+  {
+    "id": 36,
+    "claim": "A max_tokens cut-off can yield output that does not match the schema.",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md",
+    "quote": "The output might be incomplete and not match your schema."
+  },
+  {
+    "id": 37,
+    "claim": "A refusal can yield output that does not match the schema.",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md",
+    "quote": "The output might not match your schema because the refusal message takes precedence over schema constraints."
+  },
+  {
+    "id": 38,
+    "claim": "Temporal signals deliver external input to a running workflow.",
+    "url": "https://docs.temporal.io/develop/python/message-passing",
+    "quote": "A Signal is an asynchronous message sent to a running Workflow Execution to change its state and control its flow"
+  },
+  {
+    "id": 39,
+    "claim": "On resume, LangGraph re-runs the node code that ran before the interrupt.",
+    "url": "https://docs.langchain.com/oss/python/langgraph/interrupts",
+    "quote": "This means any code that ran before the interrupt will execute again."
+  },
+  {
+    "id": 40,
+    "claim": "The Claude Agent SDK embeds Claude Code's agent in your process.",
+    "url": "https://code.claude.com/docs/en/agent-sdk/overview",
+    "quote": "Embed Claude Code’s agent in your own Python or TypeScript application, in a process you operate"
+  },
+  {
+    "id": 41,
+    "claim": "In a Celery chain each linked task receives the parent's result as its first argument.",
+    "url": "https://docs.celeryq.dev/en/stable/userguide/canvas.html",
+    "quote": "The linked task will be applied with the result of its parent task as the first argument."
+  },
+  {
+    "id": 42,
+    "claim": "With acks_late a task can run more than once after a worker crash.",
+    "url": "https://docs.celeryq.dev/en/stable/userguide/tasks.html",
+    "quote": "This means the task may be executed multiple times should the worker crash in the middle of execution."
+  },
+  {
+    "id": 43,
+    "claim": "Channel layers are async-only, so sync Celery code must wrap calls (async_to_sync).",
+    "url": "https://channels.readthedocs.io/en/latest/topics/channel_layers.html",
+    "quote": "Remember that channel layers only support async methods"
+  },
+  {
+    "id": 44,
+    "claim": "Thinking tokens are billed as output tokens.",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/adaptive-thinking.md",
+    "quote": "Tokens Claude uses while thinking (billed as output tokens)"
+  },
+  {
+    "id": 45,
+    "claim": "Changing effort between requests invalidates cache breakpoints.",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/adaptive-thinking.md",
+    "quote": "The resolved effort value is rendered into the prompt, so changing it between requests invalidates cache breakpoints"
+  },
+  {
+    "id": 46,
+    "claim": "Anthropic web search costs $10 per 1,000 searches.",
+    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+    "quote": "Web search triggered inside a session incurs the standard $10 USD per 1,000 searches."
+  },
+  {
+    "id": 47,
+    "claim": "VCR.py's default matcher ignores the body, so POSTs to one URL look identical.",
+    "url": "https://vcrpy.readthedocs.io/en/latest/configuration.html",
+    "quote": "requests with both the same URL and method (ie POST or GET) are considered identical."
+  },
+  {
+    "id": 48,
+    "claim": "VCR.py can drop request headers (e.g. auth) from cassettes.",
+    "url": "https://vcrpy.readthedocs.io/en/latest/advanced.html",
+    "quote": "Use the filter_headers configuration option with a list of headers to filter."
+  },
+  {
+    "id": 49,
+    "claim": "pytest-recording defaults to record mode none.",
+    "url": "https://github.com/kiwicom/pytest-recording",
+    "quote": "pytest-recording uses the none VCR recording mode by default to prevent unintentional network requests."
+  },
+  {
+    "id": 50,
+    "claim": "The SDK uses httpx2; tools patching httpx (respx, pytest-httpx) do not see its requests by default.",
+    "url": "https://platform.claude.com/docs/en/api/sdks/python.md",
+    "quote": "Tracing and mocking tools that patch `httpx` itself, such as OpenTelemetry’s `HTTPXClientInstrumentor`, Sentry’s `httpx` integration, `respx`, or `pytest-httpx`, do not see the SDK’s requests by default."
+  },
+  {
+    "id": 51,
+    "claim": "Anthropic does not train on commercial (API) inputs or outputs by default.",
+    "url": "https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training",
+    "quote": "By default, we will not use your inputs or outputs from our commercial products"
+  },
+  {
+    "id": 52,
+    "claim": "Anthropic's startup program is full and not taking applications.",
+    "url": "https://claude.com/programs/startups",
+    "quote": "Our current cohort is now full, and we’re not accepting new applications right now."
+  },
+  {
+    "id": 53,
+    "claim": "Nova 2 Lite global input is $0.0003 per 1K tokens ($0.30 per 1M).",
+    "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json",
+    "quote": "$0.0003 per 1K token for Nova2.0Lite-input-tokens-cross-region-global in US East (N. Virginia)"
+  },
+  {
+    "id": 54,
+    "claim": "Nova 2 Lite global output is $0.0025 per 1K tokens ($2.50 per 1M).",
+    "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json",
+    "quote": "$0.0025 per 1K token for Nova2.0Lite-output-tokens-cross-region-global in US East (N. Virginia)"
+  },
+  {
+    "id": 55,
+    "claim": "On the Gemini API's unpaid tier, human reviewers may read API input and output.",
+    "url": "https://aistudio.google.com/docs/terms",
+    "quote": "To help with quality and improve our products, human reviewers may read, annotate, and process your API input and output."
+  }
+]

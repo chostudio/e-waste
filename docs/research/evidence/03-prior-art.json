@@ -1,0 +1,332 @@
+[
+  {
+    "id": 1,
+    "claim": "iFixit FixBot identifies a device from a photo and helps diagnose the problem.",
+    "url": "https://www.ifixit.com/go/fixbot",
+    "quote": "Just snap a photo of your device or the problem you're facing, and FixBot identifies the device and helps you diagnose the issue."
+  },
+  {
+    "id": 2,
+    "claim": "FixBot answers from iFixit's own guide library and community answers.",
+    "url": "https://www.ifixit.com/go/fixbot",
+    "quote": "FixBot is powered by iFixit's world-class repair library with thousands of step-by-step guides and community answers."
+  },
+  {
+    "id": 3,
+    "claim": "Google Lens supports searching by video and asking questions about moving objects.",
+    "url": "https://blog.google/products-and-platforms/products/search/google-search-lens-october-2024-updates/",
+    "quote": "you can use Lens to search by taking a video, and asking questions about the moving objects that you see."
+  },
+  {
+    "id": 4,
+    "claim": "ScrapTech won 1st Place at JagHacks 2026.",
+    "url": "https://devpost.com/software/scraptech",
+    "quote": "Submitted to JagHacks 2026 Winner 1st Place Created by Ash Cisneros"
+  },
+  {
+    "id": 5,
+    "claim": "Ai-FixIT won the AI for Sustainability Track at HackUNCP 2026 and an MLH prize.",
+    "url": "https://devpost.com/software/ai-fixit",
+    "quote": "Submitted to HackUNCP 2026 Winner AI for Sustainability Track Winner Winner [MLH] Best Use of ElevenLabs"
+  },
+  {
+    "id": 6,
+    "claim": "eWasteBeGone won General 1st Place at NTHS Hack 2025.",
+    "url": "https://devpost.com/software/ewastebegone",
+    "quote": "Submitted to NTHS Hack 2025: Space To Create Winner General 1st Place Created by Aarit Kumar"
+  },
+  {
+    "id": 7,
+    "claim": "Physical Studio Code generates LEGO/IKEA-style step guides for hardware projects.",
+    "url": "https://devpost.com/software/physical-studio-code-bghfx9",
+    "quote": "Inspired by the way IKEA and Lego can turn amateurs into proficient builders by breaking down what seems to be a daunting project into easy and manageable steps--but for hardware."
+  },
+  {
+    "id": 8,
+    "claim": "Physical Studio Code checks photos of the user's progress at each step.",
+    "url": "https://devpost.com/software/physical-studio-code-bghfx9",
+    "quote": "At each stage, you can send pictures of your work and it'll let you know if you're on track or what to fix."
+  },
+  {
+    "id": 9,
+    "claim": "Physical Studio Code won [MLH] Best Use of Vultr at Hack the Valley 11.",
+    "url": "https://devpost.com/software/physical-studio-code-bghfx9",
+    "quote": "Submitted to Hack the Valley 11 Winner [MLH] Best Use of Vultr"
+  },
+  {
+    "id": 10,
+    "claim": "FixIt AI (Kiroween 2025) is a spooky AI repair assistant for phones and laptops.",
+    "url": "https://devpost.com/software/fixit-ai-kiroween-edition",
+    "quote": "FixIt AI — an AI-powered spooky repair assistant that diagnoses phone & laptop problems instantly, saving users money with fast, step-by-step ghost-guided fixes."
+  },
+  {
+    "id": 11,
+    "claim": "FixIt AI won the Bonus: Blog Post prize at Kiroween 2025.",
+    "url": "https://devpost.com/software/fixit-ai-kiroween-edition",
+    "quote": "Submitted to Kiroween Winner Bonus: Blog Post Created by Alvin Messiwotso Akaba"
+  },
+  {
+    "id": 12,
+    "claim": "The Kiroween 2026 project gallery is not yet published.",
+    "url": "https://kiroween.devpost.com/project-gallery",
+    "quote": "The hackathon managers haven't published this gallery yet, but hang tight!"
+  },
+  {
+    "id": 13,
+    "claim": "LegoGPT is the first approach for generating physically stable LEGO models from text.",
+    "url": "https://arxiv.org/html/2505.05469v1",
+    "quote": "the first approach for generating physically stable LEGO brick models from text prompts."
+  },
+  {
+    "id": 14,
+    "claim": "Prompt-to-Parts uses LDraw as an intermediate representation and tool-guided LLMs.",
+    "url": "https://arxiv.org/abs/2512.15743v1",
+    "quote": "we demonstrate that large language models can be guided with tools to produce valid step-by-step construction sequences"
+  },
+  {
+    "id": 15,
+    "claim": "An LLM ensemble with verifier and deterministic filter raised disassembly-sequence accuracy.",
+    "url": "https://arxiv.org/html/2510.17576",
+    "quote": "full-sequence accuracy rises from 0.761 to 0.824 with a 6LLM ensemble plus an LLM verifier and a final deterministic filter"
+  },
+  {
+    "id": 16,
+    "claim": "'eWaste mobile' is an existing App Store app from Axians eWaste GmbH.",
+    "url": "https://apps.apple.com/us/app/ewaste-mobile/id1300048873",
+    "quote": "eWaste mobile liefert einen schnellen Überblick über die innovative Produktfamilie der Axians eWaste GmbH."
+  },
+  {
+    "id": 17,
+    "claim": "FixBot Enthusiast is listed at $8.99 per month, or $79.99 billed annually (US page, Nov 2026).",
+    "url": "https://www.ifixit.com/go/fixbot",
+    "quote": "FixBot Enthusiast $6.67 $8.99 / month billed annually at $79.99 3 months free"
+  },
+  {
+    "id": 18,
+    "claim": "At launch the paid tier was $4.99 a month or $50 a year.",
+    "url": "https://www.engadget.com/general/ifixits-new-app-uses-ai-to-help-you-repair-your-stuff-130000091.html",
+    "quote": "upgrade to the paid tier for $4.99 a month or $50 a year"
+  },
+  {
+    "id": 19,
+    "claim": "At launch (Dec 2025) FixBot was described as trained on about 125,000 iFixit guides.",
+    "url": "https://www.engadget.com/general/ifixits-new-app-uses-ai-to-help-you-repair-your-stuff-130000091.html",
+    "quote": "Unlike traditional AIs, FixBot has been trained on iFixit's library of 125,000 guides, its forum and database of repair manuals."
+  },
+  {
+    "id": 20,
+    "claim": "In March 2026 Google Lens was reported at over 25 billion searches per month.",
+    "url": "https://nairametrics.com/2026/03/17/google-says-ai-overviews-has-hit-2-billion-users-globally/",
+    "quote": "Visual search is also gaining traction, with Google Lens now processing over 25 billion searches monthly."
+  },
+  {
+    "id": 21,
+    "claim": "Brickit recognizes individual parts from a photo of a pile of bricks.",
+    "url": "https://apps.apple.com/us/app/brickit-your-brick-collection/id1477221636",
+    "quote": "Spread out your bricks, take a photo with Brickit scanner, and let it recognize individual parts on the image."
+  },
+  {
+    "id": 22,
+    "claim": "Brickit suggests builds constrained to the bricks the user already owns.",
+    "url": "https://apps.apple.com/us/app/brickit-your-brick-collection/id1477221636",
+    "quote": "Brickit suggests thousands of ideas for the builds you can create with the bricks you already own."
+  },
+  {
+    "id": 23,
+    "claim": "Brickit provides step-by-step building instructions for suggested builds.",
+    "url": "https://apps.apple.com/us/app/brickit-your-brick-collection/id1477221636",
+    "quote": "Use simple building instructions to create something new. Follow the steps exactly or use them as inspiration for your own ideas."
+  },
+  {
+    "id": 24,
+    "claim": "The Upcycle iOS app takes a photo of a find as input.",
+    "url": "https://apps.apple.com/us/app/upcycle-ai-diy-upcycling/id6756481035",
+    "quote": "Upload a photo of your flea market find and see what it looked like when new."
+  },
+  {
+    "id": 25,
+    "claim": "Upcycle: AI DIY & Upcycling (iOS) offers AI-generated step-by-step upcycling instructions.",
+    "url": "https://apps.apple.com/us/app/upcycle-ai-diy-upcycling/id6756481035",
+    "quote": "No more guessing. No more abandoned projects. Just clear, step-by-step instructions powered by AI."
+  },
+  {
+    "id": 26,
+    "claim": "FrankEinstein (2021 BT Young Pioneer award) proposed a photo-to-upcycling-suggestions app.",
+    "url": "https://www.tech4goodawards.com/finalist/frankeinstein/",
+    "quote": "takes a photograph of a product and the App then responds to the user with suggestions"
+  },
+  {
+    "id": 27,
+    "claim": "ScrapTech photographs discarded tech and returns a revive/salvage/recycle verdict.",
+    "url": "https://devpost.com/software/scraptech",
+    "quote": "Users can snap a photo of any discarded tech, and the app uses AI vision to appraise its condition, returning a verdict to either revive, salvage, or recycle."
+  },
+  {
+    "id": 28,
+    "claim": "Ai-FixIT is an AI assistant to fix, recycle and upcycle devices.",
+    "url": "https://devpost.com/software/ai-fixit",
+    "quote": "Ai-FixIT is an AI-powered IT assistant that helps you fix, recycle, and upcycle your devices."
+  },
+  {
+    "id": 29,
+    "claim": "eWasteBeGone identifies electronic components and suggests repurposing and disposal.",
+    "url": "https://devpost.com/software/ewastebegone",
+    "quote": "It uses AI to identify electronic components and informs the user on how he/she can repurpose and dispose of the component properly."
+  },
+  {
+    "id": 30,
+    "claim": "The Graveyard of Forgotten Tech (Kiroween 2025) resurrected old gadgets as a themed site.",
+    "url": "https://devpost.com/software/the-graveyard-of-forgotten-tech",
+    "quote": "Create a haunted digital graveyard where forgotten tech rises again, retelling their past and revealing new modern forms."
+  },
+  {
+    "id": 31,
+    "claim": "Physical Studio Code renders an interactive 3D model with three.js.",
+    "url": "https://devpost.com/software/physical-studio-code-bghfx9",
+    "quote": "three.js renders the interactive 3D model of the bench in the webpage viewer."
+  },
+  {
+    "id": 32,
+    "claim": "CADEX generates CAD models plus IKEA-style assembly instructions.",
+    "url": "https://devpost.com/software/cadex",
+    "quote": "CADEX then programmatically generates the CAD models, along with engineering drawings, manufacturing specifications, and IKEA style assembly and installations instructions."
+  },
+  {
+    "id": 33,
+    "claim": "CADEX was a Hack the North 2026 finalist.",
+    "url": "https://devpost.com/software/cadex",
+    "quote": "Submitted to Hack the North 2026 Winner Hack the North 2026: Finalists"
+  },
+  {
+    "id": 34,
+    "claim": "The Afterlife Compiler maps an unwanted item into components, hazards and next-life routes.",
+    "url": "https://devpost.com/software/the-afterlife-compiler",
+    "quote": "Instead of treating an object as one block of waste, it breaks the problem into likely components, potential hazards and competing next-life routes."
+  },
+  {
+    "id": 35,
+    "claim": "teardown-to-manual turns teardown photos and voice memos into a reassembly manual and screw map.",
+    "url": "https://devpost.com/software/teardown-to-manual",
+    "quote": "teardown-to-manual converts photos and voice memos from a physical teardown into a verified reassembly manual, a screw map, and a persistent repair log stored on UGREEN AI NAS."
+  },
+  {
+    "id": 36,
+    "claim": "Anastylos records disassembly with ArUco markers for a measurable reference frame.",
+    "url": "https://devpost.com/software/anastylos",
+    "quote": "Spatial calibration: Printed Aruco markers provide a measurable reference frame."
+  },
+  {
+    "id": 37,
+    "claim": "Upcycle AI (DubHacks '25) used Gemini to identify an object's type, parts and materials.",
+    "url": "https://devpost.com/software/upcycle-ai",
+    "quote": "Image Analysis: Gemini identifies the object’s type, parts, and materials."
+  },
+  {
+    "id": 38,
+    "claim": "Upcycle AI used React Native with an optional AR component.",
+    "url": "https://devpost.com/software/upcycle-ai",
+    "quote": "Frontend: Built with React Native for cross-platform use, featuring an optional AR component so users can visualize their upcycled designs."
+  },
+  {
+    "id": 39,
+    "claim": "EasyPiece-y used React Three Fiber for 3D assembly simulations.",
+    "url": "https://devpost.com/software/easypeice-y",
+    "quote": "We built the interface using React and TypeScript, with Three.js and React Three Fiber powering the 3D simulations."
+  },
+  {
+    "id": 40,
+    "claim": "Upcycle Wizard asks about tools and skill level before generating a plan.",
+    "url": "https://devpost.com/software/upcycle-wizard",
+    "quote": "Users take a quick quiz about the item, tools they have, and their skill level."
+  },
+  {
+    "id": 41,
+    "claim": "MacGyver Classroom takes a photo of discarded electronics and analyzes it for reusable parts.",
+    "url": "https://lablab.build/submissions/a27hnqyz0rg8ra0425ftgmwq",
+    "quote": "A user simply takes a photo of a messy garage, broken appliance, toolbox, or pile of discarded electronics, and the AI analyzes the scene like an engineer instead of a recycler."
+  },
+  {
+    "id": 42,
+    "claim": "MacGyver Classroom outputs instructions, wiring diagrams and safety guidance.",
+    "url": "https://lablab.build/submissions/a27hnqyz0rg8ra0425ftgmwq",
+    "quote": "The platform acts like an AI inventor and fabrication assistant, producing instructions, wiring diagrams, safety guidance, and estimated functionality in real time."
+  },
+  {
+    "id": 43,
+    "claim": "Second Life (AMD hackathon 2026) identifies a discarded item from a photo and suggests repair or reuse.",
+    "url": "https://lablab.build/submissions/zo84ltioy3trym3wq7o4jegm",
+    "quote": "Simply take a photo of an item you're about to discard, and AI identifies it, suggests practical repair or reuse ideas"
+  },
+  {
+    "id": 44,
+    "claim": "teardown-to-manual positions itself against FixBot's coverage of mainstream electronics.",
+    "url": "https://devpost.com/software/teardown-to-manual",
+    "quote": "Existing repair assistants like iFixit's FixBot only retrieve manuals for mainstream consumer electronics."
+  },
+  {
+    "id": 45,
+    "claim": "The BrickGPT repository is public and labelled ICCV 2025 Best Paper.",
+    "url": "https://github.com/AvaLovelace1/BrickGPT",
+    "quote": "[ICCV 2025 Best Paper] Official repository for BrickGPT, the first approach for generating physically stable toy brick models from text prompts."
+  },
+  {
+    "id": 46,
+    "claim": "Text2VR turns extracted task info into animated demonstrations in VR.",
+    "url": "https://arxiv.org/html/2508.03699v1",
+    "quote": "transforms this information into animated demonstrations and visual cues within a VR environment"
+  },
+  {
+    "id": 47,
+    "claim": "Manual2Skill uses a VLM to extract structured information from instruction images.",
+    "url": "https://arxiv.org/html/2502.10090v2",
+    "quote": "Our approach leverages a Vision-Language Model (VLM) to extract structured information from instructional images"
+  },
+  {
+    "id": 48,
+    "claim": "IKEA-Manual is a dataset of 102 IKEA objects paired with assembly manuals.",
+    "url": "https://arxiv.org/abs/2302.01881",
+    "quote": "we present IKEA-Manual, a dataset consisting of 102 IKEA objects paired with assembly manuals."
+  },
+  {
+    "id": 49,
+    "claim": "The ensemble raised mean latency from 5.57 s to 32.74 s.",
+    "url": "https://arxiv.org/html/2510.17576",
+    "quote": "accuracy gains taper while mean latency increases from 5.57 s (single model) to 32.74 s (6-LLM) on the same prompts"
+  },
+  {
+    "id": 50,
+    "claim": "ecoEDA suggests salvaged-part substitutions inside KiCad.",
+    "url": "https://hackaday.com/2023/10/28/ecoeda-integrates-your-junk-bin-into-your-designs",
+    "quote": "The tool integrates right into the schematic editor of KiCAD and makes suggestions for substitutions as you work."
+  },
+  {
+    "id": 51,
+    "claim": "blender-mcp runs as a Blender add-on that opens a socket server inside Blender.",
+    "url": "https://github.com/ahujasid/blender-mcp",
+    "quote": "a Blender addon that creates a socket server within Blender to receive and execute commands"
+  },
+  {
+    "id": 52,
+    "claim": "The Afterlife Compiler flags lithium cells, glass and mains parts and avoids dangerous DIY teardown instructions.",
+    "url": "https://devpost.com/software/the-afterlife-compiler",
+    "quote": "Flags concerns such as lithium-ion batteries, broken glass and mains electrical components, and avoids dangerous DIY teardown instructions."
+  },
+  {
+    "id": 53,
+    "claim": "EasyPiece-y mapped manual steps to prepared (pre-made) animations.",
+    "url": "https://devpost.com/software/easypeice-y",
+    "quote": "We mapped supported IKEA manual steps to prepared animations and added browser-based storage for progress, preferences, and learning history."
+  },
+  {
+    "id": 54,
+    "claim": "Kiroween's Resurrection category asks entrants to bring dead technology back to life.",
+    "url": "https://kiro.dev/blog/kiroween-2025/",
+    "quote": "Bring your favorite dead technology back to life."
+  },
+  {
+    "id": 55,
+    "claim": "Kiroween's Frankenstein category is about stitching technologies together into one app.",
+    "url": "https://kiro.dev/blog/kiroween-2025/",
+    "quote": "Frankenstein: Stitch together a chimera of technologies into one app."
+  }
+]
