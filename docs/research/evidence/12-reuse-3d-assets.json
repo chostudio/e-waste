@@ -1,0 +1,458 @@
+[
+  {
+    "id": 1,
+    "claim": "SFF-8301 is the SFF Committee specification that defines the dimensions of 3.5-inch disk drives (public copy of Rev 1.6, March 2010).",
+    "url": "https://git.applefritter.com/Macintosh-HW/Reference_Design_Library/raw/branch/main/3.5%20Hard%20Drive%2050-pin%20SCSI%20PCB/docs/references/SFF-8301-Specification-for-Form-Factor-of-3.5-Disk-Drives-v1.6-March-16-2010.pdf",
+    "quote": "Abstract: This document defines the dimensions for 3.5\" magnetic disk drives."
+  },
+  {
+    "id": 2,
+    "claim": "SFF-8301 Table 4-1 gives a maximum length (A2) of 147.00 mm and a width (A3) of 101.60 mm.",
+    "url": "https://git.applefritter.com/Macintosh-HW/Reference_Design_Library/raw/branch/main/3.5%20Hard%20Drive%2050-pin%20SCSI%20PCB/docs/references/SFF-8301-Specification-for-Form-Factor-of-3.5-Disk-Drives-v1.6-March-16-2010.pdf",
+    "quote": "| A 2 | 147.00 * | 5.787 * | | A 3 | 101.60 | 4.000 |"
+  },
+  {
+    "id": 3,
+    "claim": "SFF-8301 allows three maximum heights (A1): 17.80, 26.10 and 42.00 mm.",
+    "url": "https://git.applefritter.com/Macintosh-HW/Reference_Design_Library/raw/branch/main/3.5%20Hard%20Drive%2050-pin%20SCSI%20PCB/docs/references/SFF-8301-Specification-for-Form-Factor-of-3.5-Disk-Drives-v1.6-March-16-2010.pdf",
+    "quote": "| A 1 | 17.80 * | 0.700 * | | A 1 | 26.10 * | 1.028 * | | A 1 | 42.00 * | 1.654 * |"
+  },
+  {
+    "id": 4,
+    "claim": "SFF-8301 Table 4-1 lists A4 = 95.25 mm, A5 = 3.18 mm, A6 = 44.45 mm and A7 = 41.28 mm.",
+    "url": "https://git.applefritter.com/Macintosh-HW/Reference_Design_Library/raw/branch/main/3.5%20Hard%20Drive%2050-pin%20SCSI%20PCB/docs/references/SFF-8301-Specification-for-Form-Factor-of-3.5-Disk-Drives-v1.6-March-16-2010.pdf",
+    "quote": "| A 4 | 95.25 | 3.750 | | A 5 | 3.18 | 0.125 | | A 6 | 44.45 | 1.750 | | A 7 | 41.28 | 1.625 |"
+  },
+  {
+    "id": 5,
+    "claim": "SFF-8301 Table 4-1 lists A8 = 28.50 mm, A9 = 101.60 mm and A10 = 6.35 mm.",
+    "url": "https://git.applefritter.com/Macintosh-HW/Reference_Design_Library/raw/branch/main/3.5%20Hard%20Drive%2050-pin%20SCSI%20PCB/docs/references/SFF-8301-Specification-for-Form-Factor-of-3.5-Disk-Drives-v1.6-March-16-2010.pdf",
+    "quote": "| A 8 | 28.50 | 1.122 | | A 9 | 101.60 | 4.000 | | A10 | 6.35 | 0.250 |"
+  },
+  {
+    "id": 6,
+    "claim": "The A13 bottom fastener position (3.000 in, 76.20 mm) was added in January 2010.",
+    "url": "https://git.applefritter.com/Macintosh-HW/Reference_Design_Library/raw/branch/main/3.5%20Hard%20Drive%2050-pin%20SCSI%20PCB/docs/references/SFF-8301-Specification-for-Form-Factor-of-3.5-Disk-Drives-v1.6-March-16-2010.pdf",
+    "quote": "Added new bottom fastener position A13 dimension (3.000 in)"
+  },
+  {
+    "id": 7,
+    "claim": "A 3.5-inch drive has four to six bottom mounting holes and two on each side.",
+    "url": "https://git.applefritter.com/Macintosh-HW/Reference_Design_Library/raw/branch/main/3.5%20Hard%20Drive%2050-pin%20SCSI%20PCB/docs/references/SFF-8301-Specification-for-Form-Factor-of-3.5-Disk-Drives-v1.6-March-16-2010.pdf",
+    "quote": "There are four to six mounting holes on the bottom and two on each side."
+  },
+  {
+    "id": 8,
+    "claim": "The bottom hole pair located by A7 is mandatory; one more pair (A6 or A13) is also required.",
+    "url": "https://git.applefritter.com/Macintosh-HW/Reference_Design_Library/raw/branch/main/3.5%20Hard%20Drive%2050-pin%20SCSI%20PCB/docs/references/SFF-8301-Specification-for-Form-Factor-of-3.5-Disk-Drives-v1.6-March-16-2010.pdf",
+    "quote": "The pair of bottom mounting holes located by dimension A7 is required."
+  },
+  {
+    "id": 9,
+    "claim": "Western Digital's 2018 white paper says all 3.5-inch mounting holes are tapped 6-32 UNC-2B per SFF-8300 rev 2.4.",
+    "url": "https://support.wdc.com/images/kb/2579-771970-A03.pdf",
+    "quote": "Per SFF-8300 rev 2.4, all mounting holes must be tapped per 6-32UNC-2B, with depths and penetrations listed in Table 1 below"
+  },
+  {
+    "id": 10,
+    "claim": "High-capacity Western Digital drives use alternate bottom hole locations, so hole positions vary by drive generation.",
+    "url": "https://support.wdc.com/images/kb/2579-771970-A03.pdf",
+    "quote": "Shown in Figure 3 are alternate bottom hole mounting locations presently used in high capacity Western Digital hard disk drives."
+  },
+  {
+    "id": 11,
+    "claim": "A retailer spec page lists the WD5000AAKX at 26.1 mm (max) high, 147 mm (max) long, 101.6 mm wide and 0.69 kg.",
+    "url": "https://www.disctech.com/Western-Digital-WD5000AAKX-SATA-Hard-Drive",
+    "quote": "Metric Height 26.1 mm (Max) Length 147 mm (Max) Width 101.6 mm Weight 0.69 kg"
+  },
+  {
+    "id": 12,
+    "claim": "The 3.5-inch size name refers to the platter diameter, not the drive's outside dimensions.",
+    "url": "https://en.wikipedia.org/wiki/List_of_disk_drive_form_factors",
+    "quote": "The disk drive size, such as 3.5-inch, usually refers to the diameter of the disk platters."
+  },
+  {
+    "id": 13,
+    "claim": "A Western Digital-era substrate patent gives about 97 mm as the maximum substrate diameter for 3.5-inch drives.",
+    "url": "https://patents.google.com/patent/US10593359",
+    "quote": "a substrate, whose maximum diameter is approximately 97 mm, is used for the 3.5 inch hard disk drive."
+  },
+  {
+    "id": 14,
+    "claim": "The same patent gives 1.27 mm as the thickness of a typical 3.5-inch aluminium platter substrate.",
+    "url": "https://patents.google.com/patent/US10593359",
+    "quote": "The thickness of an aluminum alloy substrate, which is used for a magnetic recording medium of a typical 3.5-inch standardized hard disk drive, is 1.27 mm"
+  },
+  {
+    "id": 15,
+    "claim": "Hard disk drives commonly use Torx T8 screws.",
+    "url": "https://en.wikipedia.org/wiki/Torx",
+    "quote": "A Torx T8 screw head on a hard disk drive."
+  },
+  {
+    "id": 16,
+    "claim": "Torx T6 measures 1.75 mm point to point and T8 measures 2.40 mm.",
+    "url": "https://en.wikipedia.org/wiki/Torx",
+    "quote": "T6 0.069 1.75 0.55–0.66 0.75–0.90 T7 0.083 2.10 1.0–1.3 1.4–1.7 T8 0.094 2.40"
+  },
+  {
+    "id": 17,
+    "claim": "A common quartz clock movement kit has a 56 x 56 x 16 mm body and 36, 51 and 55 mm hands.",
+    "url": "https://rapidonline.com/trumotion-quartz-clock-movement-85-1430",
+    "quote": "Hour hand length 36mm Minute hand length 51mm Second hand length 55mm Body: 56 x 56 x 16mm"
+  },
+  {
+    "id": 18,
+    "claim": "That kit fastens through the dial with an M8 threaded spindle.",
+    "url": "https://rapidonline.com/trumotion-quartz-clock-movement-85-1430",
+    "quote": "M8 (8mm diameter) threaded spindle for securing to clock face"
+  },
+  {
+    "id": 19,
+    "claim": "That kit is designed for dials up to about 6 mm thick.",
+    "url": "https://rapidonline.com/trumotion-quartz-clock-movement-85-1430",
+    "quote": "Designed for clock faces up to approximately 6mm thick"
+  },
+  {
+    "id": 20,
+    "claim": "120 mm is the most common computer case fan size.",
+    "url": "https://en.wikipedia.org/wiki/Computer_fan",
+    "quote": "Computer fans commonly come in standard sizes, such as 92 mm, 120 mm (most common), 140 mm, and even 200–220 mm."
+  },
+  {
+    "id": 21,
+    "claim": "All Poly Haven assets, including 3D models, are CC0.",
+    "url": "https://polyhaven.com/license",
+    "quote": "Our assets are all licensed as CC0, which is effectively Public Domain even in jurisdictions that do not support the Public Domain."
+  },
+  {
+    "id": 22,
+    "claim": "Poly Haven assets may be redistributed inside other work, including a product.",
+    "url": "https://polyhaven.com/license",
+    "quote": "You can redistribute them, share them around, include them when sharing your own work, or even in a product you sell."
+  },
+  {
+    "id": 23,
+    "claim": "Poly Haven's 'Screwdriver' model is a flathead screwdriver, not a Torx driver.",
+    "url": "https://api.polyhaven.com/info/screwdriver",
+    "quote": "Free 4K model of a well-used flathead screwdriver with a chunky red handle, scuffed plastic, and worn steel shaft and ferrule."
+  },
+  {
+    "id": 24,
+    "claim": "Poly Haven's 'Wall Clock' model includes hour, minute and second hands.",
+    "url": "https://api.polyhaven.com/info/wall_clock",
+    "quote": "Free 4K model of a modern wall clock with a worn metal bezel, clear glass, bold numerals, gray hour/minute hands, and a slim red second hand on a clean dial."
+  },
+  {
+    "id": 25,
+    "claim": "Sketchfab model 'WD Green 1TB Hard Disk HDD' (MG990, 2023, 117,437 faces) is downloadable under CC BY.",
+    "url": "https://api.sketchfab.com/v3/models/e9244f56e0724dd097570e29bae4b7c6",
+    "quote": "Author must be credited. Commercial use is allowed."
+  },
+  {
+    "id": 26,
+    "claim": "Sketchfab model 'Torx and Spline wrenches set [assets lib]' (RPaciorek, 2024) is downloadable under CC BY.",
+    "url": "https://api.sketchfab.com/v3/models/70544943d2ca40239fa4d3f35281f9ff",
+    "quote": "Author must be credited. Commercial use is allowed."
+  },
+  {
+    "id": 27,
+    "claim": "Sketchfab model 'Spuder 22/01/2023' (a spudger, 2024) is downloadable under CC BY.",
+    "url": "https://api.sketchfab.com/v3/models/21dff65c27e345f88da699fe75ab4267",
+    "quote": "Author must be credited. Commercial use is allowed."
+  },
+  {
+    "id": 28,
+    "claim": "Sketchfab model '120mm Computer Fans' (kusuma844, 2024, 4,755 faces) is downloadable under CC BY.",
+    "url": "https://api.sketchfab.com/v3/models/6c17bfc4a2a5438eb9996fb3c73e1a91",
+    "quote": "Author must be credited. Commercial use is allowed."
+  },
+  {
+    "id": 29,
+    "claim": "Sketchfab model 'Computer Mouse (low-poly)' (LagzDesign, 2024, 1,198 faces) is downloadable under CC BY.",
+    "url": "https://api.sketchfab.com/v3/models/95eb7d0363bb4db79bd50168280ea1c7",
+    "quote": "Author must be credited. Commercial use is allowed."
+  },
+  {
+    "id": 30,
+    "claim": "Noctua's free STEP fan models (April 2026) are meant for design integration and renders.",
+    "url": "https://www.thefpsreview.com/2026/04/29/noctua-releases-free-3d-cad-models-for-its-entire-fan-lineup/",
+    "quote": "The models are intended for mechanical design integration, renderings, and animations."
+  },
+  {
+    "id": 31,
+    "claim": "Noctua's STEP files keep accurate outside dimensions and mounting points but alter the blades.",
+    "url": "https://www.thefpsreview.com/2026/04/29/noctua-releases-free-3d-cad-models-for-its-entire-fan-lineup/",
+    "quote": "The external dimensions and mounting points are accurate, but the blade profiles — the part that actually determines airflow performance — have been altered to protect Noctua’s intellectual property."
+  },
+  {
+    "id": 32,
+    "claim": "Blender's license page says published scripts using its Python API must be under a GPL-compliant license.",
+    "url": "https://www.blender.org/about/license/",
+    "quote": "The GNU GPL license therefore requires that such scripts (if published) are being shared under a GPL compliant license."
+  },
+  {
+    "id": 33,
+    "claim": "Files Blender writes (renders, .blend and other data files) are free for the author to use as they like.",
+    "url": "https://www.blender.org/about/license/",
+    "quote": "All your artwork – images or movie files – including the .blend files and other data files Blender can write, is free for you to use as you like."
+  },
+  {
+    "id": 34,
+    "claim": "The Bolt Factory extension generates bolts and nuts with options for thread, bit type and head design.",
+    "url": "https://extensions.blender.org/add-ons/boltfactory/",
+    "quote": "This Add-on creates bolts and nuts with numerous options for the bolt or nut thread, bit type and head design."
+  },
+  {
+    "id": 35,
+    "claim": "Bolt Factory supports Blender 4.2 LTS and newer and is GPL-3.0-or-later.",
+    "url": "https://extensions.blender.org/add-ons/boltfactory/",
+    "quote": "Compatibility Blender 4.2 LTS and newer Website projects.blender.org/extensions/add_mesh_BoltFactory License GNU General Public License v3.0 or later"
+  },
+  {
+    "id": 36,
+    "claim": "bpy.ops.export_scene.gltf has an export_extras option that writes custom properties as glTF extras.",
+    "url": "https://docs.blender.org/api/current/bpy.ops.export_scene.html",
+    "quote": "export_extras (bool) – Custom Properties, Export custom properties as glTF extras (optional)"
+  },
+  {
+    "id": 37,
+    "claim": "The glTF exporter stores custom properties in the extras field of the matching glTF object.",
+    "url": "https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html",
+    "quote": "Custom properties are always imported, and will be exported from most objects if the Include ‣ Custom Properties option is selected before export."
+  },
+  {
+    "id": 38,
+    "claim": "bpy.ops.export_scene.gltf can apply Draco mesh compression at export time.",
+    "url": "https://docs.blender.org/api/current/bpy.ops.export_scene.html",
+    "quote": "export_draco_mesh_compression_enable (bool) – Draco Mesh Compression, Compress mesh using Draco (optional)"
+  },
+  {
+    "id": 39,
+    "claim": "bpy.ops.wm.usd_export has a USDZ texture downsampling option, so the same worker can write USDZ.",
+    "url": "https://docs.blender.org/api/current/bpy.ops.wm.html",
+    "quote": "USDZ Texture Downsampling, Choose a maximum size for all exported textures (optional)"
+  },
+  {
+    "id": 40,
+    "claim": "Blender's command line selects the Cycles device with --cycles-device, and CPU is a valid value.",
+    "url": "https://docs.blender.org/manual/en/latest/advanced/command_line/arguments.html",
+    "quote": "Set the device used for rendering. Valid options are: CPU CUDA OPTIX HIP ONEAPI METAL."
+  },
+  {
+    "id": 41,
+    "claim": "Cycles options go after a double dash on the command line.",
+    "url": "https://docs.blender.org/manual/en/latest/advanced/command_line/arguments.html",
+    "quote": "Cycles add-on options must be specified following a double dash."
+  },
+  {
+    "id": 42,
+    "claim": "Blender runs command-line arguments in order, so the render flag (-f for one frame, -a for all) must come last.",
+    "url": "https://docs.blender.org/manual/en/latest/advanced/command_line/render.html",
+    "quote": "The following command will behave as expected: blender -b file.blend -x 1 -o //render -a Always position -f or -a as the last arguments."
+  },
+  {
+    "id": 43,
+    "claim": "Blender on Linux needs a distribution with glibc 2.28 or newer.",
+    "url": "https://www.blender.org/download/requirements/",
+    "quote": "Recommended OS Distribution with glibc 2.28 or newer (64-bit)"
+  },
+  {
+    "id": 44,
+    "claim": "UBI 9 BaseOS ships glibc 2.34.",
+    "url": "https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/baseos/os/Packages/g/",
+    "quote": "📦 glibc-2.34-284.el9_8.4.i686.rpm 2026-11-05T18:24:27 2019461 📦 glibc-2.34-284.el9_8.4.x86_64.rpm 2026-11-05T18:27:44 2083063 📦 glibc-all-langpacks-2.34-284.el9_8.4.x86_64.rpm"
+  },
+  {
+    "id": 45,
+    "claim": "The UBI 9 AppStream repository includes libXxf86vm, one of the X libraries Blender's Linux build links against.",
+    "url": "https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/Packages/l/",
+    "quote": "📦 libXxf86vm-1.1.4-18.el9.i686.rpm 2022-03-02T16:53:18 22244 📦 libXxf86vm-1.1.4-18.el9.x86_64.rpm 2022-03-02T16:53:18 21077"
+  },
+  {
+    "id": 46,
+    "claim": "The UBI 9 AppStream repository includes Mesa 25.2 DRI drivers and EGL, the software-rendering stack a GPU-less pod would need.",
+    "url": "https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/Packages/m/",
+    "quote": "mesa-dri-drivers-25.2.7-5.el9_8.x86_64.rpm 2026-09-15T14:35:57 9738019 📦 mesa-filesystem-25.2.7-5.el9_8.i686.rpm 2026-09-15T14:35:54 17477 📦 mesa-filesystem-25.2.7-5.el9_8.x86_64.rpm 2026-09-15T14:35:56 17453 📦 mesa-libEGL-25.2.7-5.el9_8.i686.rpm 2026-09-15T14:36:04 141836 📦 mesa-libEGL-25.2.7-5.el9_8.x86_64.rpm"
+  },
+  {
+    "id": 47,
+    "claim": "OpenShift requires that files an image writes are owned by the root group and group-writable.",
+    "url": "https://raw.githubusercontent.com/openshift/openshift-docs/main/modules/images-create-guide-openshift.adoc",
+    "quote": "For an image to support running as an arbitrary user, directories and files that are written to by processes in the image must be owned by the root group and be read/writable by that group."
+  },
+  {
+    "id": 48,
+    "claim": "CRI-O inserts the arbitrary UID into /etc/passwd, so images need no passwd permission hacks.",
+    "url": "https://raw.githubusercontent.com/openshift/openshift-docs/main/modules/images-create-guide-openshift.adoc",
+    "quote": "CRI-O supports the insertion of arbitrary user IDs into a container's `/etc/passwd` file. As such, changing permissions is never required."
+  },
+  {
+    "id": 49,
+    "claim": "The newest NYT rd-blender-docker CPU Dockerfile was generated in October 2022 on Ubuntu 18.04.",
+    "url": "https://raw.githubusercontent.com/nytimes/rd-blender-docker/master/dist/3.3.1-cpu-ubuntu18.04/Dockerfile",
+    "quote": "# Dockerfile autogenerated on 10/23/2022, 22:17:04 by nagar # Please do not edit this file directly FROM ubuntu:18.04"
+  },
+  {
+    "id": 50,
+    "claim": "That Dockerfile installs Blender by downloading and unpacking the official Linux tarball.",
+    "url": "https://raw.githubusercontent.com/nytimes/rd-blender-docker/master/dist/3.3.1-cpu-ubuntu18.04/Dockerfile",
+    "quote": "RUN wget https://mirror.clarkson.edu/blender/release/Blender3.3/blender-3.3.1-linux-x64.tar.xz \\ && tar -xvf blender-3.3.1-linux-x64.tar.xz --strip-components=1 -C /bin"
+  },
+  {
+    "id": 51,
+    "claim": "Its runtime library list (Xi, Xxf86vm, Xrender, fontconfig, GL) is a starting package list for a UBI port.",
+    "url": "https://raw.githubusercontent.com/nytimes/rd-blender-docker/master/dist/3.3.1-cpu-ubuntu18.04/Dockerfile",
+    "quote": "libxmu-dev \\ libxi-dev \\ libxxf86vm-dev \\ libfontconfig1 \\ libxrender1 \\ libgl1-mesa-glx \\ xz-utils"
+  },
+  {
+    "id": 52,
+    "claim": "BlenderKit publishes a multi-version headless Blender image for rendering and testing.",
+    "url": "https://hub.docker.com/r/blenderkit/headless-blender",
+    "quote": "Headless Blender in container. For rendering or testing. Multiple versions of Blender available."
+  },
+  {
+    "id": 53,
+    "claim": "BlenderKit's image is built on a VNC/XFCE desktop base image.",
+    "url": "https://hub.docker.com/r/blenderkit/headless-blender",
+    "quote": "Images are built on top of: accetto/ubuntu-vnc-xfce-opengl-g3, thanks for great image!"
+  },
+  {
+    "id": 54,
+    "claim": "HaiyiMei/blender-docker-headless builds on a CUDA Ubuntu 20.04 base with Blender 3.6 in its example, so it targets GPUs.",
+    "url": "https://raw.githubusercontent.com/HaiyiMei/blender-docker-headless/main/README.md",
+    "quote": "docker build -t meihaiyi/blender:blender-3.6-cuda11.7.1-ubuntu20.04 . --build-arg BLENDER_VERSION=3.6.18 --build-arg UBUNTU_CUDA_VERSION=11.7.1-cudnn8-devel-ubuntu20.04"
+  },
+  {
+    "id": 55,
+    "claim": "framefactory/blender is an Ubuntu 22.04 image bundling Blender with Node.js and pnpm.",
+    "url": "https://hub.docker.com/r/framefactory/blender",
+    "quote": "Ubuntu Server 22.04 with pre-installed Blender, Node.js and PNPM package manager."
+  },
+  {
+    "id": 56,
+    "claim": "A June 2026 forum post reports the official tarball runs in a slim image with only a few X/GL libraries added.",
+    "url": "https://blenderartists.org/t/run-blender-in-a-docker-container/1643868",
+    "quote": "The container just needs the Blender binary - the official tarball drops straight into a slim Debian/Ubuntu image, no install step (just a couple of system libs like libXi/libXrender/libGL)."
+  },
+  {
+    "id": 57,
+    "claim": "The glTF Transform CLI compresses GLBs with Draco or Meshopt in one command each.",
+    "url": "https://raw.githubusercontent.com/donmccurdy/glTF-Transform/main/README.md",
+    "quote": "# Draco (compresses geometry). gltf-transform draco input.glb output.glb --method edgebreaker # Meshopt (compresses geometry, morph targets, and keyframe animation). gltf-transform meshopt input.glb output.glb --level medium"
+  },
+  {
+    "id": 58,
+    "claim": "glTF Transform is MIT-licensed.",
+    "url": "https://raw.githubusercontent.com/donmccurdy/glTF-Transform/main/README.md",
+    "quote": "See [*Credits*](https://gltf-transform.dev/credits). ## License Copyright 2024, MIT License."
+  },
+  {
+    "id": 59,
+    "claim": "glTF Transform's join() merges named meshes and nodes unless keepNamed is set; its default is false.",
+    "url": "https://gltf-transform.dev/modules/functions/interfaces/JoinOptions",
+    "quote": "Prevents joining named Meshes and Nodes. If keepMeshes is enabled, keepNamed will have no effect. Default: false."
+  },
+  {
+    "id": 60,
+    "claim": "glTF Transform's flatten() rewrites the node hierarchy, except for animated nodes and skeletons.",
+    "url": "https://gltf-transform.dev/modules/functions/functions/flatten",
+    "quote": "Flattens the scene graph, leaving Nodes with Meshes, Cameras, and other attachments as direct children of the Scene."
+  },
+  {
+    "id": 61,
+    "claim": "Khronos glTF-Validator writes a JSON report of issues and asset statistics.",
+    "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Validator/main/README.md",
+    "quote": "Validator writes a validation report (in JSON-format) with all found issues and asset stats."
+  },
+  {
+    "id": 62,
+    "claim": "guc converts every glTF feature to USD except animation and skinning.",
+    "url": "https://raw.githubusercontent.com/pablode/guc/main/README.md",
+    "quote": "All glTF features with the exception of animation and skinning are implemented and get continuously tested"
+  },
+  {
+    "id": 63,
+    "claim": "guc accepts glTF or GLB and can write USDZ directly.",
+    "url": "https://raw.githubusercontent.com/pablode/guc/main/README.md",
+    "quote": "Both glTF and GLB file types are valid input. USDA, USDC and USDZ formats can be written."
+  },
+  {
+    "id": 64,
+    "claim": "guc must be built against USD 24.08 or newer with MaterialX.",
+    "url": "https://raw.githubusercontent.com/pablode/guc/main/README.md",
+    "quote": "You need USD v24.08+ (e.g. <a href=\"https://github.com/PixarAnimationStudios/OpenUSD/releases/tag/v25.08\">v25.08</a>) with MaterialX support enabled."
+  },
+  {
+    "id": 65,
+    "claim": "The usd-core wheel ships only the core USD libraries (no optional plugins or imaging).",
+    "url": "https://pypi.org/pypi/usd-core/json",
+    "quote": "This package provides the core USD libraries. It does not provide any of"
+  },
+  {
+    "id": 66,
+    "claim": "Apple retired its Python usdzconvert tools (reported July 2024).",
+    "url": "https://forum.aousd.org/t/obj-gltf-to-usdz-usdzconvert-discontinued/1648",
+    "quote": "Apple has officially retired their python usdzconvert tools (at least they are gone from Apple developer)."
+  },
+  {
+    "id": 67,
+    "claim": "kcoley/gltf2usd is a self-described proof of concept.",
+    "url": "https://raw.githubusercontent.com/kcoley/gltf2usd/master/README.md",
+    "quote": "The tool is a **proof-of-concept**, to determine format conversion details, which could be useful for an actual C++ USD plugin."
+  },
+  {
+    "id": 68,
+    "claim": "MyFixit holds 31,601 iFixit repair manuals; only the Mac Laptop category has step-level tool, part and removal-verb annotations.",
+    "url": "https://raw.githubusercontent.com/rub-ksv/MyFixit-Dataset/master/README.md",
+    "quote": "There are in total **31,601** repair manuals in 15 device categories. Each step in the manuals of the 'Mac Laptop' category is annotated with the required tool, disassembled parts, and the removal verbs"
+  },
+  {
+    "id": 69,
+    "claim": "MyFixit is licensed CC BY-NC-SA 3.0.",
+    "url": "https://raw.githubusercontent.com/rub-ksv/MyFixit-Dataset/master/LICENSE",
+    "quote": "All MyFixit content is licensed under the Creative Commons BY-NC-SA 3.0 license."
+  },
+  {
+    "id": 70,
+    "claim": "The Fusion 360 Gallery Dataset may be used only for non-commercial research.",
+    "url": "https://raw.githubusercontent.com/AutodeskAILab/Fusion360GalleryDataset/master/LICENSE.md",
+    "quote": "You may access, use, reproduce and modify the Dataset, in each case, only for non-commercial research purposes."
+  },
+  {
+    "id": 71,
+    "claim": "Assemble Them All provides a large dataset of physically valid industrial assemblies with assembly motions.",
+    "url": "https://raw.githubusercontent.com/yunshengtian/Assemble-Them-All/main/README.md",
+    "quote": "We also define a large-scale dataset consisting of thousands of physically valid industrial assemblies with a variety of assembly motions required."
+  },
+  {
+    "id": 72,
+    "claim": "Assemble Them All's dataset is largely derived from Fusion 360 Gallery and inherits its license.",
+    "url": "https://raw.githubusercontent.com/yunshengtian/Assemble-Them-All/main/README.md",
+    "quote": "please refer to the [Fusion 360 Gallery Dataset License](https://github.com/AutodeskAILab/Fusion360GalleryDataset/blob/master/LICENSE.md) for legal usage."
+  },
+  {
+    "id": 73,
+    "claim": "IKEA-Manual pairs 102 IKEA objects with manuals, decomposed parts and assembly plans.",
+    "url": "https://cs.stanford.edu/~rcwang/projects/ikea_manual",
+    "quote": "we present IKEA-Manual, a dataset consisting of 102 IKEA objects paired with assembly manuals."
+  },
+  {
+    "id": 74,
+    "claim": "Yildiz et al. (2020) built a hard-drive disassembly taxonomy and dataset and say they published it.",
+    "url": "https://www.scitepress.org/Papers/2020/100160",
+    "quote": "we provide a taxonomy for the target device to be used in automated disassembly scenarios and publish our collected dataset and code."
+  },
+  {
+    "id": 75,
+    "claim": "An April 2026 HDD disassembly paper promises, but has not yet released, a synthetic HDD segmentation dataset.",
+    "url": "https://arxiv.org/abs/2604.17231",
+    "quote": "The synthetic dataset developed for HDD instance segmentation will be made publicly available."
+  },
+  {
+    "id": 76,
+    "claim": "One user reported (July 2024) that a guc-converted USDZ showed no textures in iOS ARKit.",
+    "url": "https://forum.aousd.org/t/obj-gltf-to-usdz-usdzconvert-discontinued/1648",
+    "quote": "I then tried guc and the conversion worked but the model doesn’t display any textures on iOS using ARKit."
+  }
+]

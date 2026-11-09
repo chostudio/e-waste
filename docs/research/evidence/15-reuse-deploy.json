@@ -1,0 +1,482 @@
+[
+ {
+  "id": 1,
+  "claim": "t3.large: 2 vCPUs, 8 GiB, from $0.0832 per hour.",
+  "url": "https://instances.vantage.sh/aws/ec2/t3.large",
+  "quote": "The t3.large instance is in the General purpose family with 2 vCPUs, 8 GiB of memory and up to 5 Gibps of bandwidth starting at $0.0832 per hour."
+ },
+ {
+  "id": 2,
+  "claim": "gp3 storage is $0.08 per GB-month in AWS's pricing example region.",
+  "url": "https://aws.amazon.com/ebs/pricing/",
+  "quote": "In a region that charges $0.08 per GB-month, you would be charged"
+ },
+ {
+  "id": 3,
+  "claim": "An in-use public IPv4 address costs $0.005 per hour.",
+  "url": "https://aws.amazon.com/vpc/pricing/",
+  "quote": "Hourly Price per in-use public IPv4 address is $0.005"
+ },
+ {
+  "id": 4,
+  "claim": "Each bpy wheel is compatible with only one Python version (bpy 5.2.3: CPython 3.13).",
+  "url": "https://pypi.org/project/bpy/",
+  "quote": "Each Blender release supports one Python version, and the package is only compatible with that version."
+ },
+ {
+  "id": 5,
+  "claim": "Blender 5.2.3's release directory lists a linux-x64 tarball next to macOS arm64 and Windows arm64 builds.",
+  "url": "https://download.blender.org/release/Blender5.2/",
+  "quote": "blender-5.2.3-linux-x64.tar.xz 22-Oct-2026 08:13 385331224 blender-5.2.3-macos-arm64.dmg 22-Oct-2026 08:11 346295881 blender-5.2.3-windows-arm64.msi"
+ },
+ {
+  "id": 6,
+  "claim": "The ubi9/python-312 README's Dockerfile example copies sources as root, sets ownership 1001:0 and switches to USER 1001.",
+  "url": "https://raw.githubusercontent.com/sclorg/s2i-python-container/master/3.12/README.md",
+  "quote": "FROM registry.access.redhat.com/ubi9/python-312 # Add application sources with correct permissions for OpenShift USER 0 ADD app-src . RUN chown -R 1001:0 ./ USER 1001"
+ },
+ {
+  "id": 7,
+  "claim": "The s2i run script serves a Django project with Gunicorn automatically when both are in requirements.",
+  "url": "https://raw.githubusercontent.com/sclorg/s2i-python-container/master/3.12/README.md",
+  "quote": "If you have both Django and Gunicorn in your requirements, your Django project will automatically be served using Gunicorn."
+ },
+ {
+  "id": 8,
+  "claim": "cookiecutter-django's production compose runs the Celery worker from the Django service definition with a different command.",
+  "url": "https://raw.githubusercontent.com/cookiecutter/cookiecutter-django/main/%7B%7Bcookiecutter.project_slug%7D%7D/docker-compose.production.yml",
+  "quote": "celeryworker: <<: *django image: {{ cookiecutter.project_slug }}_production_celeryworker command: /start-celeryworker"
+ },
+ {
+  "id": 9,
+  "claim": "Fedora/EPEL's ffmpeg-free build supports a limited set of codecs.",
+  "url": "https://packages.fedoraproject.org/pkgs/ffmpeg/ffmpeg-free/",
+  "quote": "This build of ffmpeg is limited in the number of codecs supported."
+ },
+ {
+  "id": 10,
+  "claim": "FFmpeg-Builds static Linux builds target RHEL/CentOS 8 (glibc 2.28) and newer.",
+  "url": "https://raw.githubusercontent.com/FFmpeg-Builds/FFmpeg-Builds/master/README.md",
+  "quote": "Linux builds are targetting RHEL/CentOS 8 (glibc-2.28 + linux-4.18) and anything more recent."
+ },
+ {
+  "id": 11,
+  "claim": "The lgpl variant of FFmpeg-Builds omits GPL-only libraries such as libx264 and libx265.",
+  "url": "https://raw.githubusercontent.com/FFmpeg-Builds/FFmpeg-Builds/master/README.md",
+  "quote": "Lacking libraries that are GPL-only. Most prominently libx264 and libx265."
+ },
+ {
+  "id": 12,
+  "claim": "Quadlet files are turned into regular systemd services at boot and on daemon-reload.",
+  "url": "https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html",
+  "quote": "These files are read during boot (and when systemctl daemon-reload is run) and generate corresponding regular systemd service unit files."
+ },
+ {
+  "id": 13,
+  "claim": "Quadlet passes [Service] and [Install] options straight to systemd (so Restart= works).",
+  "url": "https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html",
+  "quote": "For example, options defined in the [Service] table and [Install] tables pass directly to systemd and are handled by it."
+ },
+ {
+  "id": 14,
+  "claim": "podman-auto-update.timer triggers image updates daily at midnight.",
+  "url": "https://docs.podman.io/en/latest/markdown/podman-auto-update.1.html",
+  "quote": "This unit is triggered daily at midnight by the podman-auto-update.timer systemd timer."
+ },
+ {
+  "id": 15,
+  "claim": "Podlet converts a compose file or podman command into Quadlet files.",
+  "url": "https://github.com/containers/podlet",
+  "quote": "Podlet generates Podman Quadlet files from a Podman command, compose file, or existing object."
+ },
+ {
+  "id": 16,
+  "claim": "kubectl (and so oc) applies kustomization directories natively.",
+  "url": "https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/",
+  "quote": "Since 1.14, kubectl also supports the management of Kubernetes objects using a kustomization file."
+ },
+ {
+  "id": 17,
+  "claim": "The tutorial pipeline references git-clone via the cluster resolver.",
+  "url": "https://raw.githubusercontent.com/openshift/pipelines-tutorial/master/01_pipeline/04_pipeline.yaml",
+  "quote": "taskRef: resolver: cluster params: - name: kind value: task - name: name value: git-clone - name: namespace value: openshift-pipelines"
+ },
+ {
+  "id": 18,
+  "claim": "Caddy's documented SPA pattern uses handle blocks to split the API from the static client.",
+  "url": "https://caddyserver.com/docs/caddyfile/patterns",
+  "quote": "If your SPA is coupled with an API or other server-side-only endpoints, you will want to use handle blocks to treat them exclusively"
+ },
+ {
+  "id": 19,
+  "claim": "CloudFront has a $0/month Free flat-rate plan.",
+  "url": "https://aws.amazon.com/cloudfront/pricing/",
+  "quote": "Start with the $0/month Free plan and upgrade to access more capabilities and larger usage allowances."
+ },
+ {
+  "id": 20,
+  "claim": "Standard SSM parameters cost nothing.",
+  "url": "https://aws.amazon.com/systems-manager/pricing/",
+  "quote": "AWS Systems Manager Parameter Store consists of standard and advanced parameters. Standard parameters are available at no additional charge."
+ },
+ {
+  "id": 21,
+  "claim": "An EC2 instance role gives applications temporary credentials.",
+  "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html",
+  "quote": "Have the application retrieve a set of temporary credentials and use them."
+ },
+ {
+  "id": 22,
+  "claim": "On ROSA, ESO is installed from OperatorHub.",
+  "url": "https://cloud.redhat.com/experts/rosa/eso/",
+  "quote": "You can install the operator via console by searching for External Secrets Operator for Red Hat OpenShift in the OperatorHub or Software Catalog search query."
+ },
+ {
+  "id": 23,
+  "claim": "For arbitrary-UID support, writable directories must be owned by the root group and group-writable.",
+  "url": "https://raw.githubusercontent.com/openshift/openshift-docs/main/modules/images-create-guide-openshift.adoc",
+  "quote": "For an image to support running as an arbitrary user, directories and files that are written to by processes in the image must be owned by the root group and be read/writable by that group."
+ },
+ {
+  "id": 24,
+  "claim": "A Python 3.14 UBI 9 builder is offered as the OpenShift imagestream tag python:3.14-ubi9.",
+  "url": "https://raw.githubusercontent.com/sclorg/s2i-python-container/master/3.14/README.md",
+  "quote": "we will assume that you are using one of the supported images available via imagestream tags in Openshift, eg. `python:3.14-ubi9`"
+ },
+ {
+  "id": 25,
+  "claim": "The s2i README warns that running Django migrations from two or more pods might corrupt the database.",
+  "url": "https://raw.githubusercontent.com/sclorg/s2i-python-container/master/3.12/README.md",
+  "quote": "Most importantly, note that running DB migrations from two or more pods might corrupt your database."
+ },
+ {
+  "id": 26,
+  "claim": "sclorg/django-ex is dedicated to the public domain under CC0.",
+  "url": "https://raw.githubusercontent.com/sclorg/django-ex/master/README.md",
+  "quote": "This code is dedicated to the public domain to the maximum extent permitted by applicable law"
+ },
+ {
+  "id": 27,
+  "claim": "django-ex has no Django 5.2 branch yet (marked TBD).",
+  "url": "https://raw.githubusercontent.com/sclorg/django-ex/master/README.md",
+  "quote": "| 5.2        | 3.10, 3.11, 3.12, 3.13      | TBD             |"
+ },
+ {
+  "id": 28,
+  "claim": "ffmpeg-free is packaged for EPEL 9 as 7.1.5-3.el9.",
+  "url": "https://packages.fedoraproject.org/pkgs/ffmpeg/ffmpeg-free/",
+  "quote": "Fedora EPEL 9 7.1.5-3.el9 - Fedora EPEL 10.4 7.1.5-2.el10_3 - Fedora EPEL 10.3 7.1.5-2.el10_3"
+ },
+ {
+  "id": 29,
+  "claim": "ffmpeg-free is licensed GPL-3.0-or-later.",
+  "url": "https://packages.fedoraproject.org/pkgs/ffmpeg/ffmpeg-free/",
+  "quote": "Upstream: https://ffmpeg.org/ License(s): GPL-3.0-or-later Maintainers: asn, rathann, ngompa"
+ },
+ {
+  "id": 30,
+  "claim": "Fedora's ffmpeg spec relies on libopenh264 for H.264, which ships as a dummy and a real implementation.",
+  "url": "https://src.fedoraproject.org/rpms/ffmpeg/raw/epel9/f/ffmpeg.spec",
+  "quote": "We require libopenh264 library, which has a dummy implementation and a real one"
+ },
+ {
+  "id": 31,
+  "claim": "Fedora's ffmpeg enables decoders from an allowlist whose entries record a legal-review reason.",
+  "url": "https://src.fedoraproject.org/rpms/ffmpeg/raw/epel9/f/enable_decoders",
+  "quote": "## module name # reason for enablement in ffmpeg (usually there is another package that already got legal review)"
+ },
+ {
+  "id": 32,
+  "claim": "EPEL packages on ubi9/rhel9 images have failed because dependencies live in the CodeReady Builder repo.",
+  "url": "https://bugzilla.redhat.com/show_bug.cgi?id=2138455",
+  "quote": "In RHEL 9, the missing package(s) are in the Code Ready Builder repo."
+ },
+ {
+  "id": 33,
+  "claim": "RPM Fusion for EL requires EPEL to be enabled first.",
+  "url": "https://rpmfusion.org/Configuration",
+  "quote": "You need to enable EPEL on RHEL or compatible distributions like CentOS before you enable RPM Fusion for EL."
+ },
+ {
+  "id": 34,
+  "claim": "FFmpeg-Builds keeps the last build of each month for two years.",
+  "url": "https://raw.githubusercontent.com/FFmpeg-Builds/FFmpeg-Builds/master/README.md",
+  "quote": "The last build of each month is kept for two years."
+ },
+ {
+  "id": 35,
+  "claim": "FFmpeg is LGPL 2.1+, but using its optional GPL parts makes the GPL apply to all of FFmpeg.",
+  "url": "https://ffmpeg.org/legal.html",
+  "quote": "If those parts get used the GPL applies to all of FFmpeg."
+ },
+ {
+  "id": 36,
+  "claim": "FFmpeg's legal page does not answer whether FFmpeg uses patented algorithms.",
+  "url": "https://ffmpeg.org/legal.html",
+  "quote": "We do not know, we are not lawyers so we are not qualified to answer this."
+ },
+ {
+  "id": 37,
+  "claim": "m7i.large: 2 vCPUs, 8 GiB, from $0.1008 per hour.",
+  "url": "https://instances.vantage.sh/aws/ec2/m7i.large",
+  "quote": "The m7i.large instance is in the General purpose family with 2 vCPUs, 8 GiB of memory and up to 12.5 Gibps of bandwidth starting at $0.1008 per hour."
+ },
+ {
+  "id": 38,
+  "claim": "t3.xlarge: 4 vCPUs, 16 GiB, from $0.1664 per hour.",
+  "url": "https://instances.vantage.sh/aws/ec2/t3.xlarge",
+  "quote": "The t3.xlarge instance is in the General purpose family with 4 vCPUs, 16 GiB of memory and up to 5 Gibps of bandwidth starting at $0.1664 per hour."
+ },
+ {
+  "id": 39,
+  "claim": "t4g.large (Graviton, arm64): 2 vCPUs, 8 GiB, from $0.0672 per hour.",
+  "url": "https://instances.vantage.sh/aws/ec2/t4g.large",
+  "quote": "The t4g.large instance is in the General purpose family with 2 vCPUs, 8 GiB of memory and up to 5 Gibps of bandwidth starting at $0.0672 per hour."
+ },
+ {
+  "id": 40,
+  "claim": "The first 100 GB of data transfer out to the internet each month is free, aggregated across AWS.",
+  "url": "https://aws.amazon.com/ec2/pricing/on-demand/",
+  "quote": "AWS customers receive 100 GB of free data transfer out to the internet free each month, aggregated across all AWS Services and Regions (except China and GovCloud)."
+ },
+ {
+  "id": 41,
+  "claim": "T3 and T4g instances launch in Unlimited mode by default.",
+  "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances-unlimited-mode-concepts.html",
+  "quote": "T8i, T4g, T3a, and T3 instances never receive launch credits because they launch in Unlimited mode by default, and therefore can burst immediately upon start."
+ },
+ {
+  "id": 42,
+  "claim": "The baseline CPU utilization of a t3.large is 30%.",
+  "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances-unlimited-mode-concepts.html",
+  "quote": "The baseline CPU utilization for a t3.large is 30%."
+ },
+ {
+  "id": 43,
+  "claim": "T3 Unlimited surplus CPU credits cost $0.05 per vCPU-hour on Linux.",
+  "url": "https://aws.amazon.com/ec2/pricing/on-demand/",
+  "quote": "For T2 and T3 instances in Unlimited mode, CPU Credits are charged at: $0.05 per vCPU-Hour for Linux, RHEL and SLES"
+ },
+ {
+  "id": 44,
+  "claim": "Lightsail's 8 GB Linux bundle with public IPv4 costs $44 per month with 2 vCPUs, 160 GB SSD and 5 TB transfer.",
+  "url": "https://aws.amazon.com/lightsail/pricing/",
+  "quote": "$44 USD/mo 8 GB Memory 2 vCPUs 160 GB SSD Disk 5 TB Transfer*"
+ },
+ {
+  "id": 45,
+  "claim": "AlmaLinux AMIs carry no software charge on AWS.",
+  "url": "https://wiki.almalinux.org/cloud/AWS.html",
+  "quote": "All AlmaLinux OS AMIs are completely free of charge regardless of the deployment channel."
+ },
+ {
+  "id": 46,
+  "claim": "RDS db.t4g.micro: 2 vCPUs, 1 GB, from $0.016 per hour.",
+  "url": "https://instances.vantage.sh/aws/rds/db.t4g.micro",
+  "quote": "The db.t4g.micro instance is a General purpose instance with 2 vCPUs and 1GB of memory starting at $0.016 per hour."
+ },
+ {
+  "id": 47,
+  "claim": "ElastiCache cache.t4g.micro: 0.5 GiB, from $0.016 per hour.",
+  "url": "https://instances.vantage.sh/aws/elasticache/cache.t4g.micro",
+  "quote": "The cache.t4g.micro instance is in the Standard family with 2 vCPUs, 0.5 GiB of memory and up to 5 Gibps of bandwidth starting at $0.016 per hour."
+ },
+ {
+  "id": 48,
+  "claim": "Quadlet's EnvironmentFile= reads a line-delimited env file.",
+  "url": "https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html",
+  "quote": "Use a line-delimited file to set environment variables in the container."
+ },
+ {
+  "id": 49,
+  "claim": "AutoUpdate=registry needs a fully-qualified image reference.",
+  "url": "https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html",
+  "quote": "Requires a fully-qualified image reference (e.g., quay.io/podman/stable:latest) to be used to create the container."
+ },
+ {
+  "id": 50,
+  "claim": "podman-compose is a single Python script implementing the Compose spec over Podman.",
+  "url": "https://raw.githubusercontent.com/containers/podman-compose/main/README.md",
+  "quote": "And it's formed as a single Python file script that you can drop into your PATH and run."
+ },
+ {
+  "id": 51,
+  "claim": "podman kube play supports Pod, Deployment, PVC, ConfigMap, Secret, DaemonSet and Job.",
+  "url": "https://docs.podman.io/en/latest/markdown/podman-kube-play.1.html",
+  "quote": "Currently, the supported Kubernetes kinds are: Pod Deployment PersistentVolumeClaim ConfigMap Secret DaemonSet Job"
+ },
+ {
+  "id": 52,
+  "claim": "Caddy serves HTTPS automatically once DNS points at the server and ports 80/443 are reachable.",
+  "url": "https://caddyserver.com/docs/automatic-https",
+  "quote": "If your domain's A/AAAA records point to your server, ports 80 and 443 are open externally, Caddy can bind to those ports"
+ },
+ {
+  "id": 53,
+  "claim": "sslip.io/nip.io names let a bare IP get a Let's Encrypt certificate via HTTP-01, e.g. with Caddy.",
+  "url": "https://sslip.io/",
+  "quote": "It requires, at a minimum, a web server running on your machine. The Caddy web server is one of the most popular examples."
+ },
+ {
+  "id": 54,
+  "claim": "The CloudFront Free plan allows 1M requests and 100 GB data transfer per month.",
+  "url": "https://aws.amazon.com/cloudfront/pricing/",
+  "quote": "Requests 1M 10M 125M 500M (configurable up to 6B for a new flat-rate price) No Limit Data Transfer 100GB"
+ },
+ {
+  "id": 55,
+  "claim": "GitHub Pages has a soft bandwidth limit of 100 GB per month.",
+  "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits",
+  "quote": "GitHub Pages sites have a soft bandwidth limit of 100 GB per month."
+ },
+ {
+  "id": 56,
+  "claim": "Cloudflare Pages caps a single asset at 25 MiB.",
+  "url": "https://developers.cloudflare.com/pages/platform/limits/",
+  "quote": "The maximum file size for a single Cloudflare Pages site asset is 25 MiB."
+ },
+ {
+  "id": 57,
+  "claim": "django-cors-headers adds the CORS response headers to Django.",
+  "url": "https://pypi.org/project/django-cors-headers/",
+  "quote": "django-cors-headers is a Django application for handling the server headers required for Cross-Origin Resource Sharing (CORS)."
+ },
+ {
+  "id": 58,
+  "claim": "S3 CORS lets a web app loaded from one domain call S3 in another domain.",
+  "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/cors.html",
+  "quote": "Cross-origin resource sharing (CORS) defines a way for client web applications that are loaded in one domain to interact with resources in a different domain."
+ },
+ {
+  "id": 59,
+  "claim": "The Sandbox offers a Helm chart catalog, builder images and s2i.",
+  "url": "https://developers.redhat.com/developer-sandbox/FAQ",
+  "quote": "We provide the developer experience on OpenShift, including a catalog of Helm charts, Red Hat builder images, s2i build tool, OpenShift AI, and OpenShift Dev Spaces."
+ },
+ {
+  "id": 60,
+  "claim": "An Ingress with an empty TLS entry becomes an edge-terminated Route using the default certificate.",
+  "url": "https://raw.githubusercontent.com/openshift/openshift-docs/main/modules/nw-ingress-edge-route-default-certificate.adoc",
+  "quote": "To generate a secure, edge-terminated route that uses the default ingress certificate, specify an empty TLS configuration in the Ingress object."
+ },
+ {
+  "id": 61,
+  "claim": "A Job's activeDeadlineSeconds caps the whole Job, however many pods run.",
+  "url": "https://kubernetes.io/docs/concepts/workloads/controllers/job/",
+  "quote": "The activeDeadlineSeconds applies to the duration of the job, no matter how many Pods are created."
+ },
+ {
+  "id": 62,
+  "claim": "ttlSecondsAfterFinished deletes a finished Job and its pods.",
+  "url": "https://kubernetes.io/docs/concepts/workloads/controllers/job/",
+  "quote": "When the TTL controller cleans up the Job, it will delete the Job cascadingly"
+ },
+ {
+  "id": 63,
+  "claim": "Pods allow all egress until a NetworkPolicy with Egress selects them.",
+  "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+  "quote": "By default, a pod is non-isolated for egress; all outbound connections are allowed."
+ },
+ {
+  "id": 64,
+  "claim": "Sandbox tier base1ns: long-running pods share 3 CPU of requests and 30 CPU of limits.",
+  "url": "https://raw.githubusercontent.com/codeready-toolchain/host-operator/master/deploy/templates/nstemplatetiers/base1ns/ns_dev.yaml",
+  "quote": "scopes: - NotTerminating hard: limits.cpu: 30000m limits.memory: ${MEMORY_LIMIT} limits.nvidia.com/gpu: 0 requests.cpu: 3000m"
+ },
+ {
+  "id": 65,
+  "claim": "Sandbox tier base1ns: the memory quota parameters default to 30Gi.",
+  "url": "https://raw.githubusercontent.com/codeready-toolchain/host-operator/master/deploy/templates/nstemplatetiers/base1ns/ns_dev.yaml",
+  "quote": "- name: MEMORY_LIMIT value: \"30Gi\" - name: MEMORY_REQUEST value: \"30Gi\""
+ },
+ {
+  "id": 66,
+  "claim": "Sandbox containers without explicit resources get 1 CPU / 1000Mi limits and 10m / 64Mi requests.",
+  "url": "https://raw.githubusercontent.com/codeready-toolchain/host-operator/master/deploy/templates/nstemplatetiers/base1ns/ns_dev.yaml",
+  "quote": "default: cpu: 1000m memory: 1000Mi defaultRequest: cpu: 10m memory: 64Mi"
+ },
+ {
+  "id": 67,
+  "claim": "Sandbox storage quota: 80Gi of PVC requests, 15Gi ephemeral, 10 PVCs.",
+  "url": "https://raw.githubusercontent.com/codeready-toolchain/host-operator/master/deploy/templates/nstemplatetiers/base1ns/ns_dev.yaml",
+  "quote": "limits.ephemeral-storage: 15Gi requests.storage: 80Gi requests.ephemeral-storage: 15Gi count/persistentvolumeclaims: \"10\""
+ },
+ {
+  "id": 68,
+  "claim": "The Sandbox idler timeout defaults to 12 hours.",
+  "url": "https://raw.githubusercontent.com/codeready-toolchain/host-operator/master/deploy/templates/nstemplatetiers/base1ns/cluster.yaml",
+  "quote": "- name: IDLER_TIMEOUT_SECONDS # 12 hours value: \"43200\""
+ },
+ {
+  "id": 69,
+  "claim": "Sandbox users are bound to the namespaced edit ClusterRole in their own namespace.",
+  "url": "https://raw.githubusercontent.com/codeready-toolchain/host-operator/master/deploy/templates/nstemplatetiers/base1ns/spacerole_admin.yaml",
+  "quote": "name: ${USERNAME}-edit namespace: ${NAMESPACE} roleRef: apiGroup: rbac.authorization.k8s.io kind: ClusterRole name: edit"
+ },
+ {
+  "id": 70,
+  "claim": "OpenShift Pipelines is preinstalled in the Developer Sandbox.",
+  "url": "https://developers.redhat.com/learn/openshift/using-openshift-pipelines",
+  "quote": "OpenShift Pipelines is added to a Red Hat OpenShift cluster by the OpenShift Pipelines operator. This operator is already installed in the Developer Sandbox."
+ },
+ {
+  "id": 71,
+  "claim": "redhat-actions/buildah-build builds OCI images in GitHub Actions.",
+  "url": "https://raw.githubusercontent.com/redhat-actions/buildah-build/main/README.md",
+  "quote": "Buildah Build is a GitHub Action for building Docker and Kubernetes-compatible images quickly and easily."
+ },
+ {
+  "id": 72,
+  "claim": "Standard GitHub-hosted runners are free in public repositories.",
+  "url": "https://docs.github.com/en/billing/concepts/product-billing/github-actions",
+  "quote": "The following usage remains free independently and does not reduce the included compute usage: Standard GitHub-hosted runners in public repositories."
+ },
+ {
+  "id": 73,
+  "claim": "GitHub Free includes $12 of compute usage per month.",
+  "url": "https://docs.github.com/en/billing/concepts/product-billing/github-actions",
+  "quote": "GitHub Free 500 MB $12 USD 10 GB Not applicable"
+ },
+ {
+  "id": 74,
+  "claim": "A standard Linux runner costs $0.006 per minute against included usage.",
+  "url": "https://docs.github.com/en/billing/concepts/product-billing/github-actions",
+  "quote": "As a guide, $300 USD covers 50,000 minutes on a standard Linux runner at $0.006 USD per minute."
+ },
+ {
+  "id": 75,
+  "claim": "Quay.io is free for public repositories.",
+  "url": "https://www.redhat.com/en/blog/reintroducing-quay.io-welcome",
+  "quote": "Quay offers free accounts for public repositories, and paid plans for private repositories."
+ },
+ {
+  "id": 76,
+  "claim": "GHCR container storage and bandwidth are currently free.",
+  "url": "https://docs.github.com/en/billing/concepts/product-billing/github-packages",
+  "quote": "Container image storage and bandwidth for the Container registry is currently free."
+ },
+ {
+  "id": 77,
+  "claim": "get-parameters-by-path reads a whole hierarchy.",
+  "url": "https://docs.aws.amazon.com/cli/latest/reference/ssm/get-parameters-by-path.html",
+  "quote": "Retrieve information about one or more parameters under a specified level in a hierarchy."
+ },
+ {
+  "id": 78,
+  "claim": "With an IMDS hop limit of 1, bridged containers get no IMDSv2 response.",
+  "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instancedata-data-retrieval.html",
+  "quote": "if the hop limit is 1 in a container environment, the call might not receive a response at all because going to the container is considered an additional network hop."
+ },
+ {
+  "id": 79,
+  "claim": "Red Hat's External Secrets Operator is GA (article of 11 Nov 2025).",
+  "url": "https://developers.redhat.com/articles/2025/11/11/introducing-external-secrets-operator-openshift",
+  "quote": "The external secrets operator (ESO) for Red Hat OpenShift is now generally available."
+ },
+ {
+  "id": 80,
+  "claim": "ESO's ParameterStore provider reads SSM Parameter Store.",
+  "url": "https://external-secrets.io/latest/provider/aws-parameter-store/",
+  "quote": "A ParameterStore points to AWS SSM Parameter Store in a certain account within a defined region."
+ }
+]

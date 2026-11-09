@@ -17,6 +17,20 @@ Researched 2026-11-08 by ten parallel research lanes, one topic each. Each lane 
 | 09 | [Agents and LLM](09-agents-llm.md) | Claude on Bedrock: models, prices, credits, SDK, structured output, orchestration |
 | 10 | [Safety and impact](10-safety-impact.md) | Hazard table, legal patterns, disposal hand-off, privacy, e-waste numbers |
 
+### Round 2: what to reuse instead of building
+
+Written 2026-11-09, after the team accepted decisions D1–D10 as the base. Each lane asked one question: which existing open-source work, assets or templates save build time and Kiro credits.
+
+| # | Report | Question it answers |
+|---|---|---|
+| 11 | [Web viewer reuse](11-reuse-viewer.md) | Runtime step clips, ghosting, explode, camera, bottom sheet, AR links; what to adopt, port or avoid |
+| 12 | [3D assets and bpy reuse](12-reuse-3d-assets.md) | HDD dimensions (SFF-8301), CC0 assets, Blender exporters, container recipe, glTF post-processing |
+| 13 | [Backend libraries](13-reuse-pipeline.md) | Django/Celery starters, state machine, OCR, SSRF guard, Anthropic SDK, replay, contracts, storage |
+| 14 | [Kiro winners](14-kiro-winners.md) | What 18 winners' `.kiro` folders and write-ups contain; a credit budget; a write-up outline |
+| 15 | [Deployment templates](15-reuse-deploy.md) | UBI images, ffmpeg source, Podman Quadlet on one VM, Kustomize, Tekton, GitHub Actions, secrets |
+
+What round 2 changed: the judges' VM costs about $127 (one x86 `t3.large`), not $290, because Blender has no arm64 Linux build; vaul is unmaintained, so the step sheet uses react-modal-sheet; MinIO's license changed, so SeaweedFS is the dev object store; django-fsm 5.x and Viewflow carry AGPL-family licenses, so the state machine uses django-fsm-2. The outputs of round 2 live outside this folder: `.kiro/` (steering, hooks, MCP config), `schemas/`, `docs/kiro-inputs/`, `deploy/`, `spikes/` and `docs/submission/`.
+
 Evidence for each report is in [`evidence/`](evidence/) as `{id, claim, url, quote}` entries.
 
 ### How the evidence was checked
@@ -29,7 +43,9 @@ A script fetched every cited URL and looked for each quote on the page, after co
 | Quote confirmed by hand (PDFs, encodings, JSON-LD, pages that block scripts) | 17 |
 | Partial match: most of the quote found, split across HTML elements (mostly Devpost winner badges) | 34 |
 | Confirmed only by the lane's own fetch, because the site blocks scripts (OSHA, CPSC, FTC, Waste Dive, Apple forums, two Red Hat pages) | 10 |
-| **Total** | **627** |
+| **Total, round 1** | **627** |
+
+Round 2 (reports 11–15), 461 claims: 376 quotes found exactly by the script; 16 partial matches split across HTML; 19 on pages the script fetched but could not match (SFF-8301 and WD PDF table rows, libraries.io version lists, Fedora and RPM Fusion pages rendered by JavaScript), of which 3 were confirmed by hand; 50 on hosts that refuse scripts (libraries.io, github.com, developers.redhat.com, one applefritter PDF), of which 7 were spot-checked by hand against pypi.org and the Red Hat FAQ in a browser and all agreed. The lanes themselves checked every quote against the page they fetched.
 
 Statements marked "(inference)" or "(unverified)" in the reports are not in the evidence files and were not checked.
 

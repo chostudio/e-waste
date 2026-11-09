@@ -1,0 +1,650 @@
+[
+ {
+  "id": 1,
+  "claim": "InteractionKit won 1st overall at Kiroween 2025.",
+  "url": "https://devpost.com/software/kiro-interactionkit",
+  "quote": "\"award\": [ \"Winner, Overall Prize: 1st Place — Kiroween\" ]"
+ },
+ {
+  "id": 2,
+  "claim": "InteractionKit's public repo holds legacy .kiro.hook hooks, steering, two specs and settings/mcp.json.",
+  "url": "https://api.github.com/repos/Harpita-P/Kiro-InteractionKit/git/trees/main?recursive=1",
+  "quote": ".kiro/hooks/auto-integrate-hand-gesture.kiro.hook"
+ },
+ {
+  "id": 3,
+  "claim": "Before March 2026 the Upload Drive-In repo held 39 specs, 9 steering files and one hook.",
+  "url": "https://api.github.com/repos/johnfmorton/upload-drive-in/git/trees/0b212126543c62ea8b4f1c27d232e6d1a1e70b14?recursive=1",
+  "quote": ".kiro/hooks/laravel-translation-monitor.kiro.hook"
+ },
+ {
+  "id": 4,
+  "claim": "Faxi summarised its Kiro use as 16+ specs, 4 hooks and several MCP servers.",
+  "url": "https://devpost.com/software/faxi-16iecy",
+  "quote": "With 16+ specs, 4 hooks, and multiple MCP servers, Kiro’s structure prevented us from losing track of requirements and architecture"
+ },
+ {
+  "id": 5,
+  "claim": "UnitSet reported more than 21 specs.",
+  "url": "https://devpost.com/software/unitset",
+  "quote": "To build these cleanly, we created over 21 detailed Kiro Specs, including:"
+ },
+ {
+  "id": 6,
+  "claim": "Zombie Blaster claimed all five Kiro features.",
+  "url": "https://devpost.com/software/zombie-blaster",
+  "quote": "All 5 features: vibe coding, specs, steering, hooks, MCP"
+ },
+ {
+  "id": 7,
+  "claim": "The traceability hook checks requirements map to properties and properties to tasks.",
+  "url": "https://raw.githubusercontent.com/BlackWolf0x/type-to-death/main/.kiro/hooks/spec-traceability-check.kiro.hook",
+  "quote": "run a validation check to ensure all requirements have corresponding properties, all properties have corresponding tasks"
+ },
+ {
+  "id": 8,
+  "claim": "rumorNet wrote a steering file that forbids specification gaming.",
+  "url": "https://raw.githubusercontent.com/madsift/rumornet/main/.kiro/steering/no-specification-gaming.md",
+  "quote": "Specification gaming (also called reward hacking) is when you optimize for the letter of the requirement while violating its spirit."
+ },
+ {
+  "id": 9,
+  "claim": "InteractionKit used Context7 MCP for real library documentation.",
+  "url": "https://devpost.com/software/kiro-interactionkit",
+  "quote": "We linked Kiro to Context7 MCP for real MediaPipe and PyGame documentation."
+ },
+ {
+  "id": 10,
+  "claim": "UnitSet turned Context7 docs into steering files.",
+  "url": "https://devpost.com/software/unitset",
+  "quote": "We regularly used Context7 MCP to pull authoritative documentation and convert it into new steering docs."
+ },
+ {
+  "id": 11,
+  "claim": "InteractionKit's gesture hook is an askAgent (agent prompt) hook.",
+  "url": "https://raw.githubusercontent.com/Harpita-P/Kiro-InteractionKit/main/.kiro/hooks/auto-integrate-hand-gesture.kiro.hook",
+  "quote": "\"then\": { \"type\": \"askAgent\", \"prompt\": \"A new hand gesture file was just created or modified at {filePath}."
+ },
+ {
+  "id": 12,
+  "claim": "SpookBnB's save hook is an askAgent (agent prompt) hook.",
+  "url": "https://raw.githubusercontent.com/Abel1011/SpookBnB/main/.kiro/hooks/code-cleanup-on-save.kiro.hook",
+  "quote": "\"then\": { \"type\": \"askAgent\", \"prompt\": \"Review the saved file and perform the following cleanup tasks:"
+ },
+ {
+  "id": 13,
+  "claim": "Type To Death's traceability hook is an askAgent (agent prompt) hook.",
+  "url": "https://raw.githubusercontent.com/BlackWolf0x/type-to-death/main/.kiro/hooks/spec-traceability-check.kiro.hook",
+  "quote": "\"then\": { \"type\": \"askAgent\", \"prompt\": \"Analyze the spec files that were just edited and validate traceability:"
+ },
+ {
+  "id": 14,
+  "claim": "Agent prompt hooks consume credits; shell command hooks do not.",
+  "url": "https://kiro.dev/docs/hooks/actions.md",
+  "quote": "Agent Prompt actions consume credits as these actions trigger a new agent loop, whereas Shell Command actions do not."
+ },
+ {
+  "id": 15,
+  "claim": "InteractionKit's spec design names Hypothesis PBT with 100 iterations per property.",
+  "url": "https://raw.githubusercontent.com/Harpita-P/Kiro-InteractionKit/main/.kiro/specs/holo-board/design.md",
+  "quote": "Each property-based test will run a minimum of 100 iterations to ensure comprehensive coverage across random inputs."
+ },
+ {
+  "id": 16,
+  "claim": "Type To Death's spec design specifies fast-check PBT.",
+  "url": "https://raw.githubusercontent.com/BlackWolf0x/type-to-death/main/.kiro/specs/react-typing-game/design.md",
+  "quote": "Fast-check is a TypeScript/JavaScript property-based testing library that generates random test cases to verify properties hold across many inputs."
+ },
+ {
+  "id": 17,
+  "claim": "rumorNet's repo holds Hypothesis property tests next to its .kiro specs and steering.",
+  "url": "https://api.github.com/repos/madsift/rumornet/git/trees/main?recursive=1",
+  "quote": "dashboard/tests/property_tests/test_agent_status_consistency.py"
+ },
+ {
+  "id": 18,
+  "claim": "Splat-n-Treat committed a fast-check property test.",
+  "url": "https://api.github.com/repos/yosun/splat_n_treat/git/trees/main?recursive=1",
+  "quote": "packages/skeleton/src/core/treat.property.test.ts"
+ },
+ {
+  "id": 19,
+  "claim": "Vibe and spec prompts, spec refinement, task execution and agent hooks consume credits.",
+  "url": "https://kiro.dev/pricing/",
+  "quote": "Any prompt you ask Kiro to execute, whether in vibe mode or spec mode, as well as spec refinement, task execution, and agent hook execution, will consume credits."
+ },
+ {
+  "id": 20,
+  "claim": "Haiku 5.5 runs at 0.06x and Qwen3 Coder Next at 0.05x of Auto.",
+  "url": "https://kiro.dev/docs/models.md",
+  "quote": "0.6 credits at Haiku 5.5's 0.06x rate for a request up to 100K tokens, or 0.5 credits on Qwen3 Coder Next"
+ },
+ {
+  "id": 21,
+  "claim": "Opus 5.5 costs twice Auto per task.",
+  "url": "https://kiro.dev/docs/models.md",
+  "quote": "a task that costs 10 credits on Auto would cost 20 credits on Opus 5.5, 22 credits on Opus 5"
+ },
+ {
+  "id": 22,
+  "claim": "Insufficient Kiro use can disqualify a project.",
+  "url": "https://kiroween.devpost.com/rules",
+  "quote": "Insufficient use of Kiro will result in disqualification at the Judges"
+ },
+ {
+  "id": 23,
+  "claim": "The FAQ requires a working app that uses Kiro.",
+  "url": "https://kiroween.devpost.com/details/faqs",
+  "quote": "Your project must be a working software application that uses Kiro (vibe coding, agent hooks, steering docs, MCP, or specs)."
+ },
+ {
+  "id": 24,
+  "claim": "Kiroween 2026 judges need not watch past three minutes.",
+  "url": "https://kiroween.devpost.com/details/faqs",
+  "quote": "Under three minutes. Judges are not required to watch beyond three minutes."
+ },
+ {
+  "id": 25,
+  "claim": "UnitSet reported 9 hooks, automatic and manual.",
+  "url": "https://devpost.com/software/unitset",
+  "quote": "We created 9 hooks — some automatic, some manual — to automate tedious processes, enforce consistency, and maintain quality."
+ },
+ {
+  "id": 26,
+  "claim": "The healthcare platform's spec had 10 requirements.",
+  "url": "https://devpost.com/software/healthcare-worker-burnout-prevention-wellness-platform",
+  "quote": "Kiro translated business needs into 10 detailed technical requirements with acceptance criteria"
+ },
+ {
+  "id": 27,
+  "claim": "Splat-n-Treat titled its Kiro section after the judging criterion.",
+  "url": "https://devpost.com/software/splat-n-treat",
+  "quote": "4. Kiro Usage — Strongest Implementation Score Section"
+ },
+ {
+  "id": 28,
+  "claim": "Faxi quoted one EARS line that set its architecture.",
+  "url": "https://devpost.com/software/faxi-16iecy",
+  "quote": "WHEN a user circles an option on a fax THEN the system SHALL complete the action with no additional steps"
+ },
+ {
+  "id": 29,
+  "claim": "A 2026-03-30 commit removed 149 development files from Upload Drive-In.",
+  "url": "https://api.github.com/repos/johnfmorton/upload-drive-in/commits/e9f85dc8daf04943af8dad0c576708fa9c5a93c1",
+  "quote": "Clean up 149 tracked files that don't belong in a shipped repo:"
+ },
+ {
+  "id": 30,
+  "claim": "InteractionKit built three hooks that wire a new gesture file into the framework.",
+  "url": "https://devpost.com/software/kiro-interactionkit",
+  "quote": "We built three custom hooks that automate everything needed when a new gesture is added."
+ },
+ {
+  "id": 31,
+  "claim": "Denarii's hook updates tests and README when decision-model files change.",
+  "url": "https://devpost.com/software/denarii",
+  "quote": "Created a hook that triggers on edits to decision-model files, updating tests and README documentation automatically to stay in sync with the latest logic."
+ },
+ {
+  "id": 32,
+  "claim": "Seance's README Beautifier hook rewrote the README on every edit.",
+  "url": "https://devpost.com/software/seance",
+  "quote": "I created a \"Kiroween README Beautifier\" hook that automatically enhanced the README whenever I modified it."
+ },
+ {
+  "id": 33,
+  "claim": "SpookBnB ran on-save hooks that strip Spanish comments.",
+  "url": "https://devpost.com/software/spookbnb-when-dark-mode-gets-truly-dark",
+  "quote": "We created Kiro Hooks: automated actions that run on file save:"
+ },
+ {
+  "id": 34,
+  "claim": "Seance added a steering rule requiring explicit permission before code changes.",
+  "url": "https://devpost.com/software/seance",
+  "quote": "I created a code-policy steering rule that required explicit commands before any code modifications."
+ },
+ {
+  "id": 35,
+  "claim": "rumorNet found specs worked better for the frontend than the backend.",
+  "url": "https://devpost.com/software/rumornet",
+  "quote": "Surprisingly, Kiro was far better at the Frontend than the Backend."
+ },
+ {
+  "id": 36,
+  "claim": "Impulse Kit started from one skeleton spec.",
+  "url": "https://devpost.com/software/impulse-kit",
+  "quote": "It defined a skeleton spec that describes the timing, scoring, state machine, and reaction logic."
+ },
+ {
+  "id": 37,
+  "claim": "BlueKai's design became 25 implementation steps.",
+  "url": "https://devpost.com/software/bluekai-bluesky-on-a-flip-phone",
+  "quote": "The design was broken into 25 discrete implementation steps with sub-tasks."
+ },
+ {
+  "id": 38,
+  "claim": "Type To Death was built in 18 days.",
+  "url": "https://devpost.com/software/type-to-death",
+  "quote": "We started to work on the hackathon very late, with only 18 days left, Kiro made it absolutely easy for us."
+ },
+ {
+  "id": 39,
+  "claim": "Splat-n-Treat reported an architecture split in under 60 minutes.",
+  "url": "https://devpost.com/software/splat-n-treat",
+  "quote": "Performed a complete architecture split in under 60 minutes with Kiro."
+ },
+ {
+  "id": 40,
+  "claim": "Upload Drive-In took weeks with Kiro instead of months.",
+  "url": "https://devpost.com/software/upload-drive-in",
+  "quote": "It took several weeks of work with Kiro. It would have taken many months without Kiro."
+ },
+ {
+  "id": 41,
+  "claim": "Upload Drive-In's video description opens with a product overview; its chapter list follows.",
+  "url": "https://www.youtube.com/watch?v=0_ULZ8y_Dkc",
+  "quote": "This is a brief overview of Upload Drive-In, a self-hosted file upload service that integrates with Google Drive."
+ },
+ {
+  "id": 42,
+  "claim": "Denarii's video shows spec-driven development and agent hooks.",
+  "url": "https://www.youtube.com/watch?v=hZZlu-Ml3dc",
+  "quote": "In this demo I show how Kiro’s spec-driven development and agent hooks helped me ship faster (and safer)"
+ },
+ {
+  "id": 43,
+  "claim": "kirodotdev/spirit-of-kiro has the three foundation steering files.",
+  "url": "https://api.github.com/repos/kirodotdev/spirit-of-kiro/git/trees/main?recursive=1",
+  "quote": ".kiro/steering/product.md"
+ },
+ {
+  "id": 44,
+  "claim": "spirit-of-kiro is MIT No Attribution.",
+  "url": "https://raw.githubusercontent.com/kirodotdev/spirit-of-kiro/main/LICENSE",
+  "quote": "MIT No Attribution Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved."
+ },
+ {
+  "id": 45,
+  "claim": "aws-samples/sample-kiro-cost-analyzer analyses Kiro credit usage.",
+  "url": "https://raw.githubusercontent.com/aws-samples/sample-kiro-cost-analyzer/main/README.md",
+  "quote": "A serverless sample for analyzing Kiro Enterprise credit usage and developer impact."
+ },
+ {
+  "id": 46,
+  "claim": "The cost-analyzer sample holds 38 specs and two steering files.",
+  "url": "https://api.github.com/repos/aws-samples/sample-kiro-cost-analyzer/git/trees/main?recursive=1",
+  "quote": ".kiro/specs/ci-test-workflow/requirements.md"
+ },
+ {
+  "id": 47,
+  "claim": "The cost-analyzer specs use numbered EARS acceptance criteria.",
+  "url": "https://raw.githubusercontent.com/aws-samples/sample-kiro-cost-analyzer/main/.kiro/specs/ci-test-workflow/requirements.md",
+  "quote": "WHEN a pull request targets the default branch THEN the backend gate and the frontend gate SHALL both run."
+ },
+ {
+  "id": 48,
+  "claim": "The cost-analyzer sample is MIT No Attribution.",
+  "url": "https://raw.githubusercontent.com/aws-samples/sample-kiro-cost-analyzer/main/LICENSE",
+  "quote": "MIT No Attribution Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved."
+ },
+ {
+  "id": 49,
+  "claim": "kirodotdev/powers holds POWER.md catalog entries and a power-builder plugin.",
+  "url": "https://api.github.com/repos/kirodotdev/powers/git/trees/main?recursive=1",
+  "quote": "power-builder/plugin.json"
+ },
+ {
+  "id": 50,
+  "claim": "A power can be shared from a public GitHub repo folder.",
+  "url": "https://kiro.dev/docs/powers/create.md",
+  "quote": "A power can live at the root of a repository or within a folder."
+ },
+ {
+  "id": 51,
+  "claim": "Kiro's hook examples page gives copyable hook templates.",
+  "url": "https://kiro.dev/docs/hooks/examples.md",
+  "quote": "This hook helps prevent security leaks by scanning files before they're committed."
+ },
+ {
+  "id": 52,
+  "claim": "InteractionKit is MIT-licensed.",
+  "url": "https://raw.githubusercontent.com/Harpita-P/Kiro-InteractionKit/main/LICENSE",
+  "quote": "MIT License Copyright (c) 2025 Harpita Pandian Permission is hereby granted, free of charge,"
+ },
+ {
+  "id": 53,
+  "claim": "rumorNet is MIT-licensed.",
+  "url": "https://raw.githubusercontent.com/madsift/rumornet/main/LICENSE",
+  "quote": "MIT License Copyright (c) 2025 madsift Permission is hereby granted, free of charge,"
+ },
+ {
+  "id": 54,
+  "claim": "Type To Death is MIT-licensed.",
+  "url": "https://raw.githubusercontent.com/BlackWolf0x/type-to-death/main/LICENSE",
+  "quote": "MIT License Copyright (c) 2025 shahilalgoo Permission is hereby granted, free of charge,"
+ },
+ {
+  "id": 55,
+  "claim": "Simple prompts can cost under 1 credit; spec tasks usually cost more.",
+  "url": "https://kiro.dev/pricing/",
+  "quote": "Simple prompts can consume less than 1 credit. More complex prompts, such as executing a spec task, typically cost more than 1 credit."
+ },
+ {
+  "id": 56,
+  "claim": "Credits are consumed fractionally per request.",
+  "url": "https://kiro.dev/docs/billing.md",
+  "quote": "Credits are consumed fractionally based on each request. Simple edits and shorter prompts will use fewer credits than complex, lengthy tasks."
+ },
+ {
+  "id": 57,
+  "claim": "Powers carry no extra charge.",
+  "url": "https://kiro.dev/pricing/",
+  "quote": "No, there is no additional charge for using Kiro powers. All Kiro users can access and use Kiro powers."
+ },
+ {
+  "id": 58,
+  "claim": "Five MCP servers can use 50,000+ tokens of context before the first prompt.",
+  "url": "https://kiro.dev/docs/powers.md",
+  "quote": "Five servers might consume 50,000+ tokens, 40% of your context window, before your first prompt."
+ },
+ {
+  "id": 59,
+  "claim": "Qwen3 Coder Next is available on every tier including Free.",
+  "url": "https://kiro.dev/docs/models.md",
+  "quote": "| **Qwen3 Coder Next** | 256K | 0.05x | US, EU | ✓ | ✓ | ✓ | ✓ | ✓ |"
+ },
+ {
+  "id": 60,
+  "claim": "The Free tier includes open-weight models and Claude Sonnet 4.5.",
+  "url": "https://kiro.dev/pricing/",
+  "quote": "The Free Tier includes access to open weight models and Claude Sonnet 4.5, with limits."
+ },
+ {
+  "id": 61,
+  "claim": "Lower reasoning effort uses fewer credits.",
+  "url": "https://kiro.dev/docs/models.md",
+  "quote": "Lower effort levels produce faster, shorter responses and use fewer credits."
+ },
+ {
+  "id": 62,
+  "claim": "Each entrant may get a one-time 4,000 Kiro credits.",
+  "url": "https://kiroween.devpost.com/rules",
+  "quote": "may be provided with a one-time allotment of 4,000 Kiro credits for the duration of their participation throughout the Hackathon submission period."
+ },
+ {
+  "id": 63,
+  "claim": "Credit requests close 1 December 2026 at noon PT.",
+  "url": "https://kiroween.devpost.com/rules",
+  "quote": "Credit requests must be submitted by Tuesday, December 1, 2026 at 12:00 pm Pacific Time."
+ },
+ {
+  "id": 64,
+  "claim": "Credit requests take up to 48 business hours.",
+  "url": "https://kiroween.devpost.com/rules",
+  "quote": "Please allow 48 business hours for credit request form review and credit distribution."
+ },
+ {
+  "id": 65,
+  "claim": "Redeemed hackathon credits expire 31 December 2026.",
+  "url": "https://kiroween.devpost.com/rules",
+  "quote": "Redeemed credits expire on Thursday, December 31, 2026 at 11:59 pm Pacific Time."
+ },
+ {
+  "id": 66,
+  "claim": "A first upgrade to Pro is free for the rest of the month; the first bill comes on the 1st.",
+  "url": "https://kiro.dev/docs/billing.md",
+  "quote": "If your first upgrade is to Pro, your first bill arrives on the first of the following month."
+ },
+ {
+  "id": 67,
+  "claim": "A first upgrade adds 500 trial credits.",
+  "url": "https://kiro.dev/docs/billing.md",
+  "quote": "You get 500 trial credits on any paid plan: Pro, Pro+, Pro Max, or Power."
+ },
+ {
+  "id": 68,
+  "claim": "On Free, trial credits can be spent only on Free-tier models.",
+  "url": "https://kiro.dev/docs/billing.md",
+  "quote": "On the Free tier, you can spend them only on Free-tier models."
+ },
+ {
+  "id": 69,
+  "claim": "The usage dashboard updates at least every 5 minutes.",
+  "url": "https://kiro.dev/pricing/",
+  "quote": "Credit usage is updated at least every 5 minutes. For credit pooling, credit usage can be tracked via admin dashboards."
+ },
+ {
+  "id": 70,
+  "claim": "Using a Kiro subscription through third-party harnesses is not permitted.",
+  "url": "https://kiro.dev/pricing/",
+  "quote": "Use through third-party automation harnesses (such as OpenClaw) that route requests outside of Kiro"
+ },
+ {
+  "id": 71,
+  "claim": "Seance's author had used other AI IDEs before.",
+  "url": "https://devpost.com/software/seance",
+  "quote": "I had been using other AI-powered IDEs, but Kiro"
+ },
+ {
+  "id": 72,
+  "claim": "Type To Death mentions Claude's help with gaze detection.",
+  "url": "https://devpost.com/software/type-to-death",
+  "quote": "Even with Claude's help implementing Google MediaPipe gaze detection, we could not achieve the accuracy needed"
+ },
+ {
+  "id": 73,
+  "claim": "UnitSet won 2nd overall at Kiroween 2025.",
+  "url": "https://devpost.com/software/unitset",
+  "quote": "\"award\": [ \"Winner, Overall Prize: 2nd Place — Kiroween\" ]"
+ },
+ {
+  "id": 74,
+  "claim": "SpookBnB won 3rd overall at Kiroween 2025.",
+  "url": "https://devpost.com/software/spookbnb-when-dark-mode-gets-truly-dark",
+  "quote": "\"award\": [ \"Winner, Overall Prize: 3rd Place — Kiroween\" ]"
+ },
+ {
+  "id": 75,
+  "claim": "Abel1011/SpookBnB holds one hook, three steering files, one spec and mcp.json.",
+  "url": "https://api.github.com/repos/Abel1011/SpookBnB/git/trees/main?recursive=1",
+  "quote": ".kiro/hooks/code-cleanup-on-save.kiro.hook"
+ },
+ {
+  "id": 76,
+  "claim": "SpookBnB generated one spec with requirements, design and tasks.",
+  "url": "https://devpost.com/software/spookbnb-when-dark-mode-gets-truly-dark",
+  "quote": "We started by describing our vision to Kiro in natural language. Using Kiro's Specs feature, we generated three foundational documents:"
+ },
+ {
+  "id": 77,
+  "claim": "Faxi won Best Resurrection and an Influencer Judges' Choice prize.",
+  "url": "https://devpost.com/software/faxi-16iecy",
+  "quote": "\"award\": [ \"Winner, Best Resurrection — Kiroween\", \"Winner, Bonus: Influencer Judges' Choice — Kiroween\" ]"
+ },
+ {
+  "id": 78,
+  "claim": "Faxi reported 16+ specs covering tool contracts.",
+  "url": "https://devpost.com/software/faxi-16iecy",
+  "quote": "16+ specifications in .kiro/specs/ defining system behavior, workflows, and tool contracts"
+ },
+ {
+  "id": 79,
+  "claim": "rumorNet won Best Frankenstein.",
+  "url": "https://devpost.com/software/rumornet",
+  "quote": "\"award\": [ \"Winner, Best Frankenstein — Kiroween\" ]"
+ },
+ {
+  "id": 80,
+  "claim": "rumorNet used Filesystem and Git MCP servers for bulk refactors.",
+  "url": "https://devpost.com/software/rumornet",
+  "quote": "We utilized the Filesystem and Git MCP servers extensively."
+ },
+ {
+  "id": 81,
+  "claim": "Impulse Kit won Best Skeleton Crew and Most Creative.",
+  "url": "https://devpost.com/software/impulse-kit",
+  "quote": "\"award\": [ \"Winner, Best Skeleton Crew — Kiroween\", \"Winner, Bonus: Most Creative — Kiroween\" ]"
+ },
+ {
+  "id": 82,
+  "claim": "nightowl2626/go-no-go holds three specs and three steering files.",
+  "url": "https://api.github.com/repos/nightowl2626/go-no-go/git/trees/main?recursive=1",
+  "quote": ".kiro/specs/habit-tracker/requirements.md"
+ },
+ {
+  "id": 83,
+  "claim": "Seance won Best Costume Contest.",
+  "url": "https://devpost.com/software/seance",
+  "quote": "\"award\": [ \"Winner, Best Costume Contest — Kiroween\" ]"
+ },
+ {
+  "id": 84,
+  "claim": "Seance said the hackathon credit grant drove the choice of Kiro.",
+  "url": "https://devpost.com/software/seance",
+  "quote": "The generous credit allocation for the hackathon certainly helped make the decision easier."
+ },
+ {
+  "id": 85,
+  "claim": "Splat-n-Treat won Best Startup Project.",
+  "url": "https://devpost.com/software/splat-n-treat",
+  "quote": "\"award\": [ \"Winner, Bonus: Best Startup Project — Kiroween\" ]"
+ },
+ {
+  "id": 86,
+  "claim": "BlueKai won an Influencer Judges' Choice prize.",
+  "url": "https://devpost.com/software/bluekai-bluesky-on-a-flip-phone",
+  "quote": "\"award\": [ \"Winner, Bonus: Influencer Judges' Choice — Kiroween\" ]"
+ },
+ {
+  "id": 87,
+  "claim": "kevinl95/BlueKai holds two specs and no steering or hooks.",
+  "url": "https://api.github.com/repos/kevinl95/BlueKai/git/trees/main?recursive=1",
+  "quote": ".kiro/specs/bluekai/requirements.md"
+ },
+ {
+  "id": 88,
+  "claim": "Type To Death won a Social Blitz prize.",
+  "url": "https://devpost.com/software/type-to-death",
+  "quote": "\"award\": [ \"Winner, Bonus: Social Blitz Prize — Kiroween\" ]"
+ },
+ {
+  "id": 89,
+  "claim": "Type To Death's repo holds a spec traceability hook, 29 specs, 8 steering files and mcp.json.",
+  "url": "https://api.github.com/repos/BlackWolf0x/type-to-death/git/trees/main?recursive=1",
+  "quote": ".kiro/hooks/spec-traceability-check.kiro.hook"
+ },
+ {
+  "id": 90,
+  "claim": "Zombie Blaster won a Social Blitz prize.",
+  "url": "https://devpost.com/software/zombie-blaster",
+  "quote": "\"award\": [ \"Winner, Bonus: Social Blitz Prize — Kiroween\" ]"
+ },
+ {
+  "id": 91,
+  "claim": "Upload Drive-In won 1st place at Code with Kiro.",
+  "url": "https://devpost.com/software/upload-drive-in",
+  "quote": "\"award\": [ \"Winner, 1st Place — Code with Kiro Hackathon\","
+ },
+ {
+  "id": 92,
+  "claim": "Denarii won 2nd place at Code with Kiro.",
+  "url": "https://devpost.com/software/denarii",
+  "quote": "\"award\": [ \"Winner, 2nd Place — Code with Kiro Hackathon\" ]"
+ },
+ {
+  "id": 93,
+  "claim": "Denarii's repo holds five specs, two hooks and one steering file.",
+  "url": "https://api.github.com/repos/OracleOfAggieland/denarii-mvp/git/trees/main?recursive=1",
+  "quote": ".kiro/hooks/budget-health-guard.kiro.hook"
+ },
+ {
+  "id": 94,
+  "claim": "CleanClik won 3rd place at Code with Kiro.",
+  "url": "https://devpost.com/software/trashypal",
+  "quote": "\"award\": [ \"Winner, 3rd Place — Code with Kiro Hackathon\" ]"
+ },
+ {
+  "id": 95,
+  "claim": "manuu-r/cleanclik holds five steering files and no specs or hooks.",
+  "url": "https://api.github.com/repos/manuu-r/cleanclik/git/trees/develop?recursive=1",
+  "quote": ".kiro/steering/code-improvements.md"
+ },
+ {
+  "id": 96,
+  "claim": "CleanClik was built almost exclusively with Kiro.",
+  "url": "https://devpost.com/software/trashypal",
+  "quote": "We successfully built a feature-rich, complex mobile application from scratch, almost exclusively using Kiro."
+ },
+ {
+  "id": 97,
+  "claim": "The healthcare burnout platform won Best Productivity & Workflow Tools.",
+  "url": "https://devpost.com/software/healthcare-worker-burnout-prevention-wellness-platform",
+  "quote": "\"Winner, Best Productivity \\u0026 Workflow Tools — Code with Kiro Hackathon\""
+ },
+ {
+  "id": 98,
+  "claim": "amishra06/healthcare-burnout-platform holds one spec.",
+  "url": "https://api.github.com/repos/amishra06/healthcare-burnout-platform/git/trees/main?recursive=1",
+  "quote": ".kiro/specs/healthcare-burnout-prevention/requirements.md"
+ },
+ {
+  "id": 99,
+  "claim": "Mirae Legends won Best Games & Entertainment.",
+  "url": "https://devpost.com/software/mirae",
+  "quote": "\"Winner, Best Games \\u0026 Entertainment — Code with Kiro Hackathon\""
+ },
+ {
+  "id": 100,
+  "claim": "RuntimeRenegade/mirae holds one spec with several task files.",
+  "url": "https://api.github.com/repos/RuntimeRenegade/mirae/git/trees/main?recursive=1",
+  "quote": ".kiro/specs/modern-glass-ui/taskscache.md"
+ },
+ {
+  "id": 101,
+  "claim": "NetCraft AI won Best Wildcard / Freestyle.",
+  "url": "https://devpost.com/software/netcraft-ai",
+  "quote": "\"award\": [ \"Winner, Best Wildcard / Freestyle — Code with Kiro Hackathon\","
+ },
+ {
+  "id": 102,
+  "claim": "BlueandCosmos won Best Educational Apps.",
+  "url": "https://devpost.com/software/astrointellect-ai-driven-space-missions",
+  "quote": "\"award\": [ \"Winner, Best Educational Apps — Code with Kiro Hackathon\","
+ },
+ {
+  "id": 103,
+  "claim": "BlueandCosmos mentions .kiro specs and hooks wired to GitHub Actions.",
+  "url": "https://devpost.com/software/astrointellect-ai-driven-space-missions",
+  "quote": "Integrated with GitHub Actions and .kiro specs/hooks for reproducible AI workflows"
+ },
+ {
+  "id": 104,
+  "claim": "The write-up prompts ask whether PBT caught issues.",
+  "url": "https://kiroween.devpost.com/rules",
+  "quote": "Did PBT help catch any issues you might have missed with unit tests?"
+ },
+ {
+  "id": 105,
+  "claim": "Downgrades take effect the following month.",
+  "url": "https://kiro.dev/docs/billing.md",
+  "quote": "Note that downgrades take effect in the following month and upgrades are effective immediately."
+ },
+ {
+  "id": 106,
+  "claim": "The write-up prompts ask which powers were used.",
+  "url": "https://kiroween.devpost.com/rules",
+  "quote": "Which powers did you leverage for bundled best practices and expertise in Kiro?"
+ },
+ {
+  "id": 107,
+  "claim": "The write-up prompts ask about custom agents.",
+  "url": "https://kiroween.devpost.com/rules",
+  "quote": "Did you create or use any custom agents? Which Kiro app did you try them in?"
+ },
+ {
+  "id": 108,
+  "claim": "Denarii's video description points to the repo with .kiro specs and hooks.",
+  "url": "https://www.youtube.com/watch?v=hZZlu-Ml3dc",
+  "quote": "GitHub repo (code + .kiro specs + hooks): https://github.com/OracleOfAggieland/denarii-mvp"
+ }
+]
