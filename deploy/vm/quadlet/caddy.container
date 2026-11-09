@@ -1,0 +1,19 @@
+[Unit]
+Requires=ewaste-secrets.service api.service
+After=ewaste-secrets.service api.service
+
+[Container]
+Image=docker.io/library/caddy:2
+Network=ewaste.network
+EnvironmentFile=/etc/e-waste/app.env
+PublishPort=80:80
+PublishPort=443:443
+Volume=/etc/e-waste/Caddyfile:/etc/caddy/Caddyfile:ro,Z
+Volume=/srv/client:/srv/client:ro,Z
+Volume=caddy-data:/data
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

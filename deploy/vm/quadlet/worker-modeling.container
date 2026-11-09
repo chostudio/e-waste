@@ -1,0 +1,21 @@
+[Unit]
+Requires=ewaste-secrets.service redis.service postgres.service
+After=ewaste-secrets.service redis.service postgres.service
+
+[Container]
+Image=quay.io/ORG/e-waste-app:prod
+AutoUpdate=registry
+Network=ewaste.network
+EnvironmentFile=/etc/e-waste/app.env
+Environment=LLM_PROVIDER=bedrock
+Environment=BLENDER_IMAGE=quay.io/ORG/e-waste-blender:prod
+# The modeling worker starts one short-lived Blender container per job through the Podman socket.
+Volume=/run/podman/podman.sock:/run/podman/podman.sock
+Volume=models:/work/models
+Exec=celery -A config worker -Q modeling -c 1
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

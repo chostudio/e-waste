@@ -1,0 +1,335 @@
+{
+  "glb_key": "hdd.glb",
+  "usdz_key": "hdd_exploded.usdz",
+  "thumbnail_key": "hdd_thumb.png",
+  "parts": [
+    {
+      "id": "base",
+      "node_name": "base",
+      "bbox_mm": {
+        "min": [
+          -73.5,
+          -50.8,
+          0.0
+        ],
+        "max": [
+          73.5,
+          50.8,
+          24.0
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "head_arm",
+      "node_name": "head_arm",
+      "bbox_mm": {
+        "min": [
+          -1.72,
+          3.88,
+          14.0
+        ],
+        "max": [
+          57.72,
+          40.12,
+          17.0
+        ]
+      },
+      "explode_vector": [
+        0.57,
+        0.456,
+        0.684
+      ]
+    },
+    {
+      "id": "lid",
+      "node_name": "lid",
+      "bbox_mm": {
+        "min": [
+          -73.5,
+          -50.8,
+          24.0
+        ],
+        "max": [
+          73.5,
+          50.8,
+          25.5
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "pcb",
+      "node_name": "pcb",
+      "bbox_mm": {
+        "min": [
+          -40.0,
+          -35.0,
+          -1.8
+        ],
+        "max": [
+          60.0,
+          35.0,
+          -0.2
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    },
+    {
+      "id": "platter_1",
+      "node_name": "platter_1",
+      "bbox_mm": {
+        "min": [
+          -67.5,
+          -47.5,
+          13.37
+        ],
+        "max": [
+          27.5,
+          47.5,
+          14.64
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "platter_clamp",
+      "node_name": "platter_clamp",
+      "bbox_mm": {
+        "min": [
+          -36.0,
+          -16.0,
+          15.0
+        ],
+        "max": [
+          -4.0,
+          16.0,
+          17.0
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "spindle_motor",
+      "node_name": "spindle_motor",
+      "bbox_mm": {
+        "min": [
+          -32.5,
+          -12.5,
+          3.0
+        ],
+        "max": [
+          -7.5,
+          12.5,
+          15.0
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "vcm_magnet_bottom",
+      "node_name": "vcm_magnet_bottom",
+      "bbox_mm": {
+        "min": [
+          33.0,
+          -42.0,
+          3.0
+        ],
+        "max": [
+          71.0,
+          -14.0,
+          6.0
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "vcm_top_plate",
+      "node_name": "vcm_top_plate",
+      "bbox_mm": {
+        "min": [
+          32.0,
+          -43.0,
+          18.5
+        ],
+        "max": [
+          72.0,
+          -13.0,
+          21.5
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "teardown_01",
+      "anim": {
+        "target": "pcb",
+        "type": "translate",
+        "vector_mm": [
+          0,
+          0,
+          -30
+        ],
+        "duration_s": 1.5
+      },
+      "camera": "under"
+    },
+    {
+      "id": "teardown_02",
+      "anim": {
+        "target": "lid",
+        "type": "translate",
+        "vector_mm": [
+          0,
+          0,
+          60
+        ],
+        "duration_s": 1.5
+      },
+      "camera": "iso_front"
+    },
+    {
+      "id": "teardown_03",
+      "anim": {
+        "target": "vcm_top_plate",
+        "type": "translate",
+        "vector_mm": [
+          0,
+          0,
+          40
+        ],
+        "duration_s": 1.5
+      },
+      "camera": "iso_front"
+    },
+    {
+      "id": "teardown_04",
+      "anim": {
+        "target": "platter_clamp",
+        "type": "translate",
+        "vector_mm": [
+          0,
+          0,
+          35
+        ],
+        "duration_s": 1.5
+      },
+      "camera": "iso_front"
+    },
+    {
+      "id": "teardown_05",
+      "anim": {
+        "target": "platter_1",
+        "type": "translate",
+        "vector_mm": [
+          0,
+          0,
+          55
+        ],
+        "duration_s": 1.5
+      },
+      "camera": "iso_front"
+    },
+    {
+      "id": "teardown_06",
+      "anim": {
+        "target": "head_arm",
+        "type": "translate",
+        "vector_mm": [
+          25,
+          20,
+          30
+        ],
+        "duration_s": 1.5
+      },
+      "camera": "iso_front"
+    },
+    {
+      "id": "teardown_07",
+      "anim": {
+        "target": "vcm_magnet_bottom",
+        "type": "translate",
+        "vector_mm": [
+          0,
+          0,
+          45
+        ],
+        "duration_s": 1.5
+      },
+      "camera": "iso_front"
+    }
+  ],
+  "cameras": {
+    "iso_front": {
+      "position": [
+        180.0,
+        -220.0,
+        160.0
+      ],
+      "target": [
+        0.0,
+        0.0,
+        10.0
+      ]
+    },
+    "top": {
+      "position": [
+        0.0,
+        -10.0,
+        300.0
+      ],
+      "target": [
+        0.0,
+        0.0,
+        10.0
+      ]
+    },
+    "under": {
+      "position": [
+        150.0,
+        -200.0,
+        -140.0
+      ],
+      "target": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "attribution": []
+}

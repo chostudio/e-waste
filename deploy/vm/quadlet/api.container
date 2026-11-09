@@ -1,0 +1,16 @@
+[Unit]
+Requires=ewaste-secrets.service postgres.service redis.service
+After=ewaste-secrets.service postgres.service redis.service
+
+[Container]
+Image=quay.io/ORG/e-waste-app:prod
+AutoUpdate=registry
+Network=ewaste.network
+EnvironmentFile=/etc/e-waste/app.env
+Environment=LLM_PROVIDER=bedrock
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

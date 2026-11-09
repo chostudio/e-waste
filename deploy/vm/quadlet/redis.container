@@ -1,0 +1,9 @@
+[Container]
+Image=docker.io/library/redis:7
+Network=ewaste.network
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

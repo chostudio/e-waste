@@ -1,0 +1,11 @@
+# Keep .kiro/ tracked: Kiroween requires it in the repo.
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.blend1
+/work/

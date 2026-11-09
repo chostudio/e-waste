@@ -5,7 +5,12 @@ fileMatchPattern: ["schemas/**", "backend/agents/**", "backend/jobs/**", "web/sr
 
 # Stage contracts
 
-Every agent hands off one typed JSON artifact. The JSON Schemas in `schemas/` are the single source of truth. Pydantic models (backend) and TypeScript types (web) are generated from them, never written by hand. Run `uv run --with jsonschema python schemas/check.py` after any schema change; it also validates every file in `schemas/examples/`.
+Every agent hands off one typed JSON artifact. The JSON Schemas in `schemas/` are the single source of truth. Both kinds of code are generated from them, never written by hand:
+
+- Pydantic v2 models, with `datamodel-code-generator`, into `backend/contracts/`;
+- TypeScript types, with `json-schema-to-typescript`, into `web/src/api/types.ts`.
+
+Generated Pydantic models drop the schemas' `if`/`then` conditions. So `run.py` validates each stage's output twice: once with the model, then against the JSON Schema with `jsonschema`. After any schema change, run `uv run --with jsonschema python schemas/check.py`; it also validates every file in `schemas/examples/`. Property tests draw inputs from the generated models with Hypothesis `from_type()` or polyfactory: hypothesis-jsonschema is fully tested only on older drafts, and these schemas use draft 2020-12.
 
 ## Pipeline order
 

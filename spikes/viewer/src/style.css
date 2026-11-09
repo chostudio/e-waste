@@ -1,0 +1,14 @@
+html, body, #root { margin: 0; height: 100%; background: #14161a; color: #e8e8ea; font: 15px/1.4 system-ui, sans-serif; }
+.app { position: relative; height: 100%; }
+.app canvas { touch-action: none; }
+.loading { padding: 16px; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 45%; overflow: auto; padding: 12px 16px 20px;
+  background: rgba(20, 22, 26, 0.92); border-top: 1px solid #2c2f36; border-radius: 14px 14px 0 0; }
+.sheet h1 { font-size: 16px; margin: 0 0 8px; }
+.sheet ol { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.sheet button { background: #23262d; color: inherit; border: 1px solid #343842; border-radius: 8px; padding: 6px 10px; font: inherit; }
+.sheet button.active { border-color: #ff9f1a; color: #ffcf8a; }
+.sheet label { display: flex; align-items: center; gap: 10px; }
+.sheet input[type="range"] { flex: 1; }
+.ar img { margin-top: 10px; width: 96px; border-radius: 8px; }
+@media (min-width: 900px) { .sheet { left: auto; top: 0; width: 320px; max-height: none; border-radius: 0; border-top: 0; border-left: 1px solid #2c2f36; } }

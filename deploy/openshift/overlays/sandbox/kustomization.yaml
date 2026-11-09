@@ -1,0 +1,14 @@
+# Red Hat Developer Sandbox: one namespace, pods restarted every 12 hours, 30-day trial.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: quay.io/ORG/e-waste-app
+    newTag: sandbox
+patches:
+  - target: { kind: Deployment, name: worker-modeling }
+    patch: |
+      - op: replace
+        path: /spec/template/spec/containers/0/env/1/value
+        value: quay.io/ORG/e-waste-blender:sandbox

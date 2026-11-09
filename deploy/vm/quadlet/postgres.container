@@ -1,0 +1,15 @@
+[Unit]
+Requires=ewaste-secrets.service
+After=ewaste-secrets.service
+
+[Container]
+Image=docker.io/library/postgres:17
+Network=ewaste.network
+EnvironmentFile=/etc/e-waste/app.env
+Volume=pgdata:/var/lib/postgresql/data
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

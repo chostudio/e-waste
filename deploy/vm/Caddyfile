@@ -1,0 +1,19 @@
+# Judges' VM: Caddy serves the built web client and proxies the API on one origin, so there is no CORS.
+# SITE_HOST comes from /etc/e-waste/app.env (synced from SSM). Caddy fetches the TLS certificate itself.
+{$SITE_HOST} {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+
+	handle {
+		root * /srv/client
+		try_files {path} /index.html
+		file_server
+	}
+
+	# USDZ must be served with this type or AR Quick Look will not open it.
+	@usdz path *.usdz
+	header @usdz Content-Type model/vnd.usdz+zip
+}
