@@ -30,7 +30,9 @@ def main() -> int:
     try:
         event = json.load(sys.stdin)
     except json.JSONDecodeError:
-        return 0
+        # Fail closed: a guard that cannot read the event must not silently allow the write.
+        print("Blocked: guard-secrets could not parse the tool event; check the hook's stdin format.", file=sys.stderr)
+        return 2
     for value in strings(event):
         candidate = value.strip()
         if "\n" in candidate or len(candidate) > 300:

@@ -24,7 +24,9 @@ services:
   api:
     build: { context: ., dockerfile: deploy/containers/Containerfile.app }
     image: e-waste-app
-    env_file: .env
+    env_file:
+      - path: .env
+        required: false
     environment: &app_env
       LLM_PROVIDER: ${LLM_PROVIDER:-replay}
       DATABASE_URL: postgres://ewaste:ewaste-dev@postgres:5432/ewaste
@@ -35,21 +37,27 @@ services:
 
   worker-default:
     image: e-waste-app
-    env_file: .env
+    env_file:
+      - path: .env
+        required: false
     environment: *app_env
     command: celery -A config worker -Q default -c 2
     depends_on: [api]
 
   worker-research:
     image: e-waste-app
-    env_file: .env
+    env_file:
+      - path: .env
+        required: false
     environment: *app_env
     command: celery -A config worker -Q research -c 2
     depends_on: [api]
 
   worker-modeling:
     image: e-waste-app
-    env_file: .env
+    env_file:
+      - path: .env
+        required: false
     environment: *app_env
     command: celery -A config worker -Q modeling -c 1
     volumes: [models:/work/models]

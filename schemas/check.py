@@ -24,6 +24,15 @@ def load_registry() -> tuple[Registry, dict[str, dict]]:
     return registry, schemas
 
 
+def refs(node) -> list[str]:
+    if isinstance(node, dict):
+        found = [node["$ref"]] if isinstance(node.get("$ref"), str) else []
+        return found + [r for value in node.values() for r in refs(value)]
+    if isinstance(node, list):
+        return [r for value in node for r in refs(value)]
+    return []
+
+
 def main() -> int:
     registry, schemas = load_registry()
     errors = 0
@@ -31,6 +40,14 @@ def main() -> int:
         for err in Draft202012Validator(Draft202012Validator.META_SCHEMA).iter_errors(body):
             print(f"SCHEMA {name}: {err.message}")
             errors += 1
+        # The metaschema does not follow $refs; resolve every one so a typo'd target fails here.
+        resolver = registry.resolver(base_uri=name)
+        for ref in refs(body):
+            try:
+                resolver.lookup(ref)
+            except Exception as exc:  # noqa: BLE001 - any resolution failure is a broken contract
+                print(f"SCHEMA {name}: unresolvable $ref {ref!r} ({type(exc).__name__})")
+                errors += 1
     for example in sorted(ROOT.glob("examples/*/*.json")):
         schema_name = example.stem + ".schema.json"
         if schema_name not in schemas:

@@ -20,6 +20,8 @@ COPY backend/ /opt/app-root/src/
 RUN chown -R 1001:0 /opt/app-root/src && chmod -R g=u /opt/app-root/src
 USER 1001
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1
-RUN pip install -r requirements.txt && python manage.py collectstatic --noinput
+RUN pip install -r requirements.txt
+# collectstatic needs settings but no real secrets or database: give it build-only values.
+RUN DJANGO_SECRET_KEY=build-only DATABASE_URL=sqlite:////tmp/build.db python manage.py collectstatic --noinput
 EXPOSE 8080
 CMD ["gunicorn", "config.wsgi", "--bind", "0.0.0.0:8080", "--workers", "2", "--timeout", "60"]

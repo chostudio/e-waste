@@ -12,6 +12,7 @@ from pathlib import Path
 
 SPECS = Path(".kiro/specs")
 REQ_HEADING = re.compile(r"^#{2,4}\s*Requirement\s+(\d+)\b", re.IGNORECASE)
+SECTION_HEADING = re.compile(r"^#{1,3}\s+\S")
 CRITERION = re.compile(r"^\s*(\d+)\.\s+\S")
 REFERENCE = re.compile(r"Requirements?\s*:?\s*\**\s*([\d.,\s]+)", re.IGNORECASE)
 
@@ -23,6 +24,9 @@ def criteria(requirements: str) -> set[str]:
         heading = REQ_HEADING.match(line)
         if heading:
             current = heading.group(1)
+            continue
+        if SECTION_HEADING.match(line):
+            current = None  # a new top-level section ends the requirement; its lists are not criteria
             continue
         item = CRITERION.match(line)
         if current and item:

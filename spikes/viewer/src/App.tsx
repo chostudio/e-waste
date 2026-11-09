@@ -44,11 +44,13 @@ function Part({ node, manifest, playback, explodeVector }: {
     m.transparent = true;
     return m;
   }, [node]);
+  useEffect(() => () => material.dispose(), [material]);
   const [moving, setMoving] = useState(false);
 
   useFrame(({ clock }) => {
     const mesh = ref.current;
     if (!mesh) return;
+    if (Number.isNaN(playback.current.startedAt)) playback.current.startedAt = clock.elapsedTime;
     const { step, startedAt, explode } = playback.current;
     const offset = new THREE.Vector3();
     let removedEarlier = false;
@@ -119,7 +121,9 @@ export default function App() {
     if (!manifest) return;
     setStep(i);
     playback.current.step = i;
-    playback.current.startedAt = clock.current?.elapsedTime ?? 0;
+    // Before the canvas exists there is no clock; NaN makes Part start the clip on its first frame instead
+    // of treating the step as long finished.
+    playback.current.startedAt = clock.current?.elapsedTime ?? Number.NaN;
     const preset = manifest.cameras[manifest.steps[i].camera];
     if (preset && camera.current) {
       const p = toYup(preset.position);
@@ -137,7 +141,10 @@ export default function App() {
           clock.current = state.clock;
           // Metallic parts render black without an environment map; RoomEnvironment needs no network fetch.
           const pmrem = new THREE.PMREMGenerator(state.gl);
-          state.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+          const room = new RoomEnvironment();
+          state.scene.environment = pmrem.fromScene(room, 0.04).texture;
+          room.dispose(); // the baked env texture stays; the source scene and generator are not needed again
+          pmrem.dispose();
         }}>
         <color attach="background" args={["#14161a"]} />
         <ambientLight intensity={0.6} />
