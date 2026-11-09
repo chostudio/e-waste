@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "disposal_handoff.schema.json",
+  "title": "DisposalHandoff",
+  "description": "Card shown when a job is blocked. Link out to locators; do not cache Earth911 data (its terms limit feeds to personal, non-commercial use). Damaged batteries never go into collection boxes.",
+  "type": "object",
+  "required": ["reason", "do_now", "do_not", "dropoff_options"],
+  "additionalProperties": false,
+  "properties": {
+    "reason": { "type": "string", "description": "One sentence: why the job stopped." },
+    "do_now": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "do_not": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "e.g. trash, curbside bin, mail." },
+    "dropoff_options": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["kind", "label"],
+        "additionalProperties": false,
+        "properties": {
+          "kind": { "enum": ["oregon_ecycles", "household_hazardous_waste", "earth911_link", "manufacturer", "certified_recycler"] },
+          "label": { "type": "string" },
+          "url": { "type": "string", "format": "uri" },
+          "phone": { "type": "string" }
+        }
+      }
+    },
+    "manufacturer_contact": { "type": "string" },
+    "zip": { "type": "string", "pattern": "^[0-9]{5}$" }
+  }
+}

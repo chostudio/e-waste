@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "verified_product.schema.json",
+  "title": "VerifiedProduct",
+  "description": "Researcher output. 'confidence' is computed by code from confidence_basis, never by the model: +0.5 OCR and model agree on the model string, +0.3 a lookup validates an identifier, +0.2 three of four visual features match, -0.4 a conflicting identifier.",
+  "type": "object",
+  "required": ["verdict", "candidate_index", "feature_checks", "sources"],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": { "properties": { "verdict": { "enum": ["mismatch", "ambiguous"] } } },
+      "then": { "required": ["hint"] }
+    },
+    {
+      "if": { "properties": { "verdict": { "const": "match" } } },
+      "then": { "required": ["product"] }
+    }
+  ],
+  "properties": {
+    "verdict": { "enum": ["match", "mismatch", "ambiguous"] },
+    "candidate_index": { "type": "integer", "minimum": 0, "description": "Index into DetectionResult.candidates." },
+    "product": {
+      "type": "object",
+      "required": ["brand", "model", "category"],
+      "additionalProperties": false,
+      "properties": {
+        "brand": { "type": "string" },
+        "model": { "type": "string" },
+        "category": { "type": "string" },
+        "radio_device": { "type": "boolean", "description": "True when the device transmits; only then is an FCC ID link shown." },
+        "dimensions_mm": {
+          "type": "object",
+          "required": ["w", "h", "d"],
+          "additionalProperties": false,
+          "properties": { "w": { "type": "number" }, "h": { "type": "number" }, "d": { "type": "number" } }
+        },
+        "specs": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    },
+    "reference_images": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source"],
+        "additionalProperties": false,
+        "properties": {
+          "s3_key": { "type": "string" },
+          "source": { "$ref": "common.schema.json#/$defs/SourcePointer" }
+        }
+      }
+    },
+    "feature_checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["feature", "result"],
+        "additionalProperties": false,
+        "properties": {
+          "feature": { "enum": ["label_layout", "connectors", "logo_position", "shape"] },
+          "result": { "enum": ["match", "mismatch", "unclear"] },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "hint": { "type": "string", "description": "For the Detector retry, e.g. \"the label says Seagate, not WD\"." },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "confidence_basis": { "type": "array", "items": { "enum": ["ocr_model_agree", "lookup_validated", "visual_features_match", "conflicting_identifier"] } },
+    "sources": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/SourceRef" } }
+  }
+}

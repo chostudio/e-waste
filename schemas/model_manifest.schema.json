@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "model_manifest.schema.json",
+  "title": "ModelManifest",
+  "description": "bpy worker output read by the web viewer: where the static GLB and the exploded USDZ are, each part's node and bounding box, the steps to animate at runtime, camera presets, and asset attribution.",
+  "type": "object",
+  "required": ["glb_key", "parts", "steps", "cameras", "attribution"],
+  "additionalProperties": false,
+  "properties": {
+    "glb_key": { "type": "string" },
+    "usdz_key": { "type": ["string", "null"], "description": "Static exploded model for AR Quick Look; AR cannot play per-step clips." },
+    "thumbnail_key": { "type": ["string", "null"] },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "node_name", "bbox_mm", "explode_vector"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "node_name": { "type": "string" },
+          "bbox_mm": {
+            "type": "object",
+            "required": ["min", "max"],
+            "additionalProperties": false,
+            "properties": {
+              "min": { "$ref": "common.schema.json#/$defs/Vec3" },
+              "max": { "$ref": "common.schema.json#/$defs/Vec3" }
+            }
+          },
+          "explode_vector": { "$ref": "common.schema.json#/$defs/Vec3", "description": "Unit-ish direction derived from access_path; the viewer multiplies it by the explode slider." }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "anim", "camera"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "anim": { "$ref": "step_graph.schema.json#/properties/steps/items/properties/anim" },
+          "camera": { "type": "string", "description": "Key into 'cameras'." }
+        }
+      }
+    },
+    "cameras": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["position", "target"],
+        "additionalProperties": false,
+        "properties": {
+          "position": { "$ref": "common.schema.json#/$defs/Vec3" },
+          "target": { "$ref": "common.schema.json#/$defs/Vec3" }
+        }
+      }
+    },
+    "attribution": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["asset", "license"],
+        "additionalProperties": false,
+        "properties": {
+          "asset": { "type": "string" },
+          "license": { "type": "string" },
+          "author": { "type": "string" },
+          "url": { "type": "string", "format": "uri" }
+        }
+      }
+    }
+  }
+}

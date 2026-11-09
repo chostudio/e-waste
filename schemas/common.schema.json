@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "common.schema.json",
+  "title": "Shared definitions",
+  "description": "Types shared by every stage contract. Every artifact that states a fact points at a SourceRef by id.",
+  "$defs": {
+    "PartId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "Stable snake_case id of a physical part. Also the Blender object name and the glTF node name."
+    },
+    "StepId": {
+      "type": "string",
+      "pattern": "^(teardown|build)_[0-9]{2}$"
+    },
+    "SourceRef": {
+      "type": "object",
+      "required": ["id", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Z][0-9]+$", "description": "Short id such as S1 or T1, referenced as 'S1#step10'." },
+        "kind": { "enum": ["ifixit_guide", "manufacturer_page", "manufacturer_manual", "fcc_link", "web", "template", "user_photo"] },
+        "url": { "type": "string", "format": "uri" },
+        "title": { "type": "string" },
+        "guideid": { "type": "integer", "description": "iFixit guide id. Store the reference only; iFixit terms forbid storing guide text." },
+        "revisionid": { "type": "integer" },
+        "authors": { "type": "array", "items": { "type": "string" } },
+        "license": { "type": "string" },
+        "community": { "type": "boolean", "description": "True for community-written iFixit content." },
+        "ref": { "type": "string", "description": "Repository path for kind=template, e.g. templates/hdd_35.json." },
+        "retrieved_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "SourcePointer": {
+      "type": "string",
+      "pattern": "^[A-Z][0-9]+(#[A-Za-z0-9_,\\-]+)?$",
+      "description": "Pointer into sources[], e.g. 'S1#step10' or 'T1'."
+    },
+    "Basis": {
+      "enum": ["cited", "inference", "template"],
+      "description": "How a fact is supported. 'cited' needs a SourcePointer; 'inference' and 'template' are shown to the user as unconfirmed."
+    },
+    "Severity": { "enum": ["low", "medium", "high"] },
+    "Vec3": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 3,
+      "maxItems": 3
+    }
+  }
+}
