@@ -1,0 +1,61 @@
+{
+  "category": "120 mm PC case fan",
+  "units": "mm",
+  "note": "Default dimensions for the parametric case fan in the bpy worker. The category template templates/categories/pc_fan.json points here through dimensions_ref. The fan lies flat with its axis along Z and the frame centred on the origin; the label and strut side faces +Z. Every part's 'offset' is the [x, y, z] centre of its shape. Child parts are placed while the frame sits at the origin, unrotated, so their local and world positions are the same. The lead, plug and cable stub sit inside the bore (radius under 58), above the impeller and clear of the frame wall; the tops of the plug and the cable (13.5) stay within the 10% envelope margin (13.75). Values marked 'measure' have no source in docs/research: measure one fan and replace them.",
+  "envelope": {
+    "x": 120.0,
+    "y": 120.0,
+    "z": 25.0,
+    "basis": "120 mm is the most common case fan size (docs/research/12-reuse-3d-assets.md, ref 20). 25 mm is the usual thickness; slim fans are 15 mm: measure"
+  },
+  "parts": {
+    "fan_frame": {
+      "shape": "ring",
+      "diameter": 120.0,
+      "inner_diameter": 116.0,
+      "thickness": 25.0,
+      "offset": [0.0, 0.0, 0.0],
+      "basis": "drawn as a ring as wide as the square frame; v1 primitives leave out the square corners that carry the mounting holes. Bore: measure"
+    },
+    "fan_impeller": {
+      "shape": "disc",
+      "diameter": 112.0,
+      "thickness": 19.0,
+      "offset": [0.0, 0.0, -1.5],
+      "basis": "measure. Drawn from z -11 to 8, so the lead and plug above it keep a gap of at least 1 mm"
+    },
+    "fan_lead": {
+      "shape": "box",
+      "x": 18.0,
+      "y": 4.0,
+      "z": 1.5,
+      "offset": [29.0, 0.0, 11.5],
+      "real_length": 300.0,
+      "basis": "drawn shortened along one strut, from the hub edge (x 20) to the plug (x 38), so it stays inside the bore. Real length of about 300 mm is a guess: measure"
+    },
+    "fan_connector": {
+      "shape": "box",
+      "x": 14.0,
+      "y": 7.6,
+      "z": 4.5,
+      "offset": [45.0, 0.0, 11.25],
+      "basis": "three contacts at the usual 2.54 mm pitch; housing size: measure. Drawn at the end of the lead (x 38 to 52, z 9 to 13.5), inside the bore and above the impeller"
+    }
+  },
+  "holes": {
+    "count": 4,
+    "spacing": 105.0,
+    "diameter": 4.5,
+    "basis": "commonly quoted for 120 mm fans, centre to centre along each side; no source in docs/research: measure"
+  },
+  "build_extras": {
+    "inv_usb_cable": {
+      "shape": "box",
+      "x": 14.0,
+      "y": 4.0,
+      "z": 4.0,
+      "offset": [45.0, -12.0, 11.5],
+      "basis": "the cut end of a typical USB cable, drawn as a 14 mm stub beside the plug so it stays inside the device envelope that the bpy worker checks (docs/kiro-inputs/bpy-worker.md req 8). The join step moves it 12 mm along +Y, which puts its end against the end of the fan lead at x 38. Diameter: measure, and read the user's inventory spec when given"
+    }
+  }
+}

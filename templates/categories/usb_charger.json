@@ -1,0 +1,74 @@
+{
+  "category": "usb_charger",
+  "label": "USB wall charger (mains, often no-name)",
+  "aliases": [
+    "usb wall charger",
+    "wall charger",
+    "usb power adapter",
+    "usb-c power adapter",
+    "usb wall adapter",
+    "usb-c wall adapter",
+    "charging brick",
+    "charger block"
+  ],
+  "typical_identifiers": [
+    "model_number",
+    "other"
+  ],
+  "radio_device": false,
+  "dimensions_ref": null,
+  "parts": [
+    {
+      "id": "charger_unit",
+      "name": "Sealed charger, kept whole",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "5 V USB power for a low-power build, used sealed"
+      ],
+      "access_path": [],
+      "notes": "This is the only way the charger is reused: closed, as it came. Reuse it only if the shell is uncracked and unscorched, nothing rattles inside, and it still powers a USB device; check that with a plug-in USB power meter, never by probing inside. A damaged or dead charger goes to e-waste collection, never back into an outlet."
+    },
+    {
+      "id": "mains_board",
+      "name": "Mains power board inside the shell (stays sealed)",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": [],
+      "notes": "Carries mains voltage, a high-voltage capacitor that can stay charged after unplugging, and a transformer. The shell is welded or glued shut over it by design, with no screws. No teardown step opens the shell or reaches this board, and none of its components are salvaged."
+    },
+    {
+      "id": "usb_cable",
+      "name": "Detachable USB cable (if one came with it)",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "power lead for a USB-powered build",
+        "spare charging cable"
+      ],
+      "access_path": [],
+      "notes": "Present only when the cable unplugs from the charger. A cable molded into the shell stays with the charger."
+    }
+  ],
+  "fasteners_typical": [
+    {
+      "type": "USB plug, friction fit",
+      "count_min": 0,
+      "count_max": 1,
+      "for": "usb_cable",
+      "notes": "Unplug the charger from the wall first, then pull the cable out by its plug."
+    }
+  ],
+  "tools_typical": [
+    "USB power meter (optional; plugs into the USB port to check the 5 V output)"
+  ],
+  "hazards": [
+    {
+      "part": "mains_board",
+      "hazard_class": "mains_psu_internal",
+      "note": "Do not open the shell; reuse the charger only as a sealed unit."
+    }
+  ],
+  "confirm_photo": "The closed charger from every side, including the prongs, the USB port and any printed text, so cracks or scorch marks show. Do not open, pry or cut the shell for this photo."
+}

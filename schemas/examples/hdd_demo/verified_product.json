@@ -1,0 +1,73 @@
+{
+  "verdict": "match",
+  "candidate_index": 0,
+  "product": {
+    "brand": "Western Digital",
+    "model": "WD5000AAKX",
+    "category": "3.5in SATA hard drive",
+    "radio_device": false,
+    "dimensions_mm": {
+      "w": 147.0,
+      "h": 101.6,
+      "d": 26.1
+    },
+    "specs": {
+      "form_factor": "3.5-inch: 147 mm long, 101.6 mm wide, 26.1 mm thick (stored above as w, h, d along the scene's X, Y and Z axes, Z up)",
+      "interface": "SATA",
+      "weight": "0.69 kg"
+    }
+  },
+  "reference_images": [
+    {
+      "s3_key": "jobs/hdd_demo/reference/wd5000aakx_label.jpg",
+      "source": "S2#photo1"
+    },
+    {
+      "s3_key": "jobs/hdd_demo/reference/wd5000aakx_connectors.jpg",
+      "source": "S2#photo3"
+    }
+  ],
+  "feature_checks": [
+    {
+      "feature": "label_layout",
+      "result": "match",
+      "note": "Model string, brand line and barcode block sit where the label-side photo in S2 has them."
+    },
+    {
+      "feature": "connectors",
+      "result": "match",
+      "note": "SATA data and power connectors on the short edge, as in the connector-edge photo in S2."
+    },
+    {
+      "feature": "logo_position",
+      "result": "unclear",
+      "note": "Glare covers the logo corner in every frame."
+    },
+    {
+      "feature": "shape",
+      "result": "match",
+      "note": "3.5-inch envelope with the lid screws around the edge."
+    }
+  ],
+  "confidence": 1.0,
+  "confidence_basis": ["ocr_model_agree", "lookup_validated", "visual_features_match"],
+  "sources": [
+    {
+      "id": "S1",
+      "kind": "manufacturer_page",
+      "title": "Western Digital product page for WD5000AAKX, found by a manufacturer-site search for the model string (unresolved: URL not recorded in this fixture, so nothing here rests on it alone)"
+    },
+    {
+      "id": "S2",
+      "kind": "web",
+      "url": "https://www.disctech.com/Western-Digital-WD5000AAKX-SATA-Hard-Drive",
+      "title": "WD5000AAKX specifications (retailer listing: 26.1 x 147 x 101.6 mm, 0.69 kg; photo 1 shows the label side, photo 3 the connector edge)"
+    },
+    {
+      "id": "S3",
+      "kind": "web",
+      "url": "https://git.applefritter.com/Macintosh-HW/Reference_Design_Library/raw/branch/main/3.5%20Hard%20Drive%2050-pin%20SCSI%20PCB/docs/references/SFF-8301-Specification-for-Form-Factor-of-3.5-Disk-Drives-v1.6-March-16-2010.pdf",
+      "title": "SFF-8301 Rev 1.6, form factor of 3.5-inch disk drives"
+    }
+  ]
+}

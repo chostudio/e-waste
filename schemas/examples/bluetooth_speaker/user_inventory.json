@@ -1,0 +1,39 @@
+{
+  "extras": [
+    {
+      "id": "inv_amp_board",
+      "name": "Stereo 5 V class-D amplifier board with volume knob",
+      "qty": 1,
+      "spec": "5 V DC in; 2 x 3 W into 4 ohm; solder pads 5V and GND (power), L, G and R (audio in), L+, L-, R+ and R- (speaker out); the volume knob clicks on and off and sits on a 6 mm shaft; about 30 x 20 mm"
+    },
+    {
+      "id": "inv_usb_power_lead",
+      "name": "USB-A power lead with bare wires",
+      "qty": 1,
+      "spec": "Power only, no data; red = +5 V, black = ground; about 1 m long and 3 mm thick"
+    },
+    {
+      "id": "inv_aux_cable",
+      "name": "3.5 mm stereo audio cable",
+      "qty": 1,
+      "spec": "Male to male, about 1 m long and 3 mm thick; one plug gets cut off"
+    }
+  ],
+  "tools": [
+    "small Phillips screwdriver (#0 and #1)",
+    "plastic opening pick",
+    "plastic spudger",
+    "hair dryer",
+    "flush cutters",
+    "wire stripper",
+    "soldering iron",
+    "soldering iron stand",
+    "solder",
+    "hot glue gun",
+    "electrical tape",
+    "zip-top plastic bag"
+  ],
+  "constraints": [
+    "no drill"
+  ]
+}

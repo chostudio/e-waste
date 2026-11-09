@@ -1,0 +1,27 @@
+{
+  "candidates": [
+    {
+      "brand": "Western Digital",
+      "model": "WD5000AAKX",
+      "category": "3.5in SATA hard drive",
+      "evidence": [
+        "label text 'WD5000AAKX' in frames 3 and 4, and in label crop 1",
+        "label text 'Western Digital' in frame 3",
+        "SATA data and power connectors on the short edge in frame 6",
+        "3.5-inch drive shape with Torx screws around the lid in frame 1"
+      ]
+    }
+  ],
+  "identifiers": [
+    {
+      "type": "model_number",
+      "value": "WD5000AAKX",
+      "frames": [3, 4],
+      "ocr_agrees": true
+    }
+  ],
+  "label_found": true,
+  "refilm_hint": null,
+  "visible_condition": "Casing intact and label readable; no dents, burn marks or missing screws visible.",
+  "frames_used": [1, 3, 4, 6]
+}

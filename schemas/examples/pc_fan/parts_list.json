@@ -1,0 +1,81 @@
+{
+  "device": {
+    "brand": "unbranded",
+    "model": "generic 120 mm 12 V case fan, 3-pin",
+    "source_match": "template"
+  },
+  "sources": [
+    {
+      "id": "T1",
+      "kind": "template",
+      "ref": "templates/categories/pc_fan.json"
+    },
+    {
+      "id": "U1",
+      "kind": "user_photo",
+      "title": "Confirm photo and video frames from the user: hub label (frame 5), lead and plug (frame 7)"
+    }
+  ],
+  "parts": [
+    {
+      "id": "fan_frame",
+      "name": "Fan frame with motor",
+      "qty": 1,
+      "salvage_value": "medium",
+      "reusable_as": ["desk fan body", "pinwheel stand"],
+      "access_path": [],
+      "source": "T1",
+      "basis": "template",
+      "notes": "Square plastic frame, 120 x 120 x 25 mm, with the motor in the hub. The motor stays sealed; this build never opens it."
+    },
+    {
+      "id": "fan_impeller",
+      "name": "Impeller (blades and hub)",
+      "qty": 1,
+      "salvage_value": "medium",
+      "reusable_as": ["desk fan blades", "pinwheel"],
+      "access_path": [],
+      "source": "T1",
+      "basis": "template",
+      "notes": "Stays clipped onto the motor. Do not pull it off: the hub hides a ring magnet."
+    },
+    {
+      "id": "fan_connector",
+      "name": "Fan plug (3-pin)",
+      "qty": 1,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": [],
+      "source": "U1#frame7",
+      "notes": "Cut off for the USB build. The wire on its middle pin is usually the + wire."
+    },
+    {
+      "id": "fan_lead",
+      "name": "Fan lead (black, red, yellow wires)",
+      "qty": 1,
+      "salvage_value": "medium",
+      "reusable_as": ["power lead for a USB fan"],
+      "access_path": ["fan_connector"],
+      "source": "U1#frame7",
+      "notes": "The colours are seen in the photo. Their roles (black ground, red +12 V, yellow speed signal) follow the usual 3-pin convention and are not confirmed for this fan."
+    }
+  ],
+  "fasteners": [
+    {
+      "type": "Phillips fan screw, coarse self-tapping thread, size unverified",
+      "count": 4,
+      "for": "fan_frame",
+      "notes": "Hold the fan to the case. Some cases use clips or rubber pins instead.",
+      "source": "T1"
+    }
+  ],
+  "tools_required": ["Phillips #2 screwdriver", "wire strippers"],
+  "hazards": [
+    {
+      "part": "fan_impeller",
+      "kind": "spinning blades can nip fingers",
+      "severity": "low",
+      "source": "T1"
+    }
+  ]
+}

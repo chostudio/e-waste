@@ -1,0 +1,179 @@
+{
+  "category": "hdd_35",
+  "label": "3.5-inch hard drive",
+  "aliases": [
+    "3.5in sata hard drive",
+    "3.5in hard drive",
+    "3.5-inch hard drive",
+    "3.5 inch hard drive",
+    "3.5\" hard drive",
+    "3.5in hdd",
+    "3.5-inch hdd",
+    "desktop hard drive",
+    "desktop hdd"
+  ],
+  "typical_identifiers": ["model_number", "part_number"],
+  "radio_device": false,
+  "dimensions_ref": "templates/dimensions/hdd_35.json",
+  "parts": [
+    {
+      "id": "pcb",
+      "name": "Controller PCB",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": ["decor"],
+      "access_path": [],
+      "notes": "The green board on the underside. It carries the data and power connectors and never goes into a build as electronics."
+    },
+    {
+      "id": "lid",
+      "name": "Top cover",
+      "qty_typical": 1,
+      "salvage_value": "medium",
+      "reusable_as": ["clock backplate"],
+      "access_path": [],
+      "notes": "Brushed aluminium. One of its screws often hides under the label; press along the label to find the dip."
+    },
+    {
+      "id": "head_dock",
+      "name": "Head parking ramp",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": ["lid"],
+      "notes": "Small plastic ramp at the platter's edge where the head tips rest when the drive is off."
+    },
+    {
+      "id": "vcm_top_plate",
+      "name": "Upper magnet plate",
+      "qty_typical": 1,
+      "salvage_value": "high",
+      "reusable_as": ["fridge magnet"],
+      "access_path": ["lid"],
+      "notes": "Steel plate with a strong magnet over the pivot end of the head arm. It snaps back onto steel."
+    },
+    {
+      "id": "head_flex_block",
+      "name": "Head contact block",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": ["lid", "vcm_top_plate"],
+      "notes": "Where the head arm's ribbon cable meets the base, next to the pivot."
+    },
+    {
+      "id": "platter_clamp",
+      "name": "Platter clamp",
+      "qty_typical": 1,
+      "salvage_value": "medium",
+      "reusable_as": ["bezel"],
+      "access_path": ["lid", "head_dock"],
+      "notes": "Ring at the centre of the platter, held by several small screws."
+    },
+    {
+      "id": "platter_1",
+      "name": "Platter",
+      "qty_typical": 1,
+      "salvage_value": "high",
+      "reusable_as": ["clock face", "mirror"],
+      "access_path": ["lid", "head_dock", "platter_clamp"],
+      "notes": "Mirror-finish disc with a centre hole. Larger drives stack several; name the extra ones platter_2, platter_3 and lift them out from the top down. Still holds the old data."
+    },
+    {
+      "id": "head_arm",
+      "name": "Actuator arm and heads",
+      "qty_typical": 1,
+      "salvage_value": "medium",
+      "reusable_as": ["display piece"],
+      "access_path": ["lid", "vcm_top_plate", "head_flex_block", "platter_clamp", "platter_1"],
+      "notes": "Comes out after the platter. The head tips are thin and sharp."
+    },
+    {
+      "id": "vcm_magnet_bottom",
+      "name": "Lower voice-coil magnet",
+      "qty_typical": 1,
+      "salvage_value": "high",
+      "reusable_as": ["fridge magnet"],
+      "access_path": ["lid", "vcm_top_plate", "head_flex_block", "platter_clamp", "platter_1", "head_arm"],
+      "notes": "Held down by its own pull and sometimes by glue; lever it up slowly with a spudger."
+    },
+    {
+      "id": "spindle_motor",
+      "name": "Spindle motor (BLDC)",
+      "qty_typical": 1,
+      "salvage_value": "medium",
+      "reusable_as": ["turntable, needs driver"],
+      "access_path": ["platter_1"],
+      "notes": "Usually stays in the base casting. It needs a working motor driver to spin; the drive's own board does this only while the drive works, so a dead drive's motor needs a separate driver board."
+    }
+  ],
+  "fasteners_typical": [
+    {
+      "type": "Torx T8",
+      "count_min": 6,
+      "count_max": 8,
+      "for": "lid",
+      "notes": "Around the edge, plus often one under the label."
+    },
+    {
+      "type": "Torx, small (often T6)",
+      "count_min": 3,
+      "count_max": 6,
+      "for": "pcb",
+      "notes": "Size varies by maker; confirm on the device."
+    },
+    {
+      "type": "Torx, small (often T6)",
+      "count_min": 1,
+      "count_max": 2,
+      "for": "vcm_top_plate"
+    },
+    {
+      "type": "Torx, small (often T6 or T4)",
+      "count_min": 1,
+      "count_max": 2,
+      "for": "head_flex_block"
+    },
+    {
+      "type": "Torx, small (often T6 or T4)",
+      "count_min": 1,
+      "count_max": 6,
+      "for": "platter_clamp",
+      "notes": "Some clamps use one centre screw instead of a ring of screws."
+    }
+  ],
+  "tools_typical": ["Torx T8", "Torx T6", "Torx T4", "spudger"],
+  "hazards": [
+    {
+      "part": "platter_1",
+      "hazard_class": "data_bearing_media",
+      "note": "Wipe the drive before teardown if it still works; otherwise warn that the platter still holds the old data."
+    },
+    {
+      "part": "vcm_top_plate",
+      "hazard_class": "magnets_sharp_glass",
+      "note": "Strong magnet in place: it pinches fingers when it snaps onto steel."
+    },
+    {
+      "part": "vcm_top_plate",
+      "hazard_class": "loose_magnets",
+      "note": "A build output when reused as a fridge magnet: keep away from children and 15 cm (6 in) from medical implants."
+    },
+    {
+      "part": "head_arm",
+      "hazard_class": "magnets_sharp_glass",
+      "note": "The thin head tips have sharp edges; hold the arm by its thick body."
+    },
+    {
+      "part": "vcm_magnet_bottom",
+      "hazard_class": "magnets_sharp_glass",
+      "note": "Strong magnet in place: it pinches fingers when it snaps onto steel."
+    },
+    {
+      "part": "vcm_magnet_bottom",
+      "hazard_class": "loose_magnets",
+      "note": "A build output when reused as a fridge magnet: keep away from children and 15 cm (6 in) from medical implants."
+    }
+  ],
+  "confirm_photo": "the opened drive from above, with the lid off and the platter, head arm and magnet plate in view"
+}

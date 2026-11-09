@@ -1,0 +1,73 @@
+{
+  "category": "pc_fan",
+  "label": "PC case fan (12 V DC)",
+  "aliases": [
+    "case fan",
+    "pc fan",
+    "pc case fan",
+    "computer fan",
+    "chassis fan",
+    "cooling fan",
+    "120 mm fan",
+    "12 v dc fan"
+  ],
+  "typical_identifiers": ["model_number", "part_number"],
+  "radio_device": false,
+  "dimensions_ref": "templates/dimensions/pc_fan_120.json",
+  "parts": [
+    {
+      "id": "fan_frame",
+      "name": "Fan frame with motor",
+      "qty_typical": 1,
+      "salvage_value": "medium",
+      "reusable_as": ["desk fan body", "pinwheel stand"],
+      "access_path": [],
+      "notes": "Square plastic frame with the motor in the hub. The motor stays sealed; no build opens it."
+    },
+    {
+      "id": "fan_impeller",
+      "name": "Impeller (blades and hub)",
+      "qty_typical": 1,
+      "salvage_value": "medium",
+      "reusable_as": ["desk fan blades", "pinwheel"],
+      "access_path": [],
+      "notes": "Stays clipped onto the motor shaft. Do not pull it off: the hub hides a ring magnet and the retaining clip is easy to lose."
+    },
+    {
+      "id": "fan_connector",
+      "name": "Fan plug (3-pin)",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": [],
+      "notes": "Usual 3-pin order: ground, +12 V on the middle pin, speed signal. A 4-pin plug adds a speed-control wire. Cut off for USB builds."
+    },
+    {
+      "id": "fan_lead",
+      "name": "Fan lead (three wires)",
+      "qty_typical": 1,
+      "salvage_value": "medium",
+      "reusable_as": ["power lead for a USB fan"],
+      "access_path": ["fan_connector"],
+      "notes": "Usual colours: black is ground, red is +12 V, yellow reports speed. Generic fans may use other colours, so the confirm photo checks them."
+    }
+  ],
+  "fasteners_typical": [
+    {
+      "type": "Phillips fan screw, coarse self-tapping thread",
+      "count_min": 0,
+      "count_max": 4,
+      "for": "fan_frame",
+      "notes": "Hold the fan to the case. 0 when the case uses clips or rubber pins instead."
+    }
+  ],
+  "tools_typical": ["Phillips #2 screwdriver", "wire strippers"],
+  "hazards": [
+    {
+      "part": "fan_impeller",
+      "hazard_class": "magnets_sharp_glass",
+      "note": "Spinning blades can nip fingers once the fan has power. No rule row covers moving blades, so the safety gate's model pass reports this under the nearest class, at outcome note. The ring magnet inside the hub stays sealed."
+    }
+  ],
+  "confirm_photo": "The back of the fan, showing the hub label and the wire colours where the lead leaves the frame."
+}

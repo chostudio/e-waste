@@ -1,0 +1,13 @@
+{
+  "job_outcome": "proceed",
+  "findings": [
+    {
+      "target": "fan_impeller",
+      "hazard_class": "magnets_sharp_glass",
+      "outcome": "note",
+      "required_step": "Keep your fingers clear of the blades while the fan is plugged in.",
+      "origin": "model"
+    }
+  ],
+  "forbidden_parts": []
+}

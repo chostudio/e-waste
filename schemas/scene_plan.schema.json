@@ -2,57 +2,147 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "scene_plan.schema.json",
   "title": "ScenePlan",
-  "description": "Modeler output and the only input of the bpy worker. The worker executes this plan with fixed code; it never runs model-written Python. Units are millimetres, Z-up; the worker converts to metres for glTF.",
+  "description": "Modeler output and the only input of the bpy worker. The worker executes this plan with fixed code; it never runs model-written Python. Units are millimetres, Z-up; the worker converts to metres for glTF. Coordinate convention: the device's bottom face sits on z = 0 and the device is centred on X and Y, so every device part lies inside x in [-w/2, w/2], y in [-h/2, h/2], z in [0, d] of VerifiedProduct.dimensions_mm. Tools and build extras (inv_ ids) rest on a bench outside that envelope and are exempt from it. Static context parts that no step moves (for example the base casting) are allowed and appear in the manifest like any other part.",
   "type": "object",
-  "required": ["units", "parts", "export"],
+  "required": [
+    "units",
+    "parts",
+    "export"
+  ],
   "additionalProperties": false,
   "properties": {
-    "units": { "const": "mm" },
+    "units": {
+      "const": "mm"
+    },
     "parts": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["id", "shape", "position", "material"],
+        "required": [
+          "id",
+          "shape",
+          "position",
+          "material"
+        ],
         "additionalProperties": false,
         "properties": {
-          "id": { "type": "string", "description": "Becomes the Blender object name and glTF node name." },
-          "shape": { "enum": ["box", "cylinder", "disc", "ring", "plate", "cached_asset"] },
+          "id": {
+            "type": "string",
+            "description": "Becomes the Blender object name and glTF node name."
+          },
+          "shape": {
+            "enum": [
+              "box",
+              "cylinder",
+              "disc",
+              "ring",
+              "plate",
+              "cached_asset"
+            ]
+          },
           "dims": {
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "x": { "type": "number", "exclusiveMinimum": 0 },
-              "y": { "type": "number", "exclusiveMinimum": 0 },
-              "z": { "type": "number", "exclusiveMinimum": 0 },
-              "diameter": { "type": "number", "exclusiveMinimum": 0 },
-              "inner_diameter": { "type": "number", "exclusiveMinimum": 0 },
-              "thickness": { "type": "number", "exclusiveMinimum": 0 }
+              "x": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "y": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "z": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "diameter": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "inner_diameter": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "thickness": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
             }
           },
-          "asset_ref": { "type": "string", "description": "Key in the asset cache when shape=cached_asset, e.g. 'torx_screwdriver'." },
-          "position": { "$ref": "common.schema.json#/$defs/Vec3" },
-          "rotation_deg": { "$ref": "common.schema.json#/$defs/Vec3" },
-          "material": { "enum": ["aluminium_brushed", "aluminium_mirror", "steel", "pcb_green", "plastic_black", "plastic_white", "magnet_grey", "brass", "rubber"] },
-          "parent": { "type": ["string", "null"] }
+          "asset_ref": {
+            "type": "string",
+            "description": "Key in the asset cache when shape=cached_asset, e.g. 'torx_screwdriver'."
+          },
+          "position": {
+            "$ref": "common.schema.json#/$defs/Vec3"
+          },
+          "rotation_deg": {
+            "$ref": "common.schema.json#/$defs/Vec3"
+          },
+          "material": {
+            "enum": [
+              "aluminium_brushed",
+              "aluminium_mirror",
+              "steel",
+              "pcb_green",
+              "plastic_black",
+              "plastic_white",
+              "magnet_grey",
+              "brass",
+              "rubber"
+            ]
+          },
+          "parent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
         },
         "allOf": [
           {
-            "if": { "properties": { "shape": { "const": "cached_asset" } } },
-            "then": { "required": ["asset_ref"] },
-            "else": { "required": ["dims"] }
+            "if": {
+              "properties": {
+                "shape": {
+                  "const": "cached_asset"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "asset_ref"
+              ]
+            },
+            "else": {
+              "required": [
+                "dims"
+              ]
+            }
           }
         ]
       }
     },
     "export": {
       "type": "object",
-      "required": ["glb"],
+      "required": [
+        "glb"
+      ],
       "additionalProperties": false,
       "properties": {
-        "glb": { "const": true },
-        "usdz_exploded": { "type": "boolean", "default": true },
-        "thumbnail": { "type": "boolean", "default": true, "description": "Cycles CPU render at thumbnail size; EEVEE needs a GPU." }
+        "glb": {
+          "const": true
+        },
+        "usdz_exploded": {
+          "type": "boolean",
+          "default": true
+        },
+        "thumbnail": {
+          "type": "boolean",
+          "default": true,
+          "description": "Cycles CPU render at thumbnail size; EEVEE needs a GPU."
+        }
       }
     }
   }

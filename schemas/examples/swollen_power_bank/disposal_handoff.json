@@ -1,0 +1,34 @@
+{
+  "reason": "The case is bulging because the lithium-ion pack inside has swollen, and a swollen pack can catch fire if it is opened, pressed or charged, so we stopped the teardown, and keeping it at home is not safe either.",
+  "do_now": [
+    "Stop charging it and unplug every cable from it.",
+    "Without pressing on the case, set it on a non-flammable surface such as a ceramic tile, a metal tray or a concrete floor, away from anything that burns, from heat and sun, and from children and pets.",
+    "If it hisses, smokes, leaks or feels hot, do not touch it again: move away and call 911.",
+    "Contact the manufacturer for disposal instructions; no brand is printed on this one, so ask the seller you bought it from, and do not agree to mail it back.",
+    "Call your county or city household hazardous-waste program, say the battery is swollen, and ask when and how to bring it in.",
+    "When you take it in, slide it into its own plastic bag without pressing on the case, and cover the ports with electrical tape."
+  ],
+  "do_not": [
+    "Do not put it in the trash.",
+    "Do not put it in a curbside recycling bin.",
+    "Do not put it in water or salt water.",
+    "Do not mail or ship it.",
+    "Do not drop it in a battery collection box at a store; those boxes refuse damaged batteries.",
+    "Do not open, puncture, press or try to flatten the case.",
+    "Do not charge it or use it to charge anything again."
+  ],
+  "dropoff_options": [
+    {
+      "kind": "household_hazardous_waste",
+      "label": "Household hazardous-waste collection run by your county or city: call first, say the battery is swollen, and ask how to bring it in."
+    },
+    {
+      "kind": "oregon_ecycles",
+      "label": "Oregon E-Cycles site finder: call and ask whether a site near you takes a damaged lithium battery before you go; the program's free drop-off covers computers, monitors, TVs and printers.",
+      "url": "https://www.oregon.gov/deq/ecycles/Pages/default.aspx",
+      "phone": "888-769-0149"
+    }
+  ],
+  "manufacturer_contact": "Unknown: no brand or model is printed on the case. Ask the seller where it was bought for disposal instructions, and do not agree to mail it back.",
+  "zip": "97331"
+}

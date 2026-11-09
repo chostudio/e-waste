@@ -1,0 +1,289 @@
+{
+  "category": "wifi_router",
+  "label": "Home Wi-Fi router (external power adapter)",
+  "aliases": [
+    "wi-fi router",
+    "wifi router",
+    "wireless router",
+    "home router",
+    "internet router",
+    "broadband router",
+    "network router",
+    "modem router",
+    "wi-fi gateway"
+  ],
+  "typical_identifiers": ["model_number", "fcc_id", "part_number", "other"],
+  "radio_device": true,
+  "dimensions_ref": null,
+  "parts": [
+    {
+      "id": "power_adapter",
+      "name": "External power adapter, kept whole",
+      "qty_typical": 1,
+      "salvage_value": "medium",
+      "reusable_as": ["power for a low-voltage build, used sealed at its rated output"],
+      "access_path": [],
+      "notes": "Unplug it from the wall before anything else, then pull its plug out of the router and set it aside whole. Reuse it only closed, as it came, and only if its case and cord are uncracked and unscorched and nothing rattles inside; its label gives the output voltage and current. A damaged adapter goes to e-waste collection."
+    },
+    {
+      "id": "adapter_internals",
+      "name": "Mains power board inside the adapter (stays sealed)",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": [],
+      "notes": "Carries mains voltage and a capacitor that can stay charged after unplugging. No teardown step opens the adapter case or reaches this board, and none of its components are salvaged."
+    },
+    {
+      "id": "backup_battery",
+      "name": "Backup battery pack",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": ["power_adapter"],
+      "notes": "Only in internet gateways that also carry home phone service; usually a lithium-ion pack in a bay with its own door on the back or underside. Take it out before the cover comes off; if it sits inside the case instead, Teardown removes it right after case_top and drops it from case_top's access_path. It never powers a build. If the pack or its bay door bulges, or the pack feels hot, leaks or smells odd, stop and report that in the app: it counts as damaged and blocks the job."
+    },
+    {
+      "id": "antennas",
+      "name": "Screw-on external antennas",
+      "qty_typical": 2,
+      "salvage_value": "medium",
+      "reusable_as": ["spare antenna for another router with the same connector", "antenna for a microcontroller board with an antenna socket, using an adapter cable"],
+      "access_path": [],
+      "notes": "Screw-on antennas only; they twist off by hand. If the antennas are fixed to the cover, or the router has only internal antennas, Teardown leaves this part out and removes it from every access_path: fixed antennas stay on the top cover, and their cables are the antenna_pigtails."
+    },
+    {
+      "id": "rubber_feet",
+      "name": "Rubber feet",
+      "qty_typical": 4,
+      "salvage_value": "low",
+      "reusable_as": ["anti-slip feet for a project box"],
+      "access_path": [],
+      "notes": "Screws often hide under them."
+    },
+    {
+      "id": "case_top",
+      "name": "Top cover",
+      "qty_typical": 1,
+      "salvage_value": "medium",
+      "reusable_as": ["vented project enclosure, together with the bottom cover"],
+      "access_path": ["power_adapter", "backup_battery", "antennas", "rubber_feet"],
+      "notes": "Before opening, look at how the router gets power: if a mains cord or wall prongs go straight into it with no separate adapter, stop and report that in the app instead of opening it, because it has a mains supply inside. Plastic, usually held by screws under the feet or label and by clips along the seam. With fixed antennas, lift the cover gently: their cables tie it to the board until you unclip them."
+    },
+    {
+      "id": "antenna_pigtails",
+      "name": "Internal antenna cables",
+      "qty_typical": 2,
+      "salvage_value": "low",
+      "reusable_as": ["adapter cable for fitting the antennas to a microcontroller board"],
+      "access_path": ["power_adapter", "backup_battery", "antennas", "rubber_feet", "case_top"],
+      "notes": "Thin coaxial cables that snap onto tiny round sockets on the board. Some are soldered. On routers with fixed antennas each cable runs straight into its antenna on the cover."
+    },
+    {
+      "id": "main_board",
+      "name": "Main circuit board",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": ["decor", "circuit-board wall art"],
+      "access_path": ["power_adapter", "backup_battery", "antennas", "rubber_feet", "case_top", "antenna_pigtails"],
+      "notes": "Carries the processor, memory, radio chips under metal shields, and the network jacks. Leave the metal shields on."
+    },
+    {
+      "id": "heat_sink",
+      "name": "Aluminium heat sink",
+      "qty_typical": 1,
+      "salvage_value": "medium",
+      "reusable_as": ["heat sink for an LED or a voltage regulator"],
+      "access_path": ["power_adapter", "backup_battery", "antennas", "rubber_feet", "case_top", "antenna_pigtails", "main_board"],
+      "notes": "Sits on the main chip with a thermal pad. If it is glued on, leave it on the board."
+    },
+    {
+      "id": "dc_jack",
+      "name": "DC power jack",
+      "qty_typical": 1,
+      "salvage_value": "medium",
+      "reusable_as": ["power socket for a low-voltage build"],
+      "access_path": ["power_adapter", "backup_battery", "antennas", "rubber_feet", "case_top", "antenna_pigtails", "main_board"],
+      "notes": "The round socket the adapter plugs into. Freeing it needs desoldering."
+    },
+    {
+      "id": "push_buttons",
+      "name": "Reset and WPS push buttons",
+      "qty_typical": 2,
+      "salvage_value": "low",
+      "reusable_as": ["push button for a microcontroller project"],
+      "access_path": ["power_adapter", "backup_battery", "antennas", "rubber_feet", "case_top", "antenna_pigtails", "main_board"],
+      "notes": "Freeing them needs desoldering."
+    },
+    {
+      "id": "status_leds",
+      "name": "Status LEDs",
+      "qty_typical": 4,
+      "salvage_value": "low",
+      "reusable_as": ["indicator light"],
+      "access_path": ["power_adapter", "backup_battery", "antennas", "rubber_feet", "case_top", "antenna_pigtails", "main_board"],
+      "notes": "Older routers use LEDs with legs that are worth desoldering. Newer ones use tiny surface-mount LEDs that are hard to reuse."
+    },
+    {
+      "id": "ethernet_jacks",
+      "name": "Ethernet jacks",
+      "qty_typical": 5,
+      "salvage_value": "low",
+      "reusable_as": ["network socket for a project panel"],
+      "access_path": ["power_adapter", "backup_battery", "antennas", "rubber_feet", "case_top", "antenna_pigtails", "main_board"],
+      "notes": "Hard to free: each has many pins and metal tabs."
+    },
+    {
+      "id": "case_bottom",
+      "name": "Bottom cover",
+      "qty_typical": 1,
+      "salvage_value": "medium",
+      "reusable_as": ["vented project enclosure, together with the top cover"],
+      "access_path": ["power_adapter", "backup_battery", "antennas", "rubber_feet", "case_top", "antenna_pigtails", "main_board"]
+    }
+  ],
+  "fasteners_typical": [
+    {
+      "type": "barrel plug, friction fit",
+      "count_min": 1,
+      "count_max": 1,
+      "for": "power_adapter",
+      "notes": "Pull the adapter out of the wall socket first, then pull its plug out of the router."
+    },
+    {
+      "type": "battery-bay door and a small wire plug",
+      "count_min": 1,
+      "count_max": 1,
+      "for": "backup_battery",
+      "notes": "Pull the plug by its plastic body, never by the wires, and tape it once it is out."
+    },
+    {
+      "type": "screw-on antenna connector",
+      "count_min": 1,
+      "count_max": 4,
+      "for": "antennas",
+      "notes": "Unscrew by hand, counter-clockwise."
+    },
+    {
+      "type": "adhesive or push-in",
+      "count_min": 4,
+      "count_max": 4,
+      "for": "rubber_feet",
+      "notes": "Peel or pry them off with a plastic tool to check for screws underneath."
+    },
+    {
+      "type": "Phillips #1 (some models Torx T8 or T10)",
+      "count_min": 0,
+      "count_max": 4,
+      "for": "case_top",
+      "notes": "Look under the rubber feet and the label."
+    },
+    {
+      "type": "plastic snap clips",
+      "count_min": 4,
+      "count_max": 12,
+      "for": "case_top",
+      "notes": "Run a pry card or guitar pick around the seam and release the clips one at a time."
+    },
+    {
+      "type": "snap-on coaxial connector",
+      "count_min": 2,
+      "count_max": 4,
+      "for": "antenna_pigtails",
+      "notes": "Lift each one straight up with a fingernail or the flat end of a spudger; never pull on the cable."
+    },
+    {
+      "type": "Phillips #1",
+      "count_min": 2,
+      "count_max": 6,
+      "for": "main_board"
+    },
+    {
+      "type": "spring push pins or clip",
+      "count_min": 0,
+      "count_max": 2,
+      "for": "heat_sink",
+      "notes": "Squeeze the pin tips together on the underside of the board and push them through."
+    },
+    {
+      "type": "solder joints",
+      "count_min": 3,
+      "count_max": 3,
+      "for": "dc_jack"
+    },
+    {
+      "type": "solder joints",
+      "count_min": 2,
+      "count_max": 8,
+      "for": "push_buttons",
+      "notes": "Two or four pins per button."
+    },
+    {
+      "type": "solder joints",
+      "for": "status_leds",
+      "notes": "Two legs per LED."
+    },
+    {
+      "type": "solder joints",
+      "for": "ethernet_jacks",
+      "notes": "Eight signal pins plus metal tabs per jack; a desoldering pump is needed."
+    }
+  ],
+  "tools_typical": [
+    "Phillips #1 screwdriver",
+    "Torx T8 or T10 driver (some models)",
+    "plastic opening tool or spudger",
+    "plastic pry card or old guitar picks",
+    "tweezers",
+    "electrical tape (only for a backup battery)",
+    "soldering iron and desoldering pump (only for the jack, buttons or LEDs)"
+  ],
+  "hazards": [
+    {
+      "part": "device",
+      "hazard_class": "data_bearing_media",
+      "note": "Factory-reset the router before teardown if it still powers on, because its memory keeps your Wi-Fi name, password and admin login."
+    },
+    {
+      "part": "main_board",
+      "hazard_class": "data_bearing_media",
+      "note": "Treat this board as holding your Wi-Fi password unless you reset the router first."
+    },
+    {
+      "part": "adapter_internals",
+      "hazard_class": "mains_psu_internal",
+      "note": "Do not open the adapter case; reuse the adapter only as a sealed unit."
+    },
+    {
+      "part": "backup_battery",
+      "hazard_class": "lithium_cell",
+      "note": "A swollen, hot, leaking or bad-smelling pack is damaged_lithium instead and blocks the job; handle an intact pack with plastic tools only, tape its plug, bag it, take it to hazardous-waste collection and never use it to power a build."
+    },
+    {
+      "part": "heat_sink",
+      "hazard_class": "magnets_sharp_glass",
+      "note": "Hold the heat sink by its base, because the thin fins can cut."
+    },
+    {
+      "part": "dc_jack",
+      "hazard_class": "lead_solder",
+      "note": "Wash your hands after desoldering and keep food off the bench."
+    },
+    {
+      "part": "push_buttons",
+      "hazard_class": "lead_solder",
+      "note": "Wash your hands after desoldering and keep food off the bench."
+    },
+    {
+      "part": "status_leds",
+      "hazard_class": "lead_solder",
+      "note": "Wash your hands after desoldering and keep food off the bench."
+    },
+    {
+      "part": "ethernet_jacks",
+      "hazard_class": "lead_solder",
+      "note": "Wash your hands after desoldering and keep food off the bench."
+    }
+  ],
+  "confirm_photo": "Before opening anything, look at how the router gets power: if a mains cord or wall prongs go straight into it with no separate adapter, do not open it; stop and report that in the app, because it has a mains supply inside. If the router still powers on, hold its reset button to factory-reset it first. Then unplug the adapter and take out any backup battery from its bay; if the pack or its bay door bulges, stop and report that in the app. Take off any screw-on antennas and the top cover, then photograph the circuit board from straight above with the antennas, their cables, the cover and any backup battery laid beside it."
+}

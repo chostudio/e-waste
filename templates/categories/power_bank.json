@@ -1,0 +1,140 @@
+{
+  "category": "power_bank",
+  "label": "USB power bank",
+  "aliases": [
+    "power bank",
+    "powerbank",
+    "battery bank",
+    "portable charger",
+    "usb battery pack",
+    "phone battery pack"
+  ],
+  "typical_identifiers": [
+    "model_number",
+    "other"
+  ],
+  "radio_device": false,
+  "dimensions_ref": null,
+  "parts": [
+    {
+      "id": "shell_top",
+      "name": "Top shell half",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "small project enclosure",
+        "cable organizer"
+      ],
+      "access_path": [],
+      "notes": "Usually held by snap clips along the seam, sometimes also glue. Tube-shaped models open at an end cap instead. Start at the port end with a plastic pick."
+    },
+    {
+      "id": "pcb",
+      "name": "Charge and boost board with USB ports",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "USB-A socket, after desoldering",
+        "micro-USB or USB-C socket, after desoldering"
+      ],
+      "access_path": [
+        "shell_top"
+      ],
+      "notes": "Sits at the port end and is wired to the cell pack by two leads. Without its pack it powers nothing, and it is never fed from a salvaged cell."
+    },
+    {
+      "id": "leds_button",
+      "name": "Status LEDs and push button",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "indicator LED",
+        "momentary push button"
+      ],
+      "access_path": [
+        "shell_top",
+        "pcb"
+      ],
+      "notes": "Usually soldered to the board, with a plastic light pipe and button cap in the top shell. Desolder only from a board that is already free of the pack."
+    },
+    {
+      "id": "cell_pack",
+      "name": "Lithium-ion cell pack",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": [
+        "shell_top",
+        "pcb"
+      ],
+      "notes": "One flat pouch cell or several round cells wired side by side. Never reused and never powers a build. If the case bulges, feels hot, hisses, leaks or smells, the pack counts as damaged and the job stops before anyone opens the case."
+    },
+    {
+      "id": "shell_bottom",
+      "name": "Bottom shell half",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "small project enclosure"
+      ],
+      "access_path": [
+        "shell_top",
+        "pcb",
+        "cell_pack"
+      ],
+      "notes": "Free once the pack is lifted out; the pack is often glued to it."
+    }
+  ],
+  "fasteners_typical": [
+    {
+      "type": "Plastic snap clips along the seam",
+      "count_min": 4,
+      "count_max": 12,
+      "for": "shell_top",
+      "notes": "Some cases are also glued along the seam."
+    },
+    {
+      "type": "Phillips, size unverified",
+      "count_min": 0,
+      "count_max": 2,
+      "for": "shell_top",
+      "notes": "When present, hidden under a label or an end cap."
+    },
+    {
+      "type": "Soldered leads or nickel tabs",
+      "count_min": 2,
+      "count_max": 2,
+      "for": "pcb",
+      "notes": "A red (+) and a black (-) lead join the board to the cell pack. Cut or unsolder each lead at the board end, close to the board and away from the cells, one lead at a time, and wrap each bare end in electrical tape before touching the other."
+    },
+    {
+      "type": "Adhesive (glue or foam tape)",
+      "count_min": 1,
+      "count_max": 2,
+      "for": "cell_pack",
+      "notes": "Holds the pack to the bottom shell. Lift it slowly with a plastic card; never lever against the cells with metal."
+    }
+  ],
+  "tools_typical": [
+    "plastic opening pick",
+    "plastic spudger or old plastic card",
+    "small Phillips screwdriver",
+    "flush cutters",
+    "electrical tape",
+    "zip-top plastic bag",
+    "soldering iron"
+  ],
+  "hazards": [
+    {
+      "part": "cell_pack",
+      "hazard_class": "lithium_cell",
+      "note": "An intact pack is opened around with plastic tools only, its leads are taped, and it is bagged for hazardous-waste collection. A bulging, hot, hissing, leaking or bad-smelling pack is classed damaged_lithium instead of lithium_cell, and blocks the job."
+    },
+    {
+      "part": "pcb",
+      "hazard_class": "lead_solder",
+      "note": "Applies when desoldering the sockets or LEDs; assume an unbranded board may use leaded solder."
+    }
+  ],
+  "confirm_photo": "If the case bulges, feels hot, hisses or smells odd, do not open or press it: stop and report that in the app. Otherwise wait until the app has cleared the safety check, then lift off the top shell with a plastic pick (or pull the end cap on a tube-shaped one) and photograph the open power bank from straight above, so the board, the two leads and the cell pack all show. If the pack inside looks puffy, stop and report that in the app before touching anything else."
+}

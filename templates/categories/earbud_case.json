@@ -1,0 +1,178 @@
+{
+  "category": "earbud_case",
+  "label": "Wireless earbud charging case",
+  "aliases": [
+    "earbud case",
+    "earbuds case",
+    "earbud charging case",
+    "earbuds charging case",
+    "earphone charging case",
+    "tws charging case",
+    "airpods case",
+    "airpods charging case",
+    "airpods pro case",
+    "airpods pro charging case"
+  ],
+  "typical_identifiers": [
+    "model_number",
+    "fcc_id"
+  ],
+  "radio_device": true,
+  "dimensions_ref": null,
+  "parts": [
+    {
+      "id": "earbuds",
+      "name": "Earbuds, if still in the case",
+      "qty_typical": 2,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": [],
+      "notes": "Take them out before opening the case and keep them closed: each holds its own tiny glued lithium cell. They go to hazardous-waste collection with the case cell."
+    },
+    {
+      "id": "cradle_insert",
+      "name": "Inner cradle that holds the earbuds",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": [
+        "earbuds"
+      ],
+      "notes": "Glued or clipped into the outer case. Warm the case with a hair dryer until it is just too hot to hold comfortably, never hotter, then work a plastic pick into the gap between cradle and case. Keep the pick shallow: the cell sits just underneath. Some cases split at a seam around the middle instead; open those along the seam the same way."
+    },
+    {
+      "id": "battery",
+      "name": "Small lithium-ion cell, usually a pouch",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": [
+        "earbuds",
+        "cradle_insert"
+      ],
+      "notes": "Glued under the cradle, often with its tabs soldered to the charging board. Never cut the tabs: if they are soldered, lift the board and cell out together, cover the bare metal with electrical tape and bag both. Never reused and never powers a build. If the cell is swollen, punctured, leaking or getting hot on its own (not just warm from the hair dryer), stop and report it in the app: the job ends there."
+    },
+    {
+      "id": "charging_board",
+      "name": "Charging board with USB port, status LED and spring contacts",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": [
+        "earbuds",
+        "cradle_insert",
+        "battery"
+      ],
+      "notes": "Sits under the cradle at the port end. When the cell is soldered to it, it already came out with the cell in the battery step and goes to hazardous-waste collection in the same bag; it never goes into a build."
+    },
+    {
+      "id": "bud_magnets",
+      "name": "Small neodymium magnets that seat the earbuds",
+      "qty_typical": 2,
+      "salvage_value": "medium",
+      "reusable_as": [
+        "magnetic catch for a small box lid",
+        "cable organizer on a metal desk edge"
+      ],
+      "access_path": [
+        "earbuds",
+        "cradle_insert"
+      ],
+      "notes": "Glued into pockets in the cradle or the case floor. Push them out with a plastic spudger. They are strong for their size."
+    },
+    {
+      "id": "case_shell",
+      "name": "Outer case with hinged lid, emptied",
+      "qty_typical": 1,
+      "salvage_value": "medium",
+      "reusable_as": [
+        "tiny box with a snap lid for memory cards or guitar picks"
+      ],
+      "access_path": [
+        "earbuds",
+        "cradle_insert",
+        "battery",
+        "charging_board",
+        "bud_magnets"
+      ],
+      "notes": "The lid's own magnet and hinge spring stay in place, so the lid still snaps shut. The model number and regulatory marks are usually printed in tiny text inside the lid or on the underside."
+    }
+  ],
+  "fasteners_typical": [
+    {
+      "type": "Adhesive",
+      "count_min": 1,
+      "count_max": 1,
+      "for": "cradle_insert",
+      "notes": "Warm it first so it lets go."
+    },
+    {
+      "type": "Plastic clips",
+      "count_min": 0,
+      "count_max": 6,
+      "for": "cradle_insert"
+    },
+    {
+      "type": "Adhesive",
+      "count_min": 1,
+      "count_max": 1,
+      "for": "battery",
+      "notes": "Lift with a plastic card, never metal."
+    },
+    {
+      "type": "Soldered tabs or a small plug",
+      "count_min": 1,
+      "count_max": 2,
+      "for": "battery",
+      "notes": "Never cut soldered tabs; take the board out with the cell."
+    },
+    {
+      "type": "Phillips #000",
+      "count_min": 0,
+      "count_max": 2,
+      "for": "charging_board",
+      "notes": "Many cases have none."
+    },
+    {
+      "type": "Adhesive",
+      "count_min": 1,
+      "count_max": 2,
+      "for": "bud_magnets"
+    }
+  ],
+  "tools_typical": [
+    "hair dryer",
+    "plastic opening picks",
+    "plastic spudger",
+    "old plastic card",
+    "plastic tweezers",
+    "Phillips #000 screwdriver (some cases)",
+    "isopropyl alcohol, 90% or stronger",
+    "safety glasses",
+    "electrical tape",
+    "zip-top plastic bag"
+  ],
+  "hazards": [
+    {
+      "part": "battery",
+      "hazard_class": "lithium_cell",
+      "note": "Use plastic tools only, tape the tabs or plug, bag the cell and take it to hazardous-waste collection; it never powers a build. A cell that is swollen, punctured, leaking or getting hot on its own (not just warm from the hair dryer) is damaged_lithium instead and blocks the job."
+    },
+    {
+      "part": "charging_board",
+      "hazard_class": "lithium_cell",
+      "note": "When the cell is soldered to this board, tape the joints and bag the board with the cell; it never goes into a build."
+    },
+    {
+      "part": "earbuds",
+      "hazard_class": "lithium_cell",
+      "note": "Do not open the earbuds; bag them and take them to hazardous-waste collection with the case cell."
+    },
+    {
+      "part": "bud_magnets",
+      "hazard_class": "loose_magnets",
+      "note": "Keep the loose magnets away from children and 15 cm (6 in) from medical implants."
+    }
+  ],
+  "confirm_photo": "The opened case from above with the inner cradle lifted out, so the cell, the charging board and the magnets show. If the cell looks puffy, stop and report that in the app instead."
+}

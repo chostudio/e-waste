@@ -1,0 +1,286 @@
+{
+  "category": "smartphone",
+  "label": "Smartphone with a glued glass back",
+  "aliases": [
+    "smartphone",
+    "cell phone",
+    "cellphone",
+    "mobile phone",
+    "android phone"
+  ],
+  "typical_identifiers": [
+    "model_number",
+    "fcc_id"
+  ],
+  "radio_device": true,
+  "dimensions_ref": null,
+  "parts": [
+    {
+      "id": "sim_tray",
+      "name": "SIM card tray",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": [],
+      "notes": "Push the eject pin into the small hole beside the tray. Take out any SIM or memory card and give it back to the owner: both can hold personal data."
+    },
+    {
+      "id": "back_glass",
+      "name": "Glued glass back panel",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "decorative panel, edges covered with tape"
+      ],
+      "access_path": [
+        "sim_tray"
+      ],
+      "notes": "Held by a strip of strong adhesive around the edge. Warm the edges with a hair dryer or a heat pad until the panel is just too hot to hold comfortably, never hotter, and aim at the edges, not the middle over the battery. Lift one corner with a suction cup, then slide plastic picks around the edge. On most iPhones before the 14 series the back glass is bonded to the frame and does not come off: those phones open through the display, so this template does not fit them. The back often shows only a logo and a few marks: the FCC ID may exist only on screen as an e-label, so a dead phone may show none."
+    },
+    {
+      "id": "coil_cover",
+      "name": "Plastic mid-cover with wireless-charging coil and NFC antenna",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "flat copper coil for a magnet-and-coil demo read on a multimeter"
+      ],
+      "access_path": [
+        "sim_tray",
+        "back_glass"
+      ],
+      "notes": "Held by small screws and clips over the top half of the board. The battery connector sits under it: unplug the battery with a plastic spudger before any other cable."
+    },
+    {
+      "id": "loudspeaker",
+      "name": "Loudspeaker module",
+      "qty_typical": 1,
+      "salvage_value": "medium",
+      "reusable_as": [
+        "small speaker for an amplifier or microcontroller board"
+      ],
+      "access_path": [
+        "sim_tray",
+        "back_glass",
+        "coil_cover"
+      ],
+      "notes": "Usually a sealed plastic box at the bottom edge, held by a few screws and pressing on spring contacts."
+    },
+    {
+      "id": "battery",
+      "name": "Lithium-ion pouch cell",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": [
+        "sim_tray",
+        "back_glass",
+        "coil_cover"
+      ],
+      "notes": "Glued to the frame with pull tabs or a strong adhesive. Pull the tabs slowly and low. If they snap, let the phone cool and keep the hair dryer away, then soften the glue with a few drops of isopropyl alcohol and lift the cell with a plastic card. Never pry it with metal, bend it or puncture it. Never reused and never powers a build. If the cell is swollen, punctured, leaking or getting hot on its own (not just warm from the hair dryer), stop and report it in the app: the job ends there."
+    },
+    {
+      "id": "logic_board",
+      "name": "Main logic board with processor, memory and storage chips",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "decor piece"
+      ],
+      "access_path": [
+        "sim_tray",
+        "back_glass",
+        "coil_cover"
+      ],
+      "notes": "Unplug each flex cable by lifting its connector straight up with a plastic spudger, then take out the board screws. The storage chips keep the owner's photos and accounts unless the phone was factory-reset before teardown."
+    },
+    {
+      "id": "rear_camera",
+      "name": "Rear camera module",
+      "qty_typical": 2,
+      "salvage_value": "medium",
+      "reusable_as": [
+        "clip-on macro lens for another phone (lens element only)"
+      ],
+      "access_path": [
+        "sim_tray",
+        "back_glass",
+        "coil_cover"
+      ],
+      "notes": "Plugged into the logic board with a press-fit connector. The image sensor needs a phone-specific interface, so only the small lens is practical to reuse."
+    },
+    {
+      "id": "vibration_motor",
+      "name": "Vibration motor",
+      "qty_typical": 1,
+      "salvage_value": "medium",
+      "reusable_as": [
+        "haptic buzzer for a microcontroller build (a flat linear motor needs a haptic driver board)"
+      ],
+      "access_path": [
+        "sim_tray",
+        "back_glass",
+        "coil_cover"
+      ],
+      "notes": "Most recent phones use a flat linear motor held by adhesive or one screw; older ones use a small coin or cylinder motor that runs on plain DC."
+    },
+    {
+      "id": "charging_port_board",
+      "name": "Charging port daughterboard with USB-C port and microphone",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": [
+        "sim_tray",
+        "back_glass",
+        "coil_cover",
+        "loudspeaker"
+      ],
+      "notes": "Joined to the logic board by a long flex cable. Its pins are too fine to reuse in a first build."
+    },
+    {
+      "id": "display_frame",
+      "name": "Display and front glass in the metal frame",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": [
+        "sim_tray",
+        "back_glass",
+        "coil_cover",
+        "loudspeaker",
+        "battery",
+        "logic_board",
+        "rear_camera",
+        "vibration_motor",
+        "charging_port_board"
+      ],
+      "notes": "What is left once everything else is out. Leave the display glued in the frame: prying it out usually cracks the glass, and the panel needs a phone-specific driver anyway."
+    }
+  ],
+  "fasteners_typical": [
+    {
+      "type": "Perimeter adhesive strip",
+      "count_min": 1,
+      "count_max": 1,
+      "for": "back_glass",
+      "notes": "Soften it with gentle heat at the edges, then cut it with plastic picks. Leave each pick in place so the glue does not close up again."
+    },
+    {
+      "type": "Pentalobe P2",
+      "count_min": 0,
+      "count_max": 2,
+      "for": "back_glass",
+      "notes": "Apple phones only: take out the two tiny screws beside the charging port first."
+    },
+    {
+      "type": "Phillips #000",
+      "count_min": 6,
+      "count_max": 15,
+      "for": "coil_cover",
+      "notes": "Keep each screw in a labeled spot: lengths differ."
+    },
+    {
+      "type": "Tri-point Y000",
+      "count_min": 0,
+      "count_max": 10,
+      "for": "coil_cover",
+      "notes": "Some Apple phones use these on internal brackets instead of Phillips."
+    },
+    {
+      "type": "Plastic clips",
+      "count_min": 2,
+      "count_max": 8,
+      "for": "coil_cover"
+    },
+    {
+      "type": "Phillips #000",
+      "count_min": 2,
+      "count_max": 6,
+      "for": "loudspeaker"
+    },
+    {
+      "type": "Adhesive pull tabs or glue",
+      "count_min": 1,
+      "count_max": 3,
+      "for": "battery",
+      "notes": "Plastic tools only. Alcohol softens the glue when a tab breaks."
+    },
+    {
+      "type": "Press-fit board connectors",
+      "count_min": 4,
+      "count_max": 12,
+      "for": "logic_board",
+      "notes": "Lift straight up from the board; never pull on the flex cable."
+    },
+    {
+      "type": "Phillips #000",
+      "count_min": 1,
+      "count_max": 6,
+      "for": "logic_board"
+    },
+    {
+      "type": "Press-fit board connector",
+      "count_min": 1,
+      "count_max": 3,
+      "for": "rear_camera"
+    },
+    {
+      "type": "Adhesive or one Phillips #000",
+      "count_min": 1,
+      "count_max": 1,
+      "for": "vibration_motor"
+    },
+    {
+      "type": "Phillips #000",
+      "count_min": 1,
+      "count_max": 4,
+      "for": "charging_port_board"
+    }
+  ],
+  "tools_typical": [
+    "SIM eject pin",
+    "hair dryer or a heat pad",
+    "suction cup",
+    "plastic opening picks",
+    "plastic spudger",
+    "old plastic card",
+    "Phillips #000 screwdriver",
+    "pentalobe P2 screwdriver (Apple phones)",
+    "tri-point Y000 screwdriver (Apple phones)",
+    "isopropyl alcohol, 90% or stronger",
+    "tweezers, kept away from the battery",
+    "safety glasses",
+    "packing tape",
+    "electrical tape",
+    "zip-top plastic bag"
+  ],
+  "hazards": [
+    {
+      "part": "battery",
+      "hazard_class": "lithium_cell",
+      "note": "Use plastic tools only near the cell, tape its connector, bag it and take it to hazardous-waste collection; it never powers a build. A cell that is swollen, punctured, leaking or getting hot on its own (not just warm from the hair dryer) is damaged_lithium instead and blocks the job."
+    },
+    {
+      "part": "device",
+      "hazard_class": "data_bearing_media",
+      "note": "If the phone still turns on, factory-reset it before you open it and take out its SIM and memory cards, because otherwise your photos and accounts stay on its storage chips."
+    },
+    {
+      "part": "logic_board",
+      "hazard_class": "data_bearing_media",
+      "note": "Remember that this board's storage chips still hold the owner's photos and accounts unless the phone was factory-reset first."
+    },
+    {
+      "part": "back_glass",
+      "hazard_class": "magnets_sharp_glass",
+      "note": "Wear safety glasses and cover cracked glass with packing tape before heating it."
+    },
+    {
+      "part": "display_frame",
+      "hazard_class": "magnets_sharp_glass",
+      "note": "Leave the display glued in the frame; cracked front glass cuts."
+    }
+  ],
+  "confirm_photo": "The opened phone from the back with the glass back and the mid-cover removed, so the battery, the logic board and the camera modules all show. If the battery looks puffy, stop and report that in the app instead."
+}

@@ -1,0 +1,224 @@
+{
+  "category": "game_controller",
+  "label": "Wireless game controller with a rechargeable pack",
+  "aliases": [
+    "game controller",
+    "gamepad",
+    "game pad",
+    "wireless controller",
+    "console controller",
+    "joypad",
+    "xbox controller",
+    "playstation controller",
+    "dualshock",
+    "dualsense",
+    "pro controller"
+  ],
+  "typical_identifiers": [
+    "model_number",
+    "fcc_id"
+  ],
+  "radio_device": true,
+  "dimensions_ref": null,
+  "parts": [
+    {
+      "id": "back_shell",
+      "name": "Rear shell half",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "curved enclosure for a small handheld build"
+      ],
+      "access_path": [],
+      "notes": "Held by a few screws, sometimes one hidden under a label or in the battery bay, plus clips along the seam. Start at the grips with a plastic pick and work toward the top. Lift it gently: ribbon cables may still join the two halves. The model number and FCC ID are often molded into the back or the battery bay."
+    },
+    {
+      "id": "battery_pack",
+      "name": "Rechargeable battery pack, usually lithium-ion",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": [
+        "back_shell"
+      ],
+      "notes": "Joined to the main board by a small plug with two or three wires. Pull the plug body with your fingers or a plastic spudger, never the wires. Some controllers take the pack through a battery door instead of inside the shell. Never reused and never powers a build. If the pack is swollen, punctured, leaking or hot, stop and report it in the app: the job ends there."
+    },
+    {
+      "id": "trigger_assemblies",
+      "name": "Shoulder buttons and triggers with return springs",
+      "qty_typical": 4,
+      "salvage_value": "low",
+      "reusable_as": [
+        "levers and springs for a small mechanism"
+      ],
+      "access_path": [
+        "back_shell"
+      ],
+      "notes": "Each trigger pivots on a pin or post. Note how each spring hooks before you lift it."
+    },
+    {
+      "id": "rumble_motors",
+      "name": "Vibration motors with offset weights",
+      "qty_typical": 2,
+      "salvage_value": "high",
+      "reusable_as": [
+        "vibrating bristlebot or scribble bot, powered from a declared battery holder",
+        "buzzing alert for a microcontroller build, driven through a transistor"
+      ],
+      "access_path": [
+        "back_shell",
+        "battery_pack"
+      ],
+      "notes": "Small low-voltage DC motors sitting in the grips, wired or soldered to the main board. Unplug the battery first, then clip each wire close to the board to keep its length."
+    },
+    {
+      "id": "main_board",
+      "name": "Main circuit board",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "decor piece"
+      ],
+      "access_path": [
+        "back_shell",
+        "battery_pack"
+      ],
+      "notes": "Held by a few screws and one or two ribbon cables. Flip each ribbon latch up with a plastic spudger before sliding the cable out. The thumbsticks come out with it."
+    },
+    {
+      "id": "thumbstick_modules",
+      "name": "Analog thumbstick modules",
+      "qty_typical": 2,
+      "salvage_value": "high",
+      "reusable_as": [
+        "joystick input for a microcontroller build (two potentiometers and a push switch each)"
+      ],
+      "access_path": [
+        "back_shell",
+        "battery_pack",
+        "main_board"
+      ],
+      "notes": "Soldered through the board. Freeing them takes a soldering iron, a desoldering pump and some patience; a beginner can instead keep them on the board and solder wires to their pins. Keep the rubber thumb caps."
+    },
+    {
+      "id": "button_membranes",
+      "name": "Face buttons, d-pad and conductive rubber pads",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "buttons and rubber pads for a cardboard keypad with foil contacts"
+      ],
+      "access_path": [
+        "back_shell",
+        "battery_pack",
+        "main_board"
+      ],
+      "notes": "Loose once the board is out. The black dots under each rubber dome are conductive."
+    },
+    {
+      "id": "front_shell",
+      "name": "Front shell half",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": [
+        "back_shell",
+        "battery_pack",
+        "trigger_assemblies",
+        "rumble_motors",
+        "main_board",
+        "button_membranes"
+      ],
+      "notes": "What is left once everything else is out."
+    }
+  ],
+  "fasteners_typical": [
+    {
+      "type": "Phillips #00 or #0",
+      "count_min": 0,
+      "count_max": 7,
+      "for": "back_shell",
+      "notes": "Most controllers use one screw family for the shell: Phillips, Torx or tri-point. One screw may hide under a label or in the battery bay."
+    },
+    {
+      "type": "Torx T8 or T8 security",
+      "count_min": 0,
+      "count_max": 7,
+      "for": "back_shell",
+      "notes": "Some brands use these instead of Phillips; a security Torx head has a pin in the middle and needs a matching bit."
+    },
+    {
+      "type": "Tri-point Y00",
+      "count_min": 0,
+      "count_max": 4,
+      "for": "back_shell",
+      "notes": "Some controllers use these instead of Phillips. Check the head shape before choosing a bit."
+    },
+    {
+      "type": "Plastic clips along the seam",
+      "count_min": 4,
+      "count_max": 12,
+      "for": "back_shell"
+    },
+    {
+      "type": "Plug-in connector",
+      "count_min": 1,
+      "count_max": 1,
+      "for": "battery_pack"
+    },
+    {
+      "type": "Pivot pins and springs",
+      "count_min": 2,
+      "count_max": 8,
+      "for": "trigger_assemblies"
+    },
+    {
+      "type": "Soldered wires or small plugs",
+      "count_min": 2,
+      "count_max": 4,
+      "for": "rumble_motors"
+    },
+    {
+      "type": "Phillips #00",
+      "count_min": 1,
+      "count_max": 4,
+      "for": "main_board"
+    },
+    {
+      "type": "Ribbon cable latch",
+      "count_min": 0,
+      "count_max": 2,
+      "for": "main_board"
+    },
+    {
+      "type": "Through-hole solder joints",
+      "for": "thumbstick_modules",
+      "notes": "Several pins per stick; only needed if the sticks leave the board."
+    }
+  ],
+  "tools_typical": [
+    "Phillips #00 and #0 screwdrivers",
+    "Torx T8 security bit (some brands)",
+    "tri-point Y00 screwdriver (some controllers)",
+    "plastic opening picks",
+    "plastic spudger",
+    "tweezers",
+    "flush cutters",
+    "soldering iron and desoldering pump (only to free the thumbsticks)",
+    "electrical tape",
+    "zip-top plastic bag"
+  ],
+  "hazards": [
+    {
+      "part": "battery_pack",
+      "hazard_class": "lithium_cell",
+      "note": "Unplug it with plastic tools or fingers, tape the plug, bag the pack and take it to hazardous-waste collection; it never powers a build. A swollen, punctured, leaking or hot pack is damaged_lithium instead and blocks the job."
+    },
+    {
+      "part": "thumbstick_modules",
+      "hazard_class": "lead_solder",
+      "note": "Wash your hands after soldering or desoldering and keep food off the bench."
+    }
+  ],
+  "confirm_photo": "The opened controller from the back with the rear shell lifted off, so the battery pack, the main board and both vibration motors show. If the battery pack looks puffy, stop and report that in the app instead."
+}

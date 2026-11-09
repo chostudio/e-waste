@@ -1,0 +1,51 @@
+{
+  "verdict": "ambiguous",
+  "candidate_index": 0,
+  "product": {
+    "brand": "unbranded",
+    "model": "generic 120 mm 12 V case fan, 3-pin",
+    "category": "120 mm PC case fan",
+    "radio_device": false,
+    "dimensions_mm": { "w": 120, "h": 120, "d": 25 },
+    "specs": {
+      "rated_voltage": "12 V DC (hub label)",
+      "rated_current": "0.20 A (hub label)",
+      "connector": "3-pin; usually ground, +12 V, speed signal",
+      "frame_size": "120 mm assumed as the most common size (S1); 140 mm is not ruled out, so the user measures the frame",
+      "thickness": "25 mm assumed; slim fans are 15 mm, so the user checks"
+    }
+  },
+  "feature_checks": [
+    {
+      "feature": "shape",
+      "result": "match",
+      "note": "Square frame with four corner holes, which fits both candidates. The video gives no scale, so it cannot tell 120 mm from 140 mm. Candidate 0 leads only because 120 mm is the most common case fan size (S1)."
+    },
+    {
+      "feature": "connectors",
+      "result": "match",
+      "note": "3-pin plug with black, red and yellow wires, the usual case fan lead."
+    },
+    {
+      "feature": "label_layout",
+      "result": "match",
+      "note": "Round hub sticker with only voltage and current, as on generic fans."
+    },
+    {
+      "feature": "logo_position",
+      "result": "unclear",
+      "note": "No logo is printed, so there is nothing to compare."
+    }
+  ],
+  "hint": "Both candidates fit every frame; only the size differs, and no frame shows a scale. Do not retry for a brand or model: the hub label has none. Ask the user to measure one edge of the frame (120 or 140 mm) at the confirm step.",
+  "confidence": 0.2,
+  "confidence_basis": ["visual_features_match"],
+  "sources": [
+    {
+      "id": "S1",
+      "kind": "web",
+      "url": "https://en.wikipedia.org/wiki/Computer_fan",
+      "title": "Computer fan (Wikipedia)"
+    }
+  ]
+}

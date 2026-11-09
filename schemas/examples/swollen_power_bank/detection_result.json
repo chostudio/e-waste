@@ -1,0 +1,40 @@
+{
+  "candidates": [
+    {
+      "brand": null,
+      "model": null,
+      "category": "USB power bank (lithium-ion)",
+      "evidence": [
+        "label text '10000mAh 3.7V 37Wh' in frames 3 and 4",
+        "label text 'Input: DC 5V 2A' and 'Output: DC 5V ?.1A' in frame 4",
+        "two USB-A ports and one micro-USB port on one end in frame 1",
+        "four small LED windows and a push button on the top face in frame 2",
+        "no brand logo or model number on any face in frames 0 to 7"
+      ]
+    }
+  ],
+  "identifiers": [
+    {
+      "type": "other",
+      "value": "10000mAh 3.7V 37Wh",
+      "frames": [3, 4],
+      "ocr_agrees": true
+    },
+    {
+      "type": "other",
+      "value": "Input: DC 5V 2A",
+      "frames": [4],
+      "ocr_agrees": true
+    },
+    {
+      "type": "other",
+      "value": "Output: DC 5V ?.1A",
+      "frames": [4],
+      "ocr_agrees": false
+    }
+  ],
+  "label_found": true,
+  "refilm_hint": null,
+  "visible_condition": "Case visibly bulging: the top face is domed and the two shell halves have pulled apart along one long seam, leaving a gap of a few millimetres near the port end (frames 2, 5 and 6). No smoke, scorch marks or leaks are visible; heat and smell cannot be judged from video.",
+  "frames_used": [0, 1, 2, 3, 4, 5, 6, 7]
+}

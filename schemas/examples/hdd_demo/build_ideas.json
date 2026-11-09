@@ -1,0 +1,69 @@
+{
+  "round": 1,
+  "ideas": [
+    {
+      "idea_id": "idea_1",
+      "tier": 0,
+      "title": "Platter mirror and magnet set",
+      "pitch": "Polish the platter into a small round mirror and turn the two voice-coil magnets into very strong fridge magnets.",
+      "parts_used": ["platter_1", "vcm_top_plate", "vcm_magnet_bottom"],
+      "extras": [],
+      "tools": [],
+      "difficulty": 1,
+      "time_minutes": 15,
+      "safety_notes": [
+        "Keep the salvaged magnets away from children, and 15 cm (6 in) from medical implants.",
+        "If the drive still runs, wipe it before you open it; otherwise treat this platter as still holding the old drive's files."
+      ]
+    },
+    {
+      "idea_id": "idea_2",
+      "tier": 1,
+      "title": "Platter wall clock",
+      "pitch": "Fit your clock kit through the platter's centre hole, centred by two fender washers: a mirror-finish wall clock, no drilling.",
+      "parts_used": ["platter_1", "inv_clock_movement", "inv_clock_hands", "inv_fender_washers", "inv_aa_battery"],
+      "extras": [
+        { "name": "Quartz clock movement kit", "qty": 1, "est_cost_usd": 8.0 },
+        { "name": "M8 fender washer, 40 mm", "qty": 2, "est_cost_usd": 1.0 },
+        { "name": "AA battery", "qty": 1, "est_cost_usd": 0.5 }
+      ],
+      "tools": [],
+      "difficulty": 2,
+      "time_minutes": 30,
+      "safety_notes": [
+        "If the drive still runs, wipe it before you open it; otherwise treat this platter as still holding the old drive's files."
+      ]
+    },
+    {
+      "idea_id": "idea_3",
+      "tier": 2,
+      "title": "Platter clock on the brushed lid",
+      "pitch": "Drill through the lid's centre and mount the platter clock on it, so the brushed aluminium frames the mirror. Needs a drill.",
+      "parts_used": ["platter_1", "lid", "inv_clock_movement", "inv_clock_hands", "inv_fender_washers", "inv_aa_battery"],
+      "extras": [
+        { "name": "Quartz clock movement kit", "qty": 1, "est_cost_usd": 8.0 },
+        { "name": "M8 fender washer, 40 mm", "qty": 2, "est_cost_usd": 1.0 },
+        { "name": "AA battery", "qty": 1, "est_cost_usd": 0.5 }
+      ],
+      "tools": ["drill with a 10 mm bit"],
+      "difficulty": 3,
+      "time_minutes": 60,
+      "safety_notes": [
+        "Clamp the lid to the bench and wear safety glasses while you drill.",
+        "If the drive still runs, wipe it before you open it; otherwise treat this platter as still holding the old drive's files."
+      ]
+    }
+  ],
+  "rejected": [
+    {
+      "title": "Bluetooth speaker in the drive shell",
+      "reason": "unknown_part",
+      "detail": "Needs a speaker driver and an amplifier board; this drive contains neither, and neither is in your inventory."
+    },
+    {
+      "title": "Backlit platter clock with an LED ring",
+      "reason": "too_many_extras",
+      "detail": "Needs five bought extras (clock kit, washers, battery, LED ring, USB cable); tier 1 allows three."
+    }
+  ]
+}

@@ -4,25 +4,50 @@
   "title": "BuildIdeas",
   "description": "Ideator output for one chat round. Closed world: parts_used may only name PartsList ids or UserInventory ids, never a SafetyReport.forbidden_parts id. The validator moves any violating idea to 'rejected' with the reason, and the UI shows it.",
   "type": "object",
-  "required": ["round", "ideas", "rejected"],
+  "required": [
+    "round",
+    "ideas",
+    "rejected"
+  ],
   "additionalProperties": false,
   "properties": {
-    "round": { "type": "integer", "minimum": 1 },
+    "round": {
+      "type": "integer",
+      "minimum": 1
+    },
     "ideas": {
       "type": "array",
       "minItems": 1,
-      "items": { "$ref": "#/$defs/BuildIdea" }
+      "items": {
+        "$ref": "#/$defs/BuildIdea"
+      }
     },
     "rejected": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["title", "reason"],
+        "required": [
+          "title",
+          "reason"
+        ],
         "additionalProperties": false,
         "properties": {
-          "title": { "type": "string" },
-          "reason": { "enum": ["unknown_part", "forbidden_part", "too_many_extras", "weapon_or_high_voltage", "powered_by_salvaged_cell", "missing_tool"] },
-          "detail": { "type": "string" }
+          "title": {
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "unknown_part",
+              "forbidden_part",
+              "too_many_extras",
+              "weapon_or_high_voltage",
+              "powered_by_salvaged_cell",
+              "missing_tool"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
         }
       }
     }
@@ -30,37 +55,114 @@
   "$defs": {
     "BuildIdea": {
       "type": "object",
-      "required": ["idea_id", "tier", "title", "pitch", "parts_used", "extras", "tools", "difficulty", "time_minutes"],
+      "required": [
+        "idea_id",
+        "tier",
+        "title",
+        "pitch",
+        "parts_used",
+        "extras",
+        "tools",
+        "difficulty",
+        "time_minutes"
+      ],
       "additionalProperties": false,
       "properties": {
-        "idea_id": { "type": "string", "pattern": "^idea_[0-9]+$" },
-        "tier": { "enum": [0, 1, 2], "description": "0 parts only; 1 plus at most 3 cheap extras; 2 needs a tool the user lacks." },
-        "title": { "type": "string" },
-        "pitch": { "type": "string", "maxLength": 140 },
-        "parts_used": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "idea_id": {
+          "type": "string",
+          "pattern": "^idea_[0-9]+$"
+        },
+        "tier": {
+          "enum": [
+            0,
+            1,
+            2
+          ],
+          "description": "0 parts only; 1 plus at most 3 cheap extras; 2 needs a tool the user lacks."
+        },
+        "title": {
+          "type": "string"
+        },
+        "pitch": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "parts_used": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
         "extras": {
           "type": "array",
           "maxItems": 3,
           "items": {
             "type": "object",
-            "required": ["name", "qty", "est_cost_usd"],
+            "required": [
+              "name",
+              "qty",
+              "est_cost_usd"
+            ],
             "additionalProperties": false,
             "properties": {
-              "name": { "type": "string" },
-              "qty": { "type": "integer", "minimum": 1 },
-              "est_cost_usd": { "type": "number", "minimum": 0 }
+              "name": {
+                "type": "string"
+              },
+              "qty": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "est_cost_usd": {
+                "type": "number",
+                "minimum": 0
+              },
+              "inventory_id": {
+                "type": "string",
+                "pattern": "^inv_[a-z0-9_]+$",
+                "description": "The UserInventory id this extra corresponds to, when the user declared it. Lets code check that every inv_ id in parts_used is either an extra or a free item the user already owns."
+              }
             }
           }
         },
-        "tools": { "type": "array", "items": { "type": "string" } },
-        "difficulty": { "type": "integer", "minimum": 1, "maximum": 5 },
-        "time_minutes": { "type": "integer", "minimum": 1 },
-        "safety_notes": { "type": "array", "items": { "type": "string" } }
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "difficulty": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "time_minutes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "safety_notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       },
       "allOf": [
         {
-          "if": { "properties": { "tier": { "const": 0 } } },
-          "then": { "properties": { "extras": { "maxItems": 0 } } }
+          "if": {
+            "properties": {
+              "tier": {
+                "const": 0
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "extras": {
+                "maxItems": 0
+              }
+            }
+          }
         }
       ]
     }

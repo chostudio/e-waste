@@ -1,0 +1,12 @@
+{
+  "extras": [
+    {
+      "id": "inv_usb_cable",
+      "name": "Sacrificial USB cable",
+      "qty": 1,
+      "spec": "About 1 m, full-size USB-A plug on the end that stays; the small micro-USB end gets cut off."
+    }
+  ],
+  "tools": ["Phillips #2 screwdriver", "wire strippers", "electrical tape"],
+  "constraints": ["no soldering iron", "no mains wiring"]
+}

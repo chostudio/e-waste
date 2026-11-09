@@ -1,0 +1,115 @@
+{
+  "units": "mm",
+  "parts": [
+    {
+      "id": "lid",
+      "shape": "plate",
+      "dims": { "x": 147.0, "y": 101.6, "z": 1.5 },
+      "position": [0, 0, 25.35],
+      "material": "aluminium_brushed"
+    },
+    {
+      "id": "head_dock",
+      "shape": "box",
+      "dims": { "x": 10.0, "y": 6.0, "z": 5.0 },
+      "position": [10, 44, 18.5],
+      "material": "plastic_black"
+    },
+    {
+      "id": "vcm_top_plate",
+      "shape": "box",
+      "dims": { "x": 40.0, "y": 30.0, "z": 3.0 },
+      "position": [52, 2, 23.1],
+      "material": "magnet_grey"
+    },
+    {
+      "id": "head_flex_block",
+      "shape": "box",
+      "dims": { "x": 12.0, "y": 10.0, "z": 4.0 },
+      "position": [60, 28, 14.0],
+      "material": "plastic_black"
+    },
+    {
+      "id": "platter_clamp",
+      "shape": "ring",
+      "dims": { "diameter": 32.0, "inner_diameter": 25.0, "thickness": 2.0 },
+      "position": [-20, 0, 19.535],
+      "material": "steel"
+    },
+    {
+      "id": "platter_1",
+      "shape": "disc",
+      "dims": { "diameter": 95.0, "inner_diameter": 25.0, "thickness": 1.27 },
+      "position": [-20, 0, 17.9],
+      "material": "aluminium_mirror"
+    },
+    {
+      "id": "head_arm",
+      "shape": "box",
+      "dims": { "x": 60.0, "y": 12.0, "z": 3.0 },
+      "position": [28, 22, 20.1],
+      "rotation_deg": [0, 0, -25],
+      "material": "aluminium_brushed"
+    },
+    {
+      "id": "vcm_magnet_bottom",
+      "shape": "box",
+      "dims": { "x": 38.0, "y": 28.0, "z": 3.0 },
+      "position": [52, 2, 6.0],
+      "material": "magnet_grey"
+    },
+    {
+      "id": "pcb",
+      "shape": "plate",
+      "dims": { "x": 100.0, "y": 70.0, "z": 1.6 },
+      "position": [10, 0, 1.2],
+      "material": "pcb_green"
+    },
+    {
+      "id": "inv_clock_movement",
+      "shape": "box",
+      "dims": { "x": 56.0, "y": 56.0, "z": 16.0 },
+      "position": [75, -130, 8.0],
+      "rotation_deg": [0, 0, -20],
+      "material": "plastic_black"
+    },
+    {
+      "id": "inv_fender_washers",
+      "shape": "ring",
+      "dims": { "diameter": 40.0, "inner_diameter": 8.4, "thickness": 4.27 },
+      "position": [75, -205, 2.135],
+      "material": "steel"
+    },
+    {
+      "id": "inv_clock_hands",
+      "shape": "box",
+      "dims": { "x": 4.0, "y": 55.0, "z": 2.0 },
+      "position": [130, -130.5, 1.0],
+      "material": "plastic_black"
+    },
+    {
+      "id": "inv_aa_battery",
+      "shape": "cylinder",
+      "dims": { "diameter": 14.5, "thickness": 50.5 },
+      "position": [130, -205, 7.25],
+      "rotation_deg": [90, 0, 0],
+      "material": "steel"
+    },
+    {
+      "id": "torx_screwdriver",
+      "shape": "cached_asset",
+      "asset_ref": "torx_screwdriver",
+      "position": [-110, 0, 13.4],
+      "rotation_deg": [90, 0, 0],
+      "material": "steel"
+    },
+    {
+      "id": "spudger",
+      "shape": "cached_asset",
+      "asset_ref": "spudger",
+      "position": [-150, 0, 3.0],
+      "material": "plastic_black"
+    }
+  ],
+  "export": { "glb": true, "usdz_exploded": true, "thumbnail": true }
+}
