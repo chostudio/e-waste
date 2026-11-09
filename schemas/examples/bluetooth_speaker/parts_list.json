@@ -1,0 +1,232 @@
+{
+  "device": {
+    "brand": "unbranded",
+    "model": "unknown",
+    "source_match": "template"
+  },
+  "sources": [
+    {
+      "id": "T1",
+      "kind": "template",
+      "title": "Portable Bluetooth speaker (team template)",
+      "ref": "templates/categories/bluetooth_speaker.json"
+    },
+    {
+      "id": "U1",
+      "kind": "user_photo",
+      "title": "User video, frame 6: sticker on the base"
+    },
+    {
+      "id": "S1",
+      "kind": "web",
+      "title": "EPA, Used Lithium-Ion Batteries",
+      "url": "https://www.epa.gov/recycle/used-lithium-ion-batteries"
+    }
+  ],
+  "parts": [
+    {
+      "id": "base_pad",
+      "name": "Rubber base pad",
+      "qty": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "non-slip foot for a project"
+      ],
+      "access_path": [],
+      "source": "T1",
+      "basis": "template",
+      "notes": "Covers the 4 case screws."
+    },
+    {
+      "id": "rear_shell",
+      "name": "Rear shell",
+      "qty": 1,
+      "salvage_value": "medium",
+      "reusable_as": [
+        "speaker enclosure",
+        "small project box"
+      ],
+      "access_path": [
+        "base_pad"
+      ],
+      "source": "T1",
+      "basis": "template",
+      "notes": "Has the charge-port slot and the round audio-jack hole under a rubber flap."
+    },
+    {
+      "id": "passive_radiator",
+      "name": "Passive radiator",
+      "qty": 1,
+      "salvage_value": "medium",
+      "reusable_as": [
+        "bass radiator for a small sealed enclosure"
+      ],
+      "access_path": [
+        "base_pad",
+        "rear_shell"
+      ],
+      "source": "T1",
+      "basis": "template",
+      "notes": "Glued into the rear shell; stays in place."
+    },
+    {
+      "id": "battery",
+      "name": "Lithium-ion cell",
+      "qty": 1,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": [
+        "base_pad",
+        "rear_shell"
+      ],
+      "source": "T1",
+      "basis": "template",
+      "notes": "The base sticker reads 'Li-ion 3.7V' (U1#frame6), so a lithium-ion cell is present. Its mounting (foam tape on the front shell, two-pin plug to the main board) and access path come from the template and are unconfirmed until the opened-case photo. No bulge, leak or scorch is visible from outside, so it is treated as intact."
+    },
+    {
+      "id": "main_pcb",
+      "name": "Main board (Bluetooth, amplifier and charging)",
+      "qty": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "micro-USB or USB-C socket, after desoldering",
+        "push buttons and LEDs, after desoldering"
+      ],
+      "access_path": [
+        "base_pad",
+        "rear_shell",
+        "battery"
+      ],
+      "source": "T1",
+      "basis": "template",
+      "notes": "Carries the micro-USB port, the 3.5 mm jack and the button switches."
+    },
+    {
+      "id": "button_pad",
+      "name": "Silicone button pad",
+      "qty": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "button caps",
+        "seal for the old button openings"
+      ],
+      "access_path": [
+        "base_pad",
+        "rear_shell",
+        "battery",
+        "main_pcb"
+      ],
+      "source": "T1",
+      "basis": "template"
+    },
+    {
+      "id": "driver",
+      "name": "Full-range speaker driver",
+      "qty": 1,
+      "salvage_value": "high",
+      "reusable_as": [
+        "speaker for a 5 V amplifier board",
+        "passive speaker for a headphone output",
+        "magnetic screw tray"
+      ],
+      "access_path": [
+        "base_pad",
+        "rear_shell",
+        "battery",
+        "main_pcb"
+      ],
+      "source": "T1",
+      "basis": "template",
+      "notes": "Read the ohm and watt rating from the sticker on its magnet; the template expects about 4 ohm and 3 to 5 W."
+    },
+    {
+      "id": "front_shell",
+      "name": "Front shell with grille",
+      "qty": 1,
+      "salvage_value": "medium",
+      "reusable_as": [
+        "speaker enclosure",
+        "phone stand"
+      ],
+      "access_path": [
+        "base_pad",
+        "rear_shell",
+        "battery",
+        "main_pcb"
+      ],
+      "source": "T1",
+      "basis": "template"
+    }
+  ],
+  "fasteners": [
+    {
+      "type": "Phillips, size unverified",
+      "count": 4,
+      "for": "rear_shell",
+      "notes": "Under the base pad.",
+      "source": "T1"
+    },
+    {
+      "type": "Plastic snap clips along the seam",
+      "count": 4,
+      "for": "rear_shell",
+      "notes": "Count from the template; the real number may differ.",
+      "source": "T1"
+    },
+    {
+      "type": "Adhesive foam tape",
+      "count": 1,
+      "for": "battery",
+      "source": "T1"
+    },
+    {
+      "type": "Two-pin plug",
+      "count": 1,
+      "for": "battery",
+      "notes": "Joins the battery leads to the main board.",
+      "source": "T1"
+    },
+    {
+      "type": "Phillips, size unverified",
+      "count": 2,
+      "for": "main_pcb",
+      "source": "T1"
+    },
+    {
+      "type": "Soldered leads",
+      "count": 2,
+      "for": "driver",
+      "notes": "Cut at the board end.",
+      "source": "T1"
+    }
+  ],
+  "tools_required": [
+    "hair dryer",
+    "plastic opening pick",
+    "plastic spudger",
+    "small Phillips screwdriver (#0 and #1)",
+    "flush cutters",
+    "electrical tape",
+    "zip-top plastic bag"
+  ],
+  "hazards": [
+    {
+      "part": "battery",
+      "kind": "lithium-ion cell",
+      "severity": "high",
+      "source": "S1"
+    },
+    {
+      "part": "main_pcb",
+      "kind": "solder joints of unknown composition",
+      "severity": "low",
+      "source": "T1"
+    },
+    {
+      "part": "driver",
+      "kind": "speaker magnet, exposed when a build reuses the driver as a magnet",
+      "severity": "low",
+      "source": "T1"
+    }
+  ]
+}

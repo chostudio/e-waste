@@ -1,0 +1,30 @@
+{
+  "verdict": "ambiguous",
+  "candidate_index": 0,
+  "feature_checks": [
+    {
+      "feature": "label_layout",
+      "result": "unclear",
+      "note": "Only the capacity and input/output ratings are printed; there is no brand or model to compare against."
+    },
+    {
+      "feature": "connectors",
+      "result": "unclear",
+      "note": "No product reference exists to compare against; frame 1 shows two USB-A outputs and one micro-USB input."
+    },
+    {
+      "feature": "logo_position",
+      "result": "unclear",
+      "note": "No logo is printed anywhere on the case."
+    },
+    {
+      "feature": "shape",
+      "result": "unclear",
+      "note": "The flat slab outline fits the category, but the swelling distorts it."
+    }
+  ],
+  "hint": "Do not retry for a brand or model: frames 0 to 7 show every face and none carries a logo or model number; the only printed text is the capacity and the input and output ratings. Keep the category 'USB power bank (lithium-ion)'.",
+  "confidence": 0.0,
+  "confidence_basis": [],
+  "sources": []
+}

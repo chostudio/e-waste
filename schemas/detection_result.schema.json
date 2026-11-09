@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "detection_result.schema.json",
+  "title": "DetectionResult",
+  "description": "Detector output. The model copies identifiers exactly as printed and never infers a model number from appearance. It does not score its own confidence: code computes confidence later from evidence (see VerifiedProduct).",
+  "type": "object",
+  "required": ["candidates", "label_found", "frames_used"],
+  "additionalProperties": false,
+  "properties": {
+    "candidates": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["category", "evidence"],
+        "additionalProperties": false,
+        "properties": {
+          "brand": { "type": ["string", "null"] },
+          "model": { "type": ["string", "null"], "description": "Exactly as printed; '?' marks an unreadable character." },
+          "category": { "type": "string", "description": "Always present, even when the brand is unknown, e.g. '3.5in SATA hard drive'." },
+          "evidence": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "e.g. \"label text 'WD5000AAKX' in frame 4\"" }
+        }
+      }
+    },
+    "identifiers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "value", "frames", "ocr_agrees"],
+        "additionalProperties": false,
+        "properties": {
+          "type": { "enum": ["model_number", "fcc_id", "upc", "ean", "part_number", "other"] },
+          "value": { "type": "string" },
+          "frames": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+          "ocr_agrees": { "type": "boolean", "description": "True when the OCR pass read the same string." }
+        }
+      }
+    },
+    "label_found": { "type": "boolean" },
+    "refilm_hint": { "type": ["string", "null"], "description": "Shown when no label is readable, e.g. 'Hold the label 10 cm from the camera'." },
+    "visible_condition": { "type": "string" },
+    "frames_used": { "type": "array", "items": { "type": "integer", "minimum": 0 } }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "idea": {
+    "idea_id": "idea_2",
+    "tier": 1,
+    "title": "USB desk speaker",
+    "pitch": "Keep the driver in its own case, swap the dead board for a 5 V amp board, and power it from any USB port.",
+    "parts_used": [
+      "front_shell",
+      "button_pad",
+      "driver",
+      "passive_radiator",
+      "rear_shell",
+      "base_pad",
+      "inv_amp_board",
+      "inv_usb_power_lead",
+      "inv_aux_cable"
+    ],
+    "extras": [
+      {
+        "name": "Stereo 5 V class-D amplifier board with volume knob",
+        "qty": 1,
+        "est_cost_usd": 3,
+        "inventory_id": "inv_amp_board"
+      },
+      {
+        "name": "USB-A power lead with bare wires",
+        "qty": 1,
+        "est_cost_usd": 3,
+        "inventory_id": "inv_usb_power_lead"
+      },
+      {
+        "name": "3.5 mm stereo audio cable",
+        "qty": 1,
+        "est_cost_usd": 2,
+        "inventory_id": "inv_aux_cable"
+      }
+    ],
+    "tools": [
+      "small Phillips screwdriver (#0 and #1)",
+      "plastic opening pick",
+      "plastic spudger",
+      "hair dryer",
+      "flush cutters",
+      "wire stripper",
+      "soldering iron",
+      "soldering iron stand",
+      "solder",
+      "hot glue gun",
+      "electrical tape",
+      "zip-top plastic bag"
+    ],
+    "difficulty": 2,
+    "time_minutes": 75,
+    "safety_notes": [
+      "Bag the old battery for hazardous-waste collection; this build never uses it.",
+      "Solder in a ventilated spot and wash your hands afterwards.",
+      "Power it only from a USB charger or a computer port."
+    ]
+  },
+  "chosen_in_round": 1,
+  "user_notes": "No drill, so the volume stays inside; I will plug it into my laptop."
+}

@@ -1,0 +1,62 @@
+{
+  "job_outcome": "proceed",
+  "findings": [
+    {
+      "target": "device",
+      "hazard_class": "data_bearing_media",
+      "outcome": "note",
+      "required_step": "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable.",
+      "origin": "rule",
+      "rule_id": "data_bearing_media"
+    },
+    {
+      "target": "platter_1",
+      "hazard_class": "data_bearing_media",
+      "outcome": "note",
+      "required_step": "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart.",
+      "origin": "rule",
+      "rule_id": "data_bearing_media"
+    },
+    {
+      "target": "vcm_top_plate",
+      "hazard_class": "magnets_sharp_glass",
+      "outcome": "note",
+      "required_step": "Keep your fingers out of the gap as the magnet comes free, because it snaps onto nearby steel hard enough to pinch.",
+      "origin": "rule",
+      "rule_id": "magnets_sharp_glass"
+    },
+    {
+      "target": "vcm_top_plate",
+      "hazard_class": "loose_magnets",
+      "outcome": "warn",
+      "required_step": "Keep the salvaged magnets away from children, and 15 cm (6 in) from medical implants.",
+      "origin": "rule",
+      "rule_id": "loose_magnets"
+    },
+    {
+      "target": "vcm_magnet_bottom",
+      "hazard_class": "magnets_sharp_glass",
+      "outcome": "note",
+      "required_step": "Keep your fingers out of the gap as the magnet comes free, because it snaps onto nearby steel hard enough to pinch.",
+      "origin": "rule",
+      "rule_id": "magnets_sharp_glass"
+    },
+    {
+      "target": "vcm_magnet_bottom",
+      "hazard_class": "loose_magnets",
+      "outcome": "warn",
+      "required_step": "Keep the salvaged magnets away from children, and 15 cm (6 in) from medical implants.",
+      "origin": "rule",
+      "rule_id": "loose_magnets"
+    },
+    {
+      "target": "head_arm",
+      "hazard_class": "magnets_sharp_glass",
+      "outcome": "note",
+      "required_step": "Hold the arm by its thick body, not by the thin head tips, which have sharp edges.",
+      "origin": "rule",
+      "rule_id": "magnets_sharp_glass"
+    }
+  ],
+  "forbidden_parts": []
+}

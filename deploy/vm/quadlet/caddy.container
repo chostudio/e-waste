@@ -1,0 +1,23 @@
+[Unit]
+Requires=ewaste-secrets.service api.service
+After=ewaste-secrets.service api.service
+
+[Container]
+ContainerName=caddy
+# The e-waste-web image: Caddy plus the client build in /srv/client, so the client follows CI like the API.
+Image=quay.io/ORG/e-waste-web:prod
+AutoUpdate=registry
+Network=ewaste.network
+EnvironmentFile=/etc/e-waste/app.env
+# Caddy runs as UID 1001 and listens on 8080/8443 inside (http_port and https_port in the Caddyfile).
+PublishPort=80:8080
+PublishPort=443:8443
+Volume=/etc/e-waste/Caddyfile:/etc/caddy/Caddyfile:ro,Z
+# Certificates. U hands the volume to the container's user, also if an older root Caddy created it.
+Volume=caddy-data:/data:U
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

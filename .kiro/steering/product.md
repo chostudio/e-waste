@@ -1,0 +1,33 @@
+---
+inclusion: always
+---
+
+# Product
+
+The user films a dead gadget for 10–30 seconds. A pipeline of agents identifies it, finds sourced teardown information, runs a safety gate, proposes builds made from the salvaged parts, and produces a step-by-step 3D manual: the teardown, then the new build.
+
+**Pitch:** your own dead device, taken apart safely and rebuilt into something new, using only the parts that came out of it.
+
+## What sets it apart
+
+Spend design and demo time on these. Device identification and "LEGO-style 3D manuals" already exist elsewhere (iFixit FixBot, Google Lens, Physical Studio Code), so they support the story rather than lead it.
+
+1. **Closed-world ideation.** Every build idea uses only parts from the device's PartsList or the user's declared inventory. The validator rejects the rest, and the UI shows the rejected ideas with the reason.
+2. **Grounded facts.** Every part, fastener and hazard points at a source (an iFixit guide, a manufacturer page, or a team template) or is marked `inference`.
+3. **Safety is a gate.** Hazardous devices end in a disposal hand-off card instead of a manual.
+4. **Your own device, in 3D.** The viewer animates each step on a model of the user's device.
+
+## Two human decisions
+
+The pipeline pauses for the user twice: confirming the product, and choosing the build. Everything between those pauses runs on its own.
+
+- When no single category template matches the product, the user picks the category, or "none of these", on the product-confirm screen. That is part of decision 1, not a third pause.
+- A device whose PartsList uses template parts also asks for one confirmation photo, shown beside the first ideation round. The job never waits for it.
+
+## Hackathon context
+
+The project is built for Kiroween 2026, Resurrection category: dead technology brought back to life. Submissions close 2026-12-04, 2:00 PM PT. Judges score Potential Impact, Kiro use, Design, Innovation and Presentation equally, and must be able to use the app free until 2027-01-29. The demo is a dead 3.5-inch hard drive turned into a platter wall clock (`docs/demo-project.md`).
+
+## Audience
+
+The audience is curious makers and students with an old gadget and basic tools. They are not repair professionals. Write instructions for someone holding a screwdriver for the first time.

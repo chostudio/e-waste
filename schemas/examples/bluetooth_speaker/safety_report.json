@@ -1,0 +1,32 @@
+{
+  "job_outcome": "proceed",
+  "findings": [
+    {
+      "target": "battery",
+      "hazard_class": "lithium_cell",
+      "outcome": "warn_constrain",
+      "required_step": "Handle the cell with plastic tools only, tape its plug or leads, bag it for hazardous-waste collection and never use it to power a build.",
+      "origin": "rule",
+      "rule_id": "lithium_cell"
+    },
+    {
+      "target": "main_pcb",
+      "hazard_class": "lead_solder",
+      "outcome": "note",
+      "required_step": "Wash your hands after touching the board and keep food off the bench.",
+      "origin": "rule",
+      "rule_id": "lead_solder"
+    },
+    {
+      "target": "driver",
+      "hazard_class": "loose_magnets",
+      "outcome": "warn",
+      "required_step": "Keep the driver's magnet away from children, and 15 cm (6 in) from medical implants.",
+      "origin": "rule",
+      "rule_id": "loose_magnets"
+    }
+  ],
+  "forbidden_parts": [
+    "battery"
+  ]
+}

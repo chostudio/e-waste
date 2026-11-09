@@ -1,0 +1,260 @@
+{
+  "device": {
+    "brand": "Western Digital",
+    "model": "WD5000AAKX",
+    "source_match": "family"
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "kind": "ifixit_guide",
+      "guideid": 159818,
+      "url": "https://www.ifixit.com/Teardown/WD+Blue+Hard+Drive+Teardown/159818",
+      "authors": [
+        "Wieli"
+      ],
+      "license": "CC BY-NC-SA 3.0",
+      "community": true
+    },
+    {
+      "id": "S2",
+      "kind": "ifixit_guide",
+      "guideid": 168938,
+      "url": "https://www.ifixit.com/Guide/How+To+Open+A+Desktop+Hard+Drive/168938",
+      "authors": [
+        "gamer_Kat"
+      ],
+      "license": "CC BY-NC-SA 3.0",
+      "community": true
+    },
+    {
+      "id": "S3",
+      "kind": "web",
+      "url": "https://makezine.com/article/science/energy/salvage-neodymium-magnets-old-hard-drive/"
+    },
+    {
+      "id": "T1",
+      "kind": "template",
+      "ref": "templates/categories/hdd_35.json"
+    }
+  ],
+  "parts": [
+    {
+      "id": "pcb",
+      "name": "Controller PCB",
+      "qty": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "decor"
+      ],
+      "access_path": [],
+      "source": "S1#step2"
+    },
+    {
+      "id": "lid",
+      "name": "Top cover",
+      "qty": 1,
+      "salvage_value": "medium",
+      "reusable_as": [
+        "clock backplate"
+      ],
+      "access_path": [],
+      "source": "S1#step4"
+    },
+    {
+      "id": "head_dock",
+      "name": "Head parking ramp",
+      "qty": 1,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": [
+        "lid"
+      ],
+      "source": "S1#step6"
+    },
+    {
+      "id": "vcm_top_plate",
+      "name": "Upper magnet plate (guide: bridge)",
+      "qty": 1,
+      "salvage_value": "high",
+      "reusable_as": [
+        "fridge magnet"
+      ],
+      "access_path": [
+        "lid"
+      ],
+      "source": "S1#step7",
+      "basis": "inference"
+    },
+    {
+      "id": "head_flex_block",
+      "name": "Head contact block",
+      "qty": 1,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": [
+        "lid",
+        "vcm_top_plate"
+      ],
+      "source": "S1#step9"
+    },
+    {
+      "id": "platter_clamp",
+      "name": "Platter clamp (guide: collar)",
+      "qty": 1,
+      "salvage_value": "medium",
+      "reusable_as": [
+        "bezel"
+      ],
+      "access_path": [
+        "lid",
+        "head_dock"
+      ],
+      "source": "S1#step10"
+    },
+    {
+      "id": "platter_1",
+      "name": "Platter",
+      "qty": 1,
+      "salvage_value": "high",
+      "reusable_as": [
+        "clock face",
+        "mirror"
+      ],
+      "access_path": [
+        "lid",
+        "head_dock",
+        "platter_clamp"
+      ],
+      "source": "S1#step11",
+      "basis": "inference",
+      "notes": "Platter count for this model is unverified."
+    },
+    {
+      "id": "head_arm",
+      "name": "Actuator arm and heads",
+      "qty": 1,
+      "salvage_value": "medium",
+      "reusable_as": [
+        "display piece"
+      ],
+      "access_path": [
+        "lid",
+        "head_dock",
+        "vcm_top_plate",
+        "head_flex_block",
+        "platter_clamp",
+        "platter_1"
+      ],
+      "source": "S1#step12",
+      "notes": "The head contact block comes out with it, still tied to it by the ribbon cable."
+    },
+    {
+      "id": "vcm_magnet_bottom",
+      "name": "Lower voice-coil magnet",
+      "qty": 1,
+      "salvage_value": "high",
+      "reusable_as": [
+        "fridge magnet"
+      ],
+      "access_path": [
+        "lid",
+        "head_dock",
+        "vcm_top_plate",
+        "head_flex_block",
+        "platter_clamp",
+        "platter_1",
+        "head_arm"
+      ],
+      "source": "S1#step14"
+    },
+    {
+      "id": "spindle_motor",
+      "name": "Spindle motor (BLDC)",
+      "qty": 1,
+      "salvage_value": "medium",
+      "reusable_as": [
+        "turntable, needs driver"
+      ],
+      "access_path": [
+        "lid",
+        "head_dock",
+        "platter_clamp",
+        "platter_1"
+      ],
+      "source": "T1",
+      "basis": "template"
+    },
+    {
+      "id": "base",
+      "name": "Base casting",
+      "qty": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "paperweight",
+        "desk clock stand"
+      ],
+      "access_path": [
+        "pcb",
+        "lid",
+        "head_dock",
+        "vcm_top_plate",
+        "head_flex_block",
+        "platter_clamp",
+        "platter_1",
+        "head_arm",
+        "vcm_magnet_bottom"
+      ],
+      "source": "T1",
+      "basis": "template",
+      "notes": "What is left once everything else is out; the spindle motor usually stays pressed into it."
+    }
+  ],
+  "fasteners": [
+    {
+      "type": "Torx T8",
+      "count": 7,
+      "for": "lid",
+      "notes": "6 perimeter + 1 under label",
+      "source": "S1#step4,S2#step1-2"
+    },
+    {
+      "type": "Torx, size unverified",
+      "count": 4,
+      "for": "pcb",
+      "source": "S1#step2"
+    },
+    {
+      "type": "Torx, size unverified",
+      "count": 2,
+      "for": "vcm_top_plate",
+      "source": "S1#step7"
+    },
+    {
+      "type": "Torx, size unverified",
+      "count": 2,
+      "for": "head_flex_block",
+      "source": "S1#step9"
+    },
+    {
+      "type": "Torx, size unverified",
+      "count": 3,
+      "for": "platter_clamp",
+      "source": "S1#step10"
+    }
+  ],
+  "tools_required": [
+    "Torx T8",
+    "Torx T6",
+    "Torx T4",
+    "spudger"
+  ],
+  "hazards": [
+    {
+      "part": "vcm_magnet_bottom",
+      "kind": "pinch",
+      "severity": "medium",
+      "source": "T1"
+    }
+  ]
+}

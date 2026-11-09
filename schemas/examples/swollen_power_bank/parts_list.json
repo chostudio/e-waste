@@ -1,0 +1,146 @@
+{
+  "device": {
+    "brand": "Unbranded",
+    "model": "Unknown (no model number printed)",
+    "source_match": "template"
+  },
+  "sources": [
+    {
+      "id": "T1",
+      "kind": "template",
+      "ref": "templates/categories/power_bank.json",
+      "title": "Power bank category template (team-written)"
+    },
+    {
+      "id": "U1",
+      "kind": "user_photo",
+      "title": "Frames from the user's video showing the bulging case"
+    }
+  ],
+  "parts": [
+    {
+      "id": "shell_top",
+      "name": "Top shell half",
+      "qty": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "small project enclosure",
+        "cable organizer"
+      ],
+      "access_path": [],
+      "source": "T1",
+      "basis": "template"
+    },
+    {
+      "id": "pcb",
+      "name": "Charge and boost board with USB ports",
+      "qty": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "USB-A socket, after desoldering",
+        "micro-USB or USB-C socket, after desoldering"
+      ],
+      "access_path": [
+        "shell_top"
+      ],
+      "source": "T1",
+      "basis": "template"
+    },
+    {
+      "id": "leds_button",
+      "name": "Status LEDs and push button",
+      "qty": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "indicator LED",
+        "momentary push button"
+      ],
+      "access_path": [
+        "shell_top",
+        "pcb"
+      ],
+      "source": "T1",
+      "basis": "template"
+    },
+    {
+      "id": "cell_pack",
+      "name": "Lithium-ion cell pack",
+      "qty": 1,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": [
+        "shell_top",
+        "pcb"
+      ],
+      "source": "T1",
+      "basis": "template",
+      "notes": "Swollen in this unit (see hazards). Not confirmed by a photo: the template's confirm photo tells the user not to open a bulging case and to open any case only once the app shows the safety check has passed, and this job is blocked, so the case is never opened."
+    },
+    {
+      "id": "shell_bottom",
+      "name": "Bottom shell half",
+      "qty": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "small project enclosure"
+      ],
+      "access_path": [
+        "shell_top",
+        "pcb",
+        "cell_pack"
+      ],
+      "source": "T1",
+      "basis": "template"
+    }
+  ],
+  "fasteners": [
+    {
+      "type": "Plastic snap clips, count unverified",
+      "count": 4,
+      "for": "shell_top",
+      "notes": "Template range 4 to 12; some cases are also glued along the seam.",
+      "source": "T1"
+    },
+    {
+      "type": "Soldered leads or nickel tabs",
+      "count": 2,
+      "for": "pcb",
+      "notes": "Red (+) and black (-) leads to the cell pack.",
+      "source": "T1"
+    },
+    {
+      "type": "Adhesive, amount unverified",
+      "count": 1,
+      "for": "cell_pack",
+      "source": "T1"
+    }
+  ],
+  "tools_required": [
+    "plastic opening pick",
+    "plastic spudger or old plastic card",
+    "flush cutters",
+    "electrical tape",
+    "zip-top plastic bag",
+    "soldering iron"
+  ],
+  "hazards": [
+    {
+      "part": "cell_pack",
+      "kind": "swollen lithium-ion pack: case domed and seam split open",
+      "severity": "high",
+      "source": "U1#frames_2,5,6"
+    },
+    {
+      "part": "cell_pack",
+      "kind": "lithium-ion cell pack",
+      "severity": "high",
+      "source": "T1"
+    },
+    {
+      "part": "pcb",
+      "kind": "solder joints, possibly leaded, when desoldering",
+      "severity": "low",
+      "source": "T1"
+    }
+  ]
+}

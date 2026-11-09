@@ -1,0 +1,26 @@
+[Unit]
+Requires=ewaste-secrets.service postgres.service redis.service
+After=ewaste-secrets.service postgres.service redis.service
+
+[Container]
+# Quadlet would name it systemd-api; the Caddyfile reaches it as api:8080.
+ContainerName=api
+Image=quay.io/ORG/e-waste-app:prod
+AutoUpdate=registry
+Network=ewaste.network
+EnvironmentFile=/etc/e-waste/app.env
+Environment=LLM_PROVIDER=bedrock
+# GET /api/health answers 200 while Django is up and writes nothing (orchestrator spec input, requirement 10).
+# The request's Host is 127.0.0.1:8080, so Django must accept it for this path, as for OpenShift's probes.
+# After three failures Podman kills the container and Restart=always starts it again.
+HealthCmd=curl -fsS -o /dev/null --max-time 5 http://127.0.0.1:8080/api/health
+HealthInterval=30s
+HealthStartPeriod=60s
+HealthRetries=3
+HealthOnFailure=kill
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

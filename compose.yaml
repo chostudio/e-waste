@@ -1,0 +1,93 @@
+# Local development with Podman: `podman compose up`. Replay mode by default, so no model spend.
+# Copy .env.example to .env for local values; secrets never live in this file.
+# Compose reads .env for the ${...} values below. Each has a dev default, so .env is optional, except for building
+# e-waste-app: that needs FFMPEG_URL and FFMPEG_SHA256 from .env.
+# Migrations run as a separate step, not on API start: `podman compose run --rm api python manage.py migrate`.
+services:
+  postgres:
+    image: docker.io/library/postgres:17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ewaste}
+      POSTGRES_USER: ${POSTGRES_USER:-ewaste}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ewaste-dev}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    ports: ["127.0.0.1:5432:5432"]
+
+  redis:
+    image: docker.io/library/redis:7
+    ports: ["127.0.0.1:6379:6379"]
+
+  s3:
+    # SeaweedFS S3 gateway as the dev object store (MinIO's license changed; see docs/research/13-reuse-pipeline.md)
+    image: docker.io/chrislusf/seaweedfs:latest
+    command: server -s3 -dir=/data -ip=0.0.0.0 -master.port=9333 -volume.port=8080 -s3.port=8333
+    volumes: [s3data:/data]
+    ports: ["127.0.0.1:8333:8333"]
+
+  api:
+    build:
+      context: .
+      dockerfile: deploy/containers/Containerfile.app
+      # The pinned ffmpeg archive and its SHA-256, from .env. Empty values stop the build with a message, while
+      # commands that build nothing still work without them.
+      args:
+        FFMPEG_URL: ${FFMPEG_URL:-}
+        FFMPEG_SHA256: ${FFMPEG_SHA256:-}
+    image: e-waste-app
+    env_file:
+      - path: .env
+        required: false
+    # These override .env, whose host-side values point at 127.0.0.1.
+    environment: &app_env
+      LLM_PROVIDER: ${LLM_PROVIDER:-replay}
+      DATABASE_URL: postgres://${POSTGRES_USER:-ewaste}:${POSTGRES_PASSWORD:-ewaste-dev}@postgres:5432/${POSTGRES_DB:-ewaste}
+      REDIS_URL: redis://redis:6379/0
+      S3_ENDPOINT_URL: http://s3:8333
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on: [postgres, redis, s3]
+
+  worker-default:
+    image: e-waste-app
+    env_file:
+      - path: .env
+        required: false
+    environment: *app_env
+    command: celery -A config worker -Q default -c 2
+    depends_on: [api]
+
+  worker-research:
+    image: e-waste-app
+    env_file:
+      - path: .env
+        required: false
+    environment: *app_env
+    command: celery -A config worker -Q research -c 2
+    depends_on: [api]
+
+  worker-modeling:
+    image: e-waste-app
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *app_env
+      # Compose gives this container no Podman socket, so the worker starts no Blender run here and only the
+      # pre-baked demo model is available. To try the worker, run the e-waste-blender image by hand on an in_dir.
+      # The VM sets podman, OpenShift openshift-job.
+      BLENDER_RUNNER: none
+    command: celery -A config worker -Q modeling -c 1
+    volumes: [models:/work/models]
+    depends_on: [api]
+
+  web:
+    # Vite dev server with hot reload. The production client is deploy/containers/Containerfile.web.
+    image: docker.io/library/node:22-alpine
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0 --port 5173"
+    volumes: [./web:/app]
+    ports: ["127.0.0.1:5173:5173"]
+
+volumes:
+  pgdata:
+  s3data:
+  models:

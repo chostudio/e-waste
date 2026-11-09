@@ -1,0 +1,36 @@
+# Web client: the Vite build of web/, served by Caddy on UBI 9 as an arbitrary UID, listening on 8080.
+# Build from the repo root: podman build -f deploy/containers/Containerfile.web -t e-waste-web .
+# OpenShift: the baked Caddyfile (deploy/containers/Caddyfile.web) serves the client and proxies /api/*, /admin/* and
+# /static/* to $API_UPSTREAM, so the web Route is one origin with no CORS.
+# Judges' VM: the same image runs as caddy.container with deploy/vm/Caddyfile mounted over the baked one, adding TLS.
+
+FROM registry.access.redhat.com/ubi9/nodejs-22 AS build
+WORKDIR /opt/app-root/src
+COPY --chown=1001:0 web/package.json web/package-lock.json ./
+RUN npm ci
+# A local web/node_modules (compose's dev server installs one on Alpine, with musl binaries) must not replace the
+# one installed above, so the sources come in through a side directory without node_modules and dist.
+COPY --chown=1001:0 web/ /tmp/web/
+RUN rm -rf /tmp/web/node_modules /tmp/web/dist && cp -a /tmp/web/. ./ && rm -rf /tmp/web \
+ && npm run build
+
+# Caddy is one static binary; take it from the official image and run it on UBI like the other images.
+# Pinned by tag and index digest (2.11.9 on 2026-11-09), so a retag cannot change what serves the judges' URL.
+# Bump both together.
+FROM docker.io/library/caddy:2.11@sha256:ce773ec7a742ce15ee6bf2bb5f65882b9e2a4487b10733e6f1484f86e6b5d8bc AS caddy
+
+FROM registry.access.redhat.com/ubi9/ubi-minimal
+# Caddy's file server takes Content-Type from Go's mime package only and never sniffs. Go's built-in table lacks
+# fonts, .webmanifest, .map, .gltf, .ktx2 and more, and ubi-minimal has no /etc/mime.types for Go to read, so
+# those files would go out with no type. mailcap installs that file.
+RUN microdnf install -y mailcap && microdnf clean all
+COPY --from=caddy /usr/bin/caddy /usr/bin/caddy
+COPY --from=build /opt/app-root/src/dist /srv/client
+COPY deploy/containers/Caddyfile.web /etc/caddy/Caddyfile
+# Caddy keeps certificates under XDG_DATA_HOME (used on the VM) and config under XDG_CONFIG_HOME.
+# OpenShift runs containers as a random UID in group 0: both must be group-owned by 0 and group-writable.
+ENV XDG_CONFIG_HOME=/config XDG_DATA_HOME=/data API_UPSTREAM=api:8080
+RUN mkdir -p /config /data && chown -R 1001:0 /config /data && chmod -R g=u /config /data
+USER 1001
+EXPOSE 8080
+CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]

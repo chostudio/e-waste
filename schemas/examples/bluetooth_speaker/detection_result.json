@@ -1,0 +1,21 @@
+{
+  "candidates": [
+    {
+      "brand": null,
+      "model": null,
+      "category": "portable Bluetooth speaker",
+      "evidence": [
+        "rounded box with a fabric grille across the front in frames 0 and 2",
+        "power, Bluetooth and volume buttons moulded into the top in frame 2",
+        "micro-USB port and a round 3.5 mm jack under a rubber flap on the back in frame 5",
+        "sticker on the base reads 'DC 5V' and 'Li-ion 3.7V' with no brand or model in frame 6",
+        "no logo or brand name visible in any frame"
+      ]
+    }
+  ],
+  "identifiers": [],
+  "label_found": true,
+  "refilm_hint": null,
+  "visible_condition": "Shell intact, with no bulge, crack, scorch mark or leak; the fabric grille is worn. The user says it no longer turns on, even on the charger.",
+  "frames_used": [0, 2, 5, 6]
+}

@@ -1,0 +1,165 @@
+{
+  "round": 1,
+  "ideas": [
+    {
+      "idea_id": "idea_1",
+      "tier": 0,
+      "title": "Magnetic screw tray",
+      "pitch": "Sit the driver magnet-up inside the rear shell; screws dropped on the magnet stay put while you work.",
+      "parts_used": [
+        "driver",
+        "rear_shell",
+        "base_pad"
+      ],
+      "extras": [],
+      "tools": [
+        "small Phillips screwdriver (#0 and #1)",
+        "plastic opening pick",
+        "plastic spudger",
+        "hair dryer",
+        "flush cutters",
+        "electrical tape",
+        "zip-top plastic bag"
+      ],
+      "difficulty": 1,
+      "time_minutes": 25,
+      "safety_notes": [
+        "Keep the driver's magnet away from children, and 15 cm (6 in) from medical implants.",
+        "Keep bank cards off the tray, because the magnet can wipe their stripe.",
+        "Bag the old battery for hazardous-waste collection; this build never uses it."
+      ]
+    },
+    {
+      "idea_id": "idea_2",
+      "tier": 1,
+      "title": "USB desk speaker",
+      "pitch": "Keep the driver in its own case, swap the dead board for a 5 V amp board, and power it from any USB port.",
+      "parts_used": [
+        "front_shell",
+        "button_pad",
+        "driver",
+        "passive_radiator",
+        "rear_shell",
+        "base_pad",
+        "inv_amp_board",
+        "inv_usb_power_lead",
+        "inv_aux_cable"
+      ],
+      "extras": [
+        {
+          "name": "Stereo 5 V class-D amplifier board with volume knob",
+          "qty": 1,
+          "est_cost_usd": 3,
+          "inventory_id": "inv_amp_board"
+        },
+        {
+          "name": "USB-A power lead with bare wires",
+          "qty": 1,
+          "est_cost_usd": 3,
+          "inventory_id": "inv_usb_power_lead"
+        },
+        {
+          "name": "3.5 mm stereo audio cable",
+          "qty": 1,
+          "est_cost_usd": 2,
+          "inventory_id": "inv_aux_cable"
+        }
+      ],
+      "tools": [
+        "small Phillips screwdriver (#0 and #1)",
+        "plastic opening pick",
+        "plastic spudger",
+        "hair dryer",
+        "flush cutters",
+        "wire stripper",
+        "soldering iron",
+        "soldering iron stand",
+        "solder",
+        "hot glue gun",
+        "electrical tape",
+        "zip-top plastic bag"
+      ],
+      "difficulty": 2,
+      "time_minutes": 75,
+      "safety_notes": [
+        "Bag the old battery for hazardous-waste collection; this build never uses it.",
+        "Solder in a ventilated spot and wash your hands afterwards.",
+        "Power it only from a USB charger or a computer port."
+      ]
+    },
+    {
+      "idea_id": "idea_3",
+      "tier": 2,
+      "title": "USB desk speaker with an outside volume knob",
+      "pitch": "The tier 1 speaker, with a 7 mm hole drilled in the rear shell so the volume knob sticks out.",
+      "parts_used": [
+        "front_shell",
+        "button_pad",
+        "driver",
+        "passive_radiator",
+        "rear_shell",
+        "base_pad",
+        "inv_amp_board",
+        "inv_usb_power_lead",
+        "inv_aux_cable"
+      ],
+      "extras": [
+        {
+          "name": "Stereo 5 V class-D amplifier board with volume knob",
+          "qty": 1,
+          "est_cost_usd": 3,
+          "inventory_id": "inv_amp_board"
+        },
+        {
+          "name": "USB-A power lead with bare wires",
+          "qty": 1,
+          "est_cost_usd": 3,
+          "inventory_id": "inv_usb_power_lead"
+        },
+        {
+          "name": "3.5 mm stereo audio cable",
+          "qty": 1,
+          "est_cost_usd": 2,
+          "inventory_id": "inv_aux_cable"
+        }
+      ],
+      "tools": [
+        "small Phillips screwdriver (#0 and #1)",
+        "plastic opening pick",
+        "plastic spudger",
+        "hair dryer",
+        "flush cutters",
+        "wire stripper",
+        "soldering iron",
+        "soldering iron stand",
+        "solder",
+        "hot glue gun",
+        "electrical tape",
+        "zip-top plastic bag",
+        "drill",
+        "7 mm drill bit",
+        "clamp",
+        "safety glasses"
+      ],
+      "difficulty": 3,
+      "time_minutes": 90,
+      "safety_notes": [
+        "Bag the old battery for hazardous-waste collection; this build never uses it.",
+        "Clamp the rear shell before drilling and wear safety glasses.",
+        "Solder in a ventilated spot and wash your hands afterwards."
+      ]
+    }
+  ],
+  "rejected": [
+    {
+      "title": "Rechargeable speaker on the old cell",
+      "reason": "powered_by_salvaged_cell",
+      "detail": "Would run the new amplifier board from the salvaged battery. A salvaged cell never powers a build; it goes to hazardous-waste collection."
+    },
+    {
+      "title": "Phone power bank from the speaker's cell",
+      "reason": "forbidden_part",
+      "detail": "Uses 'battery', which the safety report lists in forbidden_parts (lithium_cell, warn_constrain)."
+    }
+  ]
+}

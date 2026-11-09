@@ -1,0 +1,33 @@
+# Judges' VM: mounted over the e-waste-web image's own Caddyfile (quadlet/caddy.container). Caddy serves the client
+# build baked into that image and proxies Django on the same origin, so there is no CORS.
+# SITE_HOST comes from /etc/e-waste/app.env (synced from SSM). Caddy fetches the TLS certificate itself.
+{
+	# The image runs as UID 1001, so Caddy listens on unprivileged ports and the host forwards 80 and 443 to them.
+	# These ports are internal only: redirects and certificate challenges still use 80 and 443 outside.
+	http_port 8080
+	https_port 8443
+	admin off
+	persist_config off
+}
+
+{$SITE_HOST} {
+	encode zstd gzip
+
+	# Django: the API, the admin for inspecting jobs and artifacts, and the admin's static files.
+	@backend path /api/* /admin/* /static/*
+	handle @backend {
+		reverse_proxy api:8080
+	}
+
+	handle {
+		root * /srv/client
+		try_files {path} /index.html
+		file_server
+	}
+
+	# Go's built-in type table lacks these; AR Quick Look will not open a USDZ served with another type.
+	@usdz path *.usdz
+	header @usdz Content-Type model/vnd.usdz+zip
+	@glb path *.glb
+	header @glb Content-Type model/gltf-binary
+}

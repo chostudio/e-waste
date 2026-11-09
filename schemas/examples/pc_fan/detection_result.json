@@ -1,0 +1,27 @@
+{
+  "candidates": [
+    {
+      "brand": null,
+      "model": null,
+      "category": "120 mm PC case fan, 12 V DC, 3-pin",
+      "evidence": [
+        "square frame with a mounting hole in each corner, frames 2 and 4",
+        "round hub sticker reading 'DC 12V 0.20A' with no brand or model, frame 5",
+        "three-wire lead (black, red, yellow) ending in a 3-pin plug, frame 7"
+      ]
+    },
+    {
+      "brand": null,
+      "model": null,
+      "category": "140 mm PC case fan, 12 V DC, 3-pin",
+      "evidence": [
+        "the video gives no scale, and a 140 mm fan has the same square shape, frames 2 and 4"
+      ]
+    }
+  ],
+  "identifiers": [],
+  "label_found": true,
+  "refilm_hint": null,
+  "visible_condition": "Dusty but intact, no cracked blades; still mounted on the rear panel of an open PC case.",
+  "frames_used": [2, 4, 5, 7]
+}

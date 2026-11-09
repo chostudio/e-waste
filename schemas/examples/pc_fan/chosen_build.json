@@ -1,0 +1,22 @@
+{
+  "idea": {
+    "idea_id": "idea_2",
+    "tier": 1,
+    "title": "USB desk fan",
+    "pitch": "Wire the fan to a USB cable for a desk breeze. USB gives 5 V, not 12 V, so it usually spins slower and quieter.",
+    "parts_used": ["fan_frame", "fan_impeller", "fan_lead", "inv_usb_cable"],
+    "extras": [
+      { "name": "Sacrificial USB cable", "qty": 1, "est_cost_usd": 3, "inventory_id": "inv_usb_cable" }
+    ],
+    "tools": ["wire strippers", "electrical tape"],
+    "difficulty": 2,
+    "time_minutes": 30,
+    "safety_notes": [
+      "USB gives 5 V instead of the 12 V the fan was made for: it usually spins slower and quieter, and a few fans may not start at all.",
+      "Power it only from a USB port or a USB phone charger; never wire the fan to a mains socket.",
+      "Keep your fingers clear of the blades while the fan is plugged in."
+    ]
+  },
+  "chosen_in_round": 1,
+  "user_notes": "I have an old micro-USB cable to cut up and no soldering iron."
+}

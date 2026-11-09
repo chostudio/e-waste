@@ -1,0 +1,29 @@
+# Headless Blender worker: official Linux x86-64 tarball on UBI 9, CPU only, arbitrary UID.
+# Build from the repo root: podman build -f deploy/containers/Containerfile.blender -t e-waste-blender \
+#   --build-arg BLENDER_VERSION=5.2.3 --build-arg BLENDER_SHA256=... .
+# Take the SHA-256 from https://download.blender.org/release/Blender5.2/ (the .sha256 file next to the tarball).
+# There is no arm64 Linux build, so the judges' VM is x86-64.
+
+FROM registry.access.redhat.com/ubi9/ubi-minimal
+ARG BLENDER_VERSION=5.2.3
+ARG BLENDER_SHA256
+# Libraries Blender needs even in background mode (X, GL, XKB, SM); all are in the UBI 9 repositories.
+RUN microdnf install -y tar xz libX11 libXi libXxf86vm libXfixes libXrender libxkbcommon libSM libICE \
+      mesa-libGL mesa-libEGL libGLU shadow-utils \
+ && microdnf clean all
+RUN curl -fsSLo /b.tar.xz "https://download.blender.org/release/Blender${BLENDER_VERSION%.*}/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
+ && echo "$BLENDER_SHA256  /b.tar.xz" | sha256sum -c \
+ && mkdir /opt/blender && tar -xJf /b.tar.xz -C /opt/blender --strip-components=1 && rm /b.tar.xz
+COPY blender/ /opt/worker/
+COPY templates/ /opt/worker/templates/
+COPY assets/ /opt/worker/assets/
+COPY deploy/containers/blender-entrypoint.sh /usr/local/bin/blender-worker
+# Blender writes config and temp files; point both at group-writable directories under /work.
+# The image creates them for runs without a volume; the entrypoint recreates them when a volume hides them.
+ENV BLENDER_USER_RESOURCES=/work/blender-user TMPDIR=/work/tmp PATH=/opt/blender:$PATH
+RUN chmod 0755 /usr/local/bin/blender-worker \
+ && mkdir -p /work/blender-user /work/tmp && chown -R 1001:0 /work /opt/worker && chmod -R g=u /work /opt/worker
+USER 1001
+WORKDIR /opt/worker
+# Runs: blender -b --factory-startup --python-exit-code 1 --python /opt/worker/worker.py -- <arguments>
+ENTRYPOINT ["/usr/local/bin/blender-worker"]

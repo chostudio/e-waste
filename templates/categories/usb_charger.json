@@ -1,0 +1,89 @@
+{
+  "category": "usb_charger",
+  "label": "USB wall charger (plugs into mains, no battery inside)",
+  "aliases": [
+    "usb charger",
+    "usb-c charger",
+    "usb c charger",
+    "usb-c pd charger",
+    "usb wall charger",
+    "wall charger",
+    "usb power adapter",
+    "usb-c power adapter",
+    "usb wall adapter",
+    "usb-c wall adapter",
+    "usb power supply",
+    "charging brick",
+    "charger block",
+    "smartphone charger",
+    "cell phone charger",
+    "cellphone charger",
+    "cellular phone charger",
+    "mobile phone charger",
+    "android phone charger",
+    "phone wall charger",
+    "phone usb charger",
+    "phone usb-c charger",
+    "phone power adapter"
+  ],
+  "typical_identifiers": [
+    "model_number",
+    "other"
+  ],
+  "radio_device": false,
+  "dimensions_ref": null,
+  "parts": [
+    {
+      "id": "charger_unit",
+      "name": "Sealed charger, kept whole",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "5 V USB power for a low-power build, used sealed (a listed wall charger with no battery inside only)"
+      ],
+      "access_path": [],
+      "notes": "Check first that it holds no battery. If the label gives a capacity in mAh or Wh, it has a row of charge-level lights or a percent display, or it powers a USB device while unplugged from the wall, a lithium battery is inside and this template does not fit: stop and change the category in the app (a power bank). A charger with both wall prongs and a battery fits no template: keep it closed and take it to hazardous-waste collection. A real wall charger is reused only one way: closed, as it came. Reuse it only if the shell carries a safety listing mark from a testing lab (for example UL, ETL or CSA), is uncracked and unscorched, nothing rattles inside, and it still powers a USB device; check that last point with a plug-in USB power meter, never by probing inside. A charger without a listing mark, or a damaged or dead one, goes to e-waste collection, never back into an outlet."
+    },
+    {
+      "id": "mains_board",
+      "name": "Mains power board inside the shell (stays sealed)",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": [],
+      "notes": "Carries mains voltage, a high-voltage capacitor that can stay charged after unplugging, and a transformer. The shell is welded or glued shut over it by design, with no screws. No teardown step opens the shell or reaches this board, and none of its components are salvaged."
+    },
+    {
+      "id": "usb_cable",
+      "name": "Detachable USB cable (if one came with it)",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "power lead for a USB-powered build",
+        "spare charging cable"
+      ],
+      "access_path": [],
+      "notes": "Present only when the cable unplugs from the charger. A cable molded into the shell stays with the charger."
+    }
+  ],
+  "fasteners_typical": [
+    {
+      "type": "USB plug, friction fit",
+      "count_min": 0,
+      "count_max": 1,
+      "for": "usb_cable",
+      "notes": "Unplug the charger from the wall first, then pull the cable out by its plug."
+    }
+  ],
+  "tools_typical": [
+    "USB power meter (optional; plugs into the USB port to check the 5 V output)"
+  ],
+  "hazards": [
+    {
+      "part": "mains_board",
+      "hazard_class": "mains_psu_internal",
+      "note": "Do not open the shell; reuse the charger only as a sealed unit."
+    }
+  ],
+  "confirm_photo": "The closed charger from every side, including the prongs or mains cord, every port, any lights and all printed text, so cracks, scorch marks, a battery capacity in mAh or Wh and any safety listing mark show. If the text gives a capacity in mAh or Wh, or the charger has a row of charge-level lights, it holds a battery: stop and change the category in the app. Do not open, pry or cut the shell for this photo."
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "user_inventory.schema.json",
+  "title": "UserInventory",
+  "description": "Extra parts and tools the user says they have or will buy. Inventory items get ids prefixed 'inv_' so the Ideator validator can tell them apart from salvaged parts.",
+  "type": "object",
+  "required": ["extras", "tools", "constraints"],
+  "additionalProperties": false,
+  "properties": {
+    "extras": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "qty"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^inv_[a-z0-9_]+$" },
+          "name": { "type": "string" },
+          "qty": { "type": "integer", "minimum": 1 },
+          "spec": { "type": "string", "description": "e.g. clock movement shaft length and thread; the Manual reads sizes from here instead of assuming." }
+        }
+      }
+    },
+    "tools": { "type": "array", "items": { "type": "string" } },
+    "constraints": { "type": "array", "items": { "type": "string" }, "description": "e.g. 'no drill', 'no soldering'." }
+  }
+}

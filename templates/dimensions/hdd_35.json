@@ -1,0 +1,124 @@
+{
+  "category": "3.5in hard drive",
+  "units": "mm",
+  "note": "Default dimensions for the parametric HDD in the bpy worker. The demo plan schemas/examples/hdd_demo/scene_plan.json takes every size from this file. Every size key in 'parts' and 'build_extras' (x, y, z, diameter, inner_diameter, thickness) is a ScenePlan dims key, so the Modeler copies those values unchanged; the other keys (casting_height, count, washer_thickness, shaft_thread, max_dial_thickness) are information only. The plan follows the ScenePlan coordinate convention: the drive's bottom face (the controller board) sits on z = 0 and the drive is centred on X and Y; tools and build extras rest on the bench, on z = 0, outside the drive's footprint. Each build_extras key is the demo inventory id without its 'inv_' prefix. Values marked 'measure' have no public source: measure the demo drive once and replace them. Sources and caveats: docs/research/12-reuse-3d-assets.md.",
+  "scene_note": "The demo plan assumes four rules that the contracts do not state yet. (1) Every ScenePlan position and rotation is in world coordinates at rest, child parts included, and a child follows its parent's step anims and explode offset. head_flex_block has parent head_arm so that it follows the arm out of the drive, but its position is not relative to the arm. Its only vector_mm is along Z and head_arm turns only about Z, so world axes and the arm's axes move it the same way. (2) Shape 'ring' reads inner_diameter; 'disc' and 'cylinder' are solid. platter_1 is a ring because the spindle hub fills its centre hole. (3) No bench plane is drawn at z = 0, so underside work goes below it: teardown_10 lowers the board out of the drive's bottom, build_06 puts the battery on the back of the face-up clock, and the cameras iso_back_pcb, build_iso_back_inv_clock_movement and build_iso_back_inv_aa_battery look up from below, as the user sees the part after turning the drive or clock over. (4) inv_fender_washers is drawn as one ring for the washer, platter, washer sandwich, so from build_03 on it overlaps platter_1 where the washers clamp the platter (radius 12.5 to 20 mm around the shaft). An overlap check must allow that one pair. Each build step moves its extra from the bench in one straight line, so on the way the washers pass through the movement and the platter, the hands through the washers and the platter, and the battery through the movement. Only a lift-then-place anim, which the step_graph contract does not have yet, would avoid that.",
+  "explode_note": "Explode vectors in schemas/examples/hdd_demo/model_manifest.json follow the worker's rule in .kiro/steering/blender.md ('Export') and docs/kiro-inputs/bpy-worker.md, requirement 4: tools, build extras (inv_ ids) and static context parts that no step moves (base, spindle_motor) get [0, 0, 0], and every other part gets the unit vector of the vector_mm of the first teardown step that translates it. So lid, head_dock, vcm_top_plate, head_flex_block, platter_clamp, platter_1 and vcm_magnet_bottom get [0, 0, 1], pcb gets [0, 0, -1], and head_arm gets [25, 20, 30] normalised to four places, [0.5698, 0.4558, 0.6838]. The viewer offsets each part by its vector times one slider value (80 mm at full explode in spikes/viewer), and the exploded GLB and USDZ show the slider at full. Because every vector has length 1, parts that leave in the same direction move the same distance: the seven parts that lift along +Z rise together and keep their rest spacing, so in the exploded pose the lid still covers the platter. The stack separates only from base and spindle_motor, which stay, and from head_arm, pcb and head_flex_block, which move another way. head_flex_block follows head_arm's offset (scene_note, rule 1), and its own [0, 0, 1] lifts it a further 80 mm, clear above the arm, at full explode. Separating the stacked parts would need a vector whose length grows with the teardown distance, and that needs blender.md, bpy-worker.md and docs/architecture.md to change first. The model_manifest schema still describes the vector as 'unit-ish' and derived from access_path; docs/architecture.md ('Still open') asks the schema owners to update that.",
+  "parts": {
+    "base": {
+      "x": 147.0,
+      "y": 101.6,
+      "z": 3.0,
+      "casting_height": 23.0,
+      "basis": "footprint from SFF-8301. Drawn as the casting's floor, 3 mm thick (measure), above the controller board: v1 primitives have no open-top tray, and a solid box as tall as the casting would hide every part inside it. The side walls, about 23 mm tall from the board to the lid, are left out for now"
+    },
+    "lid": {
+      "x": 147.0,
+      "y": 101.6,
+      "z": 1.5,
+      "basis": "envelope from SFF-8301; thickness: measure"
+    },
+    "pcb": {
+      "x": 100.0,
+      "y": 70.0,
+      "z": 1.6,
+      "basis": "measure"
+    },
+    "platter_1": {
+      "diameter": 95.0,
+      "inner_diameter": 25.0,
+      "thickness": 1.27,
+      "basis": "the 95 mm diameter and 25 mm hole come from one unsourced hobby page (unverified). A substrate patent puts the largest 3.5-inch substrate at about 97 mm across and the usual aluminium one at 1.27 mm thick (docs/research/12-reuse-3d-assets.md, refs 13 and 14). Measure"
+    },
+    "platter_clamp": {
+      "diameter": 32.0,
+      "inner_diameter": 25.0,
+      "thickness": 2.0,
+      "basis": "measure"
+    },
+    "spindle_motor": {
+      "diameter": 25.0,
+      "thickness": 12.0,
+      "basis": "measure. Drawn as one cylinder standing on the casting floor; its top is flush with the platter's top face, so the hub fills the platter's 25 mm hole"
+    },
+    "head_dock": {
+      "x": 10.0,
+      "y": 6.0,
+      "z": 5.0,
+      "basis": "measure. The head parking ramp, drawn as a small block at the platter's outer edge, beside the head tips"
+    },
+    "head_flex_block": {
+      "x": 12.0,
+      "y": 10.0,
+      "z": 4.0,
+      "basis": "measure. The head contact block, drawn standing on the casting floor next to the arm's pivot"
+    },
+    "head_arm": {
+      "x": 60.0,
+      "y": 12.0,
+      "z": 3.0,
+      "basis": "measure"
+    },
+    "vcm_top_plate": {
+      "x": 40.0,
+      "y": 30.0,
+      "z": 3.0,
+      "basis": "measure"
+    },
+    "vcm_magnet_bottom": {
+      "x": 38.0,
+      "y": 28.0,
+      "z": 3.0,
+      "basis": "measure"
+    }
+  },
+  "holes": {
+    "thread": "6-32 UNC-2B",
+    "bottom_lateral_pitch": 95.25,
+    "bottom_edge_inset": 3.18,
+    "bottom_lengthwise_pitch_required": 41.28,
+    "side_pitch": 101.6,
+    "side_height": 6.35,
+    "side_offset": 28.5,
+    "basis": "SFF-8301 table 4-1 and WD white paper; which A-number marks which feature is inferred"
+  },
+  "tools": {
+    "torx_t8_tip": 2.4,
+    "torx_t6_tip": 1.75
+  },
+  "build_extras": {
+    "clock_movement": {
+      "x": 56.0,
+      "y": 56.0,
+      "z": 16.0,
+      "shaft_thread": "M8",
+      "max_dial_thickness": 6.0,
+      "basis": "typical kit; read the user's kit spec when given"
+    },
+    "clock_hands": {
+      "x": 4.0,
+      "y": 55.0,
+      "z": 2.0,
+      "basis": "one box stands for all three hands. A typical kit's hands are 36, 51 and 55 mm long (hour, minute, second; docs/research/12-reuse-3d-assets.md, ref 17), and the box takes the longest, 55 mm. The source does not say how a hand is measured. The box assumes 55 mm overall with an 8 mm tail behind the shaft, so on the clock its centre sits 19.5 mm from the shaft toward 12 o'clock and its tip 47 mm out, just inside the 47.5 mm platter radius (inference). If the lengths run from the shaft to the tip instead, the minute hand reaches about 3.5 mm and the second hand about 7.5 mm past a 95 mm platter's edge, so the Ideator or Manual should accept the overhang or suggest shorter hands. Width and thickness: measure"
+    },
+    "fender_washers": {
+      "diameter": 40.0,
+      "inner_diameter": 8.4,
+      "thickness": 4.27,
+      "washer_thickness": 1.5,
+      "count": 2,
+      "basis": "the demo inventory's spec for inv_fender_washers (M8, 40 mm outside, each 1.5 mm thick, washer_thickness); read the user's spec when given. 'thickness' is what the scene draws: the pair as one ring, washer (1.5) plus platter (1.27) plus washer (1.5), so once the platter sits between them it shows as one washer on each face (scene_note, rule 4)"
+    },
+    "aa_battery": {
+      "diameter": 14.5,
+      "thickness": 50.5,
+      "basis": "standard AA cell size; no source in docs/research: measure one. 'thickness' is the cell's length, because a ScenePlan cylinder runs its thickness along its axis. On the clock it lies against the movement's back face, 12 mm off the shaft"
+    }
+  },
+  "envelope": {
+    "x": 147.0,
+    "y": 101.6,
+    "z": 26.1,
+    "basis": "SFF-8301 3.5-inch form factor (docs/research/12-reuse-3d-assets.md); fallback when VerifiedProduct has no dimensions_mm"
+  }
+}

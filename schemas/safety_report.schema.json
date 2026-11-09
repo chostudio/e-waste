@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "safety_report.schema.json",
+  "title": "SafetyReport",
+  "description": "Safety gate output. A deterministic rule table runs first (see .kiro/steering/safety-policy.md); one short model pass may add findings but never lowers an outcome set by a rule.",
+  "type": "object",
+  "required": ["job_outcome", "findings", "forbidden_parts"],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": { "properties": { "job_outcome": { "const": "blocked" } } },
+      "then": { "required": ["disposal"] }
+    }
+  ],
+  "properties": {
+    "job_outcome": { "enum": ["proceed", "blocked"] },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["target", "hazard_class", "outcome", "required_step", "origin"],
+        "additionalProperties": false,
+        "properties": {
+          "target": {
+            "description": "A PartsList part id, or 'device' for whole-device rules.",
+            "anyOf": [{ "$ref": "common.schema.json#/$defs/PartId" }, { "const": "device" }]
+          },
+          "hazard_class": {
+            "enum": [
+              "crt", "microwave", "refrigerant", "ionization_smoke_detector", "damaged_lithium",
+              "beryllium_oxide", "mains_psu_internal", "lithium_cell", "flash_capacitor", "ccfl_mercury",
+              "toner", "button_cell", "loose_magnets", "lead_solder", "data_bearing_media", "magnets_sharp_glass"
+            ]
+          },
+          "outcome": { "enum": ["block_job", "block_part", "warn_constrain", "warn", "note"] },
+          "required_step": { "type": "string", "description": "Instruction the Manual must include, e.g. 'Remove and tape the button cell'." },
+          "origin": { "enum": ["rule", "model"] },
+          "rule_id": { "type": "string" }
+        }
+      }
+    },
+    "forbidden_parts": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/PartId" },
+      "description": "Parts the Ideator may not use in a build (block_part and warn_constrain targets)."
+    },
+    "disposal": { "$ref": "disposal_handoff.schema.json" }
+  }
+}

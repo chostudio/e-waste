@@ -1,0 +1,59 @@
+# Postgres for the Sandbox and the ROSA day. Sandbox pods are deleted every 12 hours, so the data lives on the PVC.
+# POSTGRES_DB, POSTGRES_USER and POSTGRES_PASSWORD come from the e-waste-env Secret. Its DATABASE_URL must use the
+# same three values with host `postgres`: postgres://USER:PASSWORD@postgres:5432/DB.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: { storage: 2Gi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+spec:
+  replicas: 1
+  # Stop the old pod before starting the new one: two servers must never share one data directory.
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: postgres } }
+  template:
+    metadata: { labels: { app: postgres } }
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: postgres
+          image: docker.io/library/postgres:17
+          ports: [{ containerPort: 5432 }]
+          env:
+            # initdb needs an empty directory owned by the server's user. The volume root belongs to root and may
+            # hold lost+found, so the data goes one level down, created by the random UID OpenShift assigns.
+            - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+            - name: POSTGRES_DB
+              valueFrom: { secretKeyRef: { name: e-waste-env, key: POSTGRES_DB } }
+            - name: POSTGRES_USER
+              valueFrom: { secretKeyRef: { name: e-waste-env, key: POSTGRES_USER } }
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: e-waste-env, key: POSTGRES_PASSWORD } }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+          # -U is required: the random UID has no passwd entry for pg_isready to default to.
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -h 127.0.0.1 -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql/data }
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: postgres-data }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+spec:
+  selector: { app: postgres }
+  ports: [{ port: 5432, targetPort: 5432 }]

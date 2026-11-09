@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "usage-log",
+      "description": "When the agent finishes a turn that changed files, append time, branch, the number of files that turn changed and the specs it touched to docs/kiro/usage-log.md. Turns that changed nothing are skipped, even when the tree is still dirty. The log feeds the Kiroween write-up.",
+      "trigger": "Stop",
+      "action": { "type": "command", "command": "bash scripts/kiro/usage-log.sh" },
+      "timeout": 15
+    }
+  ]
+}

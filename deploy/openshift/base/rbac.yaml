@@ -1,0 +1,29 @@
+# The modeling worker submits one Blender Job per model, so it needs to create Jobs in its own namespace.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: modeling
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: job-runner
+rules:
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["create", "get", "list", "watch", "delete"]
+  - apiGroups: [""]
+    resources: ["pods", "pods/log"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: modeling-job-runner
+subjects:
+  - kind: ServiceAccount
+    name: modeling
+roleRef:
+  kind: Role
+  name: job-runner
+  apiGroup: rbac.authorization.k8s.io

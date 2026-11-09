@@ -1,0 +1,206 @@
+{
+  "steps": [
+    {
+      "id": "teardown_01",
+      "n": 1,
+      "phase": "teardown",
+      "title": "Unplug the fan from the motherboard",
+      "action": "disconnect",
+      "parts": ["fan_connector"],
+      "tool": null,
+      "fasteners": 0,
+      "instruction": "Follow the fan's wire to the small 3-pin plug on the motherboard, often labelled SYS_FAN or CHA_FAN. Pull the plug straight off the pins by its plastic body, not by the wires.",
+      "warnings": [
+        "Pull the PC's power cord out of the wall before you reach inside, and leave the power supply box closed."
+      ],
+      "depends_on": [],
+      "anim": { "target": "fan_connector", "type": "translate", "vector_mm": [0, 0, 12], "duration_s": 1.5 },
+      "camera": { "focus": "fan_connector", "angle": "close" },
+      "source": "T1"
+    },
+    {
+      "id": "teardown_02",
+      "n": 2,
+      "phase": "teardown",
+      "title": "Remove the four fan screws",
+      "action": "unscrew",
+      "parts": ["fan_frame"],
+      "tool": "Phillips #2 screwdriver",
+      "fasteners": 4,
+      "instruction": "Hold the fan from inside the case with one hand. With the other, undo the four screws on the outside of the case, one at each corner of the fan, and put them in a cup. If your case holds the fan with clips or rubber pins instead, squeeze or pull those out.",
+      "warnings": [],
+      "depends_on": ["teardown_01"],
+      "anim": { "target": "fan_frame", "type": "none" },
+      "camera": { "focus": "fan_frame", "angle": "iso_back" },
+      "source": "T1"
+    },
+    {
+      "id": "teardown_03",
+      "n": 3,
+      "phase": "teardown",
+      "title": "Lift the fan out of the case",
+      "action": "lift",
+      "parts": ["fan_frame"],
+      "tool": null,
+      "fasteners": 0,
+      "instruction": "Lift the fan out by its frame and feed the wire and plug out after it. Hold it by the frame, never by the blades.",
+      "warnings": [],
+      "depends_on": ["teardown_02"],
+      "anim": { "target": "fan_frame", "type": "translate", "vector_mm": [0, 0, 47.5], "duration_s": 1.5 },
+      "camera": { "focus": "fan_frame", "angle": "iso_front" },
+      "source": "T1"
+    },
+    {
+      "id": "teardown_04",
+      "n": 4,
+      "phase": "teardown",
+      "title": "Wipe the dust off the fan",
+      "action": "wipe",
+      "parts": ["fan_frame", "fan_impeller"],
+      "tool": null,
+      "fasteners": 0,
+      "instruction": "The fan is still unplugged. Hold it by the frame, at arm's length and away from your face, and wipe the dust off each blade and off the inside of the frame with a dry cloth or a cotton swab. Do not blow the dust off, and do not pull the blades off the motor.",
+      "warnings": [
+        "Wipe with the fan held away from your face, so the old dust stays out of your eyes and nose.",
+        "Keep your fingers clear of the blades while the fan is plugged in."
+      ],
+      "depends_on": ["teardown_03"],
+      "anim": { "target": "fan_impeller", "type": "none" },
+      "camera": { "focus": "fan_impeller", "angle": "top" }
+    },
+    {
+      "id": "teardown_05",
+      "n": 5,
+      "phase": "teardown",
+      "title": "Mark the + wire and cut off the plug",
+      "action": "remove",
+      "parts": ["fan_connector"],
+      "tool": "wire strippers",
+      "fasteners": 0,
+      "instruction": "First look at the plug and find the wire on its middle pin: that is the + wire, usually red. Wrap a small flag of tape around that wire, about 5 cm from the plug, so you can still tell it apart once the plug is gone. Then cut all three wires right behind the plug with the cutting edge of your wire strippers, so you keep as much wire as possible. Put the plug aside.",
+      "warnings": [],
+      "depends_on": ["teardown_04"],
+      "anim": { "target": "fan_connector", "type": "fade_out", "duration_s": 1.0 },
+      "camera": { "focus": "fan_connector", "angle": "close" },
+      "source": "U1#frame7"
+    },
+    {
+      "id": "teardown_06",
+      "n": 6,
+      "phase": "teardown",
+      "title": "Strip the red and black wires",
+      "action": "peel",
+      "parts": ["fan_lead"],
+      "tool": "wire strippers",
+      "fasteners": 0,
+      "instruction": "Pull the three wires apart for about 3 cm. Strip 1 cm of insulation from the red wire and from the black wire, then twist the bare strands of each one tight so none stick out. Leave the yellow wire alone: it only reports the fan's speed. If your fan's wires are not red, black and yellow, the wire with the tape flag is the + wire and takes the red wire's place; stop and ask someone to help you tell which of the other two is ground before you strip anything.",
+      "warnings": [],
+      "depends_on": ["teardown_05"],
+      "anim": { "target": "fan_lead", "type": "none" },
+      "camera": { "focus": "fan_lead", "angle": "close" },
+      "source": "U1#frame7"
+    },
+    {
+      "id": "build_01",
+      "n": 7,
+      "phase": "build",
+      "title": "Cut and strip the USB cable",
+      "action": "peel",
+      "parts": ["inv_usb_cable"],
+      "tool": "wire strippers",
+      "fasteners": 0,
+      "instruction": "Cut the small end off the USB cable and keep the long piece with the big flat USB-A plug. Strip 3 cm of the outer jacket from the cut end. Inside you will usually find a red wire (+5 V), a black wire (ground), a white and a green wire for data, and often a shiny foil wrap, a braid or bare strands around them. Cut the foil, the braid and any bare strands away, right back to the jacket. Strip 1 cm from the red and the black wire and twist each end tight.",
+      "warnings": [
+        "Keep the USB plug out of every socket until the test step.",
+        "If you do not find a red and a black wire, stop and use a different cable."
+      ],
+      "depends_on": ["teardown_06"],
+      "anim": { "target": "inv_usb_cable", "type": "fade_in", "duration_s": 1.0 },
+      "camera": { "focus": "inv_usb_cable", "angle": "close" }
+    },
+    {
+      "id": "build_02",
+      "n": 8,
+      "phase": "build",
+      "title": "Tape off the wires you do not need",
+      "action": "press",
+      "parts": ["fan_lead", "inv_usb_cable"],
+      "tool": "electrical tape",
+      "fasteners": 0,
+      "instruction": "Fold the fan's yellow wire back along the lead and wrap tape over its cut end. Do the same with the USB cable's white and green wires, and wrap tape over whatever is left of the foil, braid or bare strands at the edge of the jacket. Only the two red and the two black wires stay free.",
+      "warnings": [],
+      "depends_on": ["build_01"],
+      "anim": { "target": "fan_lead", "type": "none" },
+      "camera": { "focus": "fan_lead", "angle": "close" }
+    },
+    {
+      "id": "build_03",
+      "n": 9,
+      "phase": "build",
+      "title": "Join red to red and black to black",
+      "action": "fasten",
+      "parts": ["fan_lead", "inv_usb_cable"],
+      "tool": null,
+      "fasteners": 0,
+      "instruction": "Hold the fan's red wire and the USB cable's red wire side by side with the bare ends together, and twist them firmly into one joint. Do the same with the two black wires.",
+      "warnings": [
+        "Match red to red and black to black: swapped wires can stop the fan or damage its circuit."
+      ],
+      "depends_on": ["build_02"],
+      "anim": { "target": "inv_usb_cable", "type": "translate", "vector_mm": [0, 80, 21], "duration_s": 1.5 },
+      "camera": { "focus": "fan_lead", "angle": "close" }
+    },
+    {
+      "id": "build_04",
+      "n": 10,
+      "phase": "build",
+      "title": "Tape each joint",
+      "action": "press",
+      "parts": ["fan_lead", "inv_usb_cable"],
+      "tool": "electrical tape",
+      "fasteners": 0,
+      "instruction": "Wrap each twisted joint in its own piece of tape, two turns past the bare copper on both sides. Then tape the two joints together so they cannot pull apart. No copper may show.",
+      "warnings": [
+        "Never let the red and black joints touch each other: that would short the USB port."
+      ],
+      "depends_on": ["build_03"],
+      "anim": { "target": "inv_usb_cable", "type": "none" },
+      "camera": { "focus": "fan_lead", "angle": "close" }
+    },
+    {
+      "id": "build_05",
+      "n": 11,
+      "phase": "build",
+      "title": "Plug in and test",
+      "action": "insert",
+      "parts": ["inv_usb_cable", "fan_impeller"],
+      "tool": null,
+      "fasteners": 0,
+      "instruction": "Lay the fan flat on a clear table and plug the USB plug into a USB phone charger or into a laptop or desktop computer. A spare phone charger is the best choice for this first test, so a wiring mistake risks only the charger and not your computer. The blades should start within a few seconds. They turn slower and more quietly than inside the PC, because USB gives 5 V and the fan was made for 12 V. If nothing happens within 10 seconds, unplug it and check the colours and the joints. If the colours and joints are right and the blades still do not turn, this fan needs more than 5 V or is worn out: unplug it and keep it as the blow-spin pinwheel instead.",
+      "warnings": [
+        "Keep your fingers clear of the blades while the fan is plugged in.",
+        "Power the fan only from a USB port or a USB phone charger; never wire it to a mains socket."
+      ],
+      "depends_on": ["build_04"],
+      "anim": { "target": "fan_impeller", "type": "rotate", "axis": [0, 0, 1], "angle_deg": 720, "duration_s": 3 },
+      "camera": { "focus": "fan_impeller", "angle": "iso_front" }
+    },
+    {
+      "id": "build_06",
+      "n": 12,
+      "phase": "build",
+      "title": "Stand it up and aim it",
+      "action": "set",
+      "parts": ["fan_frame", "fan_impeller"],
+      "tool": null,
+      "fasteners": 0,
+      "instruction": "Unplug the USB plug first. Hold the fan by its frame and stand it on one edge. Most fans have two small arrows moulded into one side of the frame: one runs around the edge and shows which way the blades spin, and the other points straight through the fan and shows which way the air blows. Turn the fan so the airflow arrow points at you. If you find no arrows, the air usually comes out of the side with the label. Then plug it back in.",
+      "warnings": [
+        "Keep your fingers clear of the blades while the fan is plugged in."
+      ],
+      "depends_on": ["build_05"],
+      "anim": { "target": "fan_frame", "type": "rotate", "axis": [1, 0, 0], "angle_deg": 90, "duration_s": 2 },
+      "camera": { "focus": "fan_frame", "angle": "front" }
+    }
+  ]
+}

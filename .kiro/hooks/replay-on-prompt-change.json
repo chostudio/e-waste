@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "replay-on-prompt-change",
+      "description": "After the agent edits a stage's system prompt (backend/agents/<stage>/prompt.md), run that stage's tests with LLM_PROVIDER=replay. A changed prompt changes the fixture key, so a missing-fixture failure names the request hash to re-record. Does nothing until backend/ exists. Command action: costs no Kiro credits.",
+      "trigger": "PostFileSave",
+      "matcher": "backend/agents/[a-z_]+/prompt\\.md$",
+      "action": { "type": "command", "command": "python3 scripts/kiro/replay_on_prompt_change.py" },
+      "timeout": 300
+    }
+  ]
+}

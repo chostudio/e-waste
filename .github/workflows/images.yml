@@ -1,0 +1,82 @@
+name: images
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "web/**"
+      - "blender/**"
+      - "schemas/**"
+      - "templates/**"
+      - "fixtures/**"
+      - "assets/**"
+      - "deploy/containers/**"
+      - ".github/workflows/images.yml"
+  # A manual run from any branch refreshes :sandbox only, to try a branch in the Sandbox without touching :prod.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run at a time, so an older build never overwrites a newer tag.
+concurrency:
+  group: images
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - name: e-waste-app
+            file: deploy/containers/Containerfile.app
+            # Paths the Containerfile copies that arrive with the code, not with the deploy files.
+            requires: backend/uv.lock fixtures
+            args: |
+              FFMPEG_URL=${{ vars.FFMPEG_URL }}
+              FFMPEG_SHA256=${{ vars.FFMPEG_SHA256 }}
+          - name: e-waste-web
+            file: deploy/containers/Containerfile.web
+            requires: web/package-lock.json
+            args: ""
+          - name: e-waste-blender
+            file: deploy/containers/Containerfile.blender
+            requires: blender/worker.py assets
+            args: |
+              BLENDER_VERSION=${{ vars.BLENDER_VERSION }}
+              BLENDER_SHA256=${{ vars.BLENDER_SHA256 }}
+    steps:
+      - uses: actions/checkout@v4
+      # Until an image's sources exist, skip that image with a notice in the run summary instead of failing at COPY.
+      - id: ready
+        env:
+          REQUIRES: ${{ matrix.requires }}
+          IMAGE: ${{ matrix.name }}
+        run: |
+          for path in $REQUIRES; do
+            if [ ! -e "$path" ]; then
+              echo "::notice title=$IMAGE not built::$path does not exist yet"
+              echo "build=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "build=true" >> "$GITHUB_OUTPUT"
+      - id: build
+        if: steps.ready.outputs.build == 'true'
+        uses: redhat-actions/buildah-build@v3
+        with:
+          image: ${{ matrix.name }}
+          # Tags: the commit SHA and :sandbox (deploy/openshift/overlays/sandbox) on every run; :prod (the judges' VM
+          # and the base and rosa overlays) only from main.
+          tags: ${{ github.ref == 'refs/heads/main' && format('{0} sandbox prod', github.sha) || format('{0} sandbox', github.sha) }}
+          containerfiles: ${{ matrix.file }}
+          build-args: ${{ matrix.args }}
+      - if: steps.ready.outputs.build == 'true'
+        uses: redhat-actions/push-to-registry@v2
+        with:
+          image: ${{ steps.build.outputs.image }}
+          tags: ${{ steps.build.outputs.tags }}
+          registry: quay.io/${{ vars.QUAY_ORG }}
+          username: ${{ secrets.QUAY_USER }}
+          password: ${{ secrets.QUAY_TOKEN }}

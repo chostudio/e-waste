@@ -1,0 +1,440 @@
+[
+  {
+    "id": 1,
+    "claim": "three-cad-viewer is a CAD viewer component built on three.js that renders tessellated objects.",
+    "url": "https://raw.githubusercontent.com/bernhard-42/three-cad-viewer/master/Readme.md",
+    "quote": "A CAD viewer component based on three.js. The CAD viewer can visualize low level `threejs` objects (tessellated objects)"
+  },
+  {
+    "id": 2,
+    "claim": "three-cad-viewer has an explode() method that calculates explode trajectories and starts an animation.",
+    "url": "https://raw.githubusercontent.com/bernhard-42/three-cad-viewer/master/src/core/viewer.ts",
+    "quote": "* Calculate explode trajectories and initiate the animation. * * @param duration - duration of animation."
+  },
+  {
+    "id": 3,
+    "claim": "The explode direction of each part is its bounding-box centre minus the model's centre (or origin).",
+    "url": "https://raw.githubusercontent.com/bernhard-42/three-cad-viewer/master/src/core/viewer.ts",
+    "quote": "b.getCenter(worldObjectCenter); // Explode around global center or origin const worldDirection = worldObjectCenter.sub(worldCenterOrOrigin);"
+  },
+  {
+    "id": 4,
+    "claim": "Each part gets a position keyframe track from zero offset to the scaled direction.",
+    "url": "https://raw.githubusercontent.com/bernhard-42/three-cad-viewer/master/src/core/viewer.ts",
+    "quote": "// build an animation track for the group with this direction this.addPositionTrack( id, [0, duration], [[0, 0, 0], scaledLocalDirection.toArray()], );"
+  },
+  {
+    "id": 5,
+    "claim": "three-cad-viewer's LICENSE file carries the MIT permission grant.",
+    "url": "https://raw.githubusercontent.com/bernhard-42/three-cad-viewer/master/LICENSE",
+    "quote": "Copyright 2021 Benrhard Walter Permission is hereby granted, free of charge, to any person obtaining a copy of this software"
+  },
+  {
+    "id": 6,
+    "claim": "Stopping a three.js animation action puts parts back at their original transforms.",
+    "url": "https://raw.githubusercontent.com/bernhard-42/three-cad-viewer/master/Changes.md",
+    "quote": "stopping an animation puts all parts back at their model positions (three.js restores the original transforms when the action is deactivated)"
+  },
+  {
+    "id": 7,
+    "claim": "buildinginstructions.js renders LEGO building instructions in the browser with three.js and the LDraw parts library.",
+    "url": "https://raw.githubusercontent.com/LasseD/buildinginstructions.js/master/README.md",
+    "quote": "Render LEGO building instructions in the browser using [three.js](https://github.com/mrdoob/three.js) and the [LDraw parts library](http://www.ldraw.org)."
+  },
+  {
+    "id": 8,
+    "claim": "buildinginstructions.js is released into the public domain (Unlicense text).",
+    "url": "https://raw.githubusercontent.com/LasseD/buildinginstructions.js/master/LICENSE",
+    "quote": "This is free and unencumbered software released into the public domain."
+  },
+  {
+    "id": 9,
+    "claim": "The three.js LDraw example shows a building step by hiding every group whose step number is above the selected step.",
+    "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/webgl_loader_ldraw.html",
+    "quote": "// Hide objects with building step > gui setting c.visible = c.userData.buildingStep <= guiData.buildingStep;"
+  },
+  {
+    "id": 10,
+    "claim": "GB3D, the GitBuilding viewer, needs the explosion authored as an animation in Blender beforehand.",
+    "url": "https://gitlab.com/gitbuilding/gb3d/-/raw/master/README.md",
+    "quote": "Currently generating the exploded assembly requires manually making and animation of the explosion in a program such as blender."
+  },
+  {
+    "id": 11,
+    "claim": "GB3D is released under the MIT license.",
+    "url": "https://gitlab.com/gitbuilding/gb3d/-/raw/master/README.md",
+    "quote": "The navigation tools are modified from the [three.js trackball controls](https://threejs.org/examples/#misc_controls_trackball). GB3D is released under the MIT license."
+  },
+  {
+    "id": 12,
+    "claim": "gltf-exploder exposes an explosion mode, an axial vector and a custom direction strategy as options.",
+    "url": "https://cdn.jsdelivr.net/npm/gltf-exploder@1.0.2/README.md",
+    "quote": "| `mode` | `ExplosionMode` | `RADIAL` | 初始爆炸模式。 | | `axialVector` | `THREE.Vector3` | `(0, 1, 0)` | 轴向模式下的位移方向。 |"
+  },
+  {
+    "id": 13,
+    "claim": "ExplodeView's README badge declares the BSL-1.1 license.",
+    "url": "https://cdn.jsdelivr.net/npm/explodeview@1.0.24/README.md",
+    "quote": "**Turn any CAD assembly into an interactive 3D product showcase. 399 components. 40+ analysis tools. AI-powered.** [![License: BSL-1.1](https://img.shields.io/badge/License-BSL%201.1-blue.svg)](LICENSE)"
+  },
+  {
+    "id": 14,
+    "claim": "The same README's License section says MIT, contradicting the badge.",
+    "url": "https://cdn.jsdelivr.net/npm/explodeview@1.0.24/README.md",
+    "quote": "## License MIT — free for personal and commercial use."
+  },
+  {
+    "id": 15,
+    "claim": "cadog is a web tool for creating and viewing implosion animations of CAD models, optionally with an LLM.",
+    "url": "https://zenodo.org/api/records/17142741",
+    "quote": "cadog is a web-based tool for creating and viewing implosion animations of CAD models."
+  },
+  {
+    "id": 16,
+    "claim": "cadog is licensed AGPL-3.0-or-later.",
+    "url": "https://zenodo.org/api/records/17142741",
+    "quote": "\"resource_type\": {\"title\": \"Software\", \"type\": \"software\"}, \"license\": {\"id\": \"agpl-3.0-or-later\"},"
+  },
+  {
+    "id": 17,
+    "claim": "Code without a license is under exclusive copyright by default, so others cannot copy it.",
+    "url": "https://choosealicense.com/no-permission/",
+    "quote": "When you make a creative work (which includes code), the work is under exclusive copyright by default."
+  },
+  {
+    "id": 18,
+    "claim": "A three.js KeyframeTrack is a timed list of times and values that animates one property of an object.",
+    "url": "https://threejs.org/docs/pages/KeyframeTrack.html",
+    "quote": "Represents a timed sequence of keyframes, which are composed of lists of times and related values, and which are used to animate a specific property of an object."
+  },
+  {
+    "id": 19,
+    "claim": "AnimationClip.parse creates a clip from serialized JSON.",
+    "url": "https://threejs.org/docs/pages/AnimationClip.html",
+    "quote": "Factory method for creating an animation clip from the given JSON."
+  },
+  {
+    "id": 20,
+    "claim": "Track names bind to nodes by name, in the form nodeName.property.",
+    "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/src/animation/PropertyBinding.js",
+    "quote": "Matches strings in the following forms: * * - nodeName.property * - nodeName.property[accessor]"
+  },
+  {
+    "id": 21,
+    "claim": "The characters [ ] . : / are reserved in track binding syntax.",
+    "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/src/animation/PropertyBinding.js",
+    "quote": "// Characters [].:/ are reserved for track binding syntax. const _RESERVED_CHARS_RE ="
+  },
+  {
+    "id": 22,
+    "claim": "sanitizeNodeName turns spaces into underscores and strips unsupported characters from node names.",
+    "url": "https://threejs.org/docs/pages/PropertyBinding.html",
+    "quote": "Replaces spaces with underscores and removes unsupported characters from node names, to ensure compatibility with parseTrackName()."
+  },
+  {
+    "id": 23,
+    "claim": "With clampWhenFinished, an action pauses on its last frame.",
+    "url": "https://threejs.org/docs/pages/AnimationAction.html",
+    "quote": "If set to true the animation will automatically be paused on its last frame."
+  },
+  {
+    "id": 24,
+    "claim": "A negative timeScale plays an action backwards.",
+    "url": "https://threejs.org/docs/pages/AnimationAction.html",
+    "quote": "causes the animation to pause. Negative values cause the animation to play backwards."
+  },
+  {
+    "id": 25,
+    "claim": "drei's useAnimations accepts clips plus a pre-existing root object, so runtime-built clips work with a loaded scene.",
+    "url": "https://raw.githubusercontent.com/pmndrs/drei/master/docs/abstractions/use-animations.mdx",
+    "quote": "The hook can also take a pre-existing root (which can be a plain object3d or a reference to one):"
+  },
+  {
+    "id": 26,
+    "claim": "maath 0.10.8 provides frame-rate-independent damping functions that work directly on three.js vectors, quaternions and colours.",
+    "url": "https://raw.githubusercontent.com/pmndrs/math/maath%400.10.8/README.md",
+    "quote": "Unity-smooth-damping functions based on Game Programming Gems 4 Chapter 1.10. These are fast, refresh-rate independent, interruptible animation primitives primed to THREE.Vector2D, 3D, 4D, Euler (shortest path), Matrix4, Quaternion and Color."
+  },
+  {
+    "id": 27,
+    "claim": "The repository now hosts the renamed `math` package, whose types are plain arrays rather than three.js objects.",
+    "url": "https://raw.githubusercontent.com/pmndrs/math/main/README.md",
+    "quote": "// math types are plain arrays — the constructors just return literals:"
+  },
+  {
+    "id": 28,
+    "claim": "The @react-spring/three README still refers to react-three-fiber version 6.",
+    "url": "https://raw.githubusercontent.com/pmndrs/react-spring/next/targets/three/README.md",
+    "quote": "[`react-three-fiber`](https://github.com/drcmda/react-three-fiber) support. This package is for version 6 of react-three-fiber"
+  },
+  {
+    "id": 29,
+    "claim": "GSAP, including formerly paid plugins, is free for commercial use under its standard license.",
+    "url": "https://gsap.com/standard-license/",
+    "quote": "Commercial usage is covered under the standard license."
+  },
+  {
+    "id": 30,
+    "claim": "The GSAP license prohibits use in no-code visual animation tools that compete with Webflow.",
+    "url": "https://gsap.com/standard-license/",
+    "quote": "any implementation and/or use of GSAP Products in tools that allow users to build visual animations without code"
+  },
+  {
+    "id": 31,
+    "claim": "drei's Outlines draws an inverted-hull outline from its parent mesh's geometry.",
+    "url": "https://raw.githubusercontent.com/pmndrs/drei/master/docs/abstractions/outlines.mdx",
+    "quote": "An ornamental component that extracts the geometry from its parent and displays an [inverted-hull outline](https://bnpr.gitbook.io/bnpr/outline/inverse-hull-method)."
+  },
+  {
+    "id": 32,
+    "claim": "The @react-three/postprocessing Outline effect needs an EffectComposer with autoClear disabled.",
+    "url": "https://raw.githubusercontent.com/pmndrs/react-postprocessing/master/docs/effects/outline.mdx",
+    "quote": "Requires `<EffectComposer autoClear={false}>` - without it, outlines don't render at all."
+  },
+  {
+    "id": 33,
+    "claim": "The postprocessing library is Zlib-licensed.",
+    "url": "https://raw.githubusercontent.com/pmndrs/postprocessing/main/README.md",
+    "quote": "This library is licensed under the [Zlib license](https://github.com/pmndrs/postprocessing/blob/main/LICENSE.md)."
+  },
+  {
+    "id": 34,
+    "claim": "postprocessing supports three.js from 0.168.0 up to, but not including, 0.188.0.",
+    "url": "https://raw.githubusercontent.com/pmndrs/postprocessing/main/package.json",
+    "quote": "\"peerDependencies\": { \"three\": \">= 0.168.0 < 0.188.0\" },"
+  },
+  {
+    "id": 35,
+    "claim": "three.js renders transparent materials after opaque ones and treats them specially.",
+    "url": "https://threejs.org/docs/pages/Material.html",
+    "quote": "This has an effect on rendering as transparent objects need special treatment and are rendered after non-transparent objects."
+  },
+  {
+    "id": 36,
+    "claim": "depthWrite controls whether a material writes to the depth buffer.",
+    "url": "https://threejs.org/docs/pages/Material.html",
+    "quote": "Whether rendering this material has any effect on the depth buffer."
+  },
+  {
+    "id": 37,
+    "claim": "renderOrder overrides draw order, but opaque and transparent objects stay sorted separately.",
+    "url": "https://threejs.org/docs/pages/Object3D.html",
+    "quote": "This value allows the default rendering order of scene graph objects to be overridden although opaque and transparent objects remain sorted independently."
+  },
+  {
+    "id": 38,
+    "claim": "three.js says object sorting for transparency may not work in all cases.",
+    "url": "https://threejs.org/docs/pages/WebGLRenderer.html",
+    "quote": "Sorting is used to attempt to properly render objects that have some degree of transparency. By definition, sorting objects may not work in all cases."
+  },
+  {
+    "id": 39,
+    "claim": "A September 2025 three.js forum report describes an iOS 26-only crash when switching between large models, linked to memory pressure.",
+    "url": "https://discourse.threejs.org/t/memory-limit-crash-on-ios-26/86978",
+    "quote": "On updating to iOS 26, there is a crash when changing between large model files, that happens on no other platform."
+  },
+  {
+    "id": 40,
+    "claim": "Box3.setFromObject computes a world-space bounding box of an object and its children.",
+    "url": "https://threejs.org/docs/pages/Box3.html",
+    "quote": "Computes the world-axis-aligned bounding box for the given 3D object (including its children), accounting for the object's, and children's, world transforms."
+  },
+  {
+    "id": 41,
+    "claim": "camera-controls is an OrbitControls-like camera control for three.js with smooth transitions.",
+    "url": "https://raw.githubusercontent.com/yomotsu/camera-controls/dev/readme.md",
+    "quote": "A camera control for three.js, similar to THREE.OrbitControls yet supports smooth transitions and more features."
+  },
+  {
+    "id": 42,
+    "claim": "camera-controls is MIT-licensed.",
+    "url": "https://raw.githubusercontent.com/yomotsu/camera-controls/dev/LICENSE",
+    "quote": "MIT License Copyright (c) 2017 @yomotsu Permission is hereby granted, free of charge, to any person obtaining a copy"
+  },
+  {
+    "id": 43,
+    "claim": "drei's CameraControls component wraps the camera-controls library.",
+    "url": "https://raw.githubusercontent.com/pmndrs/drei/master/docs/controls/camera-controls.mdx",
+    "quote": "This is an implementation of the [camera-controls](https://github.com/yomotsu/camera-controls) library."
+  },
+  {
+    "id": 44,
+    "claim": "setLookAt moves the camera to a position and target, with an optional smooth transition.",
+    "url": "https://raw.githubusercontent.com/yomotsu/camera-controls/dev/readme.md",
+    "quote": "#### `setLookAt( positionX, positionY, positionZ, targetX, targetY, targetZ, enableTransition )` Look at the `target` from the `position`."
+  },
+  {
+    "id": 45,
+    "claim": "fitToBox fits the view to a box or an object's bounding box.",
+    "url": "https://raw.githubusercontent.com/yomotsu/camera-controls/dev/readme.md",
+    "quote": "Fit the viewport to the box or the bounding box of the object, using the nearest axis."
+  },
+  {
+    "id": 46,
+    "claim": "By default, two- and three-finger touches dolly and truck a perspective camera.",
+    "url": "https://raw.githubusercontent.com/yomotsu/camera-controls/dev/readme.md",
+    "quote": "- The default of `touches.two` and `touches.three` is: - `TOUCH_DOLLY_TRUCK` for Perspective camera."
+  },
+  {
+    "id": 47,
+    "claim": "camera-controls sets touch-action: none and disables text selection on its DOM element.",
+    "url": "https://raw.githubusercontent.com/yomotsu/camera-controls/dev/src/CameraControls.ts",
+    "quote": "this._domElement = domElement; this._domElement.style.touchAction = 'none'; this._domElement.style.userSelect = 'none'; this._domElement.style.webkitUserSelect = 'none';"
+  },
+  {
+    "id": 48,
+    "claim": "drei's Bounds computes a bounding box and centres the camera, and needs controls marked makeDefault.",
+    "url": "https://raw.githubusercontent.com/pmndrs/drei/master/docs/staging/bounds.mdx",
+    "quote": "Calculates a boundary box and centers the camera accordingly. If you are using camera controls, make sure to pass them the `makeDefault` prop."
+  },
+  {
+    "id": 49,
+    "claim": "R3F's on-demand rendering is enabled by setting frameloop to demand.",
+    "url": "https://raw.githubusercontent.com/pmndrs/react-three-fiber/master/docs/advanced/scaling-performance.mdx",
+    "quote": "All you need to do is set the canvas `frameloop` prop to `demand`. It will render frames whenever it detects prop changes throughout the component tree."
+  },
+  {
+    "id": 50,
+    "claim": "drei's PerformanceMonitor tracks average fps and lets the app lower quality when it drops.",
+    "url": "https://raw.githubusercontent.com/pmndrs/react-three-fiber/master/docs/advanced/scaling-performance.mdx",
+    "quote": "This component will collect the average fps (frames per second) over time."
+  },
+  {
+    "id": 51,
+    "claim": "With quick-look in ar-modes and no ios-src, model-viewer generates the USDZ on the fly.",
+    "url": "https://raw.githubusercontent.com/google/model-viewer/master/packages/modelviewer.dev/data/docs.json",
+    "quote": "Including quick-look here without an ios-src (our default) will generate a USDZ on the fly rather than downloading a separate ios-src file."
+  },
+  {
+    "id": 52,
+    "claim": "model-viewer's generated USDZ does not support animations.",
+    "url": "https://raw.githubusercontent.com/google/model-viewer/master/packages/modelviewer.dev/data/docs.json",
+    "quote": "However, USDZ generation is not perfect, for instance animations are not yet supported, so in some cases supplying ios-src may give better results."
+  },
+  {
+    "id": 53,
+    "claim": "model-viewer's exportScene returns the current model as a glTF or GLB Blob.",
+    "url": "https://raw.githubusercontent.com/google/model-viewer/master/packages/modelviewer.dev/data/docs.json",
+    "quote": "Exports the model in glTF or GLB formats. Returns a promise that resolves in a Blob of type"
+  },
+  {
+    "id": 54,
+    "claim": "model-viewer is licensed under Apache License 2.0.",
+    "url": "https://raw.githubusercontent.com/google/model-viewer/master/LICENSE",
+    "quote": "Apache License Version 2.0, January 2004 http://www.apache.org/licenses/ TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION"
+  },
+  {
+    "id": 55,
+    "claim": "model-viewer 4.4.0 declares three ^0.183.0 as its peer dependency.",
+    "url": "https://raw.githubusercontent.com/google/model-viewer/v4.4.0/packages/model-viewer/package.json",
+    "quote": "\"lit\": \"^3.2.1\" }, \"peerDependencies\": { \"three\": \"^0.183.0\" }, \"devDependencies\": {"
+  },
+  {
+    "id": 56,
+    "claim": "model-viewer requires the three.js version it is tested on.",
+    "url": "https://raw.githubusercontent.com/google/model-viewer/master/packages/model-viewer/README.md",
+    "quote": "Note that `<model-viewer>` requires the version of three.js we test on to maintain quality, due to frequent upstream breaking changes."
+  },
+  {
+    "id": 57,
+    "claim": "three.js r187's USDZExporter can bake animation clips into the USDZ.",
+    "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/jsm/exporters/USDZExporter.js",
+    "quote": "* @property {Array<AnimationClip>} [animations=[]] - Animation clips to bake into `xformOp` time samples on the"
+  },
+  {
+    "id": 58,
+    "claim": "USDZExporter has an option that works around known Quick Look bugs.",
+    "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/jsm/exporters/USDZExporter.js",
+    "quote": "* @property {boolean} [quickLookCompatible=false] - Whether to make the exported USDZ compatible to QuickLook"
+  },
+  {
+    "id": 59,
+    "claim": "vaul's README says the repository is unmaintained.",
+    "url": "https://raw.githubusercontent.com/emilkowalski/vaul/main/README.md",
+    "quote": "This repo is unmaintained. I might come back to it at some point, but not in the near future."
+  },
+  {
+    "id": 60,
+    "claim": "react-modal-sheet uses the Motion library for gestures and animations.",
+    "url": "https://raw.githubusercontent.com/Temzasse/react-modal-sheet/main/README.md",
+    "quote": "The gestures and animations are handled by the excellent [Motion](https://motion.dev/) library so before you can start using this library you need to install `motion`:"
+  },
+  {
+    "id": 61,
+    "claim": "react-modal-sheet supports snap points given in pixels or fractions of the sheet height.",
+    "url": "https://raw.githubusercontent.com/Temzasse/react-modal-sheet/main/README.md",
+    "quote": "Eg. `[0, 0.5, 100, 1]` - where positive values are pixels from the bottom of the sheet and negative from the top."
+  },
+  {
+    "id": 62,
+    "claim": "The sheet's full-screen root has pointer-events disabled, so the content behind it stays interactive.",
+    "url": "https://raw.githubusercontent.com/Temzasse/react-modal-sheet/main/src/styles.ts",
+    "quote": "position: 'fixed', top: 0, bottom: 0, left: 0, right: 0, overflow: 'hidden', pointerEvents: 'none',"
+  },
+  {
+    "id": 63,
+    "claim": "react-modal-sheet is MIT-licensed.",
+    "url": "https://raw.githubusercontent.com/Temzasse/react-modal-sheet/main/LICENSE",
+    "quote": "MIT License Copyright (c) 2020 Teemu Taskula Permission is hereby granted, free of charge, to any person obtaining a copy"
+  },
+  {
+    "id": 64,
+    "claim": "The HTML capture attribute is not Baseline because some widely used browsers do not support it.",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/capture",
+    "quote": "This feature is not Baseline because it does not work in some of the most widely-used browsers."
+  },
+  {
+    "id": 65,
+    "claim": "MediaRecorder has been available across browsers since April 2021.",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder",
+    "quote": "This feature is well established and works across many devices and browser versions. It’s been available across browsers since April 2021."
+  },
+  {
+    "id": 66,
+    "claim": "MediaRecorder.isTypeSupported reports whether the browser can record a given MIME type.",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder/isTypeSupported_static",
+    "quote": "returns a Boolean which is true if the MIME media type specified is one the user agent should be able to successfully record."
+  },
+  {
+    "id": 67,
+    "claim": "XMLHttpRequest.upload exposes upload progress events.",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest/upload",
+    "quote": "The upload read-only property of the XMLHttpRequest interface returns an XMLHttpRequestUpload object that can be observed to monitor an upload's progress."
+  },
+  {
+    "id": 68,
+    "claim": "Listening to upload events forces a CORS preflight for cross-origin requests.",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest/upload",
+    "quote": "Attaching event listeners to this object prevents the request from being a \"simple request\" and will cause a preflight request to be issued if cross-origin;"
+  },
+  {
+    "id": 69,
+    "claim": "Uppy's AwsS3 plugin uploads straight to S3 with uploads signed by Companion or a custom function.",
+    "url": "https://raw.githubusercontent.com/transloadit/uppy/main/packages/@uppy/aws-s3/README.md",
+    "quote": "The AwsS3 plugin can be used to upload files directly to an S3 bucket. Uploads can be signed using Companion or a custom signing function."
+  },
+  {
+    "id": 70,
+    "claim": "The R3F docs say Vite works out of the box and start from npm create vite.",
+    "url": "https://raw.githubusercontent.com/pmndrs/react-three-fiber/master/docs/getting-started/installation.mdx",
+    "quote": "## Vite.js `vite` will also work out of the box. ```bash # Create app npm create vite my-app"
+  },
+  {
+    "id": 71,
+    "claim": "The most-starred community Vite + R3F TypeScript template pins drei 9 and fiber 8.",
+    "url": "https://raw.githubusercontent.com/pachoclo/vite-r3f-ts-template/main/package.json",
+    "quote": "\"dependencies\": { \"@react-three/drei\": \"^9.122.0\", \"@react-three/fiber\": \"^8.17.10\", \"@types/three\": \"^0.172.0\","
+  },
+  {
+    "id": 72,
+    "claim": "vite-plugin-pwa is a zero-config PWA plugin for Vite.",
+    "url": "https://raw.githubusercontent.com/vite-pwa/vite-plugin-pwa/main/README.md",
+    "quote": "- 👌 **Zero-Config**: sensible built-in default configs for common use cases"
+  },
+  {
+    "id": 73,
+    "claim": "Workbox's precache size limit defaults to 2 MiB, so larger assets drop out of the precache manifest.",
+    "url": "https://raw.githubusercontent.com/vite-pwa/docs/main/guide/faq.md",
+    "quote": "If you find any assets are missing from the service worker's precache manifest, you should check if they exceed the `maximumFileSizeToCacheInBytes`, the default value is **2 MiB**."
+  }
+]

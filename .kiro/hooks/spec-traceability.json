@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "spec-traceability",
+      "description": "After a spec file changes, report requirement criteria that no task or design property references. Command action: costs no Kiro credits.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.kiro/specs/.+\\.md$",
+      "action": { "type": "command", "command": "python3 scripts/kiro/traceability.py" },
+      "timeout": 30
+    }
+  ]
+}

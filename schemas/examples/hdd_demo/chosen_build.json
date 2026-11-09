@@ -1,0 +1,23 @@
+{
+  "idea": {
+    "idea_id": "idea_2",
+    "tier": 1,
+    "title": "Platter wall clock",
+    "pitch": "Fit your clock kit through the platter's centre hole, centred by two fender washers: a mirror-finish wall clock, no drilling.",
+    "parts_used": ["platter_1", "inv_clock_movement", "inv_clock_hands", "inv_fender_washers", "inv_aa_battery"],
+    "extras": [
+      { "name": "Quartz clock movement kit", "qty": 1, "est_cost_usd": 8.0, "inventory_id": "inv_clock_movement" },
+      { "name": "M8 fender washer, 40 mm", "qty": 2, "est_cost_usd": 1.0, "inventory_id": "inv_fender_washers" },
+      { "name": "AA battery", "qty": 1, "est_cost_usd": 0.5, "inventory_id": "inv_aa_battery" }
+    ],
+    "tools": [],
+    "difficulty": 2,
+    "time_minutes": 30,
+    "safety_notes": [
+      "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable.",
+      "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart."
+    ]
+  },
+  "chosen_in_round": 2,
+  "user_notes": "I've got a clock kit and two big washers, no drill."
+}

@@ -1,100 +1,200 @@
 # Deployment and model costs
 
+This is the v2 plan. It follows decisions D1–D10 in [docs/research/README.md](research/README.md), and the rules in [.kiro/steering/deploy.md](../.kiro/steering/deploy.md) and [.kiro/steering/tech.md](../.kiro/steering/tech.md). The background is in research reports [08](research/08-openshift.md), [09](research/09-agents-llm.md) and [15](research/15-reuse-deploy.md).
+
 ## Summary
 
-- **Develop for free** on OpenShift Local (on a laptop) or the Red Hat Developer Sandbox.
-- **Build locally with Podman.** Use Red Hat UBI-based OCI images and push to ECR or Red Hat Quay; OpenShift Pipelines can build with Buildah in CI.
-- **Demo on ROSA** (Red Hat OpenShift Service on AWS), paid with AWS credits. Run the cluster only for the demo window, because a ROSA cluster costs money for every hour it exists.
-- **Keep the cluster small.** Put stateful services in AWS managed services (RDS, S3) and run only the stateless parts on OpenShift.
-- **Run the agents on Claude through Amazon Bedrock,** paid with AWS credits, after confirming the credits actually cover it (see below). Use record/replay so development hardly spends tokens at all.
+- **Develop for free on a laptop** with Podman and `compose.yaml`, in replay mode, so no model calls are paid for.
+- **Build and show OpenShift in the Red Hat Developer Sandbox,** which is free: Deployments, Routes, the Blender Job and, once written, one Tekton pipeline. Record the video there.
+- **Serve judges from one EC2 VM.** The rules say judges must be able to use the app free of charge until 29 January 2027. One x86-64 `t3.large` runs the same UBI images under Podman Quadlet, with Caddy in front. It calls Claude live on the D6 provider (`bedrock` unless the week-1 credit check moves it), so a judge can film their own device, and its recorded demo-drive job is always available in replay, at no model cost. It costs about **$127** from 4 December 2026 to 29 January 2027, plus about $2.22 for each day it runs before that.
+- **ROSA is optional and lasts one day** (about $27), for the interview story and B-roll. Create it only after the credit check below.
+- **Keep the stack small.** Postgres and Redis run as containers next to the app. S3 holds video, frames and models. SSM Parameter Store holds secrets.
+- **Run the agents on Claude** through Amazon Bedrock or Anthropic's own API (D6). A full job costs about $0.45 to $0.76. Record/replay keeps development spend near zero.
 
 ## Environments
 
 | Environment | Where | Cost | Use |
 |---|---|---|---|
-| Local | Podman for containers; OpenShift Local (formerly CodeReady Containers) for a local cluster, or Podman with a compatible Compose provider for multi-service development | Free | Day-to-day development |
-| Shared dev | Red Hat Developer Sandbox | Free; about 30 days (extendable), one namespace, roughly 14 GB RAM / 40 GB storage | First real OpenShift deploy; showing the app to teammates |
-| Demo | ROSA (hosted control plane) in the shared AWS account | ROSA service fee + EC2/EBS/ELB; billed through AWS | Judging, the recorded demo, and interviews |
+| Local | Podman with `compose.yaml` (Postgres, Redis, a SeaweedFS S3 gateway, the API, three Celery queues, the Vite dev server). No Blender runs under compose, so only the pre-baked demo model is available. OpenShift Local is optional, on the MacBook only and only on AC power: it needs 4 physical cores, 10.5 GB of free memory and 35 GB of disk. | Free | Daily development. `LLM_PROVIDER` defaults to `replay`. |
+| Sandbox | Red Hat Developer Sandbox (OpenShift), with `deploy/openshift/overlays/sandbox` | Free. It is a 30-day trial, and pods are deleted after 12 hours of running, so they restart. One project with a fixed set of tools. Podman Desktop's docs give 14 GB RAM and 40 GB storage; Red Hat's FAQ gives no figures. | Deployments, Routes, Blender Job, a Tekton pipeline once written; recording the video. Nothing has run there yet. |
+| Judges | One EC2 `t3.large` (x86-64, 2 vCPU, 8 GiB) on AlmaLinux 9, running Podman Quadlet units from `deploy/vm/` and Caddy. See [deploy/vm/README.md](../deploy/vm/README.md). | About $127 for 4 December 2026 to 29 January 2027, plus about $2.22 a day before that | The public URL that judges use. Model calls are live, on the D6 provider (`bedrock` unless the week-1 credit check moves it); the recorded demo-drive job replays. |
+| ROSA (optional) | ROSA with hosted control planes, two default `m7i.xlarge` workers, for one day, with `deploy/openshift/overlays/rosa` | About $1.14 an hour, so about $27 for 24 hours. About $14 of that is the ROSA fee. | Interview story (STS, EgressFirewall) and B-roll |
 
-ROSA service fees are metered through AWS Marketplace. **Confirm in the Billing console, or with an AWS Support case, that your promotional credits cover both the Marketplace service fee and the EC2 infrastructure** before creating the cluster. If the credits don't cover the service fee, OKD (the free community distribution OpenShift is built on) on EC2 is the fallback. It is more work to run.
+**How the VM's $127 adds up.** The window from 4 December 00:00 to 29 January 24:00 is 1,368 hours (57 days).
+
+| Item | Cost |
+|---|---|
+| Compute: 1,368 h × $0.0832 | $113.82 |
+| EBS: 40 GB at $0.08 per GB-month | $6.00 |
+| Elastic IP: 1,368 h × $0.005 | $6.84 |
+| Data out, within the free 100 GB a month | $0 |
+| **Total** | **$126.66** |
+
+Three notes on that price:
+
+- **The VM goes up before 4 December.** The plan in [docs/research/README.md](research/README.md) has it running in the week of 23–27 November, and the Devpost form on 3 December needs its URL. Each extra day costs about $2.22: $2.00 of compute, $0.11 of EBS and $0.12 for the Elastic IP (derived from report 15's rates: 24 h × $0.0832, 40 GB × $0.08 × 24/730, 24 h × $0.005). Created on 23 November, the VM costs about $151 in all; created on 27 November, about $142 (the same rates over 11 and 7 extra days, derived).
+- **The rates come from each page's cheapest region,** so confirm them for `us-west-2`.
+- **T3 instances run in Unlimited mode by default.** CPU use above the 30% baseline costs $0.05 per vCPU-hour. A 50% average would add $27.36, and full load would add $95.76. The CPU goes to each job's ffmpeg and Blender work, not to the model calls, so the surplus depends on how many jobs judges run, and nobody has measured it.
+
+Arm64 instances are cheaper, but Blender ships Linux builds for x86-64 only. Nobody has measured whether 8 GiB is enough for a Blender run plus the seven services. If it is not, `t3.xlarge` costs $240.48 for the same window.
+
+**Why the Sandbox cannot host judges.** The trial ends after 30 days, but the app has to stay up for 57 days. Red Hat may change the trial length for some users, but that is not a promise. Nobody has checked whether the URL survives a new trial.
+
+### Why judges do not get ROSA
+
+The smallest ROSA cluster with hosted control planes costs about **$1.14 an hour**: $0.592 of ROSA fees plus $0.5465 of AWS infrastructure (two `m7i.xlarge` workers, EBS, a NAT gateway, a load balancer, public IPv4). Keeping it up for the 1,368 hours from 4 December to 29 January costs about **$1,557**. Covering only the judging period, 16 December to 29 January, still costs $1,229.58. The VM costs about $127 for the whole window. OpenShift is worth it for building, learning and the video (at $0 to $27), but not as the judges' host.
+
+### Credits: check before you spend
+
+- **AWS promotional credits exclude AWS Marketplace charges** unless AWS authorizes them.
+  - The ROSA service fee is billed through Marketplace.
+  - Claude on Bedrock is billed through Marketplace too.
+  - So by default, neither may be covered.
+- **Read each credit's "Applicable products"** under Billing → Credits. That field lists what the credit pays for.
+- **AWS Activate credits are different.** Their terms let them pay Marketplace charges for third-party models on Bedrock.
+- **A free-plan account cannot use other promotional credits.** Upgrade the account to the paid plan first.
+- **Test with one cheap call.** Make one Haiku call in week 1 (D6). Then check Billing → Credits for the Marketplace line within 48 hours.
+- **If the credits do not cover ROSA, skip the ROSA day,** or have the team agree to pay its fee (about $14) in cash. Nothing the rules require depends on ROSA.
 
 ## What runs where
 
+Three UBI images run on OpenShift and on the VM alike:
+
+- `e-waste-app` runs the API and all three Celery queues; the command picks the role. It also runs the migrations and the S3 fetch and upload steps of the Blender Job, and it carries `schemas/`, `templates/` and `fixtures/`.
+- `e-waste-web` is the Vite build of the client served by Caddy, which proxies `/api/*`, `/admin/*` and `/static/*` to the API on the same origin.
+- `e-waste-blender` runs the bpy worker.
+
 ```mermaid
 flowchart LR
-    subgraph Phone["Phone"]
-        APP[React Native app<br/>Expo / EAS build]
+    subgraph Phone["Phone browser"]
+        APP["Mobile web app<br/>React · Vite · r3f · drei"]
     end
 
-    subgraph ROSA["OpenShift (ROSA)"]
-        RT[Route · TLS]
-        WEB[Django + DRF<br/>gunicorn]
-        WS[Django Channels<br/>daphne]
-        CEL[Celery workers<br/>research and agent stages]
-        BL[Blender Job<br/>headless + private MCP adapter]
-        RD[(Redis)]
+    subgraph Host["App host: OpenShift Sandbox or the judges' VM"]
+        CAD["e-waste-web: Caddy + client build<br/>behind the web Route on OpenShift<br/>TLS itself on the VM"]
+        WEB["Django + DRF<br/>gunicorn, WSGI"]
+        CEL["Celery workers<br/>default · research · modeling"]
+        BL["Blender bpy worker<br/>Job on OpenShift<br/>one-shot container on the VM"]
+        RD[("Redis")]
+        PG[("Postgres")]
     end
 
-    subgraph AWS["AWS managed"]
-        RDS[(RDS Postgres)]
-        S3[(S3<br/>video · frames · glb · usdz)]
-        BR[Amazon Bedrock<br/>Claude]
-        SSM[SSM Parameter Store<br/>/app/e-waste/*]
+    subgraph AWS["AWS"]
+        S3[("S3<br/>video · frames · glb · usdz")]
+        BR["Amazon Bedrock<br/>Claude"]
+        SSM["SSM Parameter Store<br/>/app/e-waste/*"]
     end
 
-    APP --> RT --> WEB
-    RT --> WS
-    APP -- presigned PUT/GET --> S3
-    WEB --> RDS
+    APP -- "API calls and status polling" --> CAD
+    CAD -- "/api/* · /admin/* · /static/*" --> WEB
+    APP -- "presigned PUT/GET" --> S3
+    WEB --> PG
     WEB --> RD
     CEL --> RD
-    CEL --> RDS
-    CEL --> BR
-    CEL --> BL
-    BL --> S3
-    WS --> RD
+    CEL --> PG
+    CEL -- "live jobs only" --> BR
+    CEL -- "ScenePlan · StepGraph · envelope" --> BL
+    BL -- "both GLBs · USDZ · thumbnail · manifest.json" --> S3
+    SSM -. "VM only: ewaste-secrets.service at start" .-> WEB
+    SSM -. "VM only: ewaste-secrets.service at start" .-> CEL
+    LAP["Laptop: oc create secret<br/>(Sandbox only)"]
+    LAP -. "e-waste-env Secret" .-> WEB
+    LAP -. "e-waste-env Secret" .-> CEL
 ```
 
-| Workload | OpenShift object | Notes |
-|---|---|---|
-| Django API | Deployment + Service + Route | Build a Red Hat UBI-based OCI image with Podman locally or Buildah in CI |
-| Channels | Deployment + Service; WebSocket path on the same Route | Uses Redis as its channel layer |
-| Research and agent workers | Separate Celery Deployments, scaled by queue depth | The research queue gets controlled web search/fetch egress; block access to private networks and cloud metadata endpoints |
-| Blender worker | One OpenShift Job per model, submitted from the modeling queue | Run Blender in background mode with resource/time limits; start CPU-only and add GPU only if the selected renderer needs it |
-| Redis | Deployment + PVC, or ElastiCache | In-cluster is fine for a hackathon |
-| Postgres | RDS | Survives cluster teardown, so the demo's jobs and artifacts are kept |
-| Mobile app | Not on the cluster | Built with Expo EAS; points at the Route URL |
+| Workload | OpenShift (Sandbox, ROSA day) | Judges' VM | Notes |
+|---|---|---|---|
+| Web client (static build) | Deployment, Service and the app's public Route with edge TLS (`deploy/openshift/base/web.yaml`); the image's own Caddyfile (`deploy/containers/Caddyfile.web`) serves plain HTTP on 8080 | `caddy.container` runs the `e-waste-web` image with `deploy/vm/Caddyfile` mounted over its own, adding TLS for `SITE_HOST` | Same origin means no CORS setup and no CDN bill. The presigned S3 PUT still needs a CORS rule on the bucket. Models are served from S3 through presigned URLs, so the upload sets their Content-Type (`model/vnd.usdz+zip`, `model/gltf-binary`); the Caddyfiles' type rules cover only files under `/srv/client`. |
+| Django API | Deployment + Service + its own Route (`deploy/openshift/base/api.yaml`), with a readiness probe on `GET /api/health` | `api.container`, health-checked on `GET /api/health` every 30 seconds | WSGI only. **No Channels or daphne in v1** (D7): the client polls a job-status endpoint. Run migrations once per release, as a separate step, because migrations running in parallel might corrupt the database: `deploy/openshift/templates/migrate-job.yaml` on OpenShift, a one-off `podman run ... migrate` on the VM (`deploy/vm/README.md`). |
+| Celery workers: `default`, `research`, `modeling` | Three Deployments (`deploy/openshift/base/workers.yaml`) | `worker-default`, `worker-research` and `worker-modeling` Quadlet units | One chain per automatic segment, stopping at each human pause. The research tools (`search`, `fetch_page`, `fetch_image`) run in our code behind the SSRF guard. A NetworkPolicy blocks egress to `169.254.169.254/32` for every pod in the namespace (`deploy/openshift/base/deny-metadata.yaml`). |
+| Blender worker | One Job per model from `deploy/openshift/templates/blender-job.yaml`: `activeDeadlineSeconds: 600`, `backoffLimit: 0`, `ttlSecondsAfterFinished`, CPU and memory requests and limits. A fetch step copies the job's input from S3, Blender runs with no Secret and no S3 client, and an upload step copies its output back. The `modeling` service account has a Role that can create Jobs (`deploy/openshift/base/rbac.yaml`). | One short-lived container per model. The modeling worker starts it through the Podman socket and shares a named volume with it (`deploy/vm/quadlet/worker-modeling.container`). `ewaste-blender-pull.timer` pulls the Blender image daily, because no Quadlet unit runs it. | Headless (`blender -b`), CPU only. Check frames use Cycles on CPU, because EEVEE needs a GPU. It runs a ScenePlan with fixed code and never runs model-written Python. |
+| Redis | Deployment + Service (`deploy/openshift/base/redis.yaml`) | `redis.container` | Celery broker. No ElastiCache. |
+| Postgres | A Deployment with a 2Gi PVC and the `Recreate` strategy (`deploy/openshift/base/postgres.yaml`). Sandbox pods are deleted every 12 hours, so the data directory lives on the PVC. Report 15 gives the Sandbox tier 80Gi of PVCs (tier assignment unverified). | `postgres.container` with a named volume | The demo's jobs and artifacts must survive pod restarts and redeploys. No RDS: RDS plus ElastiCache would add $43.78 over the window. A nightly `pg_dump` to S3 is planned; no unit for it exists yet. |
+| Object storage | S3 | S3 | Reached through presigned URLs. Locally, the SeaweedFS S3 gateway in `compose.yaml` stands in. |
 
 ## Red Hat technologies to use
 
-These are cheap to adopt and each one is easy to explain in an interview.
+These are cheap to adopt, and each one is easy to explain in an interview.
 
-- **OpenShift (ROSA):** the platform itself.
-- **Podman:** local OCI image build, run, and smoke-test workflow; images use the same OCI format OpenShift runs.
-- **Red Hat UBI images:** free, redistributable base images for every container.
-- **OpenShift Pipelines (Tekton) + Buildah:** CI that runs tests and agent fixtures, then builds and publishes images.
-- **OpenShift GitOps (Argo CD):** the cluster state lives in `deploy/` in this repo and syncs automatically.
-- **Optional: OpenShift AI with vLLM,** if you want a self-hosted open model (see below). This needs a GPU node, which burns credits fast.
+- **OpenShift:** the Developer Sandbox, plus the optional ROSA day. Manifests use Kustomize: `deploy/openshift/base` plus two overlays, `overlays/sandbox` (the `:sandbox` images) and `overlays/rosa` (the base unchanged, on `:prod`). `oc` applies a kustomization natively, so there is no Helm.
+- **Podman:** local build, run and smoke tests (`compose.yaml`), and Quadlet units on the judges' VM.
+  - Quadlet units are systemd services with `Restart=always` and `AutoUpdate=registry`. `podman-auto-update.timer` pulls the `:prod` images of the Quadlet units daily, so the VM follows CI. It cannot see the Blender image, which no unit runs, so `ewaste-blender-pull.timer` pulls that one daily.
+  - Podlet can turn `compose.yaml` into Quadlet files. Review its output.
+  - On an Apple Silicon Mac, build images for the VM with `--platform linux/amd64`.
+- **Red Hat UBI images:** free, redistributable base images for our three images.
+  - `deploy/containers/Containerfile.app` builds on `ubi9/python-312` and installs Python dependencies from `backend/uv.lock` with uv. Files are owned `1001:0`, and the image runs as `USER 1001`.
+  - **ffmpeg** is not in the UBI repositories. The app image copies `ffmpeg` and `ffprobe` from a pinned FFmpeg-Builds `linux64-lgpl` static archive (the `FFMPEG_URL` and `FFMPEG_SHA256` build arguments) and checks its SHA-256 at build time. EPEL's `ffmpeg-free` has limited codecs. We only decode video, so the LGPL build should be enough (inference in report 15; not legal advice). Mirror the archive, because FFmpeg-Builds keeps monthly builds for two years only.
+  - `deploy/containers/Containerfile.web` builds the client on `ubi9/nodejs-22` and serves it from `ubi9/ubi-minimal` with the Caddy binary copied from the official Caddy image, pinned by digest.
+  - `deploy/containers/Containerfile.blender` unpacks the official Blender 5.2 x86-64 tarball onto UBI 9, with the X11 and Mesa libraries Blender loads, and checks its SHA-256.
+  - Postgres and Redis run upstream Docker Hub images (`postgres:17`, `redis:7`) in `compose.yaml`, `deploy/vm/quadlet/` and `deploy/openshift/base/`, and so does SeaweedFS, which runs only locally. Report 15's reuse table proposes the sclorg `postgresql-container` image for the database on the VM and in the Sandbox; its catch is a Red Hat registry login.
+  - Images are public on Quay.io (free for public repositories) and carry no secrets.
+- **OpenShift Pipelines (Tekton) + Buildah:** Pipelines is preinstalled in the Sandbox. No pipeline is in the repo yet.
+  - Start from the tutorial pipeline in the GitHub repository openshift/pipelines-tutorial (https://github.com/openshift/pipelines-tutorial, file `01_pipeline/04_pipeline.yaml`), which uses the `git-clone` and `buildah` tasks. It is not a folder in this repo; our manifests are in `deploy/openshift/`.
+  - Replace its manifest step with `oc apply -k` on the sandbox overlay, and add a pytest task that runs in replay mode.
+  - Nobody has tested Buildah in the Sandbox yet.
+- **GitHub Actions + Buildah:** `.github/workflows/images.yml` builds the three images with `redhat-actions/buildah-build` and pushes them to Quay.io, on every merge to `main` that touches their sources and on a manual run from any branch. Every build is tagged with the commit SHA and `:sandbox`; only builds from `main` also get `:prod`, which the VM and the `rosa` overlay run. An image whose sources do not exist yet is skipped with a notice.
+- **Optional: OpenShift GitOps (Argo CD),** on ROSA or OpenShift Local only. It is expected to need cluster-admin (inference in report 08), and Sandbox users hold only namespaced `edit` rights. Syncing `deploy/` takes about half a day, and it pays off only if you recreate ROSA clusters.
+
+OpenShift AI with vLLM is dropped. At $0.45 to $0.76 a job, self-hosting a model saves nothing, and a GPU node burns credits fast.
 
 ### OpenShift gotcha: containers run as a random user ID
 
-OpenShift runs containers as an arbitrary non-root UID in group 0. Any directory the app writes to (Blender's temp and config directories, Django's static files) must be writable by group 0. The usual fix is `chgrp -R 0 <dir> && chmod -R g=u <dir>` in the Dockerfile. Upstream Blender images usually assume root, so this matters most for the Blender worker.
+OpenShift runs containers as an arbitrary non-root UID in group 0. Every directory the app writes to must be owned by the root group and be group-writable. The fix in a Containerfile is `chown -R 1001:0 <dir> && chmod -R g=u <dir>`, then `USER 1001`. All three Containerfiles do this.
+
+Blender needs two more settings, because upstream Blender images usually assume root:
+
+- **`BLENDER_USER_RESOURCES`** moves Blender's user config out of `$HOME/.config/blender/5.2/`.
+- **`TMPDIR`** sets where Blender writes temporary files. Blender ignores it unless the directory already exists (report 06, [30]).
+
+`Containerfile.blender` points them at `/work/blender-user` and `/work/tmp` and creates both. The Job template mounts an `emptyDir` at `/work`, and the mount hides the directories the image created there. We assume Blender settles both paths during its own startup, before it runs `worker.py`, so the worker script could not recreate them in time (inference; not tested). So the image's entrypoint, `deploy/containers/blender-entrypoint.sh`, runs `mkdir -p "$TMPDIR" "$BLENDER_USER_RESOURCES"` and then hands over to `blender`, and the Job template relies on it. Mounting `emptyDir` volumes at `/work/tmp` and `/work/blender-user` themselves would also work, because a mount point always exists; report 06 suggests pointing both at a group-writable `emptyDir`.
 
 ## AWS account conventions
 
-These follow the shared deploy account's rules:
+These follow the shared deploy account's rules.
 
-- **IAM:** app roles go under the `/app/` path, with the `app-workload-boundary` permissions boundary attached. Pods get AWS access through ROSA's STS-based pod identity. There are no long-lived keys in the cluster.
-- **Secrets and config:** SSM Parameter Store under `/app/e-waste/`, synced into the cluster as Secrets.
+- **IAM.** App roles go under the `/app/` path, with the `app-workload-boundary` permissions boundary attached. Each environment gets AWS access its own way:
+  - **Judges' VM:** an EC2 instance role. There are no access keys on the VM.
+  - **ROSA day:** STS pod identity. Annotate the service account with `eks.amazonaws.com/role-arn`, and pods get temporary credentials. The `rosa` overlay leaves that annotation for the day itself, once the IAM role exists.
+  - **Sandbox:** a shared cluster that Red Hat runs. Its pods get their settings from an `e-waste-env` Secret that a team member creates from a laptop (see below). How Sandbox pods get AWS credentials is still open. If they need keys, scope them to this app's bucket and models, and keep them out of the repo.
+- **Secrets and config.** They live in SSM Parameter Store under `/app/e-waste/` and nowhere else: not in the repo, the images, `.kiro/settings/mcp.json` or the fixtures. `deploy/vm/README.md` lists every parameter.
+  - **On the VM,** `ewaste-secrets.service` is a plain systemd oneshot unit, not a Quadlet file. It lives in `deploy/vm/systemd/`, apart from the Quadlet files, and is installed to `/etc/systemd/system/` (`deploy/vm/README.md` gives the reason, which the research does not cover). It runs `/usr/local/libexec/ewaste-secrets` (source: `deploy/vm/ewaste-secrets`), which reads `/app/e-waste/*` with `get-parameters-by-path` using the instance role and writes `/etc/e-waste/app.env` with mode 0600. Every unit that reads that file requires the oneshot unit, so it runs first.
+  - **In the Sandbox,** users hold namespaced `edit` rights (report 15; the tier assignment is unverified), so they cannot install External Secrets Operator (inference). Create the `e-waste-env` Secret from a laptop instead. No script for it exists yet. The command is `oc create secret generic e-waste-env --from-env-file=<file outside the repo>`, and that file holds the run-time names in `.env.example`, with real values.
+  - **On ROSA,** External Secrets Operator can be installed from OperatorHub.
+  - The iFixit API key is one of these secrets. It must be in place before anonymous access ends on 1 January 2027. There are test outages on 1, 8 and 15–16 December.
 - **Least privilege:**
-  - The Celery role can call `bedrock:InvokeModel*` and read/write the e-waste S3 bucket, nothing more.
-  - The Blender role can only write to the bucket's `models/` prefix.
+  - **Celery workers that call Claude:**
+    - `bedrock-mantle:CreateInference` on the allowed model ARNs. That is the endpoint `AnthropicBedrockMantle` uses.
+    - `bedrock:InvokeModel*` only if the code uses `AnthropicBedrock` on the older `bedrock-runtime` endpoint.
+    - Read and write on the e-waste S3 bucket. Nothing more.
+  - **The first call to each Claude model** needs `aws-marketplace:Subscribe`. An admin makes that call once. App roles do not need Marketplace permissions after the model is enabled. The account also needs a valid payment method for Marketplace purchases.
+  - **The Blender container** gets no credentials at all. The step that uploads its files (the Job's upload step on OpenShift, the modeling worker on the VM) needs write access only to the bucket's `models/` prefix.
+  - **The VM's instance role** also gets `ssm:GetParametersByPath` on `arn:aws:ssm:*:*:parameter/app/e-waste/*`, `kms:Decrypt` on the parameter key, and `sns:Publish` on the daily check's alert topic. This comes from `deploy/vm/README.md`; the research does not cover it, and nobody has checked the action names or the resource ARN form (unverified). Test it with the real instance role in week 1.
+- **Instance metadata on the VM.** With the IMDS hop limit at 1, containers on a bridged network cannot reach the instance role. That protects it from the research worker, which fetches arbitrary pages. But it also leaves the containers that call Bedrock and S3 without credentials. There are two options, and neither is tested yet:
+  - **Raise the hop limit to 2, and block `169.254.169.254` for the research worker only.** Today every unit in `deploy/vm/quadlet/` shares `ewaste.network`, so a rule on that network would also cut off the API and the other workers, which need Bedrock and S3. This option needs a separate Quadlet network for `worker-research` (for example `research.network`), or an nftables rule matched on that container's address. And if the Researcher's own model calls run on that worker too, blocking the metadata service takes away its Bedrock credentials as well. It would then need scoped keys anyway, or the fetch tools would need a container of their own.
+  - **Pass scoped keys to the containers that need them.**
 
-Before creating ROSA, verify in the AWS Billing console or with AWS Support that the specific credits cover both ROSA's Marketplace service fee and the underlying EC2/EBS/load-balancer charges. Check Bedrock, RDS, S3, and any registry charges individually; do not assume one credit balance applies to every service or Marketplace offer.
+Before any paid step, run the credit check in [Credits: check before you spend](#credits-check-before-you-spend). Check EC2, EBS and the Elastic IP (the judges' VM), Bedrock and S3 one by one. Do not assume one credit balance covers every service or every Marketplace offer.
 
-### Running the Blender MCP workflow in the cloud
+### Running Blender in the cloud
 
-The local Blender MCP setup may depend on an interactive Blender UI or a local-only transport. Do not expose that listener directly to the internet or assume the add-on is headless-compatible. In production, have the Modeler submit a short-lived OpenShift Job that starts Blender with `-b` and a controlled Python script. A private MCP adapter in the same pod can expose a small allowlisted set of operations to the agent; alternatively, call Blender's Python API directly and keep the MCP client interface at the agent boundary. The worker reads validated inputs and asset references, writes exports to the `models/` object-store prefix, and exits. Restrict its network access, filesystem, CPU, memory, and runtime. Keep the desktop MCP workflow for local iteration, then verify the exact Blender image and adapter in OpenShift before relying on it for the demo.
+The cloud has no MCP server for Blender (D3). The MCP for Blender add-on has three problems:
+
+- It refuses to serve commands under `blender -b`.
+- Its socket has no authentication.
+- Its telemetry may be used to train AI models.
+
+So the add-on stays on laptops, inside Kiro only. In `.kiro/settings/mcp.json` it is committed with `"disabled": true`, and the `blender-dev` custom agent in `.kiro/agents/` brings it for local work.
+
+In the cloud, the Modeler agent writes a typed ScenePlan (JSON), not Python. The modeling worker starts one short-lived Blender run per model: a Job on OpenShift, or a one-shot container on the VM. That run does the following:
+
+1. Runs the image's entrypoint, which creates the two directories above and starts `blender -b --factory-startup --python-exit-code 1 --python worker.py -- <in_dir> <out_dir>` with the fixed worker script.
+2. Reads `scene_plan.json`, `step_graph.json`, `verified_product.json` and, when the category template names a dimension table, `dimensions.json` from `<in_dir>`, plus any cached tool assets from the image.
+3. Writes a static GLB with one named node per part, an exploded GLB, an exploded USDZ, a thumbnail and `manifest.json` to `<out_dir>`.
+4. Exits.
+
+On OpenShift, the Job's fetch step fills `<in_dir>` from S3 and its upload step copies `<out_dir>` to the bucket. On the VM, the modeling worker writes `<in_dir>` to a named volume it shares with the Blender container and uploads `<out_dir>` itself. The viewer builds the step animations, the ghosting and the exploded view at runtime. On OpenShift, the Job's `activeDeadlineSeconds` caps its runtime and its limits cap CPU and memory. The NetworkPolicy keeps it away from the metadata service, and the pod mounts no service-account token.
+
+Before relying on this for the demo, verify the exact Blender image in the Sandbox. Also check two things nobody has measured: how long the roughly 1 GB image takes to pull, and how long Blender takes to start.
 
 ## Agents: paying as little as possible for models
 
@@ -106,25 +206,84 @@ The local Blender MCP setup may depend on an interactive Blender UI or a local-o
 
 | Option | Cost to you | Quality for this pipeline | Notes |
 |---|---|---|---|
-| **Claude on Amazon Bedrock** | AWS credits, *if* they cover it | Best: vision, tool use, long multi-step agent runs | The code barely changes: the Anthropic Python SDK's `AnthropicBedrockMantle` client has the same `messages.create` interface. **Caveat:** Bedrock bills some Claude models through AWS Marketplace ("sold by Anthropic"), and community reports say promotional credits did not cover some of them. Check the Billing console's credit report after a few test calls, or open an AWS Support billing case |
-| **Amazon Nova on Bedrock** | AWS credits (Nova is an Amazon model) | Good for detection and frame triage; weaker for ideation and long agent runs | A safe fallback if the credits turn out not to cover Claude |
-| **Free API tiers** (Gemini, Groq, GitHub Models, OpenRouter free models) | Free | Varies | Rate limits can break a live demo, and free tiers often use your data for training. Fine for development, risky for judging day |
-| **Local open models** (Ollama on the Mac, e.g. a Qwen-VL model) | Free | Noticeably weaker tool use and planning | Good for building and testing plumbing offline |
-| **Self-hosted on OpenShift AI** (vLLM on a GPU node) | Credits, fast (GPU instances cost dollars per hour) | Same as local open models | Only worth it as a deliberate Red Hat showcase |
+| **Claude on Amazon Bedrock** | AWS credits *if* they cover Marketplace charges; otherwise cash | Best: vision, tool use, long multi-step agent runs | **Endpoint and client.** Use the Anthropic Python SDK's `AnthropicBedrockMantle` client, which calls Bedrock's Messages API endpoint (Mantle). It has the same `messages.create` interface as the first-party client. Anthropic recommends it for new projects, but AWS recommends the older `bedrock-runtime` endpoint, which `AnthropicBedrock` uses through Bedrock's `InvokeModel` API. Model IDs carry an `anthropic.` prefix, for example `anthropic.claude-opus-5-5`.<br/>**Week-1 Mantle check.** AWS's Opus 5.5 model card may list Mantle for that model as in-region only, and in the US only in `us-east-1` (unverified). If so, the Opus stages (Ideator, Manual) cannot use Mantle from `us-west-2` at all. In week 1, make one Opus 5.5 call on Mantle from the chosen region. If it fails, use `AnthropicBedrock` on `bedrock-runtime` with a `us.` or `global.` inference profile, and grant `bedrock:InvokeModel*`.<br/>**Billing.** AWS bills Claude on Bedrock through AWS Marketplace, so run the credit check above.<br/>**Access.** The 5.5 models are not on Anthropic's list of models open to every Bedrock customer, so check access on day one.<br/>**Credentials.** The client takes them from what you pass in, then `AWS_BEARER_TOKEN_BEDROCK`, then the standard AWS credential chain. |
+| **Anthropic's own API** | Cash, at the same prices as Bedrock's global endpoint | Same models | No training on API data by default. Anthropic's startup program is closed to new applications. |
+| **Claude Platform on AWS** | Billed by AWS through Marketplace, so it has the same credit question | Same models, with the full Claude API feature set | Anthropic runs it and AWS bills for it. |
+| **Amazon Nova 2 Lite on Bedrock** | $0.30 input and $2.50 output per MTok (global). It is not sold through Marketplace, so ordinary credits are more likely to cover it. | Not tested on this pipeline | The fallback in D6 |
+
+**Dropped:**
+
+- **Free API tiers on judging day.** Rate limits can break a live demo. On the Gemini free tier, human reviewers may read your inputs and outputs.
+- **Self-hosted open models** (OpenShift AI with vLLM). At $0.45 to $0.76 a job, they save nothing.
+
+### What Bedrock does not have
+
+- **No server-side web tools and no image URLs.** Bedrock has no server-side web search or web fetch, no Files API, no Message Batches API and no image URLs. So the Researcher's `search`, `fetch_page` and `fetch_image` tools run in our code. Images go to the model as base64, at most 5 MB each and 20 image blocks per request.
+- **Structured outputs and strict tools do work on Bedrock.** Call `client.messages.parse()` with the stage's Pydantic model, and allow one repair retry. Leave `tool_choice` on auto: Opus 5.5 rejects a forced tool choice.
+- **Data retention.** Set Bedrock's data-retention mode to zero retention (`none`).
+  - In that mode, no request or response data is written to durable storage by AWS or shared with the model provider.
+  - In the default mode, AWS may keep data for safety and abuse prevention.
+  - Nobody has checked whether Sonnet and Opus 5.5 on Bedrock allow `none`.
 
 ### How much a job costs
 
-A full run (detect → verify → teardown → about 3 ideation turns → manual → modeling) is roughly **150k to 250k tokens**, mostly input. Most of that comes from the Modeler's tool loop and the Researcher's search results.
+A full run (detect → verify → teardown → about 3 ideation turns → manual → modeling) is roughly **150k to 250k tokens**, mostly input. Most of that should come from the Researcher's search results, the Detector's image frames and the Ideator chat. Under D3 the Modeler emits one typed ScenePlan and has no tool loop. The 150k–250k figure predates D3, when a Modeler tool loop was counted as the main cost, so the real number may be lower. Nobody has measured it, so log `usage` (including thinking tokens) for every stage.
 
-- **Cheap stages on Claude Haiku 5.5:** frame triage and detection. At first-party pricing it costs cents per million tokens.
-- **Everything else on Sonnet 5.5 or Opus 5.5.**
-- **Prompt caching:** the agents' system prompts and tool definitions are the same on every call. Caching them cuts the cost of every repeated loop turn.
+**Prices, in USD per million tokens.** Bedrock's global endpoint costs the same as Anthropic's own API. Regional endpoints cost 10% more.
 
-Bedrock prices differ from Anthropic's first-party prices, so check the Bedrock pricing page for exact figures. Either way, a full run should cost well under a few dollars, and most development never needs one.
+| Model | Input | Output | 5-min cache write | Cache read |
+|---|---|---|---|---|
+| Opus 5.5 | $4 | $20 | $5 | $0.20 |
+| Sonnet 5.5 | $2 | $10 | $2.50 | $0.10 |
+| Haiku 5.5 (prompts up to 100k tokens) | $0.10 | $0.50 | $0.125 | $0.01 |
+
+Haiku prompts over 100k tokens cost five times as much, so keep triage requests small.
+
+Which model each stage uses (from `docs/architecture.md`):
+
+- **Haiku 5.5:** only small triage calls.
+- **Sonnet 5.5:** Detector, Researcher and Teardown.
+- **Opus 5.5:** Ideator and Manual.
+
+The first row of the cost table below uses report 09's assumed mix: 6% of tokens on Haiku, 80% on Sonnet and 14% on Opus. Report 09 assumed those shares for the model assignment in an older version of this page, in which Haiku handled frame triage and detection, so they are not derived from the stage list above. With the Detector now on Sonnet and the Manual on Opus, the Haiku share is probably lower and the Opus share is unknown. The range should stay close, since all-Sonnet costs $0.41 to $0.70, but re-derive the shares from the logged `usage` once the stages run. The table also assumes 90% input and 10% output. "Cached" means 70% of input is a cache read, 10% a cache write and 20% uncached.
+
+| Model mix | 150k tokens | 150k, cached | 250k tokens | 250k, cached |
+|---|---|---|---|---|
+| Report 09 mix (6% H, 80% S, 14% O) | $0.45 | $0.27 | $0.76 | $0.45 |
+| All Sonnet | $0.42 | $0.25 | $0.70 | $0.41 |
+| All Opus | $0.84 | $0.49 | $1.40 | $0.82 |
+
+- **A full 250k-token job costs about $0.45 with caching and $0.76 without,** on report 09's mix.
+- **100 development runs without replay cost $45 (cached) to $76 (uncached).** Add 10% on a regional endpoint. If everything ran on Opus, they would cost $140.
+- **Mantle may bill at the regional price.** AWS recommends `bedrock-runtime` rather than Mantle, and AWS's Opus 5.5 model card may list Mantle for that model as in-region only, and in the US only in `us-east-1` (unverified). If so, Mantle bills at the regional price, and it may not serve Opus 5.5 from `us-west-2` at all: see the week-1 Mantle check in the options table. Check whether the week-1 test call billed at the global or the regional rate.
+- **Thinking tokens bill as output.** At 25% output, report 09's mix costs $1.08 a job.
+- **Changing `effort` in the middle of a conversation clears the prompt cache.** The Ideator keeps one model and one effort level for the whole chat. Three Opus ideation turns cost about $0.11.
+- **Images cost tokens every time they are sent.** Twelve 1920x1080 frames add 32,292 tokens. Downscale overview frames before sending: a 1456x819 frame costs 1,560 tokens instead of 2,691, and `.kiro/steering/tech.md` sets 1280 px on the long edge. Label crops stay at full resolution, because small text needs the pixels.
+- **Prompt caching works on Bedrock.** Mark the system prompt and tool definitions for caching: they are the same on every call.
 
 ### Record and replay (the biggest saving)
 
-- **Every agent call goes through one function,** `llm.run(stage, inputs)`, in `agents/llm.py`. The provider is chosen with an environment variable: `bedrock`, `anthropic`, `ollama`, or `replay`.
-- **In `replay` mode,** each stage's output is read from `fixtures/<stage>/<hash of inputs>.json` instead of calling a model. Tests, CI, and frontend work all run in replay mode, so they cost nothing.
-- **Recording a new fixture** happens only when a prompt or schema changes. That run is real, and it writes a new fixture.
-- **The demo hard drive gets a full set of recorded fixtures,** plus the pre-baked `.glb` and `.usdz`. The demo then works even if Bedrock or the network fails on stage.
+- **Every agent call goes through one function,** `llm.run(stage, inputs, output_model, *, replay=False)`, in `backend/agents/llm/` (`.kiro/steering/structure.md`). `LLM_PROVIDER` picks the provider: `bedrock`, `anthropic` or `replay`. Each stage's `run.py` passes `replay=job.replay`. Its spec input is `docs/kiro-inputs/llm-replay.md`.
+- **In replay mode, each stage's output comes from a stored fixture** instead of a model call. Every tool and lookup (`search`, `fetch_page`, `fetch_image`, `reverse_image`, the FCC and UPC lookups, the iFixit client) returns its record from `fixtures/tools/<tool>/` too, so replay makes no network call. Development, tests, CI and frontend work all run in replay mode, so they cost nothing.
+  - `compose.yaml` defaults to `replay`.
+- **The judges' VM runs live, and its demo job replays.**
+  - Its Quadlet units set `LLM_PROVIDER=bedrock` (the provider chosen under D6, unless the week-1 credit check moves it), so a judge who films their own device gets a live run, at $0.45 to $0.76 a job. Replay could not serve a judge's own device anyway, because a request with no recorded fixture raises an error.
+  - The recorded demo-drive job is always available. `POST /api/jobs/demo` creates a job from the recorded demo video and sets its `replay` flag on the server; that job reads its fixtures and tool records whatever `LLM_PROVIDER` says, so it spends no model tokens and makes no outside calls. No other request sets the flag.
+  - The endpoint is public, with no admin login. It takes no upload and no free input, and the pause endpoints of a demo job accept only the recorded inputs in `fixtures/demo/inputs.json`, so the flag can only ever replay the recorded video. The fixtures ship in the app image, which copies `fixtures/`.
+- **Fixtures are keyed by the SHA-256 of the canonical request.** That is provider-independent JSON with sorted keys. Its fields follow report 09 §6, plus the stage, and three additions of ours that replace outside content by its identity: the crop box of a label crop, the iFixit guide id and revision, and the tool call behind a result.
+  - the stage and the prompt version;
+  - the logical model name (not the provider's model ID, which differs between Bedrock and the first-party API), the effort and thinking settings, and `max_tokens`;
+  - the system prompt;
+  - the tool definitions and the output schema;
+  - the messages, with outside content replaced by its identity:
+    - a frame or label crop taken from the user's video: the SHA-256 of (video hash, ffmpeg settings, frame index), as in report 09, plus the crop box for a crop (our addition). JPEG bytes can change between ffmpeg versions (inference in report 09).
+    - iFixit guide content: its `(guideid, revisionid)` (our addition), so a new guide revision changes the key and changed guide text alone does not;
+    - the result of a tool call or code lookup, fetched images included: the SHA-256 of (tool name, canonical arguments) (our addition);
+    - any other image, such as a label photo the user sends: the SHA-256 of its bytes.
+
+  Timestamps, region, provider and auth are left out. A missing fixture raises an error that names the stage and the key. This list matches requirement 4 of `docs/kiro-inputs/llm-replay.md`.
+- **Record a new fixture only when a prompt or schema changes.** That run uses a live provider with `LLM_RECORD=1`, makes a real model call, and writes the fixture plus a tool record for every tool call and lookup. The `replay-on-prompt-change` hook reruns a stage's replay tests when its `prompt.md` changes, and the missing-fixture error names the hash to re-record.
+- **Fixtures contain no iFixit text.** iFixit's terms forbid storing its content or building datasets from it, and raw responses may be cached for at most 24 hours. The live request may carry guide text to the model, but the recorder refuses to write a fixture or tool record whose stored content contains text from an iFixit response that the request carried. The iFixit tool record holds references only: ids, authors, license, links, step and line ids, the `tools[]` names, and which lines carry a caution. Build the demo hard drive's fixtures from our own teardown photos and wording.
+- **Test the provider adapters with VCR.py and pytest-recording.** Turn on body matching, because VCR ignores the request body by default. Filter out the `authorization`, `x-amz-date` and `x-amz-security-token` headers.
+- **Record the full demo run in advance.** That is the hard drive run (every stage, two ideation rounds, every tool record and the recorded pause inputs) and the two backup devices, plus the pre-baked static GLB, exploded GLB and USDZ. The video uses these fixtures, so it does not depend on Bedrock or the network. If Bedrock fails while judges are testing, the demo-drive job keeps working, because it never calls Bedrock; jobs on a judge's own device fail until Bedrock is back. A replayed stream arrives all at once, so add short fake delays for the demo.
+- **The VM's daily health check drives the demo job.** `ewaste-daily-check.timer` runs `deploy/vm/ewaste-daily-check` once a day against the public URL: it starts the job with `POST /api/jobs/demo`, posts the next recorded input at each pause, and waits for `ready`. Any other end, or a job that stops moving for 10 minutes, publishes the reason to an SNS alert topic and fails the unit. The job replays, so the check spends no model tokens. See [deploy/vm/README.md](../deploy/vm/README.md).

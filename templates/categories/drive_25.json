@@ -1,0 +1,318 @@
+{
+  "category": "drive_25",
+  "label": "2.5-inch hard drive or SATA SSD",
+  "aliases": [
+    "2.5in sata hard drive",
+    "2.5-inch sata hard drive",
+    "2.5 inch sata hard drive",
+    "2.5\" sata hard drive",
+    "2.5in sata hard disk",
+    "2.5-inch sata hard disk",
+    "2.5 inch sata hard disk",
+    "2.5\" sata hard disk",
+    "2.5in sata hdd",
+    "2.5-inch sata hdd",
+    "2.5 inch sata hdd",
+    "2.5\" sata hdd",
+    "2.5in hard drive",
+    "2.5-inch hard drive",
+    "2.5 inch hard drive",
+    "2.5\" hard drive",
+    "2.5in hard disk",
+    "2.5-inch hard disk",
+    "2.5 inch hard disk",
+    "2.5\" hard disk",
+    "2.5in hdd",
+    "2.5-inch hdd",
+    "2.5 inch hdd",
+    "2.5\" hdd",
+    "laptop hard drive",
+    "notebook hard drive",
+    "laptop hard disk",
+    "notebook hard disk",
+    "laptop hdd",
+    "notebook hdd",
+    "2.5in sata ssd",
+    "2.5-inch sata ssd",
+    "2.5 inch sata ssd",
+    "2.5\" sata ssd",
+    "2.5in ssd",
+    "2.5-inch ssd",
+    "2.5 inch ssd",
+    "2.5\" ssd",
+    "2.5in sata solid state drive",
+    "2.5-inch sata solid state drive",
+    "2.5 inch sata solid state drive",
+    "2.5\" sata solid state drive",
+    "2.5in solid state drive",
+    "2.5-inch solid state drive",
+    "2.5 inch solid state drive",
+    "2.5\" solid state drive",
+    "2.5in sata solid-state drive",
+    "2.5-inch sata solid-state drive",
+    "2.5 inch sata solid-state drive",
+    "2.5\" sata solid-state drive",
+    "2.5in solid-state drive",
+    "2.5-inch solid-state drive",
+    "2.5 inch solid-state drive",
+    "2.5\" solid-state drive"
+  ],
+  "typical_identifiers": ["model_number", "part_number"],
+  "radio_device": false,
+  "dimensions_ref": null,
+  "parts": [
+    {
+      "id": "pcb",
+      "name": "Controller circuit board (hard drive)",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": ["decor", "circuit-board coaster inlay"],
+      "access_path": [],
+      "notes": "Hard drive only. It covers the underside of the drive and carries the SATA connector. Variant rule (hard drive or SSD): Teardown decides it from the VerifiedProduct's category, model name and specs alone, before it writes the PartsList; the confirm photo comes later and never changes it. The drive is a hard drive when they give a spindle speed in rpm or say HDD, SSHD, hybrid or platter; otherwise an SSD when they say SSD, solid state, solid-state or NAND; otherwise a hard drive when they say hard drive or hard disk. For an SSD, Teardown drops the eleven hard-drive-only parts (pcb, lid, head_dock, vcm_top_plate, head_flex_block, head_arm, platter_clamp, platter_1, vcm_magnet_bottom, spindle_motor, base); for a hard drive, it drops the three SSD-only parts (ssd_case_top, ssd_board, ssd_case_bottom). When none of these appear, Teardown keeps both sets. Dropping a part removes it from parts and from every access_path, and removes every fastener and hazard that names it; the device hazard stays."
+    },
+    {
+      "id": "lid",
+      "name": "Top cover (hard drive)",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": ["small name plate", "decor"],
+      "access_path": [],
+      "notes": "Hard drive only; dropped for an SSD (variant rule in pcb's notes). A thin metal plate; the label on top usually hides at least one screw."
+    },
+    {
+      "id": "head_dock",
+      "name": "Head parking ramp",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": ["lid"],
+      "notes": "Hard drive only; dropped for an SSD (variant rule in pcb's notes). A small plastic ramp at the platter edge where the heads rest."
+    },
+    {
+      "id": "vcm_top_plate",
+      "name": "Upper voice-coil plate",
+      "qty_typical": 1,
+      "salvage_value": "medium",
+      "reusable_as": ["fridge magnet, if a magnet is bonded to it", "magnetic screw holder for the bench"],
+      "access_path": ["lid"],
+      "notes": "Hard drive only; dropped for an SSD (variant rule in pcb's notes). A steel plate over the arm's coil. On many laptop drives only one of the two plates carries a magnet."
+    },
+    {
+      "id": "head_flex_block",
+      "name": "Head contact block",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": ["lid", "vcm_top_plate"],
+      "notes": "Hard drive only; dropped for an SSD (variant rule in pcb's notes). Where the head arm's ribbon cable meets the base, next to the pivot. Free it before you lift the arm."
+    },
+    {
+      "id": "head_arm",
+      "name": "Actuator arm with read/write heads",
+      "qty_typical": 1,
+      "salvage_value": "medium",
+      "reusable_as": ["display piece", "desk sculpture"],
+      "access_path": ["lid", "vcm_top_plate", "head_dock", "head_flex_block"],
+      "notes": "Hard drive only; dropped for an SSD (variant rule in pcb's notes). Comes out once its contact block is free. The heads are fragile and bend if touched, and the thin head tips have sharp edges, so hold the arm by its thick body."
+    },
+    {
+      "id": "platter_clamp",
+      "name": "Platter clamp",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": ["washer", "small bezel"],
+      "access_path": ["lid"],
+      "notes": "Hard drive only; dropped for an SSD (variant rule in pcb's notes). The ring or disc in the platter's centre that holds it on the motor."
+    },
+    {
+      "id": "platter_1",
+      "name": "Platter",
+      "qty_typical": 1,
+      "salvage_value": "high",
+      "reusable_as": ["small mirror", "mini clock face"],
+      "access_path": ["lid", "vcm_top_plate", "head_dock", "head_flex_block", "head_arm", "platter_clamp"],
+      "notes": "Hard drive only; dropped for an SSD (variant rule in pcb's notes). About 65 mm across. Many laptop drives use glass platters, and some drives have a second platter under a spacer ring. Treat every laptop platter as glass: tighten anything through its centre hole by hand only, with a washer on each side."
+    },
+    {
+      "id": "vcm_magnet_bottom",
+      "name": "Lower voice-coil magnet on its steel plate",
+      "qty_typical": 1,
+      "salvage_value": "high",
+      "reusable_as": ["fridge magnet", "magnetic screw holder for the bench"],
+      "access_path": ["lid", "vcm_top_plate", "head_dock", "head_flex_block", "head_arm", "platter_clamp", "platter_1"],
+      "notes": "Hard drive only; dropped for an SSD (variant rule in pcb's notes). Small but very strong; it is often glued to the base. Take the platter out before you lever it up."
+    },
+    {
+      "id": "spindle_motor",
+      "name": "Spindle motor",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": ["turntable, needs a separate driver board"],
+      "access_path": ["lid", "vcm_top_plate", "head_dock", "head_flex_block", "head_arm", "platter_clamp", "platter_1"],
+      "notes": "Hard drive only; dropped for an SSD (variant rule in pcb's notes). Stays pressed into the base; do not try to pull it out. It needs a driver board to spin, which no drive part provides."
+    },
+    {
+      "id": "base",
+      "name": "Base casting",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": ["paperweight", "pen rest"],
+      "access_path": ["pcb", "lid", "head_dock", "vcm_top_plate", "head_flex_block", "head_arm", "platter_clamp", "platter_1", "vcm_magnet_bottom"],
+      "notes": "Hard drive only; dropped for an SSD (variant rule in pcb's notes). The aluminium frame left once everything else is out. The spindle motor stays pressed into it."
+    },
+    {
+      "id": "ssd_case_top",
+      "name": "SSD case, top half",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": ["slim project box, together with the bottom half"],
+      "access_path": [],
+      "notes": "SSD only; dropped for a hard drive (variant rule in pcb's notes). Plastic or aluminium. Some cases have screws under the label, others only snap together."
+    },
+    {
+      "id": "ssd_board",
+      "name": "SSD circuit board with memory chips",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": ["decor"],
+      "access_path": ["ssd_case_top"],
+      "notes": "SSD only; dropped for a hard drive (variant rule in pcb's notes). The flat black chips are the flash memory that still holds the data. A thermal pad may stick it to the case."
+    },
+    {
+      "id": "ssd_case_bottom",
+      "name": "SSD case, bottom half",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": ["slim project box, together with the top half"],
+      "access_path": ["ssd_case_top", "ssd_board"],
+      "notes": "SSD only; dropped for a hard drive (variant rule in pcb's notes)."
+    }
+  ],
+  "fasteners_typical": [
+    {
+      "type": "Torx T6 (some drives T5)",
+      "count_min": 4,
+      "count_max": 7,
+      "for": "lid",
+      "notes": "One screw is often hidden under the label; press along the label to feel for a dip."
+    },
+    {
+      "type": "Torx T5 (some drives T6)",
+      "count_min": 3,
+      "count_max": 5,
+      "for": "pcb"
+    },
+    {
+      "type": "Torx T5",
+      "count_min": 0,
+      "count_max": 1,
+      "for": "head_dock",
+      "notes": "Some ramps clip in without a screw."
+    },
+    {
+      "type": "Torx T5 or T6",
+      "count_min": 0,
+      "count_max": 2,
+      "for": "vcm_top_plate",
+      "notes": "Often held only by its magnet; slide it sideways instead of prying straight up."
+    },
+    {
+      "type": "Torx T5 or T6",
+      "count_min": 1,
+      "count_max": 2,
+      "for": "head_flex_block"
+    },
+    {
+      "type": "Torx T5 or T6 pivot screw",
+      "count_min": 0,
+      "count_max": 1,
+      "for": "head_arm",
+      "notes": "On some drives the pivot is pressed in and has no screw."
+    },
+    {
+      "type": "Torx T5 or T6",
+      "count_min": 1,
+      "count_max": 6,
+      "for": "platter_clamp",
+      "notes": "Most laptop drives use one centre screw; some use a ring of small screws. Hold the platter still by its edge while you loosen it."
+    },
+    {
+      "type": "Torx T5, or glue",
+      "count_min": 0,
+      "count_max": 2,
+      "for": "vcm_magnet_bottom",
+      "notes": "If it is glued, lever under its steel plate with a small flat screwdriver, never under the magnet itself."
+    },
+    {
+      "type": "Phillips #0 or small Torx, or snap clips",
+      "count_min": 0,
+      "count_max": 4,
+      "for": "ssd_case_top",
+      "notes": "Screws usually sit under the label corners. A screwless case opens by running a plastic tool along the seam."
+    },
+    {
+      "type": "Phillips #0",
+      "count_min": 0,
+      "count_max": 3,
+      "for": "ssd_board"
+    }
+  ],
+  "tools_typical": [
+    "Torx T5 driver",
+    "Torx T6 driver",
+    "Phillips #0 screwdriver",
+    "plastic opening tool or spudger",
+    "small flat-blade screwdriver",
+    "tweezers",
+    "safety glasses",
+    "small cup or tray for screws"
+  ],
+  "hazards": [
+    {
+      "part": "device",
+      "hazard_class": "data_bearing_media",
+      "note": "Wipe the drive before you open it if it still works, and for an SSD use the maker's secure-erase tool or the drive's built-in secure erase instead of a normal format, because otherwise the data stays on the platters or memory chips."
+    },
+    {
+      "part": "platter_1",
+      "hazard_class": "data_bearing_media",
+      "note": "Remember that an unwiped platter still holds the old data, even on a wall."
+    },
+    {
+      "part": "ssd_board",
+      "hazard_class": "data_bearing_media",
+      "note": "Remember that an unwiped SSD board still holds the old data in its memory chips."
+    },
+    {
+      "part": "platter_1",
+      "hazard_class": "magnets_sharp_glass",
+      "note": "Wear safety glasses and hold the platter by its edges, because glass platters shatter into sharp pieces if bent or dropped."
+    },
+    {
+      "part": "vcm_top_plate",
+      "hazard_class": "magnets_sharp_glass",
+      "note": "Keep your fingers clear when the plate snaps back onto the magnet."
+    },
+    {
+      "part": "head_arm",
+      "hazard_class": "magnets_sharp_glass",
+      "note": "Hold the arm by its thick body, because the thin head tips have sharp edges."
+    },
+    {
+      "part": "vcm_top_plate",
+      "hazard_class": "loose_magnets",
+      "note": "Keep the loose magnet away from children and 15 cm (6 in) from medical implants."
+    },
+    {
+      "part": "vcm_magnet_bottom",
+      "hazard_class": "magnets_sharp_glass",
+      "note": "Keep your fingers clear, because the magnet snaps hard onto nearby steel."
+    },
+    {
+      "part": "vcm_magnet_bottom",
+      "hazard_class": "loose_magnets",
+      "note": "Keep the loose magnet away from children and 15 cm (6 in) from medical implants."
+    }
+  ],
+  "confirm_photo": "If the drive still works, wipe it before you open it for this photo: once a hard drive's cover is off it can no longer be wiped, and an SSD needs its maker's secure-erase tool or its built-in secure erase, not a normal format. Then open it. If the label says SSD or solid state, take out any screws under the label corners, or run a plastic tool along the seam if it has none, and lift off the top half of the case. Otherwise treat it as a hard drive: take out the Torx T5 or T6 screws around the edge of the top cover and the one usually hidden under the label (press along the label to find it), then lift the cover; never pry a cover that still has a screw in it. Photograph the open drive from straight above with the cover laid beside it, so the photo shows whether it holds a round platter or only a circuit board with memory chips."
+}

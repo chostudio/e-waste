@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "step_graph.schema.json",
+  "title": "StepGraph",
+  "description": "Manual output: teardown steps then build steps. depends_on must form a DAG; teardown order must respect PartsList.access_path (checked in code before the Modeler runs). 'anim' says what moves, not how it is keyframed; the viewer plays it at runtime.",
+  "type": "object",
+  "required": ["steps"],
+  "additionalProperties": false,
+  "properties": {
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "n", "phase", "title", "action", "parts", "instruction", "warnings", "depends_on", "anim", "camera"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "common.schema.json#/$defs/StepId" },
+          "n": { "type": "integer", "minimum": 1 },
+          "phase": { "enum": ["teardown", "build"] },
+          "title": { "type": "string", "maxLength": 60 },
+          "action": { "enum": ["peel", "unscrew", "pry", "disconnect", "lift", "remove", "wipe", "insert", "place", "fasten", "press", "set"] },
+          "parts": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "tool": { "type": ["string", "null"] },
+          "fasteners": { "type": "integer", "minimum": 0 },
+          "instruction": { "type": "string" },
+          "warnings": { "type": "array", "items": { "type": "string" }, "description": "Must include every SafetyReport.required_step that applies to the parts in this step." },
+          "depends_on": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/StepId" } },
+          "anim": {
+            "type": "object",
+            "required": ["target", "type"],
+            "additionalProperties": false,
+            "properties": {
+              "target": { "type": "string", "description": "Part id or inventory id that moves." },
+              "type": { "enum": ["translate", "rotate", "fade_out", "fade_in", "none"] },
+              "vector_mm": { "$ref": "common.schema.json#/$defs/Vec3", "description": "translate: offset in millimetres, scene axes Z-up." },
+              "axis": { "$ref": "common.schema.json#/$defs/Vec3" },
+              "angle_deg": { "type": "number" },
+              "duration_s": { "type": "number", "minimum": 0.2, "maximum": 6, "default": 2 },
+              "tool_anim": { "enum": ["screwdriver_spin", "spudger_pry", "none"] }
+            }
+          },
+          "camera": {
+            "type": "object",
+            "required": ["focus", "angle"],
+            "additionalProperties": false,
+            "properties": {
+              "focus": { "type": "string" },
+              "angle": { "enum": ["iso_front", "iso_back", "top", "front", "side", "close"] }
+            }
+          },
+          "source": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "category": "bluetooth_speaker",
+  "label": "Portable Bluetooth speaker",
+  "aliases": [
+    "bluetooth speaker",
+    "portable bluetooth speaker",
+    "portable speaker",
+    "portable wireless speaker",
+    "bluetooth wireless speaker",
+    "bt speaker"
+  ],
+  "typical_identifiers": [
+    "model_number",
+    "fcc_id",
+    "other"
+  ],
+  "radio_device": true,
+  "dimensions_ref": "templates/dimensions/bluetooth_speaker.json",
+  "parts": [
+    {
+      "id": "base_pad",
+      "name": "Rubber base pad",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "non-slip foot for a project"
+      ],
+      "access_path": [],
+      "notes": "Often glued over the case screws. Warm it with a hair dryer on low and peel it from one corner; the glue usually stays tacky enough to stick it back on."
+    },
+    {
+      "id": "rear_shell",
+      "name": "Rear shell",
+      "qty_typical": 1,
+      "salvage_value": "medium",
+      "reusable_as": [
+        "speaker enclosure",
+        "small project box"
+      ],
+      "access_path": [
+        "base_pad"
+      ],
+      "notes": "Held by screws under the base pad plus snap clips along the seam. Some round models open at an end cap instead, or have the grille as a separate clip-on sleeve. Open it only a few centimetres at first: on some units the cell or its leads are fixed to the rear shell, so unplug the cell before pulling the halves fully apart."
+    },
+    {
+      "id": "passive_radiator",
+      "name": "Passive radiator",
+      "qty_typical": 1,
+      "salvage_value": "medium",
+      "reusable_as": [
+        "bass radiator for a small sealed enclosure"
+      ],
+      "access_path": [
+        "base_pad",
+        "rear_shell"
+      ],
+      "notes": "A weighted rubber membrane with no wires, glued into the rear shell. Not every speaker has one. Builds that reuse the rear shell leave it in place."
+    },
+    {
+      "id": "battery",
+      "name": "Lithium-ion cell",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [],
+      "access_path": [
+        "base_pad",
+        "rear_shell"
+      ],
+      "notes": "One flat pouch cell or one round cell, held to the inside of the front shell with foam tape and joined to the main board by a red and a black lead, often through a small two-pin plug. Never reused and never powers a build. A swollen, punctured, leaking or hot cell counts as damaged and stops the job."
+    },
+    {
+      "id": "main_pcb",
+      "name": "Main board (Bluetooth, amplifier and charging)",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "micro-USB or USB-C socket, after desoldering",
+        "push buttons and LEDs, after desoldering"
+      ],
+      "access_path": [
+        "base_pad",
+        "rear_shell",
+        "battery"
+      ],
+      "notes": "Carries the charge port, the 3.5 mm audio jack and the button switches, and sits behind the button pad. It runs from the cell, so it comes out only after the cell is unplugged and bagged. A dead speaker usually has a dead cell or a dead board, so the board is not reused whole."
+    },
+    {
+      "id": "button_pad",
+      "name": "Silicone button pad",
+      "qty_typical": 1,
+      "salvage_value": "low",
+      "reusable_as": [
+        "button caps",
+        "seal for the old button openings"
+      ],
+      "access_path": [
+        "base_pad",
+        "rear_shell",
+        "battery",
+        "main_pcb"
+      ],
+      "notes": "Sits in the front shell under the main board. Builds that reuse the front shell leave it in place to plug the button holes."
+    },
+    {
+      "id": "driver",
+      "name": "Full-range speaker driver",
+      "qty_typical": 1,
+      "salvage_value": "high",
+      "reusable_as": [
+        "speaker for a 5 V amplifier board",
+        "passive speaker for a headphone output",
+        "magnetic screw tray"
+      ],
+      "access_path": [
+        "base_pad",
+        "rear_shell",
+        "battery",
+        "main_pcb"
+      ],
+      "notes": "Usually 40 to 52 mm across, 4 ohm and 3 to 5 W; the rating is often printed on a sticker on the magnet. Held to the front shell by screws or glue, with two wires soldered to the main board. Some speakers have two drivers."
+    },
+    {
+      "id": "front_shell",
+      "name": "Front shell with grille",
+      "qty_typical": 1,
+      "salvage_value": "medium",
+      "reusable_as": [
+        "speaker enclosure",
+        "phone stand"
+      ],
+      "access_path": [
+        "base_pad",
+        "rear_shell",
+        "battery",
+        "main_pcb"
+      ],
+      "notes": "Holds the driver, the button pad and usually the cell. The grille is glued or heat-staked to it and stays on."
+    }
+  ],
+  "fasteners_typical": [
+    {
+      "type": "Phillips, size unverified",
+      "count_min": 2,
+      "count_max": 4,
+      "for": "rear_shell",
+      "notes": "Hidden under the base pad or a sticker."
+    },
+    {
+      "type": "Plastic snap clips along the seam",
+      "count_min": 0,
+      "count_max": 8,
+      "for": "rear_shell",
+      "notes": "Release them one at a time with a plastic spudger, starting at a bottom corner."
+    },
+    {
+      "type": "Adhesive foam tape",
+      "count_min": 1,
+      "count_max": 2,
+      "for": "battery",
+      "notes": "Lift the cell with a plastic pick; never lever against it with metal."
+    },
+    {
+      "type": "Two-pin plug or soldered leads",
+      "count_min": 1,
+      "count_max": 1,
+      "for": "battery",
+      "notes": "Push the plug out by its body with a plastic spudger, never by the wires. If the leads are soldered to the board with no plug, do not cut or desolder them: stop and ask an experienced maker, or take the whole speaker to hazardous-waste collection."
+    },
+    {
+      "type": "Phillips, size unverified",
+      "count_min": 0,
+      "count_max": 4,
+      "for": "main_pcb"
+    },
+    {
+      "type": "Soldered leads",
+      "count_min": 2,
+      "count_max": 2,
+      "for": "driver",
+      "notes": "Two wires from the driver to the main board. Cut them at the board end so they stay long on the driver side."
+    },
+    {
+      "type": "Phillips, size unverified, or glue",
+      "count_min": 0,
+      "count_max": 4,
+      "for": "driver",
+      "notes": "Holds the driver to the front shell. Builds that reuse the front shell leave the driver in place."
+    }
+  ],
+  "tools_typical": [
+    "hair dryer",
+    "plastic opening pick",
+    "plastic spudger",
+    "small Phillips screwdriver (#0 and #1)",
+    "flush cutters",
+    "electrical tape",
+    "zip-top plastic bag",
+    "soldering iron"
+  ],
+  "hazards": [
+    {
+      "part": "battery",
+      "hazard_class": "lithium_cell",
+      "note": "An intact cell is handled with plastic tools only, its plug or leads are taped, and it is bagged for hazardous-waste collection. A swollen, punctured, leaking or hot cell is damaged_lithium instead and blocks the job."
+    },
+    {
+      "part": "main_pcb",
+      "hazard_class": "lead_solder",
+      "note": "Applies whenever someone cuts or desolders at the board's joints; assume an unbranded board may use leaded solder."
+    },
+    {
+      "part": "driver",
+      "hazard_class": "loose_magnets",
+      "note": "The driver carries a strong magnet. Applies when a build exposes it, for example a magnetic screw tray, and on every step that handles the driver: keep it away from children and 15 cm (6 in) from medical implants."
+    }
+  ],
+  "confirm_photo": "If the case bulges, feels hot or smells odd, do not open or press it: stop and report that in the app. Otherwise wait until the app has cleared the safety check, unplug the charging and audio cables, peel the base pad, take out the screws under it and open the seam with a plastic spudger only (or pull the end cap on a round one). Open the seam only about 2 cm; if you cannot see the cell, its plug or leads and the main board, swing the rear shell open a little further, only as far as the wires allow. The cell is still plugged in, so do not lay the shell down, pull it away or pull on any wire. Before touching the cell, photograph through the opening from above, so the cell and its plug or leads and the main board show, plus every driver and passive radiator you can see. If the cell looks puffy, stop and report that in the app before touching anything else."
+}

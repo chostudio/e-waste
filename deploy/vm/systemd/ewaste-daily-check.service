@@ -1,0 +1,14 @@
+# A plain systemd unit (deploy/vm/README.md), started by ewaste-daily-check.timer.
+# Runs the recorded demo-drive job against the public URL; the job replays its fixtures, so the check costs nothing.
+[Unit]
+Description=Run the e-waste demo job against the public URL
+Requires=ewaste-secrets.service
+After=network-online.target caddy.service ewaste-secrets.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# SITE_HOST and ALERT_TOPIC_ARN come from the parameters synced from SSM.
+EnvironmentFile=/etc/e-waste/app.env
+ExecStart=/usr/local/libexec/ewaste-daily-check
+TimeoutStartSec=30min

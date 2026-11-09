@@ -1,0 +1,48 @@
+{
+  "verdict": "ambiguous",
+  "candidate_index": 0,
+  "product": {
+    "brand": "unbranded",
+    "model": "unknown",
+    "category": "portable Bluetooth speaker",
+    "radio_device": true,
+    "dimensions_mm": { "w": 150, "h": 70, "d": 60 },
+    "specs": {
+      "battery": "Li-ion 3.7 V, from the base sticker",
+      "charge_input": "DC 5 V over micro-USB, from the base sticker",
+      "size": "About 150 mm wide, 70 mm front to back and 60 mm tall (stored above as w, h, d along the scene's X, Y and Z axes, Z up). Estimated from frames 0 and 2, because no product page or sticker gives it; unverified"
+    }
+  },
+  "hint": "Do not retry for a brand or model: the base sticker in frame 6 is the only label and it carries no brand or model, and no frame shows a logo. Keep the category 'portable Bluetooth speaker'.",
+  "feature_checks": [
+    {
+      "feature": "label_layout",
+      "result": "unclear",
+      "note": "Only a ratings sticker; there is no brand or model to compare against a product page."
+    },
+    {
+      "feature": "connectors",
+      "result": "match",
+      "note": "Micro-USB charge port and 3.5 mm input, as the category template expects."
+    },
+    {
+      "feature": "logo_position",
+      "result": "unclear",
+      "note": "No logo anywhere on the case."
+    },
+    {
+      "feature": "shape",
+      "result": "match",
+      "note": "Rounded box with a front grille, top buttons and a rubber base."
+    }
+  ],
+  "confidence": 0,
+  "confidence_basis": [],
+  "sources": [
+    {
+      "id": "U1",
+      "kind": "user_photo",
+      "title": "User video, frames 0, 2, 5 and 6"
+    }
+  ]
+}

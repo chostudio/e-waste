@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "chosen_build.schema.json",
+  "title": "ChosenBuild",
+  "description": "The idea the user committed to, frozen as a snapshot so later Ideator rounds cannot change it.",
+  "type": "object",
+  "required": ["idea", "chosen_in_round"],
+  "additionalProperties": false,
+  "properties": {
+    "idea": { "$ref": "build_ideas.schema.json#/$defs/BuildIdea" },
+    "chosen_in_round": { "type": "integer", "minimum": 1 },
+    "user_notes": { "type": "string" }
+  }
+}

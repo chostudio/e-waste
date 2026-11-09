@@ -1,0 +1,76 @@
+# The modeling worker creates one of these per model. It sets the blender container's image from BLENDER_IMAGE, the
+# fetch and upload containers' image from APP_IMAGE, and replaces IN_PREFIX and OUT_PREFIX with the job's S3 key
+# prefixes. Three steps share the pod's volumes, so Blender runs the worker CLI on local paths, as
+# .kiro/steering/blender.md defines it: `-- <in_dir> <out_dir>`.
+#   fetch   (e-waste-app, init): copies everything under IN_PREFIX into /job/in: scene_plan.json, step_graph.json,
+#           verified_product.json, and dimensions.json when the category template names a dimension table.
+#   blender (e-waste-blender, init): runs `/job/in /job/out`. It gets no Secret and no S3 client.
+#   upload  (e-waste-app): copies /job/out (both GLBs, the USDZ, the thumbnail, manifest.json) to OUT_PREFIX.
+# A failed step fails the pod, so nothing is uploaded after a Blender error. The worker's JSON error stays in the
+# blender container's log: oc logs job/<name> -c blender.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: blender-
+  labels: { app: blender }
+spec:
+  activeDeadlineSeconds: 600
+  ttlSecondsAfterFinished: 3600
+  backoffLimit: 0
+  template:
+    metadata: { labels: { app: blender } }
+    spec:
+      restartPolicy: Never
+      # No step talks to the cluster API.
+      automountServiceAccountToken: false
+      initContainers:
+        - name: fetch
+          image: quay.io/ORG/e-waste-app:prod
+          imagePullPolicy: Always
+          command: ["blender-job-s3", "get", "IN_PREFIX", "/job/in"]
+          env: &s3_env
+            - name: S3_BUCKET
+              valueFrom: { secretKeyRef: { name: e-waste-env, key: S3_BUCKET } }
+            - name: AWS_REGION
+              valueFrom: { secretKeyRef: { name: e-waste-env, key: AWS_REGION } }
+            # Optional: absent where pod identity supplies credentials, or where the store is AWS S3 itself.
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom: { secretKeyRef: { name: e-waste-env, key: AWS_ACCESS_KEY_ID, optional: true } }
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom: { secretKeyRef: { name: e-waste-env, key: AWS_SECRET_ACCESS_KEY, optional: true } }
+            - name: S3_ENDPOINT_URL
+              valueFrom: { secretKeyRef: { name: e-waste-env, key: S3_ENDPOINT_URL, optional: true } }
+          resources: &io_resources
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+          volumeMounts:
+            - { name: in, mountPath: /job/in }
+        - name: blender
+          image: quay.io/ORG/e-waste-blender:prod
+          imagePullPolicy: Always
+          args: ["/job/in", "/job/out"]
+          resources:
+            requests: { cpu: 500m, memory: 1Gi }
+            limits: { cpu: "2", memory: 3Gi }
+          # The work emptyDir hides /work/tmp and /work/blender-user from the image. The image's entrypoint
+          # (deploy/containers/blender-entrypoint.sh) creates both before Blender starts.
+          volumeMounts:
+            - { name: work, mountPath: /work }
+            - { name: in, mountPath: /job/in, readOnly: true }
+            - { name: out, mountPath: /job/out }
+      containers:
+        - name: upload
+          image: quay.io/ORG/e-waste-app:prod
+          imagePullPolicy: Always
+          command: ["blender-job-s3", "put", "/job/out", "OUT_PREFIX"]
+          env: *s3_env
+          resources: *io_resources
+          volumeMounts:
+            - { name: out, mountPath: /job/out, readOnly: true }
+      volumes:
+        - name: work
+          emptyDir: { sizeLimit: 2Gi }
+        - name: in
+          emptyDir: { sizeLimit: 64Mi }
+        - name: out
+          emptyDir: { sizeLimit: 1Gi }

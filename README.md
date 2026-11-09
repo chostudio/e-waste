@@ -1,126 +1,174 @@
 # e-waste
 
-> Bring dead electronics back to life. Film an old gadget, and a pipeline of agents works out what it is, what is inside it, what you could build from those parts, and then gives you an interactive 3D manual for taking it apart and building the new thing.
+> **Your own dead device, taken apart safely and rebuilt into something new, using only the parts that came out of it.**
 
-Built for **Kiroween**.
+Film an old gadget on your phone. A pipeline of Claude agents works out what it is and what is inside it, checks which parts are safe to reuse, and suggests builds made only from those parts and the extras you say you have or will get. Then it gives you an interactive 3D manual: first the teardown, then the new build.
+
+Built for **Kiroween 2026**, in the **Resurrection** category (dead technology brought back to life). Submissions close **4 December 2026, 2:00 PM PT**. Judges must be able to use the app free of charge until **29 January 2027**.
+
+"e-waste" is a working name. The team accepted decision D8 (rename before submission), but the new name is not chosen yet; the shortlist is in [docs/research/README.md](docs/research/README.md).
+
+## What sets it apart
+
+Apps that identify a gadget from a photo already exist (iFixit FixBot, Google Lens), and so do LEGO-style 3D build manuals. This project's design priorities are:
+
+1. **Closed-world ideas.** Every build uses only parts from this device's parts list or the user's declared inventory. A validator rejects everything else, and the app shows each rejected idea with its reason.
+2. **Grounded facts.** Every part, fastener and hazard points at a source (an iFixit guide, a manufacturer page, or one of our category templates), or it is marked as an inference.
+3. **Safety is a gate.** A hazardous device ends with a disposal hand-off card, not a manual.
+4. **Your own device, in 3D.** The viewer animates each step on a model of the device you filmed.
 
 ## How it works
 
-1. **Film it.** The user records a short video of the device: front, back, and the label if there is one.
-2. **Identify it.** The **Detector** proposes what the product is. The **Researcher** checks that guess against real product images and specs.
-3. **Confirm it.** The user confirms the product, or picks the right one from a short list.
-4. **Break it down.** The **Teardown** agent finds the blueprints (iFixit guides, FCC internal photos, service manuals) and writes a structured parts list, including hazards.
-5. **Dream it up.** The **Ideator** suggests builds in three tiers: *parts only*, *+ a few cheap extras*, *+ more tools*. The user goes back and forth with it until they pick a direction.
-6. **Build it.** The **Manual** agent writes a step-by-step plan for both the teardown and the new build. The **Modeler** turns that plan into an animated 3D scene in Blender.
-7. **Follow along.** The app's 3D viewer shows the scene. You can orbit and pinch-zoom, tap any step to play its animation, and read that step's instructions, LEGO-manual style. On iPhone, **View in AR** puts the model on your desk.
+1. **Film it.** After a consent screen, the user records 10–30 seconds of the device in the phone's browser: front, back, and the label if there is one. Or they tap **Try the demo drive** and skip filming.
+2. **Identify it.** Code picks the sharpest frames and label crops, runs an OCR pass, and looks up any FCC ID or UPC/EAN code it reads. The **Detector** proposes what the product is. The **Researcher** checks that guess against real product pages and images, using search and page-fetch tools that run in our own code. A device with no label is a normal case, not an error.
+3. **Confirm it.** The user confirms the product, or picks the right one from a short list. When none of our category templates clearly fits, the user also picks the category, or "none of these", on the same screen.
+4. **Break it down.** The **Teardown** agent writes a structured parts list from iFixit guides (linked by id, never copied), manufacturer pages and per-category templates. For radio devices it adds an FCC ID link for the user to open.
+5. **Check it.** The **safety gate** runs a fixed hazard rule table, then one model pass. It can add a warning, put a part off limits, or stop the whole job with a disposal hand-off card.
+6. **Dream it up.** The **Ideator** suggests builds in three tiers: *parts only*, *+ up to three cheap extras*, *+ a tool you don't have yet*. The user goes back and forth with it until they pick a direction.
+7. **Build it.** The **Manual** agent writes a step graph for the teardown and the new build, and code checks that the steps open the device in a possible order. The **Modeler** turns the steps into a typed scene plan. A fixed Blender worker builds the parts from that plan and exports a static 3D model with one named piece per part, an exploded copy for AR, and a manifest.
+8. **Follow along.** The viewer animates each step in the browser. You can orbit, pinch-zoom, tap a step to play it, and read its instructions. Parts from earlier steps fade out, the moving part is outlined, and a slider explodes the model. **View in AR** puts the exploded model on your desk (AR Quick Look on iPhone, Scene Viewer on Android).
 
 ## Stack
 
+Decisions D1–D10 in [docs/research/README.md](docs/research/README.md) set this stack. [.kiro/steering/tech.md](.kiro/steering/tech.md) holds the binding version of this table and the rules behind it; the table below adds a few details.
+
 | Layer | Choice |
 |---|---|
-| Mobile app | React Native (Expo) + TypeScript, `expo-camera`, `@react-three/fiber/native` + `drei` |
-| Backend | Django + Django REST Framework, Celery workers, Django Channels for live progress |
-| Agents | Claude on Amazon Bedrock (Anthropic SDK, tool use), with a record/replay mode for development |
-| Containers | Podman for local OCI image builds and tests; Red Hat UBI base images |
-| Hosting | Red Hat OpenShift: ROSA on AWS for the demo; OpenShift Local for cluster development |
-| 3D | Blender in an isolated, headless OpenShift worker job; an MCP tool interface drives Blender's Python API and exports `.glb` and `.usdz` |
-| Data | Postgres, Redis, S3-compatible object store |
+| Client | Mobile web app: React + TypeScript, Vite, `@react-three/fiber` + drei. Video is recorded in the browser. An Expo (React Native) app is a stretch goal. |
+| Backend | Django + Django REST Framework on WSGI (gunicorn). The client polls a job-status endpoint; there are no WebSockets in v1. |
+| Pipeline | Celery with a Redis broker: one chain per automatic segment, stopping at each human decision. Web research runs on its own queue. |
+| Agents | Claude through the Anthropic Python SDK, on Amazon Bedrock or the first-party Anthropic API (`LLM_PROVIDER`). Structured output through Pydantic models generated from `schemas/`. Development, tests and CI run in replay mode (`LLM_PROVIDER=replay`). The judges' VM runs live on the D6 provider (`bedrock` unless the week-1 credit check moves it), and its recorded demo-drive job always replays, at no model cost. |
+| Contracts | JSON Schema files in `schemas/`, one per stage artifact; the invariants in `.kiro/steering/contracts.md` run as property-based tests. |
+| 3D | A fixed bpy worker on Blender 5.2 LTS, headless and CPU-only. It runs a scene plan with fixed code, never model-written Python, and exports a static GLB for the viewer, an exploded GLB and an exploded USDZ for AR, a thumbnail rendered with Cycles on CPU, and `manifest.json`. |
+| Data | Postgres for jobs and artifacts; S3 for video, frames and models, through presigned URLs. SeaweedFS stands in for S3 in local development. |
+| Containers | Podman with Red Hat UBI 9 base images, running as an arbitrary non-root UID. |
+| Hosting | OpenShift (Developer Sandbox) for building and recording the video; one EC2 VM running the same images under Podman for judges until 29 January 2027, with live model calls on the D6 provider (`bedrock` unless the week-1 credit check moves it). |
+| Built with | Kiro: 12 specs, to be created from the hand-written inputs in `docs/kiro-inputs/` (one per agent stage, plus LLM replay, orchestrator, bpy worker, web client and infra), plus steering, six hooks, two custom agents and MCP config in `.kiro/`. The media and OCR worker has no spec input of its own yet. |
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    subgraph Client["Mobile app (React Native · Expo · TypeScript)"]
-        UP[Video capture / upload<br/>expo-camera]
-        CHAT[Confirm + ideation chat]
-        VIEW[3D manual viewer<br/>r3f native · orbit · pinch-zoom · steps]
-        AR[View in AR<br/>iOS AR Quick Look]
+    subgraph Client["Mobile web app (React · Vite · r3f · drei)"]
+        CAP["Record video in the browser<br/>consent screen first"]
+        CHAT["Confirm product · ideation chat"]
+        VIEW["3D manual viewer<br/>runtime step animation · ghosting · exploded view"]
+        AR["View in AR: static exploded model<br/>Quick Look / Scene Viewer"]
+        DISP["Disposal hand-off card"]
     end
 
-    subgraph API["Backend (Django + DRF)"]
-        INGEST[Ingest<br/>presigned upload]
-        ORCH[Orchestrator<br/>job state machine · Celery]
-        EVT[Progress events<br/>Django Channels WebSocket]
+    subgraph API["Backend (Django + DRF on WSGI)"]
+        INGEST["Presigned upload"]
+        JOB["Job state machine<br/>status endpoint for polling"]
     end
 
-    subgraph Media["Media worker"]
-        FF[ffmpeg<br/>keyframes + label crops]
+    subgraph Workers["Celery workers (one chain per automatic segment)"]
+        MED["Media: ffmpeg<br/>sharpest frames · label crops"]
+        OCR["OCR pass · FCC ID and UPC lookups"]
+        A1["1 · Detector<br/>frames + OCR → candidates"]
+        A2["2 · Researcher<br/>search · guarded fetch · base64 images"]
+        A3["3 · Teardown<br/>sourced parts list"]
+        SAFE{{"Safety gate<br/>rule table + one model pass"}}
+        A4["4 · Ideator<br/>closed-world validator"]
+        A5["5 · Manual<br/>StepGraph + access-order check"]
+        A6["6 · Modeler<br/>typed ScenePlan"]
     end
 
-    subgraph Agents["Agent pipeline (Claude)"]
-        A1[1 · Detector<br/>vision + OCR → candidates]
-        A2[2 · Researcher<br/>search API + safe page fetch]
-        A3[3 · Teardown<br/>blueprints → parts list]
-        SAFE{{Safety check<br/>batteries · caps · mains}}
-        A4[4 · Ideator<br/>parts + extras + tools → builds]
-        A5[5 · Manual<br/>step graph: teardown + build]
-        A6[6 · Modeler agent<br/>MCP tool calls]
-    end
-
-    BL[Headless Blender worker<br/>isolated OpenShift Job]
+    BL["bpy worker job<br/>Blender 5.2 LTS · headless · CPU<br/>static GLB · exploded GLB and USDZ · manifest.json"]
 
     subgraph Ext["External sources"]
-        WEB[(Web search)]
-        IFX[(iFixit API)]
-        FCC[(FCC ID database)]
-        ASSETS[(Poly Haven / Sketchfab<br/>/ generate_3d)]
+        WEB[("Web search API")]
+        IFX[("iFixit API<br/>raw responses cached 24 h at most")]
+        TPL[("Category templates")]
+        ASSETS[("Asset cache<br/>Poly Haven CC0 · Sketchfab CC BY")]
     end
 
     subgraph Store["Storage"]
-        DB[(Postgres<br/>jobs · artifacts)]
-        S3[(Object store<br/>video · frames · .glb · .usdz)]
+        DB[("Postgres<br/>jobs · artifacts")]
+        S3[("Object store<br/>video · frames · GLB · USDZ")]
     end
 
-    UP --> INGEST --> S3
-    INGEST --> ORCH
-    ORCH --> FF --> A1
-    A1 -- candidates --> A2
-    A2 -. "no match (≤2 retries)" .-> A1
-    A2 -- verified product --> CHAT
-    CHAT -- user confirms --> A3
-    A3 --> SAFE --> A4
+    CAP --> INGEST --> S3
+    INGEST --> JOB
+    JOB --> MED --> OCR --> A1
+    A1 -- "candidates" --> A2
+    A2 -. "mismatch, max 2 retries" .-> A1
+    A2 -- "verified product" --> CHAT
+    CHAT -- "user confirms" --> A3
+    A3 --> SAFE
+    SAFE -- "block_job" --> DISP
+    SAFE -- "proceed (block_part continues)" --> A4
     A4 <-- "back and forth" --> CHAT
-    CHAT -- chosen build --> A5
+    CHAT -- "chosen build" --> A5
     A5 --> A6 --> BL --> S3
     S3 --> VIEW
     S3 --> AR
 
     A2 --- WEB
     A3 --- IFX
-    A3 --- FCC
+    A3 --- TPL
     A6 --- ASSETS
 
-    ORCH <--> DB
-    ORCH --> EVT --> Client
+    JOB <--> DB
+    Client -. "polls job status" .-> JOB
 ```
 
-The pipeline stops and waits for the user at two points: **confirming the product** and **choosing the build**. Everything between those points runs on its own and streams progress to the client.
+The pipeline stops and waits for the user at two points: **confirming the product** and **choosing the build**. Everything between those points runs on its own, and the client polls for progress. A `block_part` finding leaves that part in place and the job continues; only `block_job` ends it with the disposal card.
 
 ## Hosting and deployment
 
-Podman is the local container workflow; OpenShift is the runtime. Build and test OCI images locally with Podman and Red Hat UBI base images, then publish them to AWS ECR or Red Hat Quay. OpenShift Pipelines (Tekton, using Buildah for CI image builds) can test and publish images, while OpenShift GitOps (Argo CD) deploys the manifests to ROSA. Use OpenShift Local for cluster-specific development. AWS credits are account- and service-dependent: confirm they cover the ROSA Marketplace fee as well as AWS infrastructure before provisioning, and check eligibility for Bedrock, RDS, S3, and other services separately.
+Podman is the local container workflow. Our own images (`deploy/containers/`: the app, the web client served by Caddy, and the Blender worker) are built on Red Hat UBI 9 and run as an arbitrary non-root UID, so the same images run in both places below. GitHub Actions builds the three images with Buildah (`.github/workflows/images.yml`) and publishes them to Quay.io: every build is tagged `sandbox`, and builds from `main` are also tagged `prod`. OpenShift Local is optional for development.
+
+- **OpenShift, for building and the video.** The free Developer Sandbox is planned to run the web client, the API, the Celery workers, Postgres, Redis and the Blender job (`deploy/openshift/`: a Kustomize base, a `sandbox` overlay, and Job templates for Blender and for migrations). Nothing has run there yet: whether its CPU quota and Jobs fit these workloads is a week-1 test. One Tekton pipeline (git-clone, buildah, then `oc apply -k`) is planned there too. One optional day on ROSA (the `rosa` overlay), about $27, can add B-roll for the video, after the credit check below. The Sandbox expires after 30 days, and the app must stay up for 57 (4 December to 29 January), so it does not serve judges.
+- **One EC2 VM, for judges.** Until 29 January 2027 a single x86 `t3.large` runs the same images under Podman Quadlet, with Caddy for TLS and secrets from SSM Parameter Store through the instance role. It costs about $127 for 4 December to 29 January, plus about $2.22 for each day it runs before that; it goes up in the week of 23–27 November (cost breakdown in [docs/deployment.md](docs/deployment.md)). It is x86 because Blender has no arm64 Linux build. It calls Claude live on the D6 provider (`bedrock` unless the week-1 credit check moves it), so a judge can film their own device. The recorded demo-drive job (**Try the demo drive**, `POST /api/jobs/demo`) is always available too: it replays its fixtures and spends no model tokens. Podman's auto-update timer pulls the `prod` images daily, and a daily check drives that demo job against the public URL and raises an alert if it does not finish. See [deploy/vm/README.md](deploy/vm/README.md).
 
 Run the two kinds of agent work differently:
 
-- **Web research:** run as stateless Celery workers on OpenShift, on a queue separate from API requests and modeling. Give them a search provider and a controlled page-fetch tool; restrict egress and block private-network or metadata-service URLs to reduce SSRF risk. Store source URLs and extracted evidence with each result.
-- **3D modeling:** the Modeler agent submits a job to an isolated OpenShift Job running Blender in background mode. The job receives the validated step graph and required asset references, builds/exports the model, uploads `.glb` and `.usdz` to S3, and exits. Start CPU-only; add GPU capacity only if a chosen renderer requires it. Keep the MCP endpoint private and narrow. The desktop Blender MCP setup is useful for local development, but if its add-on requires an interactive Blender UI, use a small MCP adapter around Blender's Python API for the headless cloud worker instead of exposing the desktop listener.
+- **Web research:** Claude on Bedrock has no server-side web search, web fetch or image URLs, so the Researcher's `search`, `fetch_page` and `fetch_image` tools run in our code on their own Celery queue. They block private-network and metadata-service addresses (SSRF guard), send images to the model as base64, and store the source URL with each result.
+- **3D modeling:** the Modeler only writes a typed scene plan. The bpy worker runs it with fixed code (`blender -b`) in a short-lived job with a time limit, and the job's files go to the object store. The MCP add-on for Blender stays a local tool inside Kiro (`.kiro/settings/mcp.json`, disabled by default): it refuses commands under `blender -b`, and its socket has no authentication.
 
-Keep job state in Postgres, artifacts in S3, and Celery queues in Redis or a managed equivalent. Use workload identity/STS for AWS access rather than long-lived AWS keys in pods. For costs, AWS credits may not cover Marketplace charges or every Bedrock model; verify actual credit eligibility before relying on them for a demo.
+Costs and keys:
 
-For agent inputs and outputs, the orchestrator's state machine, and the 3D pipeline, see **[docs/architecture.md](docs/architecture.md)**. For hosting (OpenShift on AWS) and model costs, see **[docs/deployment.md](docs/deployment.md)**.
+- AWS promotional credits exclude AWS Marketplace charges unless AWS authorizes them, and Claude on Bedrock is billed through Marketplace. One Haiku call in week 1, checked in Billing → Credits, decides whether Claude runs on credits or is paid in cash (on Bedrock or the first-party API). A full job costs about $0.45 cached to $0.76 uncached, and replay mode keeps development spend near zero. The ROSA service fee is billed through Marketplace too, so the optional ROSA day waits for the same credit check.
+- iFixit content is never stored: artifacts and fixtures keep guide ids, links and our own wording, and raw responses live in Redis for 24 hours at most. Every request sends an API key, because anonymous access ends on 1 January 2027.
+
+Stages, contracts, the job state machine and the 3D pipeline: [docs/architecture.md](docs/architecture.md). Environments, Red Hat tooling and model costs: [docs/deployment.md](docs/deployment.md). Both apply decisions D1–D10; where a page and a schema in `schemas/` disagree, the schema wins, except for the schema descriptions that docs/architecture.md lists under "Still open" ("Schema descriptions that lag the steering"), where the steering files hold until the schema owners update them.
 
 ## Demo project: hard drive → wall clock
 
-The demo is an old 3.5" hard drive turned into a clock. The platter becomes the clock face, and the neodymium magnets are a bonus. It suits a demo because:
+The demo is a dead 3.5-inch hard drive turned into a wall clock. The platter becomes the clock face, and the neodymium magnets are a bonus. It suits a demo because:
 
-- The label carries a model number, so the Detector has an easy, convincing win.
-- iFixit has HDD teardown guides, so the Teardown agent has real sources to cite.
-- The geometry is simple (a box, a disc, an arm), so the 3D model is quick to make and reads well.
-- It takes about 8 teardown steps and 6 build steps with one cheap extra part, short enough to show in full.
-- It fits Kiroween: a dead drive, resurrected.
+- The label carries a model number, so the Detector has an easy, convincing win. The video may show no third-party trademarks, so the brand logo is blurred in the edit unless the hackathon manager allows it (D9).
+- iFixit has HDD teardown guides, so the Teardown agent has real sources to link.
+- The geometry is simple (a box, a disc, an arm). The bpy spike built nine parametric parts from one dimension table (`templates/dimensions/hdd_35.json`) in seconds.
+- It takes 10 teardown steps for a full salvage (5 on the platter's own path) and 6 build steps, short enough to show in full. The only extras are a quartz clock movement kit (its hands come with it), two fender washers to centre its shaft, and an AA battery for the movement.
+- The drive itself has no battery and no mains power. The hazards are magnets that pinch, sharp edges, loose magnets from the parts-only ideas (keep them away from children and medical implants), and the old data, which stays on the platter: a dead drive cannot be wiped, so the manual warns about it.
+- It fits Resurrection: a dead drive, brought back as something new.
 
-The full walkthrough is in **[docs/demo-project.md](docs/demo-project.md)**.
+The video and the app's demo-drive job both run on replay fixtures written in our own words and a pre-baked model, so they keep working if the model API or the network fails. The full walkthrough is in **[docs/demo-project.md](docs/demo-project.md)**; the video shot list is in [.kiro/steering/demo-script.md](.kiro/steering/demo-script.md).
 
 ## Status
 
-Architecture and planning stage. No code yet.
+- **Research: done.** Fifteen reports in `docs/research/`, backed by 1,088 cited claims, each with a source URL and a verbatim quote in `docs/research/evidence/`. The team accepted decisions D1–D10 as the base. D8 says to rename before submission; the new name is not chosen yet.
+- **Kickoff material: in the repo.**
+  - `.kiro/`: steering, six hooks, two custom agents and MCP config.
+  - `schemas/`: the stage contracts, worked examples for four scenarios (the HDD demo, a blocked swollen power bank, a Bluetooth speaker and a PC fan), and `schemas/check.py`, which validates them and the category templates.
+  - `docs/kiro-inputs/`: hand-written requirements for each Kiro spec, with the build order and credit budget.
+  - `templates/`: dimension tables for the 3D parts and per-category teardown templates.
+  - `assets/ASSETS.md`: the provenance list for the cached tool models; the models themselves are not downloaded yet.
+  - `spikes/`: throwaway prototypes that proved the bpy worker and, in desktop Chrome, the runtime-animated viewer (D2, D3); the phone tests are still open.
+  - `deploy/`: container files for the app, web and Blender images, OpenShift manifests, and the judges' VM setup.
+  - `.github/workflows/`: the image builds.
+  - `scripts/kiro/`: the scripts the `.kiro` hooks call, with their tests.
+  - `docs/submission/`: the submission checklist.
+  - `compose.yaml`: local development under Podman, in replay mode.
+- **Next:** create the twelve specs in Kiro from `docs/kiro-inputs/`, then build the pipeline and the web client from them. No product code exists yet.
+- **Before submission:** make the repository public with an OSI license shown in the About section and `/.kiro` committed at the root.
+
+## Read next
+
+- [docs/research/README.md](docs/research/README.md): the research summary, decisions D1–D10, the v2 architecture and the 26-day plan.
+- [docs/kiro-inputs/README.md](docs/kiro-inputs/README.md): how to turn each requirements file into a Kiro spec, the build order, the credit budget and the write-up outline.
+- [docs/submission/README.md](docs/submission/README.md): the dated submission checklist, the video plan and the Devpost description outline.
+- [spikes/README.md](spikes/README.md): what the bpy and viewer spikes proved, and what still needs a real phone.
+- [docs/agent-work/README.md](docs/agent-work/README.md): how this preparation was made: the research and workflow agents, how their output was checked, and the token cost.

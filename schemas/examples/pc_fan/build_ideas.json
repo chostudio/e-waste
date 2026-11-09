@@ -1,0 +1,61 @@
+{
+  "round": 1,
+  "ideas": [
+    {
+      "idea_id": "idea_1",
+      "tier": 0,
+      "title": "Blow-spin desk pinwheel",
+      "pitch": "Wipe the dust off the blades first, away from your face. Then stand the fan on edge and blow: it spins like a desk pinwheel. No wires.",
+      "parts_used": ["fan_frame", "fan_impeller"],
+      "extras": [],
+      "tools": [],
+      "difficulty": 1,
+      "time_minutes": 10,
+      "safety_notes": ["The fan stays unplugged in this build, so the lead can be coiled and taped to the frame."]
+    },
+    {
+      "idea_id": "idea_2",
+      "tier": 1,
+      "title": "USB desk fan",
+      "pitch": "Wire the fan to a USB cable for a desk breeze. USB gives 5 V, not 12 V, so it usually spins slower and quieter.",
+      "parts_used": ["fan_frame", "fan_impeller", "fan_lead", "inv_usb_cable"],
+      "extras": [
+        { "name": "Sacrificial USB cable", "qty": 1, "est_cost_usd": 3, "inventory_id": "inv_usb_cable" }
+      ],
+      "tools": ["wire strippers", "electrical tape"],
+      "difficulty": 2,
+      "time_minutes": 30,
+      "safety_notes": [
+        "USB gives 5 V instead of the 12 V the fan was made for: it usually spins slower and quieter, and a few fans may not start at all.",
+        "Power it only from a USB port or a USB phone charger; never wire the fan to a mains socket.",
+        "Keep your fingers clear of the blades while the fan is plugged in."
+      ]
+    },
+    {
+      "idea_id": "idea_3",
+      "tier": 2,
+      "title": "Soldered USB desk fan",
+      "pitch": "The same USB fan with soldered joints instead of twisted ones, so it survives being moved around. Needs a soldering iron.",
+      "parts_used": ["fan_frame", "fan_impeller", "fan_lead", "inv_usb_cable"],
+      "extras": [
+        { "name": "Sacrificial USB cable", "qty": 1, "est_cost_usd": 3, "inventory_id": "inv_usb_cable" }
+      ],
+      "tools": ["soldering iron with solder", "wire strippers", "electrical tape"],
+      "difficulty": 3,
+      "time_minutes": 45,
+      "safety_notes": [
+        "Solder in a ventilated spot with lead-free solder if you can, keep food off the bench, and wash your hands afterwards.",
+        "Rest the hot iron in its stand, and never touch the tip or a fresh joint.",
+        "USB gives 5 V instead of 12 V, so the fan usually spins slower and quieter.",
+        "Keep your fingers clear of the blades while the fan is plugged in."
+      ]
+    }
+  ],
+  "rejected": [
+    {
+      "title": "Full-speed fan on the PC's power supply",
+      "reason": "unknown_part",
+      "detail": "Uses atx_psu, which is in neither this PartsList nor your inventory."
+    }
+  ]
+}

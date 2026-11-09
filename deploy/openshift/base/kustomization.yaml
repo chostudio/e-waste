@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Not listed here: ../templates/blender-job.yaml (the modeling worker creates one per model) and
+# ../templates/migrate-job.yaml (run once per release, by hand or from the pipeline; see that file).
+resources:
+  - api.yaml
+  - web.yaml
+  - workers.yaml
+  - postgres.yaml
+  - redis.yaml
+  - rbac.yaml
+  - deny-metadata.yaml
+images:
+  - name: quay.io/ORG/e-waste-app
+    newTag: prod
+  - name: quay.io/ORG/e-waste-web
+    newTag: prod
