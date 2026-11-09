@@ -20,7 +20,7 @@ backend/                  Django project (WSGI)
 blender/                  bpy worker: reads a ScenePlan, writes GLB, USDZ, thumbnail, manifest
 assets/                   CC0/CC-BY assets with ASSETS.md provenance
 schemas/                  JSON Schemas (source of truth), examples/, check.py
-templates/                per-category teardown templates and dimension tables, in our own wording
+templates/                categories/ (teardown fallback, schema category_template) and dimensions/, in our own wording
 fixtures/<stage>/         replay fixtures named by request SHA-256
 deploy/                   containers/, vm/ (Quadlet, Caddy), openshift/ (Kustomize base and overlays)
 scripts/kiro/             commands run by .kiro/hooks

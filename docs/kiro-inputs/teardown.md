@@ -12,7 +12,7 @@ Build the Teardown stage. It turns a confirmed `VerifiedProduct` into a `PartsLi
 2. An iFixit guide for the product family or category, found by walking `ancestors` and `children`.
 3. A link to the manufacturer's manual.
 4. For radio devices only, an FCC ID link that the user opens.
-5. A team template in `templates/<category>.json`.
+5. A team template in `templates/categories/<category>.json` (`schemas/category_template.schema.json`).
 
 **Requirements (EARS).**
 

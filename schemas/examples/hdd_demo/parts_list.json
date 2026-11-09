@@ -35,7 +35,7 @@
     {
       "id": "T1",
       "kind": "template",
-      "ref": "templates/hdd_35.json"
+      "ref": "templates/categories/hdd_35.json"
     }
   ],
   "parts": [

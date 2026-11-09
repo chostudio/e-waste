@@ -14,6 +14,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 
 ROOT = Path(__file__).resolve().parent
+TEMPLATES = ROOT.parent / "templates" / "categories"
 
 
 def load_registry() -> tuple[Registry, dict[str, dict]]:
@@ -48,21 +49,27 @@ def main() -> int:
             except Exception as exc:  # noqa: BLE001 - any resolution failure is a broken contract
                 print(f"SCHEMA {name}: unresolvable $ref {ref!r} ({type(exc).__name__})")
                 errors += 1
-    for example in sorted(ROOT.glob("examples/*/*.json")):
-        schema_name = example.stem + ".schema.json"
+    # Examples are checked against the schema named by their file stem; category templates against one schema.
+    targets = [(p, p.stem + ".schema.json") for p in sorted(ROOT.glob("examples/*/*.json"))]
+    targets += [(p, "category_template.schema.json") for p in sorted(TEMPLATES.glob("*.json"))]
+    for path, schema_name in targets:
+        shown = path.relative_to(ROOT.parent)
         if schema_name not in schemas:
-            print(f"EXAMPLE {example.relative_to(ROOT)}: no schema named {schema_name}")
+            print(f"DATA {shown}: no schema named {schema_name}")
             errors += 1
             continue
         validator = Draft202012Validator(
             schemas[schema_name], registry=registry, format_checker=FormatChecker()
         )
-        for err in validator.iter_errors(json.loads(example.read_text())):
-            path = "/".join(str(p) for p in err.absolute_path)
-            print(f"EXAMPLE {example.relative_to(ROOT)} at /{path}: {err.message}")
+        data = json.loads(path.read_text())
+        for err in validator.iter_errors(data):
+            where = "/".join(str(p) for p in err.absolute_path)
+            print(f"DATA {shown} at /{where}: {err.message}")
             errors += 1
-    checked = len(list(ROOT.glob("examples/*/*.json")))
-    print(f"{len(schemas)} schemas, {checked} examples, {errors} errors")
+        if schema_name == "category_template.schema.json" and data.get("category") != path.stem:
+            print(f"DATA {shown}: category {data.get('category')!r} must equal the file stem {path.stem!r}")
+            errors += 1
+    print(f"{len(schemas)} schemas, {len(targets)} data files, {errors} errors")
     return 1 if errors else 0
 
 
