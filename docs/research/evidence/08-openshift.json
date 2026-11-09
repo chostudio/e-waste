@@ -1,0 +1,368 @@
+[
+  {
+    "id": 1,
+    "claim": "ROSA with hosted control planes adds a $0.25 per hour cluster fee.",
+    "url": "https://aws.amazon.com/rosa/pricing/",
+    "quote": "In addition to the worker node service fee, ROSA with hosted control planes (HCP) clusters incur a $0.25 per hour cluster fee."
+  },
+  {
+    "id": 2,
+    "claim": "ROSA worker node service fee is $0.171 per hour per 4 vCPU of worker nodes, on demand.",
+    "url": "https://aws.amazon.com/rosa/pricing/",
+    "quote": "ROSA service fees accrue on demand, at an hourly rate of $0.171 per 4 vCPU used by worker nodes."
+  },
+  {
+    "id": 3,
+    "claim": "ROSA HCP is metered and billed through an AWS Marketplace SaaS product.",
+    "url": "https://docs.aws.amazon.com/rosa/latest/userguide/integration-marketplace.html",
+    "quote": "whereas ROSA with hosted control planes (HCP) is metered and billed through an AWS Marketplace software as a service (SaaS)-based product."
+  },
+  {
+    "id": 4,
+    "claim": "m7i.xlarge (4 vCPU, 16 GiB) on-demand starts at $0.2016 per hour.",
+    "url": "https://instances.vantage.sh/aws/ec2/m7i.xlarge",
+    "quote": "The m7i.xlarge instance is in the General purpose family with 4 vCPUs, 16 GiB of memory and up to 12.5 Gibps of bandwidth starting at $0.2016 per hour."
+  },
+  {
+    "id": 5,
+    "claim": "AWS Promotional Credit is not applied to AWS Marketplace charges unless AWS authorizes it.",
+    "url": "https://aws.amazon.com/awscredits/",
+    "quote": "Unless authorized by us, Promotional Credit will not be applied to any fees or charges for Amazon Mechanical Turk, AWS Managed Services, Ineligible AWS Support, AWS Marketplace,"
+  },
+  {
+    "id": 6,
+    "claim": "Each credit's detail page in the Billing console lists the services it applies to (Applicable products).",
+    "url": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/useconsolidatedbilling-credits.html",
+    "quote": "Applicable products — The AWS services that the credit can be applied to."
+  },
+  {
+    "id": 7,
+    "claim": "The Developer Sandbox is a 30-day trial.",
+    "url": "https://developers.redhat.com/developer-sandbox",
+    "quote": "The Developer Sandbox provides you with a 30-day trial experience to a selection of Red Hat products."
+  },
+  {
+    "id": 8,
+    "claim": "Developer Sandbox pods are deleted after 12 consecutive hours of running.",
+    "url": "https://developers.redhat.com/developer-sandbox/FAQ",
+    "quote": "Pods are automatically deleted after running for 12 consecutive hours. However, this does not affect the availability of your applications; you simply need to start a new pod."
+  },
+  {
+    "id": 9,
+    "claim": "The Developer Sandbox offers a pre-configured set of tools; users cannot add their own.",
+    "url": "https://developers.redhat.com/developer-sandbox/FAQ",
+    "quote": "The Developer Sandbox provides a pre-configured set of tools and services."
+  },
+  {
+    "id": 10,
+    "claim": "OpenShift Local (OpenShift preset) needs 4 physical cores, 10.5 GB free memory and 35 GB storage.",
+    "url": "https://crc.dev/docs/installing/",
+    "quote": "For OpenShift Container Platform 4 physical CPU cores 10.5 GB of free memory 35 GB of storage space"
+  },
+  {
+    "id": 11,
+    "claim": "OpenShift Local does not support nested virtualization.",
+    "url": "https://crc.dev/docs/installing/",
+    "quote": "CRC does not support nested virtualization. Depending on the desired container runtime, CRC requires the following system resources:"
+  },
+  {
+    "id": 12,
+    "claim": "AWS App Runner is closed to new customers.",
+    "url": "https://docs.aws.amazon.com/apprunner/latest/dg/apprunner-availability-change.html",
+    "quote": "AWS App Runner is no longer open to new customers. Existing customers can continue to use the service as normal."
+  },
+  {
+    "id": 13,
+    "claim": "A ROSA HCP cluster needs a minimum of two EC2 instances.",
+    "url": "https://docs.aws.amazon.com/rosa/latest/userguide/rosa-architecture-models.html",
+    "quote": "Two Amazon EC2 instances are needed to create a cluster."
+  },
+  {
+    "id": 14,
+    "claim": "ROSA HCP deploys at minimum two m7i.xlarge worker instances by default.",
+    "url": "https://raw.githubusercontent.com/openshift/openshift-docs/main/modules/rosa-aws-provisioned.adoc",
+    "quote": "At a minimum, two `m7i.xlarge` EC2 instances are deployed for use as worker nodes."
+  },
+  {
+    "id": 15,
+    "claim": "ROSA HCP has no dedicated infrastructure nodes; platform components run on worker nodes.",
+    "url": "https://docs.aws.amazon.com/rosa/latest/userguide/rosa-architecture-models.html",
+    "quote": "Doesn’t use dedicated infrastructure nodes. Platform components are deployed to worker nodes."
+  },
+  {
+    "id": 16,
+    "claim": "ROSA HCP node volumes are gp3, 300 GiB by default, minimum 75 GiB.",
+    "url": "https://raw.githubusercontent.com/openshift/openshift-docs/main/modules/rosa-aws-provisioned.adoc",
+    "quote": "** Type: `AWS EBS GP3` ** Default size: 300{nbsp}GiB (adjustable at creation time) ** Minimum size: 75{nbsp}GiB"
+  },
+  {
+    "id": 17,
+    "claim": "ROSA HCP creates one Network Load Balancer for the default ingress controller.",
+    "url": "https://raw.githubusercontent.com/openshift/openshift-docs/main/modules/rosa-aws-provisioned.adoc",
+    "quote": "By default, one Network Load Balancer is created for use by the default ingress controller."
+  },
+  {
+    "id": 18,
+    "claim": "The ROSA HCP reference VPC routes private-subnet egress through a NAT gateway.",
+    "url": "https://docs.aws.amazon.com/rosa/latest/userguide/getting-started-hcp.html",
+    "quote": "The public subnet routes outbound traffic from the private subnet through a NAT gateway to the public internet."
+  },
+  {
+    "id": 19,
+    "claim": "AWS expects a ROSA HCP cluster to reach ready within about 10 minutes.",
+    "url": "https://docs.aws.amazon.com/rosa/latest/userguide/getting-started-hcp.html",
+    "quote": "If the creation process fails or the State field doesn’t change to a ready status after 10 minutes"
+  },
+  {
+    "id": 20,
+    "claim": "ROSA requires service quotas for EC2, VPC, EBS and Elastic Load Balancing.",
+    "url": "https://docs.aws.amazon.com/rosa/latest/userguide/set-up.html",
+    "quote": "You must have the required service quotas set for Amazon EC2, Amazon VPC, Amazon EBS, and Elastic Load Balancing."
+  },
+  {
+    "id": 21,
+    "claim": "OpenShift 5.0 is available for new ROSA HCP clusters (Q4 2026).",
+    "url": "https://raw.githubusercontent.com/openshift/openshift-docs/main/modules/rosa-release-notes-q4-2026.adoc",
+    "quote": "{product-title} version 5.0 is available for new clusters. For more information, see"
+  },
+  {
+    "id": 22,
+    "claim": "AWS's ROSA pricing example uses gp3 EBS at $0.08 per GB-month.",
+    "url": "https://aws.amazon.com/rosa/pricing/",
+    "quote": "Amazon EBS root volume: 9 300GB General Purpose SSDs x $0.08 per GB per month"
+  },
+  {
+    "id": 23,
+    "claim": "A NAT gateway costs $0.045 per hour in AWS's pricing example region.",
+    "url": "https://aws.amazon.com/vpc/pricing/",
+    "quote": "NAT Gateway is charged on an hourly basis. For this region, the rate is $0.045 per hour."
+  },
+  {
+    "id": 24,
+    "claim": "The AWS ELB pricing example uses a $0.0225 hourly load balancer charge.",
+    "url": "https://aws.amazon.com/elasticloadbalancing/pricing/",
+    "quote": "Adding the hourly charge of $0.0225, the total Application Load Balancer costs are"
+  },
+  {
+    "id": 25,
+    "claim": "Each public IPv4 address costs $0.005 per hour.",
+    "url": "https://aws.amazon.com/vpc/pricing/",
+    "quote": "Hourly charge for In-use Public IPv4 Address $0.005 Hourly charge for Idle Public IPv4 Address $0.005"
+  },
+  {
+    "id": 26,
+    "claim": "Promotional Credit applies only to the services designated for that credit (Eligible Services).",
+    "url": "https://aws.amazon.com/awscredits/",
+    "quote": "Promotional Credit will be applied only to the specific Services designated by your AWS contracting entity"
+  },
+  {
+    "id": 27,
+    "claim": "Bedrock third-party model access requires a payment method configured for AWS Marketplace purchases.",
+    "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html",
+    "quote": "Your AWS account must have a valid payment method configured for AWS Marketplace purchases."
+  },
+  {
+    "id": 28,
+    "claim": "AWS Activate credits may explicitly cover AWS Marketplace charges for third-party models on Amazon Bedrock.",
+    "url": "https://aws.amazon.com/activate/terms/",
+    "quote": "may be applied to offset fees and charges for AWS Marketplace incurred for the use of third-party foundation models available on Amazon Bedrock"
+  },
+  {
+    "id": 29,
+    "claim": "AWS Support says to check a credit's Applicable Products in the Billing and Cost Management console.",
+    "url": "https://aws.amazon.com/premiumsupport/knowledge-center/aws-promotional-credit/",
+    "quote": "To check what services the credit applies to, open the AWS Billing and Cost Management console"
+  },
+  {
+    "id": 30,
+    "claim": "AWS free account plans are not eligible for other promotional credits.",
+    "url": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html",
+    "quote": "Free account plans are not eligible for other promotional credits and discounts."
+  },
+  {
+    "id": 31,
+    "claim": "The Developer Sandbox is a shared, multi-tenant OpenShift cluster.",
+    "url": "https://developers.redhat.com/developer-sandbox/FAQ",
+    "quote": "It gives users private access to a shared, multi-tenant OpenShift cluster pre-configured with select Red Hat technologies."
+  },
+  {
+    "id": 32,
+    "claim": "Developer Sandbox tools include Helm charts, builder images, s2i, OpenShift AI and Dev Spaces.",
+    "url": "https://developers.redhat.com/developer-sandbox/FAQ",
+    "quote": "including a catalog of Helm charts, Red Hat builder images, s2i build tool, OpenShift AI, and OpenShift Dev Spaces."
+  },
+  {
+    "id": 33,
+    "claim": "The OpenShift Pipelines operator is preinstalled in the Developer Sandbox.",
+    "url": "https://developers.redhat.com/learn/openshift/using-openshift-pipelines",
+    "quote": "OpenShift Pipelines is added to a Red Hat OpenShift cluster by the OpenShift Pipelines operator. This operator is already installed in the Developer Sandbox."
+  },
+  {
+    "id": 34,
+    "claim": "Podman Desktop docs give the Sandbox quota as one project, 14 GB RAM and 40 GB storage.",
+    "url": "https://podman-desktop.io/docs/openshift/developer-sandbox",
+    "quote": "The Developer Sandbox is a free, private OpenShift environment including one project and a resource quota of 14 GB RAM, and 40 GB storage."
+  },
+  {
+    "id": 35,
+    "claim": "OpenShift Local requires macOS 15 Sequoia or later.",
+    "url": "https://crc.dev/docs/installing/",
+    "quote": "macOS 15 Sequoia or later. CRC does not work on earlier macOS versions."
+  },
+  {
+    "id": 36,
+    "claim": "The MicroShift preset needs 2 physical cores, 4 GB free memory and 35 GB storage.",
+    "url": "https://crc.dev/docs/installing/",
+    "quote": "For MicroShift 2 physical CPU cores 4 GB of free memory 35 GB of storage space"
+  },
+  {
+    "id": 37,
+    "claim": "OpenShift Local does not support Ubuntu or Debian hosts.",
+    "url": "https://crc.dev/docs/installing/",
+    "quote": "Ubuntu 18.04 LTS or later and Debian 10 or later Not supported. Might require manual set up of the host machine."
+  },
+  {
+    "id": 38,
+    "claim": "The OKD installer is fully automated on AWS.",
+    "url": "https://okd.io/",
+    "quote": "The installer is fully automated on some platforms (such as AWS), or supports configuration into custom environments (such as metal or labs)."
+  },
+  {
+    "id": 39,
+    "claim": "m7i.2xlarge (8 vCPU, 32 GiB) on-demand starts at $0.4032 per hour.",
+    "url": "https://instances.vantage.sh/aws/ec2/m7i.2xlarge",
+    "quote": "The m7i.2xlarge instance is in the General purpose family with 8 vCPUs, 32 GiB of memory and up to 12.5 Gibps of bandwidth starting at $0.4032 per hour."
+  },
+  {
+    "id": 40,
+    "claim": "Podman Desktop recommends the .dmg installer on macOS over Homebrew.",
+    "url": "https://podman-desktop.io/docs/installation/macos-install",
+    "quote": "The .dmg installer provides the most stable experience by bundling the required components."
+  },
+  {
+    "id": 41,
+    "claim": "On Apple Silicon, the Podman machine uses applehv with Rosetta enabled by default for x86_64 builds.",
+    "url": "https://podman-desktop.io/docs/podman/rosetta",
+    "quote": "On macOS, Podman machine creates a virtual machine that uses the native Apple hypervisor applehv with Rosetta enabled by default."
+  },
+  {
+    "id": 42,
+    "claim": "podman build --platform sets the target OS/architecture of the built image.",
+    "url": "https://docs.podman.io/en/latest/markdown/podman-build.1.html",
+    "quote": "Set the os/arch of the built image (and its base image, when using one) to the provided value instead of using the current operating system and architecture of the host"
+  },
+  {
+    "id": 43,
+    "claim": "Red Hat's ubi9/python-312 image documents a Django Dockerfile that runs as UID 1001 with group 0 ownership.",
+    "url": "https://raw.githubusercontent.com/sclorg/s2i-python-container/master/3.12/README.md",
+    "quote": "FROM registry.access.redhat.com/ubi9/python-312 # Add application sources with correct permissions for OpenShift USER 0 ADD app-src . RUN chown -R 1001:0 ./ USER 1001"
+  },
+  {
+    "id": 44,
+    "claim": "Quay.io is free for public repositories; private repositories need a paid plan.",
+    "url": "https://www.redhat.com/en/blog/reintroducing-quay.io-welcome",
+    "quote": "Quay offers free accounts for public repositories, and paid plans for private repositories."
+  },
+  {
+    "id": 45,
+    "claim": "ECR private storage is charged at $0.10 per GB-month.",
+    "url": "https://aws.amazon.com/ecr/pricing/",
+    "quote": "You are charged for storage at $0.10 per GB for a total of $4/month"
+  },
+  {
+    "id": 46,
+    "claim": "OpenShift images must let an arbitrary UID in the root group write the directories they use.",
+    "url": "https://raw.githubusercontent.com/openshift/openshift-docs/main/modules/images-create-guide-openshift.adoc",
+    "quote": "For an image to support running as an arbitrary user, directories and files that are written to by processes in the image must be owned by the root group and be read/writable by that group."
+  },
+  {
+    "id": 47,
+    "claim": "The OpenShift router keeps idle WebSocket tunnels open for 1 hour by default.",
+    "url": "https://raw.githubusercontent.com/openshift/openshift-docs/main/modules/ingress-controller-router-timeout.adoc",
+    "quote": "| `1h` | Maximum time that idle TCP or WebSocket tunnel connections can remain open."
+  },
+  {
+    "id": 48,
+    "claim": "The router's default server timeout is 30 seconds.",
+    "url": "https://raw.githubusercontent.com/openshift/openshift-docs/main/modules/ingress-controller-router-timeout.adoc",
+    "quote": "| `spec.tuningOptions.serverTimeout` | `ROUTER_DEFAULT_SERVER_TIMEOUT` | `30s` | Length of time that a server has to acknowledge or send data."
+  },
+  {
+    "id": 49,
+    "claim": "A Job's activeDeadlineSeconds caps its total runtime.",
+    "url": "https://kubernetes.io/docs/concepts/workloads/controllers/job/",
+    "quote": "The activeDeadlineSeconds applies to the duration of the job, no matter how many Pods are created."
+  },
+  {
+    "id": 50,
+    "claim": "NetworkPolicy ipBlock selects CIDR ranges for egress destinations.",
+    "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+    "quote": "This selects particular IP CIDR ranges to allow as ingress sources or egress destinations."
+  },
+  {
+    "id": 51,
+    "claim": "EgressFirewall is a cluster-administrator feature that limits which external hosts pods can reach.",
+    "url": "https://raw.githubusercontent.com/openshift/openshift-docs/main/modules/nw-egress-firewall-about.adoc",
+    "quote": "As a cluster administrator, you can use an _egress firewall_ to limit the external hosts that some or all pods can access from within the cluster."
+  },
+  {
+    "id": 52,
+    "claim": "New ROSA HCP clusters and machine pools require IMDSv2 by default (Q4 2026).",
+    "url": "https://raw.githubusercontent.com/openshift/openshift-docs/main/modules/rosa-release-notes-q4-2026.adoc",
+    "quote": "clusters and machine pools default to requiring AWS EC2 Instance Metadata Service Version 2 (IMDSv2), whether you create them by using"
+  },
+  {
+    "id": 53,
+    "claim": "Pod identity is enabled by annotating a service account with eks.amazonaws.com/role-arn.",
+    "url": "https://raw.githubusercontent.com/openshift/openshift-docs/main/modules/understanding-pod-identity-webhook-workflow-in-user-defined-projects.adoc",
+    "quote": "To enable the pod identity webhook for a pod, you must create a service account with an `eks.amazonaws.com/role-arn` annotation in your project."
+  },
+  {
+    "id": 54,
+    "claim": "On ROSA, the pod identity webhook gives pods temporary STS credentials for an IAM role.",
+    "url": "https://raw.githubusercontent.com/openshift/openshift-docs/main/modules/understanding-pod-identity-webhook-workflow-in-user-defined-projects.adoc",
+    "quote": "When the IAM role is assumed, temporary STS credentials are provided for use by the service account in the pod."
+  },
+  {
+    "id": 55,
+    "claim": "OpenShift Pipelines creates a pipeline service account that can build and push images.",
+    "url": "https://github.com/openshift/pipelines-tutorial",
+    "quote": "OpenShift Pipelines automatically adds and configures a ServiceAccount named pipeline that has sufficient permissions to build and push an image."
+  },
+  {
+    "id": 56,
+    "claim": "The OpenShift GitOps operator creates its namespace and default Argo CD instance itself.",
+    "url": "https://github.com/redhat-developer/gitops-operator",
+    "quote": "the namespace doesn't have to exist in advance, the operator creates it for you."
+  },
+  {
+    "id": 57,
+    "claim": "Red Hat offers a no-cost 8-hour ROSA hands-on experience in a Red Hat-owned account.",
+    "url": "https://www.redhat.com/en/technologies/cloud-computing/openshift/rosa-hands-on",
+    "quote": "The ROSA hands-on experience gives you access to a ROSA cluster at no cost for 8 hours in a Red Hat-owned demo environment."
+  },
+  {
+    "id": 58,
+    "claim": "The no-cost Developer Subscription for Individuals covers RHEL on up to 16 systems.",
+    "url": "https://developers.redhat.com/articles/faqs-no-cost-red-hat-enterprise-linux",
+    "quote": "allows the user to install Red Hat Enterprise Linux on a maximum of 16 systems, physical or virtual, regardless of system facts and size."
+  },
+  {
+    "id": 59,
+    "claim": "Red Hat Academy gives students free training and exams through partner institutions.",
+    "url": "https://www.redhat.com/en/services/training/red-hat-academy",
+    "quote": "Red Hat Academy partners with academic institutions around the world to provide the next generation of IT talent with free access to a range of Red Hat’s training courses and certification exams."
+  },
+  {
+    "id": 60,
+    "claim": "Fargate Linux/x86 in US East (N. Virginia) costs $0.000011244 per vCPU-second and $0.000001235 per GB-second.",
+    "url": "https://aws.amazon.com/fargate/pricing/",
+    "quote": "CPU cost: $0.000011244 per vCPU second, memory cost: $0.000001235 per GB per second"
+  },
+  {
+    "id": 61,
+    "claim": "Red Hat may change the Developer Sandbox trial length for some users on request.",
+    "url": "https://developers.redhat.com/developer-sandbox/FAQ",
+    "quote": "We may be able to modify the default settings, including the trial length, for certain users."
+  }
+]

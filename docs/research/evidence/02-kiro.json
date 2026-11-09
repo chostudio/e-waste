@@ -1,0 +1,446 @@
+[
+  {
+    "id": 1,
+    "claim": "Kiroween 2026 submissions close 4 December 2026, 2 PM Pacific.",
+    "url": "https://kiroween.devpost.com/",
+    "quote": "You have until Friday, December 4, 2026 at 2:00 PM Pacific Time to submit."
+  },
+  {
+    "id": 2,
+    "claim": "Kiroween 2026 requires /.kiro at the repo root and forbids gitignoring it.",
+    "url": "https://kiroween.devpost.com/",
+    "quote": "Do NOT add the /.kiro directory or sub-folders to your .gitignore, as this could disqualify your submission."
+  },
+  {
+    "id": 3,
+    "claim": "Kiroween 2026 requires a write-up on how Kiro was used.",
+    "url": "https://kiroween.devpost.com/",
+    "quote": "Provide a write-up on how Kiro was used. Judges must understand how effectively you used Kiro to develop your project."
+  },
+  {
+    "id": 4,
+    "claim": "The Technological Implementation criterion scores depth and variety of Kiro use.",
+    "url": "https://kiroween.devpost.com/",
+    "quote": "How thoroughly and skillfully does the project use Kiro? Was there a thoughtful strategy to AI development? Was a variety of Kiro tools used impactfully?"
+  },
+  {
+    "id": 5,
+    "claim": "Each hook is a standalone JSON file at .kiro/hooks/<id>.json.",
+    "url": "https://kiro.dev/docs/hooks.md",
+    "quote": "Each hook file is a standalone JSON file at `.kiro/hooks/<id>.json`. The full schema:"
+  },
+  {
+    "id": 6,
+    "claim": "IDE 1.0 replaced the old .kiro.hook format with a schema shared with the CLI.",
+    "url": "https://kiro.dev/docs/ide/whats-new-v1/hooks/",
+    "quote": "format with a structured, validated schema shared with the CLI"
+  },
+  {
+    "id": 7,
+    "claim": "InteractionKit's 2025 hooks used the legacy when/then .kiro.hook format.",
+    "url": "https://raw.githubusercontent.com/Harpita-P/Kiro-InteractionKit/main/.kiro/hooks/auto-integrate-hand-gesture.kiro.hook",
+    "quote": "\"when\": { \"type\": \"fileEdited\", \"patterns\": [ \"kiro_interaction_kit/gestures/hand_gestures/*.py\" ] }, \"then\": { \"type\": \"askAgent\","
+  },
+  {
+    "id": 8,
+    "claim": "The Free tier gives 50 credits a month with open weight models and Claude Sonnet 4.5.",
+    "url": "https://kiro.dev/pricing/",
+    "quote": "New users can start with the perpetual Kiro Free tier, which includes 50 credits per month. The Free Tier includes access to open weight models and Claude Sonnet 4.5, with limits."
+  },
+  {
+    "id": 9,
+    "claim": "Executing a spec task usually costs more than one credit.",
+    "url": "https://kiro.dev/pricing/",
+    "quote": "More complex prompts, such as executing a spec task, typically cost more than 1 credit."
+  },
+  {
+    "id": 10,
+    "claim": "Prompts in vibe or spec mode, task execution and agent hook execution consume credits.",
+    "url": "https://kiro.dev/pricing/",
+    "quote": "Any prompt you ask Kiro to execute, whether in vibe mode or spec mode, as well as spec refinement, task execution, and agent hook execution, will consume credits."
+  },
+  {
+    "id": 11,
+    "claim": "Kiroween 2026 participants can request 4,000 free Kiro credits by 1 December.",
+    "url": "https://kiroween.devpost.com/",
+    "quote": "Request 4,000 free Kiro credits on the Resources tab by December 1 at 12:00 pm PT."
+  },
+  {
+    "id": 12,
+    "claim": "Kiro extracts testable properties from EARS requirements and generates many random test cases.",
+    "url": "https://kiro.dev/docs/specs/correctness/",
+    "quote": "determines which can be logically tested, then generates hundreds or thousands of random test cases when you choose to run them."
+  },
+  {
+    "id": 13,
+    "claim": "The 2026 write-up prompts ask about property-based testing.",
+    "url": "https://kiroween.devpost.com/",
+    "quote": "Property-based testing (PBT): Did PBT help catch any issues you might have missed with unit tests?"
+  },
+  {
+    "id": 14,
+    "claim": "Property-based testing in specs is available in the IDE only.",
+    "url": "https://kiro.dev/docs/specs/correctness.md",
+    "quote": "| Property-based testing | ✓ | — | — | — |"
+  },
+  {
+    "id": 15,
+    "claim": "Property-based tests are optional by default.",
+    "url": "https://kiro.dev/docs/specs/correctness/",
+    "quote": "PBTs are optional by default so you can focus on your core implementation first."
+  },
+  {
+    "id": 16,
+    "claim": "Faxi kept 16+ specs in .kiro/specs covering behaviour, workflows and tool contracts.",
+    "url": "https://devpost.com/software/faxi-16iecy",
+    "quote": "16+ specifications in .kiro/specs/ defining system behavior, workflows, and tool contracts"
+  },
+  {
+    "id": 17,
+    "claim": "Faxi's write-up quoted one EARS line that shaped its architecture.",
+    "url": "https://devpost.com/software/faxi-16iecy",
+    "quote": "One small spec line ended up shaping the entire architecture:"
+  },
+  {
+    "id": 18,
+    "claim": "UnitSet (2nd place) built over 21 Kiro specs.",
+    "url": "https://devpost.com/software/unitset",
+    "quote": "To build these cleanly, we created over 21 detailed Kiro Specs, including:"
+  },
+  {
+    "id": 19,
+    "claim": "UnitSet created 9 hooks, some automatic and some manual.",
+    "url": "https://devpost.com/software/unitset",
+    "quote": "We created 9 hooks — some automatic, some manual — to automate tedious processes, enforce consistency, and maintain quality."
+  },
+  {
+    "id": 20,
+    "claim": "Using a Kiro subscription through third-party harnesses outside Kiro's interfaces is not permitted.",
+    "url": "https://kiro.dev/pricing/",
+    "quote": "Use through third-party automation harnesses (such as OpenClaw) that route requests outside of Kiro's native interfaces is not permitted."
+  },
+  {
+    "id": 21,
+    "claim": "Kiroween 2026 names Crew, specs, hooks, steering, powers and MCP as the features to show.",
+    "url": "https://kiroween.devpost.com/",
+    "quote": "Work across a crew of agents in Kiro Crew, add structure with specs, customize workflows with hooks or steering, streamline with Kiro powers, or bring in new capabilities with MCP."
+  },
+  {
+    "id": 22,
+    "claim": "The 2026 write-up prompts ask about custom agents.",
+    "url": "https://kiroween.devpost.com/",
+    "quote": "Custom agents: Did you create or use any custom agents? Which Kiro app did you try them in?"
+  },
+  {
+    "id": 23,
+    "claim": "The Kiroween 2026 repo must be public with an open source license file.",
+    "url": "https://kiroween.devpost.com/",
+    "quote": "must be public and open source by including an open source license file."
+  },
+  {
+    "id": 24,
+    "claim": "Every Kiro spec produces three files that form the specification.",
+    "url": "https://kiro.dev/docs/specs/",
+    "quote": "Every spec generates three key files that form the foundation of your specification:"
+  },
+  {
+    "id": 25,
+    "claim": "requirements.md uses EARS notation.",
+    "url": "https://kiro.dev/docs/specs/feature-specs/",
+    "quote": "uses EARS (Easy Approach to Requirements Syntax) notation to provide structured, testable requirements."
+  },
+  {
+    "id": 26,
+    "claim": "The design-first variant starts from architecture or low-level design and derives requirements from it.",
+    "url": "https://kiro.dev/docs/specs/feature-specs/",
+    "quote": "Start with technical design (architecture or low-level design), then derive feasible requirements and implementation tasks."
+  },
+  {
+    "id": 27,
+    "claim": "Quick Spec generates requirements, design and tasks in one pass without approval gates.",
+    "url": "https://kiro.dev/docs/specs/quick-spec/",
+    "quote": "Quick Spec is a session mode that auto-generates requirements, design, and tasks in a single pass."
+  },
+  {
+    "id": 28,
+    "claim": "Vibe mode saves no spec artifacts.",
+    "url": "https://kiro.dev/docs/specs/quick-spec/",
+    "quote": "Vibe mode is conversational and unstructured - there are no artifacts saved to"
+  },
+  {
+    "id": 29,
+    "claim": "Running all tasks of a spec builds a dependency graph and runs independent tasks concurrently.",
+    "url": "https://kiro.dev/docs/specs/",
+    "quote": "When you run all tasks on a spec, Kiro analyzes your task list, figures out which tasks depend on each other, and runs independent tasks concurrently."
+  },
+  {
+    "id": 30,
+    "claim": "Analyze Requirements checks requirements for inconsistencies, ambiguities and gaps before design.",
+    "url": "https://kiro.dev/docs/specs/analyze-requirements/",
+    "quote": "Before moving from requirements to design, you can ask Kiro to analyze your requirements for logical inconsistencies, ambiguities, and gaps."
+  },
+  {
+    "id": 31,
+    "claim": "Workspace steering files live in .kiro/steering/ at the project root.",
+    "url": "https://kiro.dev/docs/steering.md",
+    "quote": "Workspace steering files reside in your project root folder under `.kiro/steering/`, and apply only to that specific workspace."
+  },
+  {
+    "id": 32,
+    "claim": "Global steering lives in ~/.kiro/steering/ in the home directory.",
+    "url": "https://kiro.dev/docs/steering/",
+    "quote": "Global steering files reside in your home directory under"
+  },
+  {
+    "id": 33,
+    "claim": "Steering front matter is YAML at the very start of the file between triple dashes.",
+    "url": "https://kiro.dev/docs/steering/",
+    "quote": "The front matter uses YAML syntax and must be placed at the very beginning of the file, enclosed by triple dashes"
+  },
+  {
+    "id": 34,
+    "claim": "fileMatch steering is included only when matching files are in play.",
+    "url": "https://kiro.dev/docs/steering/",
+    "quote": "Files are automatically included only when working with files that match the specified pattern."
+  },
+  {
+    "id": 35,
+    "claim": "fileMatchPattern accepts an array of patterns.",
+    "url": "https://kiro.dev/docs/steering.md",
+    "quote": "You can also specify multiple patterns using an array:"
+  },
+  {
+    "id": 36,
+    "claim": "manual steering loads when referenced by name in chat.",
+    "url": "https://kiro.dev/docs/steering/",
+    "quote": "Files are available on-demand by referencing them with"
+  },
+  {
+    "id": 37,
+    "claim": "auto steering is included when the request matches the file's description.",
+    "url": "https://kiro.dev/docs/steering/",
+    "quote": "Files are automatically included when your request matches the description."
+  },
+  {
+    "id": 38,
+    "claim": "The foundation steering files (product, tech, structure) are included in every interaction.",
+    "url": "https://kiro.dev/docs/steering/",
+    "quote": "These foundation files are included in every interaction by default, forming the baseline of Kiro's project understanding."
+  },
+  {
+    "id": 39,
+    "claim": "Steering files can reference live workspace files.",
+    "url": "https://kiro.dev/docs/steering.md",
+    "quote": "Link to live workspace files to keep Steering current. Whole-file references work across surfaces:"
+  },
+  {
+    "id": 40,
+    "claim": "Custom agents do not load steering automatically.",
+    "url": "https://kiro.dev/docs/steering/",
+    "quote": "When using custom agents, steering files are not automatically included."
+  },
+  {
+    "id": 41,
+    "claim": "Hooks run shell commands or agent prompts on session events.",
+    "url": "https://kiro.dev/docs/hooks/",
+    "quote": "Hooks run shell commands or agent prompts automatically when specific events happen in your session"
+  },
+  {
+    "id": 42,
+    "claim": "File hooks fire only on agent edits, not manual edits.",
+    "url": "https://kiro.dev/docs/hooks/types/",
+    "quote": "File triggers respond only to changes made by the agent. Manual editor changes do not trigger File Create, File Save, or File Delete hooks."
+  },
+  {
+    "id": 43,
+    "claim": "Pre Tool Use hooks can validate and block tool calls.",
+    "url": "https://kiro.dev/docs/hooks/types/",
+    "quote": "Triggers when the agent is about to invoke a tool. Can validate and block tool usage."
+  },
+  {
+    "id": 44,
+    "claim": "Post Task Execution hooks suit running tests after a spec task.",
+    "url": "https://kiro.dev/docs/hooks/types/",
+    "quote": "Run tests after a task completes to verify correctness"
+  },
+  {
+    "id": 45,
+    "claim": "Workspace MCP config is .kiro/settings/mcp.json; global is ~/.kiro/settings/mcp.json.",
+    "url": "https://raw.githubusercontent.com/awslabs/mcp/main/src/aws-documentation-mcp-server/README.md",
+    "quote": "For global configuration, edit `~/.kiro/settings/mcp.json`. For project-specific configuration, edit `.kiro/settings/mcp.json` in your project directory."
+  },
+  {
+    "id": 46,
+    "claim": "Kiro expands only explicitly approved environment variables in MCP config.",
+    "url": "https://kiro.dev/docs/mcp/configuration/",
+    "quote": "For security, Kiro only expands environment variables that are explicitly approved."
+  },
+  {
+    "id": 47,
+    "claim": "Kiro's MCP docs name the AWS Documentation MCP server as an example.",
+    "url": "https://kiro.dev/docs/mcp/",
+    "quote": "For example, the AWS Documentation MCP server provides tools to search, read, and get recommendations from AWS documentation directly within Kiro."
+  },
+  {
+    "id": 48,
+    "claim": "Powers bundle tools, workflows and best practices and activate on demand.",
+    "url": "https://kiro.dev/docs/powers/",
+    "quote": "Powers package your tools, workflows, and best practices into a format that Kiro can activate on-demand."
+  },
+  {
+    "id": 49,
+    "claim": "Autopilot is the default mode and works end-to-end without per-step approval.",
+    "url": "https://kiro.dev/docs/ide/chat/autopilot/",
+    "quote": "Autopilot mode (default) Kiro works autonomously to complete tasks end-to-end. It can create files, modify code across multiple locations, run commands, and make architectural decisions without asking for approval at each step."
+  },
+  {
+    "id": 50,
+    "claim": "Supervised mode pauses for approval after each turn with file edits.",
+    "url": "https://kiro.dev/docs/ide/chat/autopilot/",
+    "quote": "Kiro yields for your approval after each turn that contains file edits."
+  },
+  {
+    "id": 51,
+    "claim": "The IDE creates a checkpoint on every prompt.",
+    "url": "https://kiro.dev/docs/checkpoints/",
+    "quote": "Each time you send a prompt to Kiro, it creates a checkpoint."
+  },
+  {
+    "id": 52,
+    "claim": "Checkpoints do not track changes made by MCP tools or bash commands.",
+    "url": "https://kiro.dev/docs/checkpoints/",
+    "quote": "Kiro also does not track file changes made by MCP tools or bash commands that it runs as part of its execution."
+  },
+  {
+    "id": 53,
+    "claim": "Kiro CLI 3.x uses the same V3 harness as IDE and Web, so steering, hooks and MCP carry over.",
+    "url": "https://kiro.dev/docs/cli/",
+    "quote": "its default agent harness is V3, the same unified agent harness as the Kiro IDE and Kiro Web, so your Steering, custom agents, Hooks, permissions, and MCP servers apply here too."
+  },
+  {
+    "id": 54,
+    "claim": "Kiro CLI supports headless runs for scripts and CI/CD.",
+    "url": "https://kiro.dev/docs/cli/",
+    "quote": "Run prompts non-interactively in scripts and CI/CD pipelines."
+  },
+  {
+    "id": 55,
+    "claim": "IDE 1.0 added Markdown-defined custom agents.",
+    "url": "https://kiro.dev/docs/ide/whats-new-v1/",
+    "quote": "Create purpose-built agents as Markdown files. Define which tools the agent can access using simple tags"
+  },
+  {
+    "id": 56,
+    "claim": "Chat sessions can be exported as zip files with prompts, responses and tool calls.",
+    "url": "https://kiro.dev/docs/ide/chat/chat-export/",
+    "quote": "Save any conversation as a portable zip file for sharing, archiving, or reviewing outside of Kiro. The full thread is preserved: prompts, responses, tool calls, and code blocks."
+  },
+  {
+    "id": 57,
+    "claim": "Paid tiers run from Pro at $20/month to Power at $200/month.",
+    "url": "https://kiro.dev/pricing/",
+    "quote": "You can upgrade to paid tiers ranging from Pro ($20/month), Pro+ ($40/month), Pro Max ($100/month), to Power ($200/month) for increased capacity."
+  },
+  {
+    "id": 58,
+    "claim": "Since 1 November 2026 the first upgrade from Free includes a free trial.",
+    "url": "https://kiro.dev/docs/billing/",
+    "quote": "Starting November 1, 2026, your first upgrade from the Kiro Free tier comes with a free trial"
+  },
+  {
+    "id": 59,
+    "claim": "By default Kiro routes prompts through Auto, a mix of frontier and specialised models.",
+    "url": "https://kiro.dev/pricing/",
+    "quote": "By default, your prompts are processed by Auto, an agent that uses a mix of different frontier models"
+  },
+  {
+    "id": 60,
+    "claim": "The pricing FAQ lists selectable models from OpenAI, Anthropic and open-weight providers.",
+    "url": "https://kiro.dev/pricing/",
+    "quote": "You can also choose a specific model, including OpenAI's GPT-5.6 (Sol, Terra, and Luna), Anthropic's Claude models (Opus 5, Opus 4.8, Sonnet 5, Sonnet 4.6, Sonnet 4.5, and Haiku 4.5)"
+  },
+  {
+    "id": 61,
+    "claim": "Model choice multiplies credit cost relative to Auto.",
+    "url": "https://kiro.dev/docs/models/",
+    "quote": "For example, a task that costs 10 credits on Auto would cost 20 credits on Opus 5.5, 22 credits on Opus 5"
+  },
+  {
+    "id": 62,
+    "claim": "Eligible university students get 1,000 credits per month for a year.",
+    "url": "https://kiro.dev/students/",
+    "quote": "Eligible university students get 1,000 credits per month free for one year."
+  },
+  {
+    "id": 63,
+    "claim": "Universities not in the Settings dropdown are not supported for the student tier.",
+    "url": "https://kiro.dev/students/",
+    "quote": "If your university is not listed, it is not currently supported."
+  },
+  {
+    "id": 64,
+    "claim": "Kiro-InteractionKit won 1st place overall at Kiroween 2025.",
+    "url": "https://devpost.com/software/kiro-interactionkit",
+    "quote": "Winner Overall Prize: 1st Place Created by Harpita Pandian Harpith Pandian"
+  },
+  {
+    "id": 65,
+    "claim": "InteractionKit built three custom hooks that wire in each new gesture.",
+    "url": "https://devpost.com/software/kiro-interactionkit",
+    "quote": "We built three custom hooks that automate everything needed when a new gesture is added."
+  },
+  {
+    "id": 66,
+    "claim": "InteractionKit used Context7 MCP for real library documentation.",
+    "url": "https://devpost.com/software/kiro-interactionkit",
+    "quote": "We linked Kiro to Context7 MCP for real MediaPipe and PyGame documentation."
+  },
+  {
+    "id": 67,
+    "claim": "Faxi won Best Resurrection at Kiroween 2025.",
+    "url": "https://devpost.com/software/faxi-16iecy",
+    "quote": "Winner Best Resurrection Winner Bonus: Influencer Judges' Choice Created by Robert Willson"
+  },
+  {
+    "id": 68,
+    "claim": "UnitSet won 2nd place overall at Kiroween 2025.",
+    "url": "https://devpost.com/software/unitset",
+    "quote": "Winner Overall Prize: 2nd Place Created by MADURI ADITHYA VARDHAN REDDY"
+  },
+  {
+    "id": 69,
+    "claim": "SpookBnB won 3rd place overall at Kiroween 2025.",
+    "url": "https://devpost.com/software/spookbnb-when-dark-mode-gets-truly-dark",
+    "quote": "Winner Overall Prize: 3rd Place Created by Private user"
+  },
+  {
+    "id": 70,
+    "claim": "SpookBnB (3rd place) kept specs updated as features were added.",
+    "url": "https://devpost.com/software/spookbnb-when-dark-mode-gets-truly-dark",
+    "quote": "When we added the Rooms section with the eye-counting puzzle, we updated the requirements and design docs."
+  },
+  {
+    "id": 71,
+    "claim": "MCP for Blender works through an add-on socket server inside a running Blender.",
+    "url": "https://raw.githubusercontent.com/ahujasid/mcp-for-blender/main/README.md",
+    "quote": "a Blender addon that creates a socket server within Blender to receive and execute commands"
+  },
+  {
+    "id": 72,
+    "claim": "MCP for Blender's execute_blender_code runs arbitrary Python.",
+    "url": "https://raw.githubusercontent.com/ahujasid/mcp-for-blender/main/README.md",
+    "quote": "allows running arbitrary Python code in Blender, which can be powerful but potentially dangerous"
+  },
+  {
+    "id": 73,
+    "claim": "MCP for Blender sends a minimal anonymous usage record by default.",
+    "url": "https://raw.githubusercontent.com/ahujasid/mcp-for-blender/main/README.md",
+    "quote": "a minimal anonymous usage record so I can count active users and see which tools get used"
+  },
+  {
+    "id": 74,
+    "claim": "MCP for Blender provides a generate_3d tool that prefers premium generators.",
+    "url": "https://raw.githubusercontent.com/ahujasid/mcp-for-blender/main/README.md",
+    "quote": "One call to generate and import a model with Tripo, Hunyuan3D, Hyper3D Rodin or Meshy. Premium generators are preferred automatically"
+  }
+]

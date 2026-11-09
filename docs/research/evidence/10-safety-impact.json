@@ -1,0 +1,404 @@
+[
+ {
+  "id": 1,
+  "claim": "In 2022 the world generated 62 billion kg of e-waste (7.8 kg per person) and 22.3% was documented as formally collected and recycled.",
+  "url": "https://www.itu.int/en/ITU-D/Environment/Pages/Publications/The-Global-E-waste-Monitor-2024.aspx",
+  "quote": "In 2022, a record 62 billion kg of e-waste was generated globally (equivalent to an average of 7.8 kg per capita per year); 22.3 per cent of this e-waste mass was documented as formally collected and recycled"
+ },
+ {
+  "id": 2,
+  "claim": "The Monitor projects 82 billion kg of e-waste in 2030, with documented collection and recycling falling to 20% under business as usual.",
+  "url": "https://www.itu.int/en/ITU-D/Environment/Pages/Publications/The-Global-E-waste-Monitor-2024.aspx",
+  "quote": "It is projected that 82 billion kg of e-waste will be generated in 2030. In a business as usual scenario, documented formal collection and recycling rates will decline to 20 per cent in 2030."
+ },
+ {
+  "id": 3,
+  "claim": "UNITAR's headline: e-waste generation is rising five times faster than documented recycling.",
+  "url": "https://www.unitar.org/about/news-stories/press/global-e-waste-monitor-2024-electronic-waste-rising-five-times-faster-documented-e-waste-recycling",
+  "quote": "Electronic Waste Rising Five Times Faster than Documented E-waste Recycling"
+ },
+ {
+  "id": 4,
+  "claim": "Undocumented e-waste left US$62 billion of recoverable natural resources unaccounted for in 2022.",
+  "url": "https://www.unitar.org/about/news-stories/press/global-e-waste-monitor-2024-electronic-waste-rising-five-times-faster-documented-e-waste-recycling",
+  "quote": "leaving US $62 billion worth of recoverable natural resources unaccounted for"
+ },
+ {
+  "id": 5,
+  "claim": "Metals embedded in 2022 e-waste were worth US$91 billion.",
+  "url": "https://www.unitar.org/about/news-stories/press/global-e-waste-monitor-2024-electronic-waste-rising-five-times-faster-documented-e-waste-recycling",
+  "quote": "US $91 billion: The value of metals embedded in 2022 e-waste"
+ },
+ {
+  "id": 6,
+  "claim": "The Americas generate 14.1 kg of e-waste per person and document 4.2 kg per person as collected and recycled.",
+  "url": "https://www.unitar.org/about/news-stories/press/global-e-waste-monitor-2024-electronic-waste-rising-five-times-faster-documented-e-waste-recycling",
+  "quote": "followed by Oceania (16.1 kg) and the Americas (14.1 kg). These regions also have the highest documented per capita collection and recycling rates (7.5 kg in Europe, 6.7 kg in Oceania and 4.2 kg in the Americas)"
+ },
+ {
+  "id": 7,
+  "claim": "The next Global E-waste Monitor is due in 2027, so the 2024 edition is still the latest.",
+  "url": "https://www.itu.int/en/ITU-D/Environment/Pages/Priority-Areas/E-waste/CircularEconomy.aspx",
+  "quote": "The Global E-waste Monitor (next edition to be published in 2027): The triennial report is"
+ },
+ {
+  "id": 8,
+  "claim": "EPA's latest figures (2018 data): 2.7 million tons of US consumer electronics generated, 1.04 million tons collected for recycling, a 38.5% recovery rate.",
+  "url": "https://www.epa.gov/facts-and-figures-about-materials-waste-and-recycling/frequent-questions-regarding-epas-facts-and",
+  "quote": "an estimated 2.7 million tons of consumer electronics goods were generated in 2018. Of this, 1.04 million tons of selected consumer electronics were collected for recycling for a 38.5 percent recovery rate."
+ },
+ {
+  "id": 9,
+  "claim": "Oregon E-Cycles has collected over 300 million pounds of electronics since 2009.",
+  "url": "https://www.oregon.gov/deq/ecycles/Documents/ecyclesModHB3220.pdf",
+  "quote": "Since operations began in 2009, the program has collected over 300 million pounds of electronic devices"
+ },
+ {
+  "id": 10,
+  "claim": "The modernized Oregon E-Cycles program under HB 3220 began on 1 January 2026.",
+  "url": "https://www.oregon.gov/deq/ecycles/Pages/ecycles2026.aspx",
+  "quote": "The new Oregon E-Cycles program began on Jan. 1, 2026. HB 3220 was signed into law in 2023."
+ },
+ {
+  "id": 11,
+  "claim": "Oregon E-Cycles takes up to seven computers, monitors, TVs and printers at a time for free.",
+  "url": "https://www.oregon.gov/deq/ecycles/Pages/default.aspx",
+  "quote": "Anyone can take seven or fewer computers (desktops, laptops and tablets), monitors, TVs and printers at a time to participating Oregon E-Cycles collection sites for free recycling."
+ },
+ {
+  "id": 12,
+  "claim": "EPA ranks source reduction, including reuse, as the most environmentally preferred strategy, above recycling.",
+  "url": "https://www.epa.gov/smm/sustainable-materials-management-non-hazardous-materials-and-waste-management-hierarchy",
+  "quote": "Source reduction, also known as waste prevention, means reducing waste at the source, and is the most environmentally preferred strategy. It can take many different forms, including reusing or donating items"
+ },
+ {
+  "id": 13,
+  "claim": "EEB (2019) estimates a one-year lifetime extension of EU smartphones, notebooks, washing machines and vacuum cleaners would save 4 million tonnes of emissions a year.",
+  "url": "https://eeb.org/?p=99997",
+  "quote": "Even just a one-year extension would result in 4 million tonnes of emissions savings annually"
+ },
+ {
+  "id": 14,
+  "claim": "Those savings come mainly from avoiding the production and distribution of new products.",
+  "url": "https://eeb.org/?p=99997",
+  "quote": "These high figures are due to the vast amounts of energy and resources involved in producing and distributing new products as well as disposing of old ones."
+ },
+ {
+  "id": 15,
+  "claim": "Recycling and reuse only help to the extent they displace primary production, which is not automatic.",
+  "url": "https://sustainable.columbia.edu/sites/default/files/content/Documents/jiec.12557.pdf",
+  "quote": "Displacement is governed by market forces and therefore not automatic; the extent to which displacement occurs determines the environmental benefits of recycling."
+ },
+ {
+  "id": 16,
+  "claim": "The FTC Green Guides say marketers should not make unqualified general environmental benefit claims.",
+  "url": "https://www.law.cornell.edu/cfr/text/16/260.4",
+  "quote": "Because it is highly unlikely that marketers can substantiate all reasonable interpretations of these claims, marketers should not make unqualified general environmental benefit claims."
+ },
+ {
+  "id": 17,
+  "claim": "The Green Guides also say not to imply a negligible benefit is significant.",
+  "url": "https://www.law.cornell.edu/cfr/text/16/260.4",
+  "quote": "Marketers should not imply that any specific benefit is significant if it is, in fact, negligible."
+ },
+ {
+  "id": 18,
+  "claim": "EPA: lithium-ion batteries and devices containing them must not go in household garbage or recycling bins; take them to recycling or household hazardous waste points.",
+  "url": "https://www.epa.gov/recycle/used-lithium-ion-batteries",
+  "quote": "Lithium-ion batteries and devices containing these batteries should NOT go in household garbage or recycling bins. Lithium-ion batteries SHOULD be taken to separate recycling or household hazardous waste collection points"
+ },
+ {
+  "id": 19,
+  "claim": "EPA handling precautions: bag each battery or device separately and tape the terminals.",
+  "url": "https://www.epa.gov/recycle/used-lithium-ion-batteries",
+  "quote": "Place each battery or device containing a battery in a separate plastic bag. Place non-conductive tape (e.g., electrical tape) over the battery"
+ },
+ {
+  "id": 20,
+  "claim": "OSHA lists bulging, cracking, hissing, leaking, rising temperature and smoking as damage signs for lithium batteries.",
+  "url": "https://www.osha.gov/sites/default/files/publications/shib011819.pdf",
+  "quote": "Inspect them for signs of damage, such as bulging/cracking, hissing, leaking, rising temperature, and smoking before use, especially if they are wearable."
+ },
+ {
+  "id": 21,
+  "claim": "iFixit publishes swollen-battery removal but warns both removal and leaving the battery in are dangerous, and tells readers to proceed at their own risk.",
+  "url": "https://www.ifixit.com/Wiki/What_to_do_with_a_swollen_battery",
+  "quote": "Removal and disposal of a swollen battery can be dangerous, but leaving a swollen battery inside a device can also cause serious harm. Read all warnings carefully and proceed at your own risk."
+ },
+ {
+  "id": 22,
+  "claim": "iFixit: do not attempt removal if the device is extremely hot or smells awful.",
+  "url": "https://www.ifixit.com/Wiki/What_to_do_with_a_swollen_battery",
+  "quote": "If your device feels extremely hot, or smells awful, don't attempt to remove the battery."
+ },
+ {
+  "id": 23,
+  "claim": "iFixit: use only plastic tools because puncturing a battery can start a fire.",
+  "url": "https://www.ifixit.com/Wiki/What_to_do_with_a_swollen_battery",
+  "quote": "Only use plastic tools, and avoid anything sharp enough to puncture the battery wrapping"
+ },
+ {
+  "id": 24,
+  "claim": "OSHA's electrical safety-related work practices standard requires stored energy to be released and capacitors discharged.",
+  "url": "https://www.law.cornell.edu/cfr/text/29/1910.333",
+  "quote": "Stored electric energy which might endanger personnel shall be released. Capacitors shall be discharged and high capacitance elements shall be short-circuited and grounded"
+ },
+ {
+  "id": 25,
+  "claim": "iFixit's microwave teardown urges extreme caution with the high-voltage capacitor even after six months unused.",
+  "url": "https://www.ifixit.com/Teardown/Microwave+Teardown/56516",
+  "quote": "Our microwave had been unused for six months before this teardown, so we were pretty certain the capacitor was not charged. However, extreme caution must be exercised when removing this capacitor"
+ },
+ {
+  "id": 26,
+  "claim": "A disposable-camera flash capacitor charges to over 300 V and can shock after the battery is removed.",
+  "url": "https://physicslabs.colorado.edu/demos/electricity-and-magnetism/capacitance/energy-stored-in-a-capacitor/camera-flash/",
+  "quote": "The capacitor charges to over 300V and can deliver a painful shock even after the battery is removed."
+ },
+ {
+  "id": 27,
+  "claim": "iFixit: CRT implosion is a real hazard.",
+  "url": "https://www.ifixit.com/Wiki/CRT_Repair_Risks_and_Safety",
+  "quote": "You have probably heard about the hazard of implosion with a CRT. It is real. A CRT is a large vacuum tube."
+ },
+ {
+  "id": 28,
+  "claim": "iFixit: a CRT acts as a giant high-voltage capacitor and must be discharged before any work.",
+  "url": "https://www.ifixit.com/Wiki/CRT_Repair_Risks_and_Safety",
+  "quote": "The structure of a CRT makes it like a giant high-voltage capacitor (and it functions that way), so discharge it before any kind of work is done on it."
+ },
+ {
+  "id": 29,
+  "claim": "EPA: lead in CRT funnel glass makes CRTs marked for disposal hazardous waste.",
+  "url": "https://www.epa.gov/hw/cathode-ray-tubes-crts",
+  "quote": "Due to the presence of lead located in the funnel glass, CRTs marked for disposal are considered hazardous waste under the Resource Conservation and Recovery Act (RCRA)."
+ },
+ {
+  "id": 30,
+  "claim": "EPA (2009) lists fluorescent backlights in flat-panel and LCD displays among mercury-containing lamps.",
+  "url": "https://archive.epa.gov/epawaste/hazard/web/pdf/lamp-recycling2-09.pdf",
+  "quote": "Mercury-containing lamps include tubular and compact fluorescent lamps, high intensity discharge lamps (mercury vapor, metal halide, high pressure sodium), and fluorescent backlights in flat panel and liquid crystal displays"
+ },
+ {
+  "id": 31,
+  "claim": "EPA broken-lamp guidance: do not vacuum, because vacuuming spreads mercury powder or vapor.",
+  "url": "https://www.epa.gov/cfl/cleaning-broken-cfl",
+  "quote": "DO NOT VACUUM. Vacuuming is not recommended unless broken glass remains after all other cleanup steps have been taken. Vacuuming could spread mercury-containing powder or mercury vapor."
+ },
+ {
+  "id": 32,
+  "claim": "Beryllium oxide is used as a structural ceramic in microwave devices, vacuum tubes and magnetrons.",
+  "url": "https://w140.com/tekwiki/wiki/Beryllium_oxide",
+  "quote": "It is also used as a structural ceramic for high-performance microwave devices, vacuum tubes, magnetrons, and gas lasers."
+ },
+ {
+  "id": 33,
+  "claim": "Solid BeO is safe unless machined, crushed or ground into dust.",
+  "url": "https://w140.com/tekwiki/wiki/Beryllium_oxide",
+  "quote": "Once fired into solid form, it is safe to handle if not subjected to machining, crushing or grinding that generates dust."
+ },
+ {
+  "id": 34,
+  "claim": "OSHA: chronic beryllium disease is a lung disease caused by inhaling airborne beryllium after sensitization.",
+  "url": "https://www.osha.gov/beryllium/health-effects",
+  "quote": "CBD is a chronic granulomatous lung disease caused by inhaling airborne beryllium after becoming sensitized to beryllium."
+ },
+ {
+  "id": 35,
+  "claim": "Lead solder exposure is mainly by ingestion; wash hands and keep food out of the work area.",
+  "url": "https://blink.ucsd.edu/safety/occupational/hazard-control/lead-soldering.html",
+  "quote": "Avoid ingestion of lead surface contamination by keeping soldering areas clean. Wash hands after completing soldering work. Do not eat or drink in soldering areas."
+ },
+ {
+  "id": 36,
+  "claim": "Canon: never vacuum spilled toner with a vacuum lacking dust-explosion safeguards.",
+  "url": "https://oip.manual.canon/USRMA-0247-zz-SS-enGB/contents/02050000.html",
+  "quote": "Never use a vacuum cleaner that does not have safeguards against dust explosions to clean up spilled toner. Doing so may cause a malfunction in the vacuum cleaner, or result in a dust explosion due to static discharge."
+ },
+ {
+  "id": 37,
+  "claim": "Canon: do not disassemble toner cartridges.",
+  "url": "https://oip.manual.canon/USRMA-0247-zz-SS-enGB/contents/02050000.html",
+  "quote": "Do not attempt to disassemble the toner cartridge. The toner may scatter and get into your eyes or mouth."
+ },
+ {
+  "id": 38,
+  "claim": "CPSC: swallowed high-powered magnets can perforate, twist or block the intestines and kill.",
+  "url": "https://www.cpsc.gov/Newsroom/News-Releases/2021/Ingestion-of-High-Powered-Magnetic-Balls-and-Magnetic-Cubes-Poses-Serious-Risk-of-Severe-Internal-Injury-or-Death-in-Children-and-Teens",
+  "quote": "can result in perforations, twisting and/or blockage of the intestines, infection, blood poisoning, and death"
+ },
+ {
+  "id": 39,
+  "claim": "FDA: keep magnet-bearing devices at least six inches from implanted medical devices.",
+  "url": "https://www.fda.gov/radiation-emitting-products/cell-phones/magnets-cell-phones-and-smart-watches-may-affect-pacemakers-and-other-implanted-medical-devices",
+  "quote": "The FDA recommends patients keep any consumer electronic devices that may create magnetic interference, including cell phones and smart watches, at least six inches away from implanted medical devices"
+ },
+ {
+  "id": 40,
+  "claim": "EPA: do not tamper with ionization smoke detectors because it can damage the shielding around the radioactive source.",
+  "url": "https://www.epa.gov/radtown/americium-ionization-smoke-detectors",
+  "quote": "Do not tamper with your smoke detectors, as it could damage the shielding around the radioactive source inside of them."
+ },
+ {
+  "id": 41,
+  "claim": "EPA: ionization smoke detectors may go in household garbage or a community recycling program.",
+  "url": "https://www.epa.gov/radtown/americium-ionization-smoke-detectors",
+  "quote": "There are no special disposal instructions for ionization smoke detectors. They may be thrown away with household garbage, or your community may have a separate recycling program."
+ },
+ {
+  "id": 42,
+  "claim": "Section 608 prohibits intentionally venting refrigerants when servicing or disposing of refrigeration or A/C equipment.",
+  "url": "https://www.epa.gov/section608/prohibition-venting-refrigerants",
+  "quote": "under Section 608 of the Clean Air Act prohibit individuals from intentionally venting ozone-depleting substances (ODS) or their substitutes while maintaining, servicing, repairing, or disposing of air-conditioning or refrigeration equipment."
+ },
+ {
+  "id": 43,
+  "claim": "CPSC counts 27 deaths and about 54,300 ER-treated injuries from button or coin batteries, 2011 to 2021.",
+  "url": "https://www.cpsc.gov/Newsroom/News-Releases/2023/Making-Families-Safer-from-Button-Cell-or-Coin-Battery-Dangers-Reeses-Law-Leads-to-New-Federal-Mandatory-Safety-Standard",
+  "quote": "From 2011 through 2021, CPSC is aware of 27 deaths and an estimated 54,300 injuries treated in emergency rooms"
+ },
+ {
+  "id": 44,
+  "claim": "iFixit's own AI repair assistant terms say it is not a substitute for a certified technician.",
+  "url": "https://www.ifixit.com/Info/Terms_of_Use",
+  "quote": "FixBot is not a substitute for a certified technician or professional"
+ },
+ {
+  "id": 45,
+  "claim": "iFixit's AI repair assistant is not available to users under 13.",
+  "url": "https://www.ifixit.com/Info/Terms_of_Use",
+  "quote": "FixBot is not available to persons under the age of 13."
+ },
+ {
+  "id": 46,
+  "claim": "iFixit bans using the assistant to produce instructions that circumvent safety mechanisms or cause injury.",
+  "url": "https://www.ifixit.com/Info/Terms_of_Use",
+  "quote": "produce repair instructions intended to circumvent safety mechanisms or cause injury"
+ },
+ {
+  "id": 47,
+  "claim": "App Store guideline 1.4: apps that risk physical harm may be rejected.",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "quote": "If your app behaves in a way that risks physical harm, we may reject it."
+ },
+ {
+  "id": 48,
+  "claim": "App Store 5.1.2(i): disclose sharing personal data with third-party AI and get explicit permission first.",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "quote": "You must clearly disclose where personal data will be shared with third parties, including with third-party AI, and obtain explicit permission before doing so."
+ },
+ {
+  "id": 49,
+  "claim": "App Store 5.1.1(i): the privacy policy must explain retention and deletion and how users request deletion.",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "quote": "Explain its data retention/deletion policies and describe how a user can revoke consent and/or request deletion"
+ },
+ {
+  "id": 50,
+  "claim": "Google Play bans apps that depict or facilitate dangerous activities.",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9878810?hl=en",
+  "quote": "We don't allow apps that depict or facilitate gratuitous violence or other dangerous activities."
+ },
+ {
+  "id": 51,
+  "claim": "Google Play bans apps that give instructions for making weapons.",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9878810?hl=en",
+  "quote": "We don't allow apps that provide instructions for the manufacture of explosives, firearms, ammunition, restricted firearm accessories, or other weapons."
+ },
+ {
+  "id": 52,
+  "claim": "EPA names Earth911 and Call2Recycle as recycler-finding resources.",
+  "url": "https://www.epa.gov/recycle/used-lithium-ion-batteries",
+  "quote": "Two resources for finding a recycler are the Earth 911 database and Call2Recycle"
+ },
+ {
+  "id": 53,
+  "claim": "The Earth911 Search API needs an API key, which Earth911 issues on request.",
+  "url": "https://api.earth911.com/docs/chapter/1/",
+  "quote": "helps us identify which requests are coming from which users. To request an API Key, please contact us"
+ },
+ {
+  "id": 54,
+  "claim": "Earth911's site terms limit content feeds to personal, non-commercial use.",
+  "url": "https://earth911.com/terms-of-use/",
+  "quote": "your use of any content feeds available through the Services shall be solely for your personal, non-commercial purposes"
+ },
+ {
+  "id": 55,
+  "claim": "Earth911's site terms require users to be over 13.",
+  "url": "https://earth911.com/terms-of-use/",
+  "quote": "You represent that you are a person over thirteen (13) years of age"
+ },
+ {
+  "id": 56,
+  "claim": "Call2Recycle is now The Battery Network (reported 13 January 2026).",
+  "url": "https://www.wastedive.com/news/call2recycle-rebrands-the-battery-network-epr-facility-fires/809473/",
+  "quote": "Consumer batteries collected as part of an in-store drop-off program managed by Call2Recycle, now known as The Battery Network"
+ },
+ {
+  "id": 57,
+  "claim": "Damaged or defective batteries must not go in The Battery Network collection boxes.",
+  "url": "https://batterynetwork.org/battery-basics/what-to-recycle/damaged-batteries/",
+  "quote": "Never put DD batteries in the trash, water, home recycling bins, or The Battery Network collection boxes."
+ },
+ {
+  "id": 58,
+  "claim": "The Battery Network tells holders of damaged batteries to contact the battery manufacturer.",
+  "url": "https://batterynetwork.org/battery-basics/what-to-recycle/damaged-batteries/",
+  "quote": "The Battery Network recommends reaching out to the battery manufacturer for instructions on how to properly manage, ship, recycle, or dispose of damaged or defective batteries."
+ },
+ {
+  "id": 59,
+  "claim": "Oregon E-Cycles sites are found with the Locate Now tool or a toll-free number.",
+  "url": "https://www.oregon.gov/deq/ecycles/Pages/default.aspx",
+  "quote": "To view the most current list of sites near you, please search using the Locate Now tool or by calling the toll-free phone number: 888-769-0149."
+ },
+ {
+  "id": 60,
+  "claim": "EPA: delete personal information and remove batteries before donating or recycling electronics.",
+  "url": "https://www.epa.gov/recycle/electronics-donation-and-recycling",
+  "quote": "Delete all personal information from your electronics. Remove any batteries from your electronics; they may need to be recycled separately."
+ },
+ {
+  "id": 61,
+  "claim": "NIST SP 800-88 Rev. 2 (September 2025) defines media sanitization as making data access infeasible.",
+  "url": "https://csrc.nist.gov/pubs/sp/800/88/r2/final",
+  "quote": "Media sanitization refers to a process that renders access to target data on the media infeasible for a given level of effort."
+ },
+ {
+  "id": 62,
+  "claim": "Shared photos and videos can reveal where they were taken through location metadata.",
+  "url": "https://support.apple.com/guide/personal-safety/ips0d7a5df82/web",
+  "quote": "When photos and videos that include location metadata are shared, the people you share them with may be able to access the location metadata and learn where it was taken."
+ },
+ {
+  "id": 63,
+  "claim": "Bedrock's zero-retention mode writes no request or response data to durable storage.",
+  "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html",
+  "quote": "Zero data retention. No request or response data is written to durable storage by AWS or shared with the model provider."
+ },
+ {
+  "id": 64,
+  "claim": "Under Bedrock's default mode AWS may retain data for safety and abuse prevention.",
+  "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html",
+  "quote": "AWS may retain the data for safety and abuse-prevention purposes. The model provider does not receive it."
+ },
+ {
+  "id": 65,
+  "claim": "FTC data-security guidance: keep only the personal information you need.",
+  "url": "https://www.ftc.gov/business-guidance/resources/protecting-personal-information-guide-business",
+  "quote": "Keep only what you need for your business."
+ },
+ {
+  "id": 66,
+  "claim": "Oregon's Consumer Privacy Act applies only above a data-volume threshold.",
+  "url": "https://www.doj.state.or.us/consumer-protection/id-theft-data-breaches/privacy/",
+  "quote": "This is based on how much personal data a business has from Oregon consumers."
+ },
+ {
+  "id": 67,
+  "claim": "Oregon DOJ treats any data about children under 13 as sensitive data.",
+  "url": "https://www.doj.state.or.us/consumer-protection/id-theft-data-breaches/privacy/",
+  "quote": "(Any data about children under 13 is also sensitive data.)"
+ }
+]

@@ -1,0 +1,356 @@
+[
+  {
+    "id": 1,
+    "claim": "Blender 5.2 is the current LTS line, released 14 July 2026 and maintained until July 2028.",
+    "url": "https://developer.blender.org/docs/release_notes/5.2/",
+    "quote": "This release includes long-term support and will be maintained until July 2028"
+  },
+  {
+    "id": 2,
+    "claim": "Each bpy release on PyPI is built for exactly one Python version.",
+    "url": "https://pypi.org/project/bpy/",
+    "quote": "Each Blender release supports one Python version, and the package is only compatible with that version."
+  },
+  {
+    "id": 3,
+    "claim": "Blender 5.1 moved to Python 3.13 (VFX Reference Platform 2026), so the 5.x bpy wheels need CPython 3.13.",
+    "url": "https://developer.blender.org/docs/release_notes/5.1/python_api/",
+    "quote": "Python has been upgraded to version 3.13, matching the VFX platform 2026."
+  },
+  {
+    "id": 4,
+    "claim": "The MCP for Blender add-on refuses to start its server under blender -b; it needs a GUI or a virtual display such as xvfb-run.",
+    "url": "https://raw.githubusercontent.com/ahujasid/mcp-for-blender/main/addon.py",
+    "quote": "cannot start server in background mode (blender -b) - commands would never execute"
+  },
+  {
+    "id": 5,
+    "claim": "The add-on socket has no authentication or encryption; anyone who reaches the port can run Python.",
+    "url": "https://github.com/ahujasid/mcp-for-blender",
+    "quote": "has no authentication or encryption, so anyone who can reach that port can run Python inside Blender."
+  },
+  {
+    "id": 6,
+    "claim": "MCP for Blender telemetry may be used for research and to train AI models.",
+    "url": "https://github.com/ahujasid/mcp-for-blender",
+    "quote": "It may be used to improve MCP for Blender, for research, and to train AI models."
+  },
+  {
+    "id": 7,
+    "claim": "EEVEE is a rasterizing engine, not a path tracer, so it depends on the GPU raster pipeline.",
+    "url": "https://docs.blender.org/manual/en/latest/render/eevee/index.html",
+    "quote": "EEVEE is based on rasterization and is not a path tracer."
+  },
+  {
+    "id": 8,
+    "claim": "Blender's minimum GPU requirement includes OpenGL 4.3 (or Vulkan 1.3) with specific extensions.",
+    "url": "https://www.blender.org/download/requirements/",
+    "quote": "Version 4.3 or newer, with mandatory support for GL_ARB_shader_draw_parameters and GL_ARB_clip_control extensions."
+  },
+  {
+    "id": 9,
+    "claim": "Cycles renders on the CPU by default; GPU rendering is the opt-in alternative.",
+    "url": "https://docs.blender.org/manual/en/latest/render/cycles/gpu_rendering.html",
+    "quote": "rendering makes it possible to use your graphics card for rendering, instead of the"
+  },
+  {
+    "id": 10,
+    "claim": "In the glTF exporter's default Actions mode, every action to export must be active or stashed on an NLA track.",
+    "url": "https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html",
+    "quote": "If you have multiple actions you want to export, make sure they are stashed!"
+  },
+  {
+    "id": 11,
+    "claim": "Since Blender 4.4 the exporter merges tracks by the action they use, not by NLA track name.",
+    "url": "https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html",
+    "quote": "Now, tracks are merged by the action they are using, and not by their name."
+  },
+  {
+    "id": 12,
+    "claim": "An exporter option shifts every glTF animation to start at time 0.",
+    "url": "https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html",
+    "quote": "Set all glTF Animation starting at 0. Can be useful for looping animation"
+  },
+  {
+    "id": 13,
+    "claim": "The manual warns that unsampled animation can export wrongly.",
+    "url": "https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html",
+    "quote": "Apply sampling to all animations. Do not sample animation can lead to wrong animation export."
+  },
+  {
+    "id": 14,
+    "claim": "The exporter documents only transform, pose-bone and shape-key animation; material animation is ignored.",
+    "url": "https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html",
+    "quote": "Animation of other properties, like physics, lights, or materials, will be ignored."
+  },
+  {
+    "id": 15,
+    "claim": "Blender's USD exporter exports the whole scene frame range as one timeline when Animation is on.",
+    "url": "https://docs.blender.org/manual/en/latest/files/import_export/usd.html",
+    "quote": "When checked, the entire scene frame range is exported."
+  },
+  {
+    "id": 16,
+    "claim": "An Apple engineer stated (2020) that one USDZ file cannot store multiple animations.",
+    "url": "https://developer.apple.com/forums/thread/650515",
+    "quote": "Currently there is no way of storing multiple animations in a single USDZ file."
+  },
+  {
+    "id": 17,
+    "claim": "An Apple engineer (Aug 2025) advised laying Blender animations sequentially on one timeline and cutting them apart later in Reality Composer Pro.",
+    "url": "https://developer.apple.com/forums/thread/797061",
+    "quote": "Place all of your animations on the same line, sequentially, so that your Blender file plays back each of your desired animations one after the other."
+  },
+  {
+    "id": 18,
+    "claim": "Poly Haven assets are CC0 with no attribution requirement.",
+    "url": "https://github.com/Poly-Haven/Public-API/blob/master/ToS.md",
+    "quote": "CC0 assets carry no attribution requirement whatsoever, now or ever."
+  },
+  {
+    "id": 19,
+    "claim": "Poly Pizza's download CDN blocks datacenter, VPN and cloud IPs.",
+    "url": "https://github.com/ahujasid/mcp-for-blender",
+    "quote": "is behind bot protection and blocks datacenter, VPN and cloud IPs."
+  },
+  {
+    "id": 20,
+    "claim": "Server-side Sketchfab downloads without end-user login need Sketchfab's agreement.",
+    "url": "https://sketchfab.com/developers/download-api",
+    "quote": "If you want your application to download models without end-user authentication,"
+  },
+  {
+    "id": 21,
+    "claim": "Meshy keeps API-generated models for at most 3 days, then deletes them.",
+    "url": "https://docs.meshy.ai/en/api/asset-retention",
+    "quote": "Meshy keeps the models you generate through the API for at most"
+  },
+  {
+    "id": 22,
+    "claim": "three.js can build animation at runtime from keyframe tracks (times and values per property).",
+    "url": "https://threejs.org/docs/pages/KeyframeTrack.html",
+    "quote": "Represents a timed sequence of keyframes, which are composed of lists of times and related values, and which are used to animate a specific property of an object."
+  },
+  {
+    "id": 23,
+    "claim": "clampWhenFinished holds a step clip on its last frame, which gives the LEGO-style end state.",
+    "url": "https://threejs.org/docs/pages/AnimationAction.html",
+    "quote": "If set to true the animation will automatically be paused on its last frame."
+  },
+  {
+    "id": 24,
+    "claim": "Importing bpy as a module behaves mostly like running a script in Blender's background mode.",
+    "url": "https://docs.blender.org/api/current/info_advanced_blender_as_bpy.html",
+    "quote": "For the most part using Blender as a Python module is equivalent to running a script in background-mode"
+  },
+  {
+    "id": 25,
+    "claim": "blender -b runs Blender without UI, with audio disabled by default.",
+    "url": "https://docs.blender.org/manual/en/latest/advanced/command_line/arguments.html",
+    "quote": "Run in background (often used for UI-less rendering). The audio device is disabled in background-mode by default"
+  },
+  {
+    "id": 26,
+    "claim": "--python-exit-code makes a Python exception in the job script fail the process with a chosen exit code.",
+    "url": "https://docs.blender.org/manual/en/latest/advanced/command_line/arguments.html",
+    "quote": "Set the exit-code in [0..255] to exit if a Python exception is raised"
+  },
+  {
+    "id": 27,
+    "claim": "The linuxserver Blender image is a browser-accessed GUI desktop, not a headless worker.",
+    "url": "https://github.com/linuxserver/docker-blender",
+    "quote": "Responsive web accessible Blender Docker container with hardware acceleration."
+  },
+  {
+    "id": 28,
+    "claim": "The BlenderKit headless-blender image targets rendering and testing and ships many Blender versions; the same page says it is built on a VNC/XFCE OpenGL desktop base.",
+    "url": "https://hub.docker.com/r/blenderkit/headless-blender",
+    "quote": "Headless Blender in container. For rendering or testing. Multiple versions of Blender available."
+  },
+  {
+    "id": 29,
+    "claim": "On Linux Blender keeps user config under $HOME/.config/blender/<version>/, and BLENDER_USER_RESOURCES can redirect the whole user directory, which an arbitrary-UID container needs.",
+    "url": "https://docs.blender.org/manual/en/latest/advanced/blender_directory_layout.html",
+    "quote": "can be set to a custom directory to replace the default user directory."
+  },
+  {
+    "id": 30,
+    "claim": "Blender writes temporary files to TMPDIR on Unix, and the directory must already exist.",
+    "url": "https://docs.blender.org/manual/en/latest/advanced/command_line/arguments.html",
+    "quote": "Store temporary files here (UNIX Systems). The path must reference an existing directory or it will be ignored."
+  },
+  {
+    "id": 31,
+    "claim": "Since 2022 Linux builds include a headless EGL backend that Blender falls back to in background mode; it is Linux-only.",
+    "url": "https://archive.blender.org/lists/bf-blender-cvs/2022-August/176810.html",
+    "quote": "The headless backend is now always available with regular builds and Blender will try to fall back to it if it fails to initialize other backends while in background mode."
+  },
+  {
+    "id": 32,
+    "claim": "Blender 5.2 added gpu.init() to initialise the GPU backend in background mode.",
+    "url": "https://developer.blender.org/docs/release_notes/5.2/python_api/",
+    "quote": "to initialize gpu backend when running Blender in background mode"
+  },
+  {
+    "id": 33,
+    "claim": "A render-farm vendor (marketing article, October 2026) reports EEVEE-Next crashing or rendering black frames in containers without a display context or GPU.",
+    "url": "https://irendering.net/eevee-next-headless-dilemma-cloud-render-farm-guide/",
+    "quote": "Without an active display context or physical GPU swapchain, EEVEE-Next crashes instantly or outputs completely unrendered"
+  },
+  {
+    "id": 34,
+    "claim": "MCP for Blender (formerly blender-mcp) runs a socket server inside Blender via an add-on, plus a separate MCP server process.",
+    "url": "https://github.com/ahujasid/mcp-for-blender",
+    "quote": "a Blender addon that creates a socket server within Blender to receive and execute commands"
+  },
+  {
+    "id": 35,
+    "claim": "MCP for Blender exposes nine tools: execute_blender_code, look, get_scene_info, generate_3d, search_assets, import_asset, get_addon_status, disable_telemetry, record_trajectory_feedback.",
+    "url": "https://github.com/ahujasid/mcp-for-blender",
+    "quote": "The MCP adds what Python can't do on its own, as nine tools:"
+  },
+  {
+    "id": 36,
+    "claim": "Its generate_3d tool wraps Tripo, Hunyuan3D, Hyper3D Rodin and Meshy.",
+    "url": "https://github.com/ahujasid/mcp-for-blender",
+    "quote": "One call to generate and import a model with Tripo, Hunyuan3D, Hyper3D Rodin or Meshy."
+  },
+  {
+    "id": 37,
+    "claim": "Blender Lab's official MCP server (Blender 5.1 or newer) runs LLM-generated code without guards and recommends a VM or a machine with no sensitive data.",
+    "url": "https://www.blender.org/lab/mcp-server/",
+    "quote": "The MCP server will execute LLM generated code in Blender without any guards in place to protect your data from removal or being sent to a remote location."
+  },
+  {
+    "id": 38,
+    "claim": "The legacy Action API (action.fcurves and related properties) was removed in Blender 5.0; slotted actions date from 4.4.",
+    "url": "https://developer.blender.org/docs/release_notes/5.0/python_api/",
+    "quote": "New functions & parameters to make it simpler to port code from the legacy Action API (removed in 5.0) to the current one (introduced in 4.4)"
+  },
+  {
+    "id": 39,
+    "claim": "NLA Tracks mode exports each NLA track as its own glTF animation.",
+    "url": "https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html",
+    "quote": "In this mode, each NLA Track will be export as an independent glTF animation."
+  },
+  {
+    "id": 40,
+    "claim": "Object rest transforms come from frame 0 unless 'Use Current Frame' is on.",
+    "url": "https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html",
+    "quote": "Export the scene in the current animation frame. When off, frame 0 is used as rest transformation for objects."
+  },
+  {
+    "id": 41,
+    "claim": "three.js GLTFLoader supports Draco and meshopt built in, but KHR_animation_pointer only through a separately registered plugin.",
+    "url": "https://threejs.org/docs/pages/GLTFLoader.html",
+    "quote": "The following glTF 2.0 extensions are supported by separately registered plugins:"
+  },
+  {
+    "id": 42,
+    "claim": "The Blender glTF exporter offers Draco compression, where higher levels cost encode and decode time.",
+    "url": "https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html",
+    "quote": "Higher compression results in slower encoding and decoding."
+  },
+  {
+    "id": 43,
+    "claim": "The Blender 5.2 glTF exporter can write meshopt compression (EXT_ or KHR_meshopt_compression).",
+    "url": "https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html",
+    "quote": "Compress using Meshoptimizer. Meshopt Extension Choose between EXT_meshopt_compression and KHR_meshopt_compression extensions."
+  },
+  {
+    "id": 44,
+    "claim": "glTF-Validator writes a JSON report of all issues and asset stats.",
+    "url": "https://github.com/KhronosGroup/glTF-Validator",
+    "quote": "Validator writes a validation report (in JSON-format) with all found issues and asset stats."
+  },
+  {
+    "id": 45,
+    "claim": "Google's mobile AR guidance gives about 10 MB per model.",
+    "url": "https://developers.google.com/ar/develop/scene-viewer",
+    "quote": "Model size: 10 MB (Bigger models may result in poor user experience.)"
+  },
+  {
+    "id": 46,
+    "claim": "Google recommends at most 100,000 triangles, ideally 30,000 to 50,000.",
+    "url": "https://developers.google.com/ar/develop/scene-viewer",
+    "quote": "but targeting the lowest number will maintain high performance in Scene Viewer. 30,000 to 50,000 is an ideal range."
+  },
+  {
+    "id": 47,
+    "claim": "Google Scene Viewer plays only the first animation of a multi-animation glTF.",
+    "url": "https://developers.google.com/ar/develop/scene-viewer",
+    "quote": "contains multiple animations, Scene Viewer plays only the first animation."
+  },
+  {
+    "id": 48,
+    "claim": "Blender's USDZ export is a zip archive of the USD stage plus its texture files.",
+    "url": "https://docs.blender.org/manual/en/latest/files/import_export/usd.html",
+    "quote": "The exported USDZ package will be a zip archive containing the USD and its texture file dependencies."
+  },
+  {
+    "id": 49,
+    "claim": "Apple Quick Look plays animations embedded in USDZ files.",
+    "url": "https://developer.apple.com/augmented-reality/quick-look/",
+    "quote": "supports built-in behaviors and animations in the AR experiences you create."
+  },
+  {
+    "id": 50,
+    "claim": "Apple's AR tools page now offers Reality Composer Pro 3, a Mac app requiring macOS 26.5, and does not mention Reality Converter.",
+    "url": "https://developer.apple.com/augmented-reality/tools/",
+    "quote": "Reality Composer Pro 3 requires macOS 26.5 or later."
+  },
+  {
+    "id": 51,
+    "claim": "three.js USDZExporter now has animation options and writes animation time samples.",
+    "url": "https://threejs.org/docs/pages/USDZExporter.html",
+    "quote": "Time codes per second used when writing animation samples."
+  },
+  {
+    "id": 52,
+    "claim": "The USDZExporter animation PR merged in May 2026; its author found skeletal animation in USDZ handled differently by Quick Look, Blender and Sketchfab.",
+    "url": "https://github.com/mrdoob/three.js/pull/33589",
+    "quote": "No tool (Mac Preview/Quick Look, Blender, Sketchfab) handles skeletal animation in USDZ uniformly. Every implementation interprets the spec differently."
+  },
+  {
+    "id": 53,
+    "claim": "Sketchfab downloads require an authenticated Sketchfab user.",
+    "url": "https://sketchfab.com/developers/download-api",
+    "quote": "Downloading models requires users to be authenticated with a Sketchfab account."
+  },
+  {
+    "id": 54,
+    "claim": "Meshy's API runs on prepaid credits bought in subscription settings.",
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "quote": "The Meshy API uses prepaid credits. Before you send API requests, buy API credits in your"
+  },
+  {
+    "id": 55,
+    "claim": "TRELLIS.2 model and code are MIT-licensed.",
+    "url": "https://github.com/microsoft/TRELLIS.2",
+    "quote": "This model and code are released under the"
+  },
+  {
+    "id": 56,
+    "claim": "Self-hosting TRELLIS.2 needs an NVIDIA GPU with at least 24 GB.",
+    "url": "https://github.com/microsoft/TRELLIS.2",
+    "quote": "An NVIDIA GPU with at least 24GB of memory is necessary."
+  },
+  {
+    "id": 57,
+    "claim": "fal.ai prices TRELLIS.2 image-to-3D at $0.25 to $0.35 per request depending on resolution.",
+    "url": "https://fal.ai/models/fal-ai/trellis-2",
+    "quote": "Your request will cost $0.25 for 512p resolution, $0.30 for 1024p resolution and $0.35 for 1536p resolution."
+  },
+  {
+    "id": 58,
+    "claim": "On fal.ai, Hyper3D Rodin costs $0.40 per generation, and its HighPack (4K textures, high-poly) costs 3x the base.",
+    "url": "https://fal.ai/models/fal-ai/hyper3d/rodin",
+    "quote": "3x the base cost (includes 4K textures and high-poly models)"
+  },
+  {
+    "id": 59,
+    "claim": "The Hunyuan3D 2.1 licence excludes the EU, UK and South Korea.",
+    "url": "https://raw.githubusercontent.com/Tencent-Hunyuan/Hunyuan3D-2.1/main/LICENSE",
+    "quote": "shall mean the worldwide territory, excluding the territory of the European Union, United Kingdom and South Korea."
+  }
+]

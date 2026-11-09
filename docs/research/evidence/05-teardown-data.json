@@ -1,0 +1,302 @@
+[
+  {
+    "id": 1,
+    "claim": "The iFixit API 2.0 covers repair guides and wiki pages (which include device/category pages)",
+    "url": "https://www.ifixit.com/api/nextjs/openapi",
+    "quote": "The API provides access to our repair guides (step-by-step guides and wiki pages)"
+  },
+  {
+    "id": 2,
+    "claim": "GET /search/{search} returns guides, device and category pages, and parts and tools",
+    "url": "https://www.ifixit.com/api/nextjs/openapi",
+    "quote": "Finds guides, device and category pages, wiki pages, parts and tools, questions, and site pages that match the search text in the path."
+  },
+  {
+    "id": 3,
+    "claim": "GET /categories returns the whole device category tree",
+    "url": "https://www.ifixit.com/api/nextjs/openapi",
+    "quote": "Returns every device category as a tree. Each key is a category's title, in its original language, and each value holds that category's subcategories"
+  },
+  {
+    "id": 4,
+    "claim": "GET /guides/{guideid} returns a guide with its steps, parts, tools and prerequisites",
+    "url": "https://www.ifixit.com/api/nextjs/openapi",
+    "quote": "A guide with its steps, parts, tools, and prerequisites. It has every field of a guide in a list, plus the ones below."
+  },
+  {
+    "id": 5,
+    "claim": "Each guide step holds an ordered list of text lines, at most 8 per step",
+    "url": "https://www.ifixit.com/api/nextjs/openapi",
+    "quote": "The step's lines of text, in order. You can send at most 8 per step."
+  },
+  {
+    "id": 6,
+    "claim": "Step lines carry typed markers, including icon_caution for warnings",
+    "url": "https://www.ifixit.com/api/nextjs/openapi",
+    "quote": "`icon_note` draws an information icon, `icon_caution` a warning triangle, and `icon_reminder` a pin."
+  },
+  {
+    "id": 7,
+    "claim": "Anonymous reads work today, but an API key is required from January 1, 2027",
+    "url": "https://www.ifixit.com/api/nextjs/openapi",
+    "quote": "Today, reads of public content work without an API key. Starting January 1, 2027, we"
+  },
+  {
+    "id": 8,
+    "claim": "Anonymous reads return 401 during scheduled brownouts before the cutoff",
+    "url": "https://www.ifixit.com/api/nextjs/openapi",
+    "quote": "To help you find calls that need updating, anonymous reads return `401` during these"
+  },
+  {
+    "id": 9,
+    "claim": "The API is rate limited and returns 429 past the limit; no numeric limit is given",
+    "url": "https://www.ifixit.com/api/nextjs/openapi",
+    "quote": "API requests are rate limited. Past the limit, the API returns `429`. If the"
+  },
+  {
+    "id": 10,
+    "claim": "The free Community plan gives 1,000 content calls and 10,000 other calls a month for noncommercial use with attribution",
+    "url": "https://www.ifixit.com/Developers/Pricing",
+    "quote": "You get 1,000 content calls and 10,000 other calls a month, for non-commercial use with attribution. Reasonable rate limits apply."
+  },
+  {
+    "id": 11,
+    "claim": "Reading a guide or device page counts as a content call",
+    "url": "https://www.ifixit.com/Developers/Pricing",
+    "quote": "A content call is a GET request that returns a guide, a device page, wiki page, a troubleshooting page, or a document."
+  },
+  {
+    "id": 12,
+    "claim": "A class project and noncommercial research are not commercial use under the iFixit Terms",
+    "url": "https://www.ifixit.com/Info/Terms_of_Use",
+    "quote": "Fixing your own things, a class project, noncommercial research, and a repair cafe are not commercial use."
+  },
+  {
+    "id": 13,
+    "claim": "Free community use is noncommercial under CC BY-NC-SA 3.0; commercial production needs a paid plan",
+    "url": "https://www.ifixit.com/Info/Terms_of_Use",
+    "quote": "Community use is noncommercial only, under CC BY-NC-SA 3.0. You may use a free key to build and test a commercial app, but you need a paid plan before production, including internal use."
+  },
+  {
+    "id": 14,
+    "claim": "iFixit content may be passed to third-party AI systems to answer a specific user request as it arrives",
+    "url": "https://www.ifixit.com/Info/Terms_of_Use",
+    "quote": "You may use Content with your own or third-party AI systems to answer a specific user request as it arrives, including by quoting, summarizing, or translating it."
+  },
+  {
+    "id": 15,
+    "claim": "Training AI models on iFixit content is prohibited",
+    "url": "https://www.ifixit.com/api/nextjs/openapi",
+    "quote": "Training AI Models on iFixit content is prohibited by our"
+  },
+  {
+    "id": 16,
+    "claim": "API responses may be cached for at most 24 hours",
+    "url": "https://www.ifixit.com/Info/Terms_of_Use",
+    "quote": "You may cache API responses, including FixBot responses, for up to 24 hours."
+  },
+  {
+    "id": 17,
+    "claim": "Permanent storage, database replication and derivative datasets of iFixit content are forbidden without a separate license",
+    "url": "https://www.ifixit.com/Info/Terms_of_Use",
+    "quote": "You must not permanently store Content, replicate our database, create a derivative dataset, or use Content to train or fine-tune a model without a separate license from iFixit."
+  },
+  {
+    "id": 18,
+    "claim": "Wherever content is displayed: credit iFixit and authors, link the source page, keep parts/tools links and safety warnings",
+    "url": "https://www.ifixit.com/Info/Terms_of_Use",
+    "quote": "Wherever you display Content, credit iFixit and any authors named in the API response, link to the source page, retain all supplied parts, tools, and kit links as plain, visible links without nofollow, and keep our safety warnings."
+  },
+  {
+    "id": 19,
+    "claim": "Guide parts are purchase links that must be shown with any displayed guide",
+    "url": "https://www.ifixit.com/Developers/Pricing",
+    "quote": "You must include parts purchase links with any repair guide or schematics that you display."
+  },
+  {
+    "id": 20,
+    "claim": "iFixit may change or retire the API without advance notice",
+    "url": "https://www.ifixit.com/Info/Terms_of_Use",
+    "quote": "We may change API features, fees, or availability, or retire the API, without advance notice, except as required by applicable law."
+  },
+  {
+    "id": 21,
+    "claim": "All iFixit content is licensed CC BY-NC-SA 3.0",
+    "url": "https://www.ifixit.com/Info/Licensing",
+    "quote": "All iFixit content is licensed under the Creative Commons BY-NC-SA 3.0 license."
+  },
+  {
+    "id": 22,
+    "claim": "Reuse requires credit, a link to the license, and indicating changes",
+    "url": "https://www.ifixit.com/Info/Licensing",
+    "quote": "You must give appropriate credit, provide a link to the license, and indicate if changes were made."
+  },
+  {
+    "id": 23,
+    "claim": "Adaptations of iFixit content must be distributed under the same license (ShareAlike)",
+    "url": "https://www.ifixit.com/Info/Licensing",
+    "quote": "you must distribute your contributions under the same license as the original."
+  },
+  {
+    "id": 24,
+    "claim": "The WD Blue teardown removes the circuit board with four screws",
+    "url": "https://www.ifixit.com/Teardown/WD+Blue+Hard+Drive+Teardown/159818",
+    "quote": "Remove four screws and circuit board lifts out"
+  },
+  {
+    "id": 25,
+    "claim": "The WD Blue teardown removes the head contact block, which stays tied to the head by a ribbon cable",
+    "url": "https://www.ifixit.com/Teardown/WD+Blue+Hard+Drive+Teardown/159818",
+    "quote": "Remove two screws, contact block is now loose but connected to head by a ribbon cable"
+  },
+  {
+    "id": 26,
+    "claim": "In the WD Blue drive a voice coil sits over a magnet that rotates the head",
+    "url": "https://www.ifixit.com/Teardown/WD+Blue+Hard+Drive+Teardown/159818",
+    "quote": "Red coil over magnet cause the head to rotate"
+  },
+  {
+    "id": 27,
+    "claim": "Desktop hard drives may have a screw hidden under the front sticker",
+    "url": "https://www.ifixit.com/Guide/How+To+Open+A+Desktop+Hard+Drive/168938",
+    "quote": "There may be a screw hidden under the front sticker, so make sure to peel it off and check before you open it up."
+  },
+  {
+    "id": 28,
+    "claim": "The desktop HDD cover screws take a size 8 Torx driver",
+    "url": "https://www.ifixit.com/Guide/How+To+Open+A+Desktop+Hard+Drive/168938",
+    "quote": "Use a size 8 Torx screwdriver to remove the front screws."
+  },
+  {
+    "id": 29,
+    "claim": "Wikidata property P9617 stores iFixit device IDs",
+    "url": "https://www.wikidata.org/wiki/Property:P9617",
+    "quote": "identifier of a device on the repair website ifixit.com"
+  },
+  {
+    "id": 30,
+    "claim": "RF devices must be authorized before sale; the open FCC dataset found covers EAS grantee registrations",
+    "url": "https://catalog.data.gov/dataset/eas-equipment-authorization-grantee-registrations",
+    "quote": "Radio Frequency (RF) devices are required to be properly authorized under 47 CFR Part 2 prior to being marketed or imported into the United States."
+  },
+  {
+    "id": 31,
+    "claim": "FCC applications include photographs showing construction, component placement and chassis assembly",
+    "url": "https://www.law.cornell.edu/cfr/text/47/2.1033",
+    "quote": "A sufficient number of photographs to clearly show the exterior appearance, the construction, the component placement on the chassis, and the chassis assembly."
+  },
+  {
+    "id": 32,
+    "claim": "Equipment authorization materials become available for inspection after the authorization takes effect",
+    "url": "https://www.law.cornell.edu/cfr/text/47/0.457",
+    "quote": "Following the effective date of the authorization, the application and related materials (including technical specifications and test measurements) will be made available for inspection upon request"
+  },
+  {
+    "id": 33,
+    "claim": "Devices under Supplier's Declaration of Conformity use an identifier that must not look like an FCC ID",
+    "url": "https://www.law.cornell.edu/cfr/text/47/2.1074",
+    "quote": "However, the identification shall not be of a format which could be confused with the FCC Identifier required on certified equipment."
+  },
+  {
+    "id": 34,
+    "claim": "fccid.io advertises test exhibits, manuals and photos for FCC IDs",
+    "url": "https://fccid.io/",
+    "quote": "By searching an FCC ID, you can find operating frequency details, test exhibits, user manuals, photos, and related grant information."
+  },
+  {
+    "id": 35,
+    "claim": "Apple Self Service Repair provides parts, tools and repair manuals",
+    "url": "https://support.apple.com/self-service-repair",
+    "quote": "Self Service Repair provides you with access to genuine Apple parts, tools, and repair manuals to perform your own out-of-warranty repair."
+  },
+  {
+    "id": 36,
+    "claim": "New York's Digital Fair Repair Act covers equipment first sold or used in New York on or after July 1, 2023",
+    "url": "https://www.nysenate.gov/legislation/laws/GBS/399-NN",
+    "quote": "means any hardware product manufactured for the first time, and first sold or used in New York on or after July first, two thousand twenty-three"
+  },
+  {
+    "id": 37,
+    "claim": "Minnesota defines documentation as what the OEM makes available to authorized repair providers",
+    "url": "https://www.revisor.mn.gov/statutes/cite/325E.72",
+    "quote": "made available by an original equipment manufacturer to an authorized repair provider to facilitate diagnostic, maintenance, or repair services for digital electronic equipment"
+  },
+  {
+    "id": 38,
+    "claim": "Minnesota's law applies to equipment sold on or after July 1, 2021",
+    "url": "https://www.revisor.mn.gov/statutes/cite/325E.72",
+    "quote": "This section applies to equipment sold on or after July 1, 2021."
+  },
+  {
+    "id": 39,
+    "claim": "Oregon requires OEMs to give owners whatever documentation, tools and parts they give authorized providers",
+    "url": "https://www.oregonlegislature.gov/bills_laws/ors/ors646A.html",
+    "quote": "shall make available to an owner or an independent repair provider on fair and reasonable terms any documentation, tool, part or other device or implement that the original equipment manufacturer makes available to an authorized service provider"
+  },
+  {
+    "id": 40,
+    "claim": "Under Oregon's fair-and-reasonable terms, documentation must be available at no charge",
+    "url": "https://www.oregonlegislature.gov/bills_laws/ors/ors646A.html",
+    "quote": "Makes documentation available at no charge, except that the original equipment manufacturer may charge for the reasonable and actual costs of printing"
+  },
+  {
+    "id": 41,
+    "claim": "Oregon's right-to-repair law does not require OEMs to license copyrights",
+    "url": "https://www.oregonlegislature.gov/bills_laws/ors/ors646A.html",
+    "quote": "Require an original equipment manufacturer to disclose a trade secret or license intellectual property, including copyrights or patents"
+  },
+  {
+    "id": 42,
+    "claim": "Oregon's law excludes non-phone equipment first sold before July 1, 2015",
+    "url": "https://www.oregonlegislature.gov/bills_laws/ors/ors646A.html",
+    "quote": "Consumer equipment other than a cell phone that was manufactured for the first time, and first sold or used in this state, before July 1, 2015."
+  },
+  {
+    "id": 43,
+    "claim": "California's SB 244 requires electronics and appliance makers to supply parts, tools and documentation",
+    "url": "https://www.stopwaste.org/resource/californias-new-right-repair-law-january-2024",
+    "quote": "This law requires electronics and appliance manufacturers to supply necessary parts, tools, and documentation for repairs to both independent repair shops and product owners."
+  },
+  {
+    "id": 44,
+    "claim": "EU Directive 2024/1799 applies from 31 July 2026",
+    "url": "https://commission.europa.eu/law/law-topic/consumer-protection-law/directive-repair-goods_en",
+    "quote": "Member States had to transpose it into national rules and apply from 31 July 2026."
+  },
+  {
+    "id": 45,
+    "claim": "The EU directive requires information on repair services, not service manuals",
+    "url": "https://commission.europa.eu/law/law-topic/consumer-protection-law/directive-repair-goods_en",
+    "quote": "Manufacturers are also required to make available information on their repair services to consumers in an easily accessible manner."
+  },
+  {
+    "id": 46,
+    "claim": "Nexar (Octopart) API free evaluation plan allows up to 100 matched parts",
+    "url": "https://nexar.com/api",
+    "quote": "ranging from the FREE Evaluation plan that allows up to 100 matched parts to our custom Enterprise plan"
+  },
+  {
+    "id": 47,
+    "claim": "Opening a hard drive typically takes Torx T4, T6 and T8",
+    "url": "https://makezine.com/article/science/energy/salvage-neodymium-magnets-old-hard-drive/",
+    "quote": "a set of Torx drivers or bits (typically T4, T6, and T8)"
+  },
+  {
+    "id": 48,
+    "claim": "A standard 3.5-inch drive yields two crescent-shaped neodymium magnets",
+    "url": "https://makezine.com/article/science/energy/salvage-neodymium-magnets-old-hard-drive/",
+    "quote": "internal hard drive should yield two crescent-shaped magnets"
+  },
+  {
+    "id": 49,
+    "claim": "HDD spindle motors are brushless DC and need controller logic to run",
+    "url": "https://wiert.me/2024/07/22/reusing-the-motors-and-magnets-of-your-old-hard-drives/",
+    "quote": "The motors do require extra controller logic, as they are BLDC (brushless DC), see for instance"
+  },
+  {
+    "id": 50,
+    "claim": "A script acting for your own account authenticates with an API key as a Bearer token",
+    "url": "https://www.ifixit.com/api/nextjs/openapi",
+    "quote": "A script, CLI command, CI job, or agent acting for your own account | API key | `Authorization: Bearer YOUR_API_KEY`"
+  }
+]
