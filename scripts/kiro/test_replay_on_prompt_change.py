@@ -80,6 +80,13 @@ def test_paths_as_arguments_skip_stdin(backend, monkeypatch):
     assert calls[0]["cmd"][-1] == "agents/teardown"
 
 
+def test_arguments_without_a_prompt_path_are_rejected(backend, monkeypatch, capsys):
+    calls = backend.calls
+    assert hook.main(["agents/detector/prompt.md"]) == 2
+    assert calls == []
+    assert "no argument is a backend/agents/<stage>/prompt.md path" in capsys.readouterr().err
+
+
 def test_unreadable_event_runs_every_stage(backend, monkeypatch):
     calls = backend.calls
     send(monkeypatch, "{truncated")

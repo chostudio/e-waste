@@ -87,6 +87,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args:
         found = stages(args)
+        if not found:
+            print(
+                "replay-on-prompt-change: no argument is a backend/agents/<stage>/prompt.md path: " + ", ".join(args),
+                file=sys.stderr,
+            )
+            return 2
     else:
         try:
             found = stages(json.loads(sys.stdin.read()))

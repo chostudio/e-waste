@@ -65,6 +65,8 @@ def run(base):
             return f"job {job_id} reached ready in {int(now - started)} s"
         if status in ("blocked", "failed"):
             raise CheckFailed(f"job {job_id} ended in {status}: {json.dumps(doc.get('error'))[:500]}")
+        if now - started > DEADLINE_SECONDS:
+            raise CheckFailed(f"job {job_id} did not finish in {DEADLINE_SECONDS // 60} minutes; last state {status}")
         if status in PAUSES:
             inputs = doc.get("recorded_inputs") or []
             if next_input >= len(inputs):
@@ -73,11 +75,9 @@ def run(base):
             call("POST", f"{job_url}/{entry['endpoint'].strip('/')}", entry.get("body", {}))
             next_input += 1
             last_move = time.monotonic()
-            continue
-        if now - last_move > STALL_SECONDS:
+        elif now - last_move > STALL_SECONDS:
             raise CheckFailed(f"job {job_id} has not moved from {status} for {STALL_SECONDS // 60} minutes")
-        if now - started > DEADLINE_SECONDS:
-            raise CheckFailed(f"job {job_id} did not finish in {DEADLINE_SECONDS // 60} minutes; last state {status}")
+        # Always wait before the next read, so a pause that is still settling is not answered twice.
         time.sleep(POLL_SECONDS)
 
 
@@ -86,7 +86,11 @@ def alert(message):
     if not topic:
         print("ALERT_TOPIC_ARN is not set: no alert sent", file=sys.stderr)
         return
-    region = topic.split(":")[3]  # arn:aws:sns:<region>:<account>:<name>
+    parts = topic.split(":")  # arn:aws:sns:<region>:<account>:<name>
+    region = parts[3] if len(parts) > 3 and parts[3] else os.environ.get("AWS_REGION", "")
+    if not region:
+        print(f"ALERT_TOPIC_ARN {topic!r} has no region and AWS_REGION is unset: no alert sent", file=sys.stderr)
+        return
     command = ["aws", "sns", "publish", "--region", region, "--topic-arn", topic]
     subprocess.run([*command, "--subject", "e-waste daily check failed", "--message", message], check=False)
 

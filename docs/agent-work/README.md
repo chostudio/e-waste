@@ -70,10 +70,11 @@ Two earlier launches of workflow 2 failed before starting any agent: the issue l
 
 - **Research quotes:** a script fetched every cited page and searched it for the quote. Round 1: 627 claims, 583 confirmed, 34 partial matches split across HTML, 10 confirmed only by the agent because the site blocks scripts. Round 2: 461 claims, see `docs/research/README.md`.
 - **Contracts and data:** `uv run --with jsonschema python schemas/check.py` reports 13 schemas, 46 data files, 0 errors. It also resolves every cross-schema `$ref`.
-- **Hook scripts:** `uv run --with pytest pytest scripts/kiro -q` passes 48 tests.
+- **Hook scripts:** `uv run --with pytest pytest scripts/kiro -q` passes 49 tests.
 - **Deploy files:** every YAML file parses, every shell script passes `bash -n`, and the Python scripts compile and pass ruff.
 - **Spikes:** the bpy script ran on the VPS; the viewer was checked in Chrome. Not yet checked on a real iPhone or Android phone.
-- **Code review:** `/code-review` ran on the scripts and deploy files (10 findings fixed) and runs again on the final diff before the push.
+- **Code review:** `/code-review` ran twice. The first pass on the scripts and deploy files had 10 findings, all fixed. The second pass on everything after commit `55ed406` had 7 findings: 4 fixed (daily-check pause loop, alert ARN guard, a missing `fixtures/` folder, unmatched manual arguments in the replay hook), 1 judged not a bug (the Blender Job template's image tags are substituted by the runner contract), 1 skipped (the usage-log hook writes git blobs each turn; `git gc` prunes them), and 1 (mutation testing) answered by the next line.
+- **Mutation testing:** `mutmut` on the hook scripts made 242 mutants. 155 were killed and 54 survived: 31 in `replay_on_prompt_change.py`, mostly in its messages and in the uv-missing and no-tests branches, and 23 in `traceability.py`. 33 in `guard_secrets.py` show "no tests", because its tests run it as a subprocess, which the mutator cannot see. Surviving mutants are reported here, not hidden. The two deploy scripts (`ewaste-daily-check`, `blender-job-s3`) have no tests yet.
 
 ## Tokens
 
