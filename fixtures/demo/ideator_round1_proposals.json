@@ -1,0 +1,172 @@
+{
+  "note": "Hand-written stand-in for the Ideator's first model round on the demo drive: five raw proposals, before the validator runs. Not a recorded model answer. See docs/kiro-inputs/SLICE.md.",
+  "round": 1,
+  "proposals": [
+    {
+      "idea_id": "idea_1",
+      "tier": 0,
+      "title": "Platter mirror and magnet set",
+      "pitch": "Polish the platter into a small round mirror and turn the two voice-coil magnets into very strong fridge magnets.",
+      "parts_used": [
+        "platter_1",
+        "vcm_top_plate",
+        "vcm_magnet_bottom"
+      ],
+      "extras": [],
+      "tools": [],
+      "difficulty": 1,
+      "time_minutes": 15,
+      "safety_notes": [
+        "Keep the salvaged magnets away from children, and 15 cm (6 in) from medical implants.",
+        "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable.",
+        "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart."
+      ]
+    },
+    {
+      "idea_id": "idea_2",
+      "tier": 1,
+      "title": "Platter wall clock",
+      "pitch": "Fit your clock kit through the platter's centre hole, centred by two fender washers: a mirror-finish wall clock, no drilling.",
+      "parts_used": [
+        "platter_1",
+        "inv_clock_movement",
+        "inv_clock_hands",
+        "inv_fender_washers",
+        "inv_aa_battery"
+      ],
+      "extras": [
+        {
+          "name": "Quartz clock movement kit",
+          "qty": 1,
+          "est_cost_usd": 8.0,
+          "inventory_id": "inv_clock_movement"
+        },
+        {
+          "name": "M8 fender washer, 40 mm",
+          "qty": 2,
+          "est_cost_usd": 1.0,
+          "inventory_id": "inv_fender_washers"
+        },
+        {
+          "name": "AA battery",
+          "qty": 1,
+          "est_cost_usd": 0.5,
+          "inventory_id": "inv_aa_battery"
+        }
+      ],
+      "tools": [],
+      "difficulty": 2,
+      "time_minutes": 30,
+      "safety_notes": [
+        "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable.",
+        "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart."
+      ]
+    },
+    {
+      "idea_id": "idea_3",
+      "tier": 2,
+      "title": "Platter clock on the brushed lid",
+      "pitch": "Drill through the lid's centre and mount the platter clock on it, so the brushed aluminium frames the mirror. Needs a drill.",
+      "parts_used": [
+        "platter_1",
+        "lid",
+        "inv_clock_movement",
+        "inv_clock_hands",
+        "inv_fender_washers",
+        "inv_aa_battery"
+      ],
+      "extras": [
+        {
+          "name": "Quartz clock movement kit",
+          "qty": 1,
+          "est_cost_usd": 8.0,
+          "inventory_id": "inv_clock_movement"
+        },
+        {
+          "name": "M8 fender washer, 40 mm",
+          "qty": 2,
+          "est_cost_usd": 1.0,
+          "inventory_id": "inv_fender_washers"
+        },
+        {
+          "name": "AA battery",
+          "qty": 1,
+          "est_cost_usd": 0.5,
+          "inventory_id": "inv_aa_battery"
+        }
+      ],
+      "tools": [
+        "drill with a 10 mm bit"
+      ],
+      "difficulty": 3,
+      "time_minutes": 60,
+      "safety_notes": [
+        "Clamp the lid to the bench and wear safety glasses while you drill.",
+        "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable.",
+        "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart."
+      ]
+    },
+    {
+      "idea_id": "idea_4",
+      "tier": 0,
+      "title": "Bluetooth speaker in the drive shell",
+      "pitch": "Turn the drive's shell into a small Bluetooth speaker, driven by the speaker and amplifier board from inside the drive.",
+      "parts_used": [
+        "base",
+        "lid",
+        "speaker_driver",
+        "amplifier_board"
+      ],
+      "extras": [],
+      "tools": [],
+      "difficulty": 3,
+      "time_minutes": 90
+    },
+    {
+      "idea_id": "idea_5",
+      "tier": 1,
+      "title": "Backlit platter clock with an LED ring",
+      "pitch": "The platter clock with a ring of LEDs behind it, so the mirror face glows on the wall.",
+      "parts_used": [
+        "platter_1",
+        "inv_clock_movement",
+        "inv_clock_hands",
+        "inv_fender_washers",
+        "inv_aa_battery"
+      ],
+      "extras": [
+        {
+          "name": "Quartz clock movement kit",
+          "qty": 1,
+          "est_cost_usd": 8.0,
+          "inventory_id": "inv_clock_movement"
+        },
+        {
+          "name": "M8 fender washer, 40 mm",
+          "qty": 2,
+          "est_cost_usd": 1.0,
+          "inventory_id": "inv_fender_washers"
+        },
+        {
+          "name": "AA battery",
+          "qty": 1,
+          "est_cost_usd": 0.5,
+          "inventory_id": "inv_aa_battery"
+        },
+        {
+          "name": "USB LED ring, 90 mm",
+          "qty": 1,
+          "est_cost_usd": 6.0
+        },
+        {
+          "name": "USB cable, 1 m",
+          "qty": 1,
+          "est_cost_usd": 3.0
+        }
+      ],
+      "tools": [],
+      "difficulty": 3,
+      "time_minutes": 60
+    }
+  ]
+}
