@@ -5,7 +5,7 @@ fileMatchPattern: ["backend/agents/safety/**", "backend/agents/ideator/**", "bac
 
 # Safety policy
 
-The safety gate runs this rule table first, deterministically. The rules match on the hazards the job's category template lists (each by its `hazard_class`), on part names, and on the PartsList's hazard kinds; a job with no template has only the last two. On one target, `damaged_lithium` replaces `lithium_cell`. Then one short model pass may add findings for parts the rules missed. A model finding never lowers an outcome that a rule set. Sources for each row are in `docs/research/10-safety-impact.md` §7.
+The safety gate runs this rule table first, deterministically. The rules match on the hazards the job's category template lists (each by its `hazard_class`), on part names, and on the PartsList's hazard kinds; a job with no template has only the last two. On one target, `damaged_lithium` replaces `lithium_cell`. A finding's `required_step` is the template hazard's own `required_step` when it gives one, and this table's row text otherwise. Then one short model pass may add findings for parts the rules missed. A model finding never lowers an outcome that a rule set. Sources for each row are in `docs/research/10-safety-impact.md` §7.
 
 | Hazard class | Outcome | Required manual step |
 |---|---|---|

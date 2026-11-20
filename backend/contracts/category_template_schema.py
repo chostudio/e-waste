@@ -48,6 +48,12 @@ class Hazard(BaseModel):
     part: common_schema.PartId | Literal["device"]
     hazard_class: safety_report_schema.HazardClass
     note: str | None = None
+    required_step: Annotated[
+        str | None,
+        Field(
+            description="The one imperative sentence the Manual shows on the first step that touches the part. The safety gate copies it into the finding's required_step. When absent, the gate uses the row text of the hazard class in the safety policy."
+        ),
+    ] = None
 
 
 class CategoryTemplate(BaseModel):

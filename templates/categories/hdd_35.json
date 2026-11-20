@@ -174,37 +174,44 @@
     {
       "part": "device",
       "hazard_class": "data_bearing_media",
-      "note": "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable."
+      "note": "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable.",
+      "required_step": "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable."
     },
     {
       "part": "platter_1",
       "hazard_class": "data_bearing_media",
-      "note": "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart."
+      "note": "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart.",
+      "required_step": "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart."
     },
     {
       "part": "vcm_top_plate",
       "hazard_class": "magnets_sharp_glass",
-      "note": "Strong magnet in place: it pinches fingers when it snaps onto steel."
+      "note": "Strong magnet in place: it pinches fingers when it snaps onto steel.",
+      "required_step": "Keep your fingers out of the gap as the magnet comes free, because it snaps onto nearby steel hard enough to pinch."
     },
     {
       "part": "vcm_top_plate",
       "hazard_class": "loose_magnets",
-      "note": "A build output when reused as a fridge magnet: keep away from children and 15 cm (6 in) from medical implants."
+      "note": "A build output when reused as a fridge magnet: keep away from children and 15 cm (6 in) from medical implants.",
+      "required_step": "Keep the salvaged magnets away from children, and 15 cm (6 in) from medical implants."
     },
     {
       "part": "head_arm",
       "hazard_class": "magnets_sharp_glass",
-      "note": "The thin head tips have sharp edges; hold the arm by its thick body."
+      "note": "The thin head tips have sharp edges; hold the arm by its thick body.",
+      "required_step": "Hold the arm by its thick body, not by the thin head tips, which have sharp edges."
     },
     {
       "part": "vcm_magnet_bottom",
       "hazard_class": "magnets_sharp_glass",
-      "note": "Strong magnet in place: it pinches fingers when it snaps onto steel."
+      "note": "Strong magnet in place: it pinches fingers when it snaps onto steel.",
+      "required_step": "Keep your fingers out of the gap as the magnet comes free, because it snaps onto nearby steel hard enough to pinch."
     },
     {
       "part": "vcm_magnet_bottom",
       "hazard_class": "loose_magnets",
-      "note": "A build output when reused as a fridge magnet: keep away from children and 15 cm (6 in) from medical implants."
+      "note": "A build output when reused as a fridge magnet: keep away from children and 15 cm (6 in) from medical implants.",
+      "required_step": "Keep the salvaged magnets away from children, and 15 cm (6 in) from medical implants."
     }
   ],
   "confirm_photo": "the opened drive from above, with the lid off and the platter, head arm and magnet plate in view"

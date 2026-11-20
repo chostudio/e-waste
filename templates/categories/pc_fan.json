@@ -67,7 +67,8 @@
     {
       "part": "fan_impeller",
       "hazard_class": "magnets_sharp_glass",
-      "note": "Spinning blades can nip fingers once the fan has power. No rule row covers moving blades, so the safety gate's model pass reports this under the nearest class, at outcome note. The ring magnet inside the hub stays sealed."
+      "note": "Spinning blades can nip fingers once the fan has power. No rule row covers moving blades, so the safety gate's model pass reports this under the nearest class, at outcome note. The ring magnet inside the hub stays sealed.",
+      "required_step": "Keep your fingers clear of the blades while the fan is plugged in."
     }
   ],
   "confirm_photo": "The back of the fan, showing the hub label and the wire colours where the lead leaves the frame."
