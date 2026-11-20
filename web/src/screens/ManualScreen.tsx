@@ -1,0 +1,276 @@
+// The manual: the 3D viewer fills the screen, and the steps live in a bottom sheet with snap points that leaves
+// the canvas usable (web-client requirement 9). Teardown first, then the build.
+import { useMemo, useRef, useState } from "react";
+import { Sheet, type SheetRef } from "react-modal-sheet";
+import type { GraphStep, ModelManifest, SourceRef } from "../api/contracts";
+import { nameOf, partNames } from "../api/names";
+import { findSource, parsePointer, safeUrl, sourceLabel } from "../api/sources";
+import type { StatusDocument } from "../api/status";
+import { arLink, currentPlatform } from "../viewer/ar";
+import { phaseOf } from "../viewer/pose";
+import { ManualViewer } from "../viewer/Viewer";
+import { AttributionCard } from "./AttributionCard";
+
+// Ascending, as react-modal-sheet 5 wants: closed, a peek with the step header, about half, full.
+const SNAP_POINTS = [0, 200, 0.6, 1];
+const PEEK_SNAP = 1;
+// A 1x1 transparent GIF: AR Quick Look needs an <img> inside the link even when the model has no thumbnail.
+const BLANK_IMAGE = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
+const PHASE_TEXT = { teardown: "Take it apart", build: "Build it" } as const;
+
+function StepSource({ pointer, sources }: { pointer: string | undefined; sources: readonly SourceRef[] }) {
+  const source = findSource(pointer, sources);
+  if (!pointer || !source) return null;
+  const { detail } = parsePointer(pointer);
+  const where = detail ? ` (${detail.replace(/^step/, "step ")})` : "";
+  const href = safeUrl(source.url);
+  return (
+    <p className="fine">
+      Source:{" "}
+      {href ? (
+        <a href={href} target="_blank" rel="noopener noreferrer">
+          {sourceLabel(source)}
+        </a>
+      ) : (
+        sourceLabel(source)
+      )}
+      {where}
+    </p>
+  );
+}
+
+function StepDetail({
+  step,
+  names,
+  sources,
+}: {
+  step: GraphStep | undefined;
+  names: Record<string, string>;
+  sources: readonly SourceRef[];
+}) {
+  if (!step) return <p className="fine">This step has no text in the manual.</p>;
+  return (
+    <div className="step-detail">
+      <p>{step.instruction}</p>
+      {step.warnings.length > 0 && (
+        <ul className="warnings" aria-label="Warnings">
+          {step.warnings.map((warning) => (
+            <li key={warning}>{warning}</li>
+          ))}
+        </ul>
+      )}
+      <dl className="facts">
+        <div className="fact-row">
+          <dt>Tool</dt>
+          <dd>{step.tool ?? "None"}</dd>
+        </div>
+        {step.fasteners !== undefined && step.fasteners > 0 && (
+          <div className="fact-row">
+            <dt>Screws</dt>
+            <dd>{step.fasteners}</dd>
+          </div>
+        )}
+        <div className="fact-row">
+          <dt>Parts</dt>
+          <dd>{step.parts.map((id) => nameOf(names, id)).join(", ")}</dd>
+        </div>
+      </dl>
+      <StepSource pointer={step.source} sources={sources} />
+    </div>
+  );
+}
+
+function ArButton({ manifest, files }: { manifest: ModelManifest; files: Record<string, string> }) {
+  const link = useMemo(
+    () => arLink(currentPlatform(), manifest, files, window.location.href, "Exploded model"),
+    [manifest, files],
+  );
+  if (!link) {
+    const hasAny = Boolean(manifest.usdz_key || manifest.exploded_glb_key);
+    return hasAny ? <p className="fine">View in AR opens on an iPhone, an iPad or an Android phone.</p> : null;
+  }
+  if (link.kind === "ios") {
+    // AR Quick Look recognises the link only when its one child is an <img>, so the caption sits outside it.
+    return (
+      <div className="ar-ios">
+        <a rel="ar" href={link.href} aria-label="View in AR">
+          <img src={link.thumbnail ?? BLANK_IMAGE} alt="The exploded model" width={56} height={56} />
+        </a>
+        <span>View in AR: tap the picture</span>
+      </div>
+    );
+  }
+  return (
+    <a href={link.href} className="ar-link">
+      <span>View in AR</span>
+    </a>
+  );
+}
+
+export function ManualScreen({ job, onLeave }: { job: StatusDocument; onLeave: () => void }) {
+  const manifest = job.artifacts.model_manifest?.payload;
+  const graph = job.artifacts.step_graph?.payload;
+  const files = useMemo(() => job.files ?? {}, [job.files]);
+  const names = useMemo(() => partNames(job), [job]);
+  const teardownSources = job.artifacts.parts_list?.payload.sources ?? [];
+  const productSources = job.artifacts.verified_product?.payload.sources ?? [];
+  const chosen = job.artifacts.chosen_build?.payload;
+  const graphSteps = useMemo(() => new Map((graph?.steps ?? []).map((step) => [step.id, step])), [graph]);
+  const toolTexts = useMemo(
+    () => Object.fromEntries((graph?.steps ?? []).map((step) => [step.id, step.tool ?? null])),
+    [graph],
+  );
+  const [stepIndex, setStepIndex] = useState(-1);
+  const [playToken, setPlayToken] = useState(0);
+  const [explode, setExplode] = useState(0);
+  const [missing, setMissing] = useState<string[]>([]);
+  const sheet = useRef<SheetRef>(null);
+
+  if (!manifest) {
+    return (
+      <main className="page">
+        <p className="problem">This job has no 3D model.</p>
+        <button onClick={onLeave}>Back to start</button>
+      </main>
+    );
+  }
+
+  const steps = manifest.steps;
+  const glbUrl = files[manifest.glb_key];
+  const play = (index: number) => {
+    setStepIndex(index);
+    setPlayToken((token) => token + 1);
+  };
+  const current = steps[stepIndex];
+  const currentText = current ? graphSteps.get(current.id) : undefined;
+  const title = current ? (currentText?.title ?? current.id) : chosen ? `Manual: ${chosen.idea.title}` : "Manual";
+
+  return (
+    <div className="manual">
+      <div className="viewer-area">
+        {glbUrl ? (
+          <ManualViewer
+            manifest={manifest}
+            glbUrl={glbUrl}
+            stepIndex={stepIndex}
+            playToken={playToken}
+            explode={explode}
+            toolTexts={toolTexts}
+            onLoaded={setMissing}
+          />
+        ) : (
+          <p className="viewer-message">The 3D model files are not available for this job.</p>
+        )}
+        <div className="viewer-bar">
+          <button className="quiet" onClick={onLeave}>
+            Exit
+          </button>
+          <button className="quiet" onClick={() => play(-1)} disabled={stepIndex === -1}>
+            Whole device
+          </button>
+        </div>
+      </div>
+
+      <Sheet
+        ref={sheet}
+        isOpen
+        onClose={() => sheet.current?.snapTo(PEEK_SNAP)}
+        snapPoints={SNAP_POINTS}
+        initialSnap={PEEK_SNAP}
+        disableDismiss
+        disableScrollLocking
+      >
+        <Sheet.Container className="sheet">
+          <Sheet.Header className="sheet-header">
+            <div className="drag-handle" aria-hidden="true" />
+            <div className="step-nav">
+              <button onClick={() => play(stepIndex - 1)} disabled={stepIndex <= -1} aria-label="Previous step">
+                Back
+              </button>
+              <div className="step-heading">
+                <span className="step-count">
+                  {current
+                    ? `${PHASE_TEXT[phaseOf(current.id)]}: step ${stepIndex + 1} of ${steps.length}`
+                    : `${steps.length} steps`}
+                </span>
+                <strong>{title}</strong>
+              </div>
+              <button
+                className="primary"
+                onClick={() => play(stepIndex + 1)}
+                disabled={stepIndex >= steps.length - 1}
+                aria-label={stepIndex < 0 ? "Start at step 1" : "Next step"}
+              >
+                {stepIndex < 0 ? "Start" : "Next"}
+              </button>
+            </div>
+          </Sheet.Header>
+          <Sheet.Content className="sheet-content">
+            <div className="sheet-body">
+              {current ? (
+                <>
+                  <StepDetail step={currentText} names={names} sources={teardownSources} />
+                  <button onClick={() => play(stepIndex)}>Play this step again</button>
+                </>
+              ) : (
+                <p>
+                  Tap Start to play step 1. Each step shows what moves; parts you already dealt with turn see-through.
+                  Pull this panel up for the full list.
+                </p>
+              )}
+
+              <div className="controls">
+                {/* Stop the sheet from starting a drag when the slider is moved. */}
+                <label className="explode" onPointerDownCapture={(event) => event.stopPropagation()}>
+                  <span>Explode</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={explode}
+                    onChange={(event) => setExplode(Number(event.target.value))}
+                  />
+                </label>
+                <ArButton manifest={manifest} files={files} />
+              </div>
+              {missing.length > 0 && (
+                <p className="problem">These parts are missing from the 3D model: {missing.join(", ")}.</p>
+              )}
+
+              {(["teardown", "build"] as const).map((phase) => (
+                <section key={phase} className="step-list">
+                  <h3>{PHASE_TEXT[phase]}</h3>
+                  <ol>
+                    {steps.map((step, index) =>
+                      phaseOf(step.id) === phase ? (
+                        <li key={step.id}>
+                          <button className={index === stepIndex ? "active" : ""} onClick={() => play(index)}>
+                            <span className="step-number">{index + 1}</span>
+                            {graphSteps.get(step.id)?.title ?? step.id}
+                          </button>
+                        </li>
+                      ) : null,
+                    )}
+                  </ol>
+                </section>
+              ))}
+
+              <AttributionCard
+                manifest={manifest}
+                teardownSources={teardownSources}
+                productSources={productSources}
+              />
+              <p className="disclaimer">
+                These steps are general guidance for a first-time maker, not a substitute for a trained repair
+                technician. Read the warnings on each step, stop if something looks damaged or gets hot, and go ahead at
+                your own risk. Children under 13 need an adult.
+              </p>
+            </div>
+          </Sheet.Content>
+        </Sheet.Container>
+      </Sheet>
+    </div>
+  );
+}
