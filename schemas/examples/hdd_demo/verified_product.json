@@ -12,7 +12,7 @@
       "d": 26.1
     },
     "specs": {
-      "form_factor": "3.5-inch: 147 mm long, 101.6 mm wide, 26.1 mm thick (stored above as w, h, d along the scene's X, Y and Z axes, Z up)",
+      "form_factor": "3.5-inch: 147 mm long, 101.6 mm wide, 26.1 mm thick",
       "interface": "SATA",
       "weight": "0.69 kg"
     }
@@ -55,7 +55,7 @@
     {
       "id": "S1",
       "kind": "manufacturer_page",
-      "title": "Western Digital product page for WD5000AAKX, found by a manufacturer-site search for the model string. No result of that lookup is recorded in this fixture (its URL is not in docs/research), so no fact here rests on it and lookup_validated is not claimed. The drive has no FCC ID, and no UPC was scanned, so the FCCID.io and UPCitemdb lookups have nothing to check either"
+      "title": "Western Digital product page for WD5000AAKX, found by a search on the manufacturer's site. It was not opened, so no fact here rests on it. The drive has no FCC ID and no UPC was scanned, so those two lookups had nothing to check"
     },
     {
       "id": "S2",
