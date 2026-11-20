@@ -50,6 +50,8 @@ def status_body(job: Job) -> dict[str, Any]:
         body["template_matches"] = job.template_matches
     if job.replay:
         body["recorded_inputs"] = demo.recorded_inputs()
+        # So that nobody presents a seeded fixture, a hand-written answer, as the model's (SLICE.md, S2).
+        body["fixtures"] = demo.fixture_counts(job)
         manifest = latest.get(Kind.MODEL_MANIFEST)
         if manifest:
             # Where the client fetches each file the manifest names. The demo's files ship with the app.

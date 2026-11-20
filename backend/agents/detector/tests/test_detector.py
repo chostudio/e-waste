@@ -1,0 +1,284 @@
+"""The Detector stage (detector spec input, requirements 1, 2, 3, 4, 5, 7, 8, and its properties)."""
+
+import base64
+import json
+from pathlib import Path
+
+import pytest
+from hypothesis import given
+from hypothesis import settings as hypothesis_settings
+from hypothesis import strategies as st
+from pydantic import ValidationError
+
+from agents import llm
+from agents.detector import request, rules
+from agents.detector.run import Detection, MediaNotReady, prompt_inputs, run
+from agents.llm import providers
+from agents.llm.canonical import MAX_IMAGE_BLOCKS, Call, Prompt, canonical_request
+from agents.llm.tests.helpers import FakeClient, detections
+from jobs import demo
+from jobs.models import Job
+from jobs.validation import validate
+
+EXAMPLE = demo.recorded_output("detection_result")
+VIDEO = "5" * 64
+FILTER = "fps=4,scale='min(1920,iw)':-2"
+INDEX = {
+    "video_sha256": VIDEO,
+    "ffmpeg_filter": FILTER,
+    "frames": [
+        {"index": 4, "t_seconds": 1.0, "bucket": 1, "sharpness": 310.5, "key": "f_004.jpg"},
+        {"index": 13, "t_seconds": 3.25, "bucket": 3, "sharpness": 402.0, "key": "f_013.jpg"},
+    ],
+    "ranked": [],
+    "crops": [
+        {"frame": 13, "box": [410, 220, 380, 60], "rotated_180": False, "key": "c_1.jpg"},
+        {"frame": 13, "box": [410, 220, 380, 60], "rotated_180": True, "key": "c_1_r.png"},
+    ],
+    "ocr": [{"frame": 13, "box": [430, 230, 300, 40], "text": "MDL: WD5000AAKX", "confidence": 0.97}],
+}
+
+
+def with_example(**changes) -> dict:
+    return json.loads(json.dumps(EXAMPLE)) | changes
+
+
+@pytest.fixture
+def recorded_media(settings, tmp_path) -> Path:
+    """A demo media folder like the one the media stage will record (media requirement 9)."""
+    settings.FIXTURES_ROOT = tmp_path
+    media = tmp_path / "demo" / "media"
+    media.mkdir(parents=True)
+    (media / "media_index.json").write_text(json.dumps(INDEX))
+    for key in ("f_004.jpg", "f_013.jpg", "c_1.jpg", "c_1_r.png"):
+        (media / key).write_bytes(f"jpeg bytes of {key}".encode())
+    return media
+
+
+# Requirement 1: the demo job and a request with frames
+
+
+def test_the_demo_job_replays_the_seeded_example__detector_1():
+    """The committed seeded fixture (`seed_fixture detector`) is the demo's answer."""
+    assert run(Job(replay=True), {}) == {"detection_result": EXAMPLE}
+
+
+def test_without_recorded_media_the_request_says_nothing_was_extracted__detector_1(settings, tmp_path):
+    settings.FIXTURES_ROOT = tmp_path
+    assert prompt_inputs(Job(replay=True), {}) == [llm.Text(request.NO_IMAGES), llm.Text(request.NO_OCR)]
+
+
+def test_frames_and_crops_reach_the_model_labelled_and_in_base64__detector_1_7(
+    recorded_media, settings, monkeypatch
+):
+    client = FakeClient(Detection.model_validate(EXAMPLE))
+    settings.LLM_PROVIDER = "bedrock"
+    monkeypatch.setattr(providers, "make_client", lambda call: client)
+    llm.run("detector", prompt_inputs(Job(replay=True), {}), Detection)
+    content = client.calls[0]["messages"][0]["content"]
+    texts = [block["text"] for block in content if block["type"] == "text"]
+    assert texts == [
+        "2 overview frames and 2 label crop images follow, each after a line that names it.",
+        "frame 4, t=1.0s",
+        "frame 13, t=3.2s",
+        "label crop 1: frame 13, box 410,220,380,60",
+        "label crop 1: frame 13, box 410,220,380,60, rotated 180 degrees",
+        f"{request.OCR_HEADER}\nframe 13 | 430,230,300,40 | MDL: WD5000AAKX | 0.97",
+    ]
+    images = [block["source"] for block in content if block["type"] == "image"]
+    assert [source["type"] for source in images] == ["base64"] * 4
+    assert [source["media_type"] for source in images] == ["image/jpeg"] * 3 + ["image/png"]
+    assert base64.b64decode(images[3]["data"]) == (recorded_media / "c_1_r.png").read_bytes()
+    # Each image comes right after the line that names it.
+    kinds = [block["type"] for block in content]
+    assert kinds == ["text", "text", "image", "text", "image", "text", "image", "text", "image", "text"]
+
+
+def test_every_image_identity_comes_from_its_video_filter_frame_and_box__detector_1(recorded_media):
+    def identities(index) -> list[str]:
+        loader = request.local_loader(recorded_media)
+        return [block.identity for block in request.blocks(index, loader) if isinstance(block, llm.Image)]
+
+    same = identities(INDEX)
+    assert identities(json.loads(json.dumps(INDEX))) == same
+    for other in (INDEX | {"video_sha256": "6" * 64}, INDEX | {"ffmpeg_filter": "fps=2"}):
+        assert not set(identities(other)) & set(same)
+
+
+def test_a_replay_job_with_recorded_media_replays_its_own_fixture__detector_1(recorded_media):
+    answer = with_example()
+    answer["identifiers"][0]["ocr_agrees"] = False
+    llm.seed(llm.make_call("detector", prompt_inputs(Job(replay=True), {}), Detection), answer)
+    payload = run(Job(replay=True), {})["detection_result"]
+    # OCR read WD5000AAKX, so code sets the agreement the answer left out (requirement 4).
+    assert payload == EXAMPLE
+
+
+def test_a_job_that_is_not_the_demo_has_no_frames_yet():
+    with pytest.raises(MediaNotReady):
+        run(Job(replay=False), {})
+
+
+# Requirements 2, 3, 5: rules a live answer must follow, or it gets the repair retry
+
+
+def test_a_model_number_must_be_read_from_an_identifier__detector_2():
+    guessed = with_example()
+    guessed["candidates"][0]["model"] = "WD5000AAKS"
+    with pytest.raises(ValidationError, match="not the value of any identifier"):
+        Detection.model_validate(guessed)
+    unread = with_example(identifiers=[])
+    with pytest.raises(ValidationError, match="never from appearance alone"):
+        Detection.model_validate(unread)
+
+
+def test_an_unreadable_character_is_kept_as_a_question_mark__detector_2():
+    partial = with_example()
+    partial["identifiers"][0]["value"] = partial["candidates"][0]["model"] = "WD5000A?KX"
+    assert Detection.model_validate(partial).candidates[0].model == "WD5000A?KX"
+
+
+def test_a_candidate_always_has_a_category__detector_3():
+    blank = with_example()
+    blank["candidates"][0]["category"] = "  "
+    with pytest.raises(ValidationError, match="has no category"):
+        Detection.model_validate(blank)
+    unknown_brand = with_example(identifiers=[], label_found=False, refilm_hint="Hold the label closer.")
+    unknown_brand["candidates"][0] |= {"brand": None, "model": None}
+    assert Detection.model_validate(unknown_brand).candidates[0].category == "3.5in SATA hard drive"
+
+
+def test_no_readable_label_is_a_normal_answer_with_a_refilm_hint__detector_5():
+    no_label = with_example(identifiers=[], label_found=False, refilm_hint=None)
+    no_label["candidates"][0]["model"] = None
+    with pytest.raises(ValidationError, match="refilm_hint"):
+        Detection.model_validate(no_label)
+    no_label["refilm_hint"] = "Hold the label 10 cm from the camera and keep it still for 2 seconds."
+    settled = rules.settle(Detection.model_validate(no_label).model_dump(mode="json", exclude_unset=True), [])
+    validate("detection_result", settled)
+    assert (settled["label_found"], settled["refilm_hint"]) == (False, no_label["refilm_hint"])
+
+
+# Requirement 4: OCR agreement
+
+
+@pytest.mark.parametrize(
+    ("value", "ocr", "agrees"),
+    [
+        ("WD5000AAKX", ["MDL: WD5000AAKX"], True),
+        ("WD5000AAKX", ["mdl wd5000aakx 500GB"], True),
+        ("2AB12-XYZ", ["FCC ID: 2AB12-XYZ"], True),
+        ("ST 3500418AS", ["Model ST 3500418AS"], True),
+        ("WD5000AAKX", ["WD5000AAKX-00ERMA0"], False),
+        ("WD5000AAKX", ["WD5000AAK"], False),
+        ("WD5000A?KX", ["WD5000AAKX"], False),
+        ("WD5000A?KX", ["WD5000A?KX"], False),
+        ("WD5000AAKX", [], False),
+    ],
+)
+def test_ocr_agrees_when_ocr_read_the_same_identifier__detector_4(value, ocr, agrees):
+    answer = with_example()
+    answer["identifiers"][0] |= {"value": value, "ocr_agrees": False}
+    answer["candidates"][0]["model"] = value
+    settled = rules.settle(answer, ocr)
+    assert settled["identifiers"][0]["ocr_agrees"] is agrees
+
+
+tokens = st.text(alphabet="ABCDEFGHJKMNPRSTWXYZ0123456789-", min_size=1, max_size=10)
+
+
+@given(value=tokens, before=st.lists(tokens, max_size=3), after=st.lists(tokens, max_size=3))
+def test_an_identifier_ocr_read_among_other_text_agrees__detector_4(value, before, after):
+    answer = with_example()
+    answer["identifiers"][0] |= {"value": value, "ocr_agrees": False}
+    ocr_text = " ".join([*before, f"MDL: {value.lower()};", *after])
+    assert rules.settle(answer, ["unrelated text", ocr_text])["identifiers"][0]["ocr_agrees"] is True
+
+
+# Properties: schema, frames_used, image count
+
+
+@hypothesis_settings(max_examples=60, deadline=None)
+@given(answer=detections(), ocr=st.lists(st.text(max_size=30), max_size=4))
+def test_the_output_always_validates_against_the_schema__detector_1(answer, ocr):
+    payload = rules.settle(answer.model_dump(mode="json", by_alias=True, exclude_unset=True), ocr)
+    validate("detection_result", payload)
+    assert 1 <= len(payload["candidates"]) <= 3
+
+
+@hypothesis_settings(max_examples=60, deadline=None)
+@given(answer=detections())
+def test_every_identifier_frame_appears_in_frames_used__detector_8(answer):
+    payload = rules.settle(answer.model_dump(mode="json", exclude_unset=True), [])
+    for identifier in payload.get("identifiers", []):
+        assert set(identifier["frames"]) <= set(payload["frames_used"])
+    # Code only adds frames: the model's own list stays as it was, at the front.
+    assert payload["frames_used"][: len(answer.frames_used)] == [frame.root for frame in answer.frames_used]
+
+
+@st.composite
+def media_indices(draw):
+    frame_numbers = draw(st.lists(st.integers(0, 200), unique=True, max_size=30))
+    frames = [
+        {
+            "index": number,
+            "t_seconds": number / 4,
+            "bucket": 0,
+            "sharpness": draw(st.floats(0, 1000, allow_nan=False)),
+            "key": f"f_{number:03d}.jpg",
+        }
+        for number in frame_numbers
+    ]
+    regions = draw(
+        st.lists(
+            st.tuples(
+                st.integers(0, 200), st.lists(st.integers(0, 2000), min_size=4, max_size=4), st.booleans()
+            ),
+            max_size=12,
+            unique_by=lambda region: (region[0], tuple(region[1])),
+        )
+    )
+    crops = []
+    for number, (frame, box, rotated) in enumerate(regions):
+        crops.append({"frame": frame, "box": box, "rotated_180": False, "key": f"c_{number}.jpg"})
+        if rotated:
+            crops.append({"frame": frame, "box": box, "rotated_180": True, "key": f"c_{number}_r.png"})
+    return {
+        "video_sha256": VIDEO,
+        "ffmpeg_filter": FILTER,
+        "frames": frames,
+        "ranked": [],
+        # The index lists crops by region, but a copy may come after another region's crop.
+        "crops": draw(st.permutations(crops)),
+        "ocr": [],
+    }
+
+
+@given(index=media_indices())
+def test_a_request_never_exceeds_20_image_blocks__detector_7(index):
+    blocks = request.blocks(index, request.local_loader(Path("/nonexistent")))
+    images = [block for block in blocks if isinstance(block, llm.Image)]
+    assert len(images) <= MAX_IMAGE_BLOCKS
+    assert len({image.identity for image in images}) == len(images), "two images share an identity"
+    assert all(isinstance(blocks[blocks.index(image) - 1], llm.Text) for image in images)
+    prompt = Prompt(1, "sonnet-5.5", "medium", "adaptive", 16000, "Identify the device.")
+    canonical_request(Call("detector", prompt, tuple(blocks), Detection.model_json_schema()))
+
+
+@given(index=media_indices())
+def test_the_detector_sends_the_sharpest_frames_and_whole_label_regions__detector_1(index):
+    sent = request.frames(index)
+    assert len(sent) == min(len(index["frames"]), request.MAX_FRAMES)
+    assert [frame["index"] for frame in sent] == sorted(frame["index"] for frame in sent)
+    dropped = [frame for frame in index["frames"] if frame not in sent]
+    if sent and dropped:
+        assert min(frame["sharpness"] for frame in sent) >= max(frame["sharpness"] for frame in dropped)
+    sent_crops = [crop for _, crop in request.crops(index)]
+    regions = {region(crop) for crop in sent_crops}
+    assert len(regions) == min(request.MAX_CROP_REGIONS, len({region(crop) for crop in index["crops"]}))
+    # A region that is sent is sent whole: its crop and its rotated copy.
+    assert sent_crops == [crop for crop in index["crops"] if region(crop) in regions]
+
+
+def region(crop) -> tuple:
+    return crop["frame"], tuple(crop["box"])

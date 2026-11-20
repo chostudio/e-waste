@@ -6,10 +6,13 @@ hand-written examples, not model answers; the status endpoint marks every such s
 
 import json
 from functools import cache
+from importlib import import_module
 from pathlib import Path
 from typing import Any
 
 from django.conf import settings
+
+from agents import llm
 
 from .models import Job
 
@@ -36,6 +39,35 @@ def recorded_output(kind: str) -> Any:
 def recorded_inputs() -> list[dict[str, Any]]:
     """The demo's pause inputs, in order, as {"endpoint", "body"} entries (orchestrator requirement 14)."""
     return json.loads((settings.DATA_ROOT / "fixtures" / "demo" / "inputs.json").read_text())
+
+
+def model_request(stage_name: str) -> llm.Call:
+    """The model request a stage makes in the demo job (SLICE.md, S2).
+
+    The demo job's inputs are its recorded artifacts, so the request depends only on the stage's code and
+    prompt and on the files in fixtures/demo/. `seed_fixture` stores the example answer under its key.
+    """
+    from .pipeline import STAGES  # pipeline imports this module
+
+    stage = import_module(f"agents.{stage_name}.run")
+    inputs = {str(kind): recorded_output(kind) for kind in STAGES[stage_name].reads}
+    return llm.make_call(stage_name, stage.prompt_inputs(Job(replay=True), inputs), stage.OUTPUT)
+
+
+def fixture_counts(job: Job) -> dict[str, int]:
+    """How many model answers the job's stages replayed so far, and how many of those are seeded (S2).
+
+    It counts the stages that ran their own code to the end and call a model, one fixture each, and looks up
+    each one's demo request: a replay job is always the demo job. A seeded answer is hand-written, not the
+    model's.
+    """
+    replayed = [
+        name
+        for name, entry in job.stages.items()
+        if entry.get("status") == "done" and entry.get("standin") is False and llm.calls_model(name)
+    ]
+    seeded = sum(llm.is_seeded(name, llm.call_key(model_request(name))) for name in replayed)
+    return {"replayed": len(replayed), "seeded": seeded}
 
 
 def standin(stage_name: str, writes: tuple[str, ...]):

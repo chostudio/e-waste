@@ -1,0 +1,113 @@
+"""The live providers: the Anthropic SDK on Amazon Bedrock (Mantle) or on the first-party API.
+
+llm-replay requirements 1, 2 and 9. Nothing here runs in replay mode. The SDK is imported inside make_client,
+so tests and replay jobs never load a network client. Neither provider has been called over the network yet:
+there is no model access. Bedrock's data retention is not set here, because the Messages API of the SDK
+(anthropic 2.12) has no request field for it.
+"""
+
+import base64
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
+
+from pydantic import BaseModel, ValidationError
+
+from .blocks import Block, Guide, Image, Text, ToolOutput, canonical_json
+from .canonical import Call
+
+if TYPE_CHECKING:
+    from anthropic import Anthropic
+    from anthropic.lib.bedrock import AnthropicBedrockMantle
+
+LIVE = ("bedrock", "anthropic")
+# Logical model name -> the model id each provider knows it by. The fixture key holds the logical name.
+MODEL_IDS = {
+    "opus-5.5": {"anthropic": "claude-opus-5-5", "bedrock": "anthropic.claude-opus-5-5"},
+    "sonnet-5.5": {"anthropic": "claude-sonnet-5-5", "bedrock": "anthropic.claude-sonnet-5-5"},
+    "haiku-5.5": {"anthropic": "claude-haiku-5-5", "bedrock": "anthropic.claude-haiku-5-5"},
+}
+MAX_IMAGE_BYTES = 5 * 1024 * 1024
+REPAIR = (
+    "Your previous answer to this request did not validate against the output schema:\n{error}\n"
+    "Answer again, and follow the schema exactly."
+)
+
+
+class LLMError(RuntimeError):
+    """A live call that returned no usable answer."""
+
+
+@dataclass(frozen=True)
+class Answer[M: BaseModel]:
+    output: M
+    model_id: str
+    usage: dict[str, Any]
+
+
+def api_content(blocks: tuple[Block, ...]) -> list[dict[str, Any]]:
+    """The request's content blocks as the Messages API takes them: images as base64, at most 5 MB each."""
+    content: list[dict[str, Any]] = []
+    for block in blocks:
+        match block:
+            case Text(text=text):
+                content.append({"type": "text", "text": text})
+            case Image(identity=identity, media_type=media_type):
+                data = block.load()
+                if len(data) > MAX_IMAGE_BYTES:
+                    raise LLMError(f"image {identity} has {len(data)} bytes; the limit is {MAX_IMAGE_BYTES}")
+                encoded = base64.b64encode(data).decode()
+                source = {"type": "base64", "media_type": media_type, "data": encoded}
+                content.append({"type": "image", "source": source})
+            case Guide(guideid=guideid, revisionid=revisionid, text=text):
+                heading = f"iFixit guide {guideid}, revision {revisionid}"
+                content.append({"type": "text", "text": f"{heading}:\n{text}"})
+            case ToolOutput(tool=tool, arguments=arguments, content=result):
+                content.append({"type": "text", "text": f"{tool} {canonical_json(arguments)}:\n{result}"})
+    return content
+
+
+def api_params(call: Call, output_model: type[BaseModel]) -> dict[str, Any]:
+    """The keyword arguments of `client.messages.parse` for this call and its provider."""
+    prompt = call.prompt
+    params: dict[str, Any] = {
+        "model": MODEL_IDS[prompt.model][call.provider],
+        "max_tokens": prompt.max_tokens,
+        "system": prompt.system,
+        "messages": [{"role": "user", "content": api_content(call.blocks)}],
+        "thinking": {"type": prompt.thinking},
+        "output_config": {"effort": prompt.effort},
+        "output_format": output_model,
+    }
+    # No tool_choice: it stays on auto, because Opus 5.5 rejects a forced tool choice (requirement 2).
+    if call.tools:
+        params["tools"] = [dict(tool) for tool in call.tools]
+    return params
+
+
+def make_client(call: Call) -> "Anthropic | AnthropicBedrockMantle":
+    if call.provider == "bedrock":
+        from anthropic.lib.bedrock import AnthropicBedrockMantle
+
+        # Credentials come from the AWS credential chain (the instance role on the VM).
+        return AnthropicBedrockMantle(aws_region=call.region or None)
+    from anthropic import Anthropic
+
+    return Anthropic()
+
+
+def call_model[M: BaseModel](call: Call, output_model: type[M]) -> Answer[M]:
+    """One structured call, and one repair retry with the validation error appended (requirement 2)."""
+    client = make_client(call)
+    params = api_params(call, output_model)
+    try:
+        response = client.messages.parse(**params)
+    except ValidationError as error:
+        content = [*params["messages"][0]["content"], {"type": "text", "text": REPAIR.format(error=error)}]
+        retry: dict[str, Any] = {**params, "messages": [{"role": "user", "content": content}]}
+        response = client.messages.parse(**retry)
+    if response.stop_reason == "refusal":
+        raise LLMError(f"stage {call.stage}: the model declined to answer")
+    output = response.parsed_output
+    if not isinstance(output, output_model):
+        raise LLMError(f"stage {call.stage}: no structured answer (stop reason {response.stop_reason})")
+    return Answer(output=output, model_id=response.model, usage=response.usage.model_dump(mode="json"))

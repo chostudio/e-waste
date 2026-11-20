@@ -1,6 +1,6 @@
 # Backend
 
-Django API and Celery pipeline. As of 2026-11-20 this is the walking skeleton of the slice (`docs/kiro-inputs/SLICE.md`, step 1): the job state machine, the HTTP API and nine stand-in stages. The recorded demo-drive job runs from `POST /api/jobs/demo` to `ready`. No stage calls a model yet.
+Django API and Celery pipeline. As of 2026-11-20 this is the walking skeleton of the slice (`docs/kiro-inputs/SLICE.md`, step 1 and the first stage of step 3): the job state machine, the HTTP API, the model-call layer with record and replay, the Detector as the first real model stage, and eight stand-in stages. The recorded demo-drive job runs from `POST /api/jobs/demo` to `ready`. No model has been called yet: the Detector replays a seeded fixture, a hand-written answer (see "Model calls and replay").
 
 Built with Claude Code, not in Kiro (`docs/submission/README.md`, "Who builds with what").
 
@@ -33,6 +33,10 @@ With no `DATABASE_URL` the database is `backend/dev.sqlite3`. `compose.yaml` run
 | `jobs/demo.py` | what the demo job replays: recorded outputs, recorded pause inputs, the baked model |
 | `jobs/views.py`, `jobs/urls.py` | the API below |
 | `jobs/validation.py` | checks a payload against its JSON Schema in `schemas/` |
+| `jobs/management/commands/seed_fixture.py` | `manage.py seed_fixture <stage>`: stores the demo's example answer as a seeded fixture |
+| `agents/llm/` | `llm.run`: providers `bedrock`, `anthropic`, `replay`; the canonical request and its key (`blocks.py`, `canonical.py`); fixture files (`store.py`); the iFixit-text guard (`guard.py`); the SDK calls (`providers.py`) |
+| `agents/detector/` | the Detector: `prompt.md` (settings and system prompt), `request.py` (what it sends), `rules.py` (its checks), `run.py` |
+| `agents/tools/records.py`, `agents/tools/ifixit.py` | tool records for replay, and the iFixit client's replay side |
 | `agents/tools/template_match.py` | the category-template matcher (longest alias wins) |
 
 ## Adding a real stage
@@ -41,6 +45,35 @@ With no `DATABASE_URL` the database is `backend/dev.sqlite3`. `compose.yaml` run
 2. Delete the stage's name from `DEFAULT_STANDINS` in `config/settings.py`. The `STAGE_STANDINS` environment variable overrides that list for one environment.
 
 The orchestrator validates every output against its schema and ends the job as `failed`, with the error stored, when a stage raises or returns something else.
+
+A stage that calls a model also has:
+
+- `agents/<stage>/prompt.md`: the settings between two `---` lines (`version`, `model` as a logical name such as `sonnet-5.5`, `effort`, `thinking: adaptive`, `max_tokens`), then the system prompt. Raise `version` on a deliberate change of meaning.
+- in `run.py`, `OUTPUT` (the output model: the generated contract, optionally with validators for the stage's rules) and `prompt_inputs(job, inputs)` (the user turn as blocks). `run` calls `llm.run(stage, blocks, OUTPUT, replay=job.replay)`, then validates the result against the JSON Schema with `jobs/validation.py`.
+- for the demo job, a fixture: `uv run python manage.py seed_fixture <stage>`, committed under `fixtures/<stage>/`. Rerun it after any change to the prompt, the output model or the demo's inputs; a test fails until the committed file matches.
+
+## Model calls and replay
+
+`llm.run(stage, inputs, output_model, *, replay=False)` is the one way a stage calls a model (`docs/kiro-inputs/llm-replay.md`).
+
+| Variable | Meaning |
+|---|---|
+| `LLM_PROVIDER` | `replay` (the default), `bedrock` (`AnthropicBedrockMantle`, AWS credential chain) or `anthropic` (first-party API key) |
+| `LLM_RECORD` | `1`: write a fixture after each successful live call. Recording is a deliberate human step |
+| `AWS_REGION` | the Bedrock client's region |
+
+- **Replay.** With `LLM_PROVIDER=replay`, or for a job whose `replay` flag is set (the demo job, whatever `LLM_PROVIDER` says), `llm.run` returns the answer in `fixtures/<stage>/<key>.json` and calls nothing. A missing fixture raises `MissingFixture`, which names the stage and the key; the job fails with that text. A replay job never records.
+- **The key** is the SHA-256 of the canonical request: provider-independent JSON with sorted keys holding the stage, the prompt version, the logical model, effort, thinking, `max_tokens`, the system prompt, the tools, the output schema and the messages. A frame or crop appears as the hash of (video hash, ffmpeg filter, frame index, crop box), an iFixit guide as `(guideid, revisionid)`, a tool result as the hash of (tool, arguments). Provider, region and time are left out.
+- **A live call** uses `client.messages.parse()` with the output model, `tool_choice` left on auto, and one repair retry with the validation error appended. Images go as base64, at most 5 MB each and 20 a request. The SDK is imported only on a live call. Neither provider has been called over the network yet, and Bedrock's data retention is not set: the SDK's Messages API has no field for it.
+- **Recording** stores the answer, the provider's model id, the token usage, the prompt version, the canonical request and `recorded_at`. The recorder refuses a fixture that would hold a line (12 or more characters) of iFixit text the request carried.
+- **Seeded fixtures.** `seed_fixture <stage>` stores the demo's file from `schemas/examples/hdd_demo/` under the demo request's key, with `"seeded": true`. It is a hand-written answer, not a model's. A recorded fixture for the same key replaces it and drops the mark; a seeded one never replaces a recorded one.
+- **Tools.** `agents/tools/records.py` keeps tool records in `fixtures/tools/<tool>/<key>.json`, keyed like a tool result. `agents/tools/ifixit.py` reads guide records in replay (references only: ids, URL, authors, license, tool names, step and line ids, caution flags); its live HTTP client is not built.
+
+### The Detector
+
+The Detector reads the media stage's index (`media_index.json`): up to 8 overview frames, the crops of up to 4 label regions with their 180-degree copies, and the OCR table. A replay job reads the index in `fixtures/demo/media/`. That folder does not exist until the demo video is filmed, and then the rule is: no index means no frames, no crops and no OCR rows, so the request is the system prompt plus a user turn that says nothing was extracted. That is the request the committed seeded fixture answers. Recording the demo media changes the request; seed or record its fixture again then.
+
+Code checks each answer: a candidate's `model` must be the value of one of its identifiers, every category must be non-empty, and `label_found: false` needs a `refilm_hint`. A broken rule is a validation error, so a live answer gets the repair retry. Code then sets `ocr_agrees: true` for an identifier the OCR table holds as whole tokens, adds every identifier's frames to `frames_used`, and drops a null `identifiers` or `visible_condition`, which the schema does not allow.
 
 ## API
 
@@ -83,7 +116,8 @@ A pause endpoint answers with the status document after its state transition. It
   ],
   "recorded_inputs": [
     {"endpoint": "/inventory", "body": {}}
-  ]
+  ],
+  "fixtures": {"replayed": 1, "seeded": 1}
 }
 ```
 
@@ -92,14 +126,16 @@ A pause endpoint answers with the status document after its state transition. It
 - `template_matches` appears only at `awaiting_product_confirm`. `match` is `unique`, `tie` or `none`; `options` is a list of `{"category", "label"}` to pick from, empty for a unique match.
 - `error` appears only when `status` is `failed`.
 - `recorded_inputs` appears only on a demo job: the pause inputs to post, in order. A demo job refuses any other body with a 400.
+- `fixtures` appears only on a demo job: `{"replayed": 1, "seeded": 1}`. `replayed` counts the model answers the job's stages have replayed so far (one per stage that ran its own code to the end and calls a model); `seeded` counts those that are seeded fixtures, hand-written examples rather than model answers. The video and the write-up must not present a seeded answer as the model's.
 - `files` appears on a demo job once it has a `model_manifest`: it maps each `*_key` value of the manifest to the URL to fetch it from.
 
 ## Not built yet
 
-- Every stage: all nine are stand-ins, so a job that is not the demo ends as `failed` with "stage media is not built yet".
-- `llm.run`, fixtures keyed by request hash, and `seed_fixture`.
-- Uploads, S3, the 24-hour video deletion, `/ideate`, `/photo`, `/zip`, the Detector rerun on a mismatch.
-- Any use of the generated Pydantic models in `contracts/` (`bash scripts/gen_contracts.sh`): the skeleton itself validates with `jsonschema` only.
+- Eight stages are stand-ins, so a job that is not the demo ends as `failed` with "stage media is not built yet". The Detector is real but reads frames only from the demo's recorded media.
+- From `llm-replay`: prompt caching (3), the usage table (7), vcrpy tests of the provider adapters (10), and the tool records of `search`, `fetch_page`, `fetch_image`, `reverse_image` and the FCC and UPC lookups. The live iFixit client.
+- From `detector`: the rerun on a Researcher mismatch (6), and a check that every frame the answer cites was sent (the seeded demo answer cites frames the empty demo request does not hold).
+- Uploads, S3, the 24-hour video deletion, `/ideate`, `/photo`, `/zip`.
+- The generated Pydantic models in `contracts/` are used only by the Detector so far; the rest validates with `jsonschema`.
 
 ## Known gaps, from the code review of 2026-11-20
 
