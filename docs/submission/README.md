@@ -71,15 +71,14 @@ What the hackathon's own pages say (read 2026-11-20):
 
 So code that Claude Code writes earns nothing on the Kiro criterion, and the write-up names which tool built what.
 
-**Split, proposed and not yet agreed.**
+**Split, decided by Jakhangir on 2026-11-20; Chris has not agreed yet.** Later the same day two parts moved from the Kiro column to Claude Code, because nothing ran without them: `llm-replay`, which every model stage waits on, and a first working `web-client`.
 
 | Claude Code | Kiro, from the spec inputs, with property tests |
 |---|---|
 | `orchestrator` and the category-template matcher (done, `backend/`) | the `ideator` validator (invariants 1 and 2 of `.kiro/steering/contracts.md`) |
 | `bpy-worker` (done, `blender/`), `media`, `infra` | the `safety-gate` rule table (invariant 6) |
-| the `run.py` plumbing of the model stages | the `manual` order check (invariants 4 and 5) |
-| | the canonical request and replay of `llm-replay` (invariant 7) |
-| | `web-client` (Chris) |
+| `llm-replay` and the model stages (`detector`, `teardown`, `manual`, `modeler`) on seeded fixtures | the `manual` order check (invariants 4 and 5) |
+| the first working `web-client` (`web/`), built from the viewer spike | what Chris adds to the client in Kiro: AR polish, consent and upload, phone fixes |
 
 The Kiro column is small in code, so it fits few credits, and it is what the video and the write-up show: a spec, its properties, a counterexample, a rejected idea. Each item replaces one stand-in or checks one stand-in's output, so the demo job keeps reaching `ready` while it lands.
 
