@@ -16,3 +16,5 @@ backend/staticfiles/
 backend/mutants/
 .hypothesis/
 blender/mutants/
+backend/staging-api.log
+web/staging-web.log
