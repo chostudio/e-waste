@@ -76,7 +76,8 @@ def test_the_demo_job_reaches_ready_on_its_recorded_inputs__orchestrator_11_14(a
         "modeler",
         "bpy_worker",
     ]
-    assert all(stage["status"] == "done" and stage["standin"] for stage in final["stages"])
+    assert all(stage["status"] == "done" for stage in final["stages"])
+    assert {s["name"] for s in final["stages"] if s["standin"]} == settings.STAGE_STANDINS
     assert "error" not in final and "template_matches" not in final
     assert Job.objects.get(pk=doc["id"]).template_category == "hdd_35"
 
@@ -86,7 +87,10 @@ def test_choosing_an_idea_stores_the_chosen_build_of_the_example_chain__orchestr
     for entry in doc["recorded_inputs"]:
         post(api, doc["id"], entry)
     artifacts = api.get(f"/api/jobs/{doc['id']}").json()["artifacts"]
-    assert artifacts["chosen_build"]["payload"] == json.loads((HDD / "chosen_build.json").read_text())
+    example = json.loads((HDD / "chosen_build.json").read_text())
+    chosen = artifacts["chosen_build"]["payload"]
+    assert (chosen["idea"], chosen["user_notes"]) == (example["idea"], example["user_notes"])
+    assert chosen["chosen_in_round"] == artifacts["build_ideas"]["payload"]["round"]
     assert artifacts["user_inventory"] == {"version": 1, "payload": INVENTORY["body"]}
 
 

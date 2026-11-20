@@ -12,11 +12,13 @@ dependencies = [
     "gunicorn>=23.0",
     "jsonschema>=4.23",
     "psycopg[binary]>=3.2",
+    "pydantic>=2.14.4",
 ]
 
 [dependency-groups]
 dev = [
     "celery-types>=0.26.0",
+    "datamodel-code-generator>=0.99.0",
     "django-stubs>=6.1.2",
     "djangorestframework-stubs>=3.18.2",
     "hypothesis>=6.120",
@@ -37,7 +39,7 @@ python_files = ["test_*.py"]
 
 [tool.ruff]
 line-length = 110
-extend-exclude = ["*/migrations/*"]
+extend-exclude = ["*/migrations/*", "contracts/*"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]

@@ -40,3 +40,52 @@ Build the conversational Ideator.
 - in every accepted idea, each extra's `inventory_id` appears in its `parts_used` and in `UserInventory.extras`.
 
 **Out of scope.** Writing the manual.
+
+---
+
+## Slice scope: the second message
+
+For the one-device slice (`SLICE.md`), paste this as the next message, after the input above.
+
+```text
+Scope for this spec: the validator only.
+
+Build requirement 2 for the four reasons that code can decide: unknown_part, forbidden_part,
+too_many_extras and missing_tool. The other two reasons (weapon_or_high_voltage,
+powered_by_salvaged_cell) need the model round, which comes later. Requirement 6 already exists:
+POST /api/jobs/{id}/choose in backend/jobs/views.py.
+
+Move requirements 1, 3, 4, 5 and the two later reasons to a final section of requirements.md headed
+"## Deferred (after the slice)", as plain bullets that keep their original numbers in the text, with no
+"### Requirement" heading, acceptance criteria, design detail or tasks. The spec-traceability hook
+reports every numbered criterion that no task covers, so only what is built now gets a heading.
+
+Where the code goes (.kiro/steering/structure.md, "A stage is run(job, inputs)"):
+
+- backend/agents/ideator/validator.py: a pure module with no Django import. It takes the raw
+  proposals, the PartsList, the SafetyReport and the UserInventory, and returns a BuildIdeas payload:
+  accepted ideas in "ideas", each rejected one in "rejected" with its title, its reason and a "detail"
+  sentence that names the part ids, the number of extras or the tools at fault.
+- backend/agents/ideator/run.py: run(job, inputs). The model round does not exist yet. For a demo job
+  (job.replay) it reads the round's raw proposals from fixtures/demo/ideator_round1_proposals.json and
+  returns {"build_ideas": ...} from the validator. For any other job it raises with the message
+  "the Ideator's model round is not built yet". "round" is the number of BuildIdeas artifacts the job
+  already has, plus one.
+- Delete "ideator" from DEFAULT_STANDINS in backend/config/settings.py.
+
+A raw proposal has the BuildIdea fields but may break the schema, for example with more than 3 extras:
+catching that is the validator's job. So read proposals as plain dicts, and build BuildIdea models
+(backend/contracts/build_ideas_schema.py) only for the accepted ideas.
+
+When several reasons apply to one idea, report the first in this order: unknown_part, forbidden_part,
+too_many_extras, missing_tool.
+
+Done when:
+- the five proposals of the fixture give the three ideas and the two rejections of
+  schemas/examples/hdd_demo/build_ideas.json, with the same reason values (the detail wording is
+  yours, and round is the job's own count);
+- every property in "Properties for PBT" that concerns the four reasons is a Hypothesis test drawing
+  PartsList, UserInventory and SafetyReport from the generated models in backend/contracts/;
+- "cd backend && uv run ruff check . && uv run pytest -q" passes, the demo-job tests in
+  backend/jobs/tests/ included.
+```

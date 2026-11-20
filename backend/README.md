@@ -38,7 +38,7 @@ With no `DATABASE_URL` the database is `backend/dev.sqlite3`. `compose.yaml` run
 ## Adding a real stage
 
 1. Write `agents/<stage>/run.py` with `run(job, inputs) -> dict`. `inputs` maps each artifact kind the stage reads to its latest payload; the result maps each kind it writes to a payload. The stage names and their kinds are the `STAGES` table in `jobs/pipeline.py`.
-2. Remove the stage's name from `STAGE_STANDINS` (the default in `config/settings.py`, or the environment variable).
+2. Delete the stage's name from `DEFAULT_STANDINS` in `config/settings.py`. The `STAGE_STANDINS` environment variable overrides that list for one environment.
 
 The orchestrator validates every output against its schema and ends the job as `failed`, with the error stored, when a stage raises or returns something else.
 
@@ -99,7 +99,7 @@ A pause endpoint answers with the status document after its state transition. It
 - Every stage: all nine are stand-ins, so a job that is not the demo ends as `failed` with "stage media is not built yet".
 - `llm.run`, fixtures keyed by request hash, and `seed_fixture`.
 - Uploads, S3, the 24-hour video deletion, `/ideate`, `/photo`, `/zip`, the Detector rerun on a mismatch.
-- Generated Pydantic models in `contracts/`: the skeleton validates with `jsonschema` only.
+- Any use of the generated Pydantic models in `contracts/` (`bash scripts/gen_contracts.sh`): the skeleton itself validates with `jsonschema` only.
 
 ## Known gaps, from the code review of 2026-11-20
 
