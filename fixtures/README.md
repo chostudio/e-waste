@@ -14,6 +14,6 @@ Fixtures hold our own wording only: no iFixit text, no full-resolution user fram
 
 Nothing here is a recorded model answer yet.
 
-- `demo/model/` is a first bake of `schemas/examples/hdd_demo/scene_plan.json` by the throwaway script `spikes/bpy-hdd/build_from_plan.py`. The screwdriver and the spudger are placeholder shapes, so its `attribution` list is empty. The worker built in Kiro re-bakes these files.
+- `demo/model/` is the bake of `schemas/examples/hdd_demo/scene_plan.json` by `blender/worker.py` (2026-11-20, Blender 5.2.3): `model.glb`, `model_exploded.glb`, `model_exploded.usdz`, `thumbnail.png` and `manifest.json`. The screwdriver and the spudger are placeholder shapes (`assets/ASSETS.md`), so its `attribution` list is empty. Re-bake with the command in `blender/README.md`.
 - `demo/ideator_round1_proposals.json` is hand-written. It stands in for the Ideator's model round until that is built; the validator that sorts it is real code (`docs/kiro-inputs/SLICE.md`).
 - A fixture that the `seed_fixture` command writes carries `"seeded": true`: it is the hand-written example output, not a model's.

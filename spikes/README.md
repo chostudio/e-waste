@@ -20,6 +20,8 @@ Caveats: the `bpy` wheel warns that MeshOptimizer is unavailable, so meshopt com
 
 ## bpy-hdd, second run: the example ScenePlan builds, and matches the example manifest
 
+`blender/worker.py` replaced this script on 2026-11-20, and `fixtures/demo/model/` now holds the worker's bake. What follows records the spike run.
+
 The first run hard-codes 9 parts. The example chain in `schemas/examples/hdd_demo/` describes 17 parts and 16 steps, and nothing had built it. `build_from_plan.py` executes that `scene_plan.json` with fixed code, the way the real worker will. Ran on 2026-11-20 on the same VPS with `uv run --python 3.13 --with bpy==5.2.3 python build_from_plan.py ../../schemas/examples/hdd_demo out_plan`. The output is in `fixtures/demo/model/`.
 
 | Check | Result |

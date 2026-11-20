@@ -4,7 +4,15 @@ The bpy worker loads a `cached_asset` ScenePlan part from this directory by its 
 
 Every asset is downloaded once, by hand, into this directory. The worker never fetches from Poly Haven or Sketchfab at run time (`docs/research/README.md`, "Modeler"). Sources, licenses and the search that found these models: `docs/research/12-reuse-3d-assets.md` ("Ready-made models" and the "Reuse table") and its evidence file `docs/research/evidence/12-reuse-3d-assets.json`, ids 21–27.
 
-**Status, 2026-11-09:** neither file is downloaded yet, so this directory holds only this file. Until they are in place, the worker cannot build a plan that uses them, such as `schemas/examples/hdd_demo/scene_plan.json`.
+**Status, 2026-11-20:** neither model is downloaded yet. The worker (`blender/worker.py`) therefore builds both tools as placeholder shapes from `placeholders.json` in this directory, logs that it did, and leaves them out of the manifest's `attribution`.
+
+How the worker resolves an `asset_ref`:
+
+1. `assets/<asset_ref>.glb` exists: it imports the file, joins its meshes into one node, and adds the credit in `assets/<asset_ref>.json` (`asset`, `license`, `author`, `url`, as in `schemas/model_manifest.schema.json`) to the manifest. A model without that credit file stops the bake.
+2. Otherwise, `placeholders.json` has the `asset_ref`: it builds the listed primitives, each `{shape, dims, offset}` in millimetres around the part's origin.
+3. Otherwise the bake stops with an error that names the part.
+
+A model must be at real size in metres, with its origin where the ScenePlan's `position` should land.
 
 ## In use
 

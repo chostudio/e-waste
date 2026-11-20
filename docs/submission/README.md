@@ -76,7 +76,7 @@ So code that Claude Code writes earns nothing on the Kiro criterion, and the wri
 | Claude Code | Kiro, from the spec inputs, with property tests |
 |---|---|
 | `orchestrator` and the category-template matcher (done, `backend/`) | the `ideator` validator (invariants 1 and 2 of `.kiro/steering/contracts.md`) |
-| `bpy-worker`, `media`, `infra` | the `safety-gate` rule table (invariant 6) |
+| `bpy-worker` (done, `blender/`), `media`, `infra` | the `safety-gate` rule table (invariant 6) |
 | the `run.py` plumbing of the model stages | the `manual` order check (invariants 4 and 5) |
 | | the canonical request and replay of `llm-replay` (invariant 7) |
 | | `web-client` (Chris) |

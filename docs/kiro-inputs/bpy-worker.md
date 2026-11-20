@@ -1,5 +1,7 @@
 # Spec input: bpy-worker
 
+**Built on 2026-11-20 with Claude Code, not in Kiro:** `blender/README.md`. The rest of this page is the original input.
+
 Paste the section below into a new Kiro spec (design-first) named `bpy-worker`. The steering file `.kiro/steering/blender.md` loads automatically for `blender/**`. The `blender-dev` custom agent in `.kiro/agents/` is set up for this work.
 
 ---

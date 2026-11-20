@@ -1,8 +1,8 @@
 {
-  "glb_key": "hdd_clock.glb",
-  "exploded_glb_key": "hdd_clock_exploded.glb",
-  "usdz_key": "hdd_clock_exploded.usdz",
-  "thumbnail_key": "hdd_clock_thumb.png",
+  "glb_key": "model.glb",
+  "exploded_glb_key": "model_exploded.glb",
+  "usdz_key": "model_exploded.usdz",
+  "thumbnail_key": "thumbnail.png",
   "parts": [
     {
       "id": "base",
@@ -114,20 +114,20 @@
       "node_name": "head_arm",
       "bbox_mm": {
         "min": [
-          13.28,
-          10.38,
+          13.2751,
+          10.3836,
           16.6
         ],
         "max": [
-          72.72,
-          46.62,
+          72.7249,
+          46.6164,
           19.6
         ]
       },
       "explode_vector": [
-        0.57,
-        0.456,
-        0.684
+        0.5698,
+        0.4558,
+        0.6838
       ]
     },
     {
@@ -240,13 +240,13 @@
       "node_name": "inv_clock_movement",
       "bbox_mm": {
         "min": [
-          39.11,
-          -165.89,
+          39.112,
+          -165.888,
           0.0
         ],
         "max": [
-          110.89,
-          -94.11,
+          110.888,
+          -94.1121,
           16.0
         ]
       },
@@ -305,7 +305,7 @@
         "min": [
           122.75,
           -230.25,
-          -0.0
+          0.0
         ],
         "max": [
           137.25,
@@ -326,7 +326,7 @@
         "min": [
           -123.5,
           -104.5,
-          -0.0
+          0.0
         ],
         "max": [
           -96.5,

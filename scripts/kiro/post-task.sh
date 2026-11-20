@@ -11,6 +11,12 @@ if [ -f backend/pyproject.toml ]; then
   (cd backend && uv run -q ruff check . && uv run -q pytest -q) || status=1
 fi
 
+# The worker's rules that need no Blender. The bake tests in the same folder skip themselves without bpy.
+if [ -f blender/worker.py ]; then
+  (cd blender && uv run -q --no-project --with ruff ruff check . \
+    && uv run -q --no-project --with pytest --with hypothesis pytest -q tests) || status=1
+fi
+
 if [ -f web/package.json ]; then
   (cd web && npx --no-install tsc --noEmit && npm test --silent --if-present) || status=1
 fi
