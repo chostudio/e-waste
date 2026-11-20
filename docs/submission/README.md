@@ -8,8 +8,8 @@ Owners agreed on 2026-11-20. The Nov 10 gates were not done on time and moved to
 
 | By | Artifact | Owner | Done |
 |---|---|---|---|
-| Nov 20 (was Nov 10) | Devpost registration for both members, with student details (LinkedIn, student email, year, degree, school) | each member | ☐ |
-| Nov 20 (was Nov 10) | Kiro account at app.kiro.dev, then the Kiro credit request, one per member. See "Kiro credits" below: the grant takes days | each member | ☐ |
+| Nov 20 (was Nov 10) | Devpost registration for both members, with student details (LinkedIn, student email, year, degree, school). Jakhangir registered on Nov 20; Chris is open | each member | ☐ |
+| Nov 20 (was Nov 10) | Kiro account at app.kiro.dev, then the Kiro credit request, one per member. See "Kiro credits" below: the grant takes days. Jakhangir's account exists and his request went in on Nov 20; Chris is open | each member | ☐ |
 | Nov 20 (was Nov 10) | iFixit API key (`api@ifixit.com`), and the question whether a prize-bearing hackathon entry counts as noncommercial use | Jakhangir | ☐ |
 | Nov 21 (was Nov 10) | One Haiku call on Bedrock from Jakhangir's own new AWS account (Chris's account access comes later); check Billing 48 hours later. See "Model access" below | Jakhangir | ☐ |
 | Nov 20 (was Nov 10) | Ask the hackathon manager whether a device brand label may appear in the video. The hackathon page's "Email the hackathon manager" link goes to `sara@devpost.com` | Jakhangir | ☐ |
@@ -94,7 +94,15 @@ From https://kiroween.devpost.com/details/credit-info (read 2026-11-20):
 5. An ID check follows by email from `credits@devpost.com`: a selfie and a photo of a government ID, run by Didit. The Devpost profile name must match the ID exactly, middle names included. There are 3 attempts.
 6. The code arrives "within 3 business days of completing your ID check". Open its link while signed in to the Kiro account that should get the credits: they cannot be moved afterwards.
 
-A request sent on 20 November may therefore not pay out before 30 November, after the feature freeze. Credits are per person, so each member requests their own. Until they arrive, Kiro work runs on the Free plan's 50 credits a month, or on the student plan (1,000 credits a month) if Oregon State is in its list (`docs/research/02-kiro.md`; not checked yet).
+A request sent on 20 November may therefore not pay out before 30 November, after the feature freeze. Credits are per person, so each member requests their own. The request form adds that credits are "distributed on a first-come, first-served basis while supplies last" and that requests are reviewed in batches, Monday to Friday. Until the credits arrive, Kiro work runs on the Free plan's 50 credits a month. The student plan is not open to us: on 2026-11-20 the school search on Kiro's student verification page answered "No matching supported school" for "Oregon".
+
+What the forms ask for, as seen on 2026-11-20:
+
+- The Kiroween registration form itself requires the Kiro user ID, so the Kiro account comes before registration. It also asks how much the entrant has used Kiro and which Kiro tools.
+- The Kiro user ID is under Settings, "Account & plan", behind the "UserID" copy button. A Kiro account is made by signing in with Google, GitHub or AWS Builder ID; each login is a separate account, so keep to one.
+- The credit request form asks for the first and last name as in the Devpost settings, the Devpost email, the profile URL, the country of residence, the Kiro user ID and the category text, and for consent to the identity check.
+
+**Devpost project.** The draft project "e-waste" exists on Jakhangir's account since 2026-11-20 (2 of 5 steps: team and overview). A teammate joins through the secret invite link on its "Manage team" page; the link is not kept in this repository.
 
 ## Model access
 
