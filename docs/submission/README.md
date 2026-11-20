@@ -9,10 +9,10 @@ Owners agreed on 2026-11-20. The Nov 10 gates were not done on time and moved to
 | By | Artifact | Owner | Done |
 |---|---|---|---|
 | Nov 20 (was Nov 10) | Devpost registration for both members, with student details (LinkedIn, student email, year, degree, school) | each member | ☐ |
-| Nov 20 (was Nov 10) | Kiro credit request on the Devpost Resources tab, one per member | each member | ☐ |
+| Nov 20 (was Nov 10) | Kiro account at app.kiro.dev, then the Kiro credit request, one per member. See "Kiro credits" below: the grant takes days | each member | ☐ |
 | Nov 20 (was Nov 10) | iFixit API key (`api@ifixit.com`), and the question whether a prize-bearing hackathon entry counts as noncommercial use | Jakhangir | ☐ |
 | Nov 21 (was Nov 10) | One Haiku call on Bedrock from Jakhangir's own new AWS account (Chris's account access comes later); check Billing 48 hours later. See "Model access" below | Jakhangir | ☐ |
-| Nov 20 (was Nov 10) | Ask the hackathon manager whether a device brand label may appear in the video | Jakhangir | ☐ |
+| Nov 20 (was Nov 10) | Ask the hackathon manager whether a device brand label may appear in the video. The hackathon page's "Email the hackathon manager" link goes to `sara@devpost.com` | Jakhangir | ☐ |
 | Ongoing | `.kiro/` committed with every change; `docs/kiro/usage-log.md` growing | both | ☐ |
 | Nov 27 | Feature freeze. Judges' URL live on the VM with test instructions | Jakhangir | ☐ |
 | Dec 1, 12:00 PM | Hard deadline: credit requests | each member | ☐ |
@@ -44,20 +44,57 @@ Agreed by both members on 2026-11-20. The first goal is a repo that runs end to 
 
 **Who does what.**
 
-- **Jakhangir:** the backend specs in Kiro, in the build order of `docs/kiro-inputs/SLICE.md`, the judges' VM, the gates above and the Devpost form.
+- **Jakhangir:** the backend, in the build order of `docs/kiro-inputs/SLICE.md` (which tool builds which part is under "Who builds with what" below), the judges' VM, the gates above and the Devpost form.
 - **Chris:** the `web-client` spec in Kiro (polling, the product-confirm pause, the ideas screen, the step viewer and AR from `spikes/viewer/`; consent and upload in the second pass) and the public-repo switch. Until the API exists, the viewer loads `fixtures/demo/model/manifest.json` and the GLB and USDZ files beside it. The 9-part files in `spikes/viewer/public/` come from the first spike and do not match the 17-part example chain.
-- **The contract between the two halves** is `schemas/model_manifest.schema.json`, `schemas/step_graph.schema.json` and the polling API in `docs/kiro-inputs/orchestrator.md`. Either side changes them only after telling the other.
+- **The contract between the two halves** is `schemas/model_manifest.schema.json`, `schemas/step_graph.schema.json` and the polling API in `docs/kiro-inputs/orchestrator.md`, whose request bodies and status document are written out as built in `backend/README.md`. Either side changes them only after telling the other.
 
 **Days.**
 
 | Dates | Backend (Jakhangir) | Viewer (Chris) |
 |---|---|---|
-| Nov 20–21 | Gates; Kiro set up; `llm-replay` and `orchestrator` with every stage a stand-in, so the demo job reaches `ready` | `web-client` spec; viewer on `fixtures/demo/model/` |
+| Nov 20–21 | Done on Nov 20: `orchestrator` with every stage a stand-in, so the demo job reaches `ready` (`backend/README.md`). Open: the gates, Kiro set up | `web-client` spec; viewer on `fixtures/demo/model/` |
 | Nov 22–23 | The parts that need no model: safety rules, ideator validator, template matcher, manual order check, `bpy-worker` | Polling, confirm, ideas and choice screens against the demo job |
 | Nov 24–25 | The model stages on seeded or recorded fixtures: `detector`, `teardown`, `manual`, `modeler` | Phone test in Safari and on Android; AR |
 | Nov 26–27 | Second pass (job deletion, 24-hour video deletion, `media`); judges' VM; **feature freeze** | Second pass (consent, upload, blocked card); deployed with the API |
 
 **Cut line.** On the night of 27 November, anything that does not run end to end is dropped, and the video is filmed on the one drive.
+
+## Who builds with what
+
+Jakhangir decided on 2026-11-20: Claude Code builds the product for now, and Kiro gets a smaller set of tasks. Chris has not weighed in yet. The reasons: Kiro is not installed on Jakhangir's laptop, a Free account has 50 credits a month, and the 4,000-credit grant takes days ("Kiro credits" below).
+
+What the hackathon's own pages say (read 2026-11-20):
+
+- "Entrants must build a working software application that uses Kiro (IDE, CLI, Web, and/or Kiro Crew)" (https://kiroween.devpost.com/).
+- From the credits FAQ, answering whether another agent such as Claude Code may run inside Kiro Crew: "Please build with Kiro's own agent. Work done through another harness doesn't count as using Kiro for this hackathon." (https://kiroween.devpost.com/details/credit-info). We read that as covering Claude Code outside Kiro too.
+- Stage One is a pass or fail check of Kiro use, and "depth and variety of Kiro use" is one of five criteria worth 20% each (`docs/research/01-hackathon.md`).
+
+So code that Claude Code writes earns nothing on the Kiro criterion, and the write-up names which tool built what.
+
+**Split, proposed and not yet agreed.**
+
+| Claude Code | Kiro, from the spec inputs, with property tests |
+|---|---|
+| `orchestrator` and the category-template matcher (done, `backend/`) | the `ideator` validator (invariants 1 and 2 of `.kiro/steering/contracts.md`) |
+| `bpy-worker`, `media`, `infra` | the `safety-gate` rule table (invariant 6) |
+| the `run.py` plumbing of the model stages | the `manual` order check (invariants 4 and 5) |
+| | the canonical request and replay of `llm-replay` (invariant 7) |
+| | `web-client` (Chris) |
+
+The Kiro column is small in code, so it fits few credits, and it is what the video and the write-up show: a spec, its properties, a counterexample, a rejected idea. Each item replaces one stand-in or checks one stand-in's output, so the demo job keeps reaching `ready` while it lands.
+
+## Kiro credits
+
+From https://kiroween.devpost.com/details/credit-info (read 2026-11-20):
+
+1. Create a Kiro account at app.kiro.dev and find the Kiro user ID.
+2. Register for Kiroween 2026 on Devpost.
+3. Fill in the credit request form with the same email as the Devpost account, a link to the Devpost profile, the Kiro user ID, one category (ours: Resurrection) and 2 to 3 sentences about the project. A form that lacks any of these is declined, and may be sent again.
+4. Devpost reviews it "within 48 business hours".
+5. An ID check follows by email from `credits@devpost.com`: a selfie and a photo of a government ID, run by Didit. The Devpost profile name must match the ID exactly, middle names included. There are 3 attempts.
+6. The code arrives "within 3 business days of completing your ID check". Open its link while signed in to the Kiro account that should get the credits: they cannot be moved afterwards.
+
+A request sent on 20 November may therefore not pay out before 30 November, after the feature freeze. Credits are per person, so each member requests their own. Until they arrive, Kiro work runs on the Free plan's 50 credits a month, or on the student plan (1,000 credits a month) if Oregon State is in its list (`docs/research/02-kiro.md`; not checked yet).
 
 ## Model access
 

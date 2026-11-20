@@ -1,0 +1,189 @@
+"""The stage table and the code that runs one stage of a job (orchestrator spec input, requirements 1, 2, 4).
+
+A stage reads the latest artifacts named in `reads`, runs, and stores one artifact per kind in `writes`. Its
+runner is `agents/<name>/run.py::run(job, inputs)`, which returns {kind: payload}; a stage listed in
+settings.STAGE_STANDINS gets the stand-in from demo.py instead.
+"""
+
+import logging
+from collections.abc import Callable
+from dataclasses import dataclass
+from importlib import import_module
+from typing import Any
+
+from django.conf import settings
+from django.db import DatabaseError, transaction
+
+from agents.tools.template_match import load_templates, match_template
+
+from . import demo
+from .models import PAUSE_STATES, TERMINAL_STATES, Job, Kind, State
+
+logger = logging.getLogger(__name__)
+
+Runner = Callable[[Job, dict[str, Any]], dict[str, Any]]
+
+
+@dataclass(frozen=True)
+class Stage:
+    name: str
+    state: State
+    reads: tuple[Kind, ...]
+    writes: tuple[Kind, ...]
+    may_write: tuple[Kind, ...] = ()
+    queue: str = "default"
+
+
+K = Kind
+STAGES: dict[str, Stage] = {
+    stage.name: stage
+    for stage in (
+        Stage("media", State.EXTRACTING_FRAMES, (), ()),
+        Stage("detector", State.DETECTING, (), (K.DETECTION_RESULT,)),
+        Stage(
+            "researcher", State.RESEARCHING, (K.DETECTION_RESULT,), (K.VERIFIED_PRODUCT,), queue="research"
+        ),
+        Stage("teardown", State.TEARING_DOWN, (K.VERIFIED_PRODUCT,), (K.PARTS_LIST,)),
+        Stage("safety", State.SAFETY_REVIEW, (K.PARTS_LIST,), (K.SAFETY_REPORT,), (K.DISPOSAL_HANDOFF,)),
+        Stage(
+            "ideator",
+            State.IDEATING,
+            (K.PARTS_LIST, K.SAFETY_REPORT, K.USER_INVENTORY),
+            (K.BUILD_IDEAS,),
+        ),
+        Stage(
+            "manual",
+            State.WRITING_MANUAL,
+            (K.PARTS_LIST, K.CHOSEN_BUILD, K.SAFETY_REPORT, K.USER_INVENTORY),
+            (K.STEP_GRAPH,),
+        ),
+        Stage(
+            "modeler",
+            State.MODELING,
+            (K.VERIFIED_PRODUCT, K.PARTS_LIST, K.STEP_GRAPH),
+            (K.SCENE_PLAN,),
+        ),
+        Stage(
+            "bpy_worker",
+            State.MODELING,
+            (K.SCENE_PLAN, K.STEP_GRAPH, K.VERIFIED_PRODUCT),
+            (K.MODEL_MANIFEST,),
+            queue="modeling",
+        ),
+    )
+}
+
+# Each automatic segment: its stages in order, and the state the job rests in when they are done.
+SEGMENTS: dict[int, tuple[tuple[str, ...], State]] = {
+    1: (("media", "detector", "researcher"), State.AWAITING_PRODUCT_CONFIRM),
+    2: (("teardown", "safety", "ideator"), State.AWAITING_BUILD_CHOICE),
+    3: (("manual", "modeler", "bpy_worker"), State.READY),
+}
+
+
+class StageError(RuntimeError):
+    """A stage could not run or returned something other than its contract."""
+
+
+def runner_for(stage: Stage) -> Runner:
+    if stage.name in settings.STAGE_STANDINS:
+        return demo.standin(stage.name, stage.writes)
+    return import_module(f"agents.{stage.name}.run").run
+
+
+def _read_inputs(job: Job, stage: Stage) -> dict[str, Any]:
+    inputs = {}
+    for kind in stage.reads:
+        artifact = job.latest(kind)
+        if artifact is None:
+            raise StageError(f"stage {stage.name} needs a {kind} artifact, and the job has none")
+        inputs[str(kind)] = artifact.payload
+    return inputs
+
+
+def _check_kinds(stage: Stage, outputs: dict[str, Any]) -> None:
+    missing = set(stage.writes) - set(outputs)
+    extra = set(outputs) - set(stage.writes) - set(stage.may_write)
+    if missing or extra:
+        raise StageError(
+            f"stage {stage.name} must write {_names(stage.writes)}; "
+            f"missing {_names(missing)}, unexpected {_names(extra)}"
+        )
+    blocked = outputs.get(K.SAFETY_REPORT, {}).get("job_outcome") == "blocked"
+    if blocked != (K.DISPOSAL_HANDOFF in outputs):
+        raise StageError("a DisposalHandoff comes with a blocked SafetyReport, and only with one")
+
+
+def _names(kinds) -> str:
+    return ", ".join(sorted(str(kind) for kind in kinds)) or "nothing"
+
+
+def _save(job: Job) -> None:
+    """Update the job row. A job that was deleted while its stage ran stays deleted."""
+    try:
+        job.save(force_update=True)
+    except DatabaseError:
+        if Job.objects.filter(pk=job.pk).exists():
+            raise
+
+
+def run_stage(job_id: str, stage_name: str) -> None:
+    """Run one stage: enter its state, store its artifacts, and end the job as `failed` on any error."""
+    stage = STAGES[stage_name]
+    job = Job.objects.filter(pk=job_id).first()
+    # A waiting or finished job never moves because a task ran: only a pause endpoint leaves a pause state.
+    if job is None or job.status in PAUSE_STATES | TERMINAL_STATES:
+        return
+    if job.status != stage.state:
+        job.enter(stage.state)
+    job.mark_stage(stage_name, "running", standin=stage_name in settings.STAGE_STANDINS)
+    _save(job)
+    try:
+        outputs = runner_for(stage)(job, _read_inputs(job, stage))
+        _check_kinds(stage, outputs)
+        with transaction.atomic():
+            for kind, payload in outputs.items():
+                job.add_artifact(kind, payload)
+    except Exception as exc:  # noqa: BLE001 - whatever stops a stage, the job must end as failed, not hang
+        logger.exception("job %s: stage %s failed", job_id, stage_name)
+        job.mark_stage(stage_name, "failed")
+        job.to_failed(error=str(exc))
+        _save(job)
+        return
+    job.mark_stage(stage_name, "done")
+    if K.DISPOSAL_HANDOFF in outputs:
+        job.to_blocked()
+    _save(job)
+
+
+def finish_segment(job_id: str, segment: int) -> None:
+    """Move a job whose segment ran to the end into the segment's resting state."""
+    job = Job.objects.filter(pk=job_id).first()
+    if job is None or job.status in PAUSE_STATES | TERMINAL_STATES:
+        return
+    target = SEGMENTS[segment][1]
+    if target == State.AWAITING_PRODUCT_CONFIRM:
+        job.template_matches = template_matches(job)
+    job.enter(target)
+    _save(job)
+
+
+def template_matches(job: Job) -> list[dict[str, Any]]:
+    """The category-template match of each Detector candidate the confirm screen offers (at most 3)."""
+    templates = load_templates(settings.DATA_ROOT / "templates" / "categories")
+    labels = {template["category"]: template["label"] for template in templates}
+    detection = job.latest(K.DETECTION_RESULT)
+    candidates = detection.payload["candidates"] if detection else []
+    matches = []
+    for index, candidate in enumerate(candidates):
+        found = match_template(candidate["category"], templates)
+        matches.append(
+            {
+                "candidate_index": index,
+                "category": candidate["category"],
+                "match": found.match,
+                "template_category": found.template_category,
+                "options": [{"category": name, "label": labels[name]} for name in found.options],
+            }
+        )
+    return matches

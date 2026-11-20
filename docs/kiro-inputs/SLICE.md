@@ -24,9 +24,9 @@ Paste S1 with the `orchestrator` input and S2 with the `llm-replay` input. Both 
 
 | Step | What | Done when |
 |---|---|---|
-| 1 | `llm-replay` and `orchestrator`, with every stage a stand-in | `POST /api/jobs/demo`, then the recorded `/confirm`, `/inventory` and `/choose`, ends in `ready` with ten Artifact kinds stored (every kind except `disposal_handoff`, which only a blocked job writes) |
-| 2 | The parts that need no model: the `safety-gate` rule table, the `ideator` validator, the category-template matcher (`teardown` requirement 9), the `manual` order check (requirement 7) and the `bpy-worker` | Each replaces its stand-in or checks the stand-in's output, and its property tests pass |
-| 3 | The model stages on seeded fixtures: `detector`, `teardown`, `manual`, `modeler` | Each stage's `run.py` replays its fixture and validates the output twice (model, then JSON Schema) |
+| 1 | `orchestrator` with every stage a stand-in, and the category-template matcher (`teardown` requirement 9) that the confirm pause needs. **Done on 2026-11-20 with Claude Code**: `backend/README.md` | `POST /api/jobs/demo`, then the recorded `/inventory`, `/confirm` and `/choose`, ends in `ready` with ten Artifact kinds stored (every kind except `disposal_handoff`, which only a blocked job writes) |
+| 2 | The parts that need no model: the `safety-gate` rule table, the `ideator` validator, the `manual` order check (requirement 7) and the `bpy-worker` | Each replaces its stand-in or checks the stand-in's output, and its property tests pass |
+| 3 | `llm-replay`, then the model stages on seeded fixtures: `detector`, `teardown`, `manual`, `modeler` | Each stage's `run.py` replays its fixture and validates the output twice (model, then JSON Schema) |
 | 4 | Second pass, before the judges' URL goes live | Rows marked "second pass" below |
 
 Step 2 comes before step 3 on purpose. Those parts carry the invariants in `.kiro/steering/contracts.md`, cost no model tokens, and are what the video's safety and closed-world beats rest on.
@@ -55,6 +55,10 @@ Second-pass rows are not optional. The consent screen promises that the raw vide
 
 ## Notes for single specs
 
+- **`orchestrator`.** Built, in `backend/jobs/`. Three things differ from what the spec input and the full demo describe:
+  - `llm-replay` moved to step 3: a stand-in calls no model, so step 1 does not need it.
+  - The recorded inputs in `fixtures/demo/inputs.json` are `/inventory`, `/confirm`, `/choose`, in that order. The slice has no `/ideate`, so the one ideation round must already see the inventory. The full demo's order (confirm, inventory, chat, choice) returns with `/ideate`.
+  - The Ideator stand-in stores `schemas/examples/hdd_demo/build_ideas.json` unchanged, and that file says `round: 2`, because the example chain records the full demo's second round. So the slice's only round is numbered 2, and `ChosenBuild.chosen_in_round` is 2. `fixtures/demo/ideator_round1_proposals.json` says `round: 1`; settle the number when the validator replaces the stand-in.
 - **`safety-gate`.** With the model pass deferred, every finding has `origin: "rule"`, which is what `schemas/examples/hdd_demo/safety_report.json` holds. Test devices for the slice: the HDD, and the swollen power bank from `schemas/examples/swollen_power_bank/` (expected `block_job` and a DisposalHandoff). The video's blocked-device shot is that second test.
 - **`ideator`.** The model round stays a stand-in, and the validator is real. The stand-in's proposals are in `fixtures/demo/ideator_round1_proposals.json`: five raw ideas with the BuildIdea fields, before any check. A raw proposal is looser than a `BuildIdea`: it may carry more than three extras, which the schema forbids, because catching that is the validator's job. The validator SHALL turn the five into the `BuildIdeas` of `schemas/examples/hdd_demo/build_ideas.json`: the same three ideas, and the same two rejections with the same reasons (`unknown_part`, `too_many_extras`). The `detail` wording is the validator's own.
 - **`bpy-worker`.** `fixtures/demo/model/` holds a first bake of `schemas/examples/hdd_demo/scene_plan.json`, made by the throwaway script `spikes/bpy-hdd/build_from_plan.py`. Its screwdriver and spudger are placeholder shapes, because `assets/` has no downloaded models yet. The worker built from this spec SHALL re-bake those files, and its output for the same plan SHALL have the same part ids, bounding boxes and explode vectors as `fixtures/demo/model/manifest.json`.

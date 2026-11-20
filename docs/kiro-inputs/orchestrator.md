@@ -1,5 +1,7 @@
 # Spec input: orchestrator
 
+**Built on 2026-11-20 with Claude Code, not in Kiro:** the slice's share of this input is `backend/jobs/`, and `backend/README.md` holds the request bodies and the status document as built. The rest of this page is the original input, kept for the requirements still open (`SLICE.md`).
+
 Paste the section below into a new Kiro spec (design-first) named `orchestrator`. Background: `docs/architecture.md` ("Job state machine") and `docs/research/09-agents-llm.md` and `13-reuse-pipeline.md`.
 
 ---

@@ -1,0 +1,183 @@
+"""The HTTP API the web client polls and posts to (orchestrator spec input: 5, 6, 10, 11, 13, 14)."""
+
+from collections.abc import Callable
+from functools import partial
+from typing import Any
+from uuid import UUID
+
+from django.db import transaction
+from django.http import FileResponse, Http404
+from rest_framework.decorators import api_view
+from rest_framework.request import Request
+from rest_framework.response import Response
+
+from . import demo
+from .models import Job, Kind, State
+from .pipeline import STAGES
+from .tasks import start_segment
+from .validation import ContractError
+
+MODEL_CONTENT_TYPES = {
+    ".glb": "model/gltf-binary",
+    ".usdz": "model/vnd.usdz+zip",  # AR Quick Look needs this exact type
+    ".png": "image/png",
+    ".json": "application/json",
+}
+RECORDED_PATH = "The demo follows a recorded path: post the next entry of recorded_inputs unchanged."
+
+
+class BadInput(ValueError):
+    """The body of a pause request is not acceptable; the text goes back to the client with a 400."""
+
+
+def status_body(job: Job) -> dict[str, Any]:
+    latest = job.latest_artifacts()
+    body: dict[str, Any] = {
+        "id": str(job.id),
+        "status": job.status,
+        "replay": job.replay,
+        "created_at": job.created_at.isoformat(),
+        "updated_at": job.updated_at.isoformat(),
+        "stages": [{"name": name, "status": "pending"} | job.stages.get(name, {}) for name in STAGES],
+        "artifacts": {
+            kind: {"version": artifact.version, "payload": artifact.payload}
+            for kind, artifact in latest.items()
+        },
+    }
+    if job.status == State.FAILED:
+        body["error"] = job.error
+    if job.status == State.AWAITING_PRODUCT_CONFIRM:
+        body["template_matches"] = job.template_matches
+    if job.replay:
+        body["recorded_inputs"] = demo.recorded_inputs()
+        manifest = latest.get(Kind.MODEL_MANIFEST)
+        if manifest:
+            # Where the client fetches each file the manifest names. The demo's files ship with the app.
+            keys = [value for key, value in manifest.payload.items() if key.endswith("_key")]
+            body["files"] = {key: f"/api/demo/model/{key}" for key in keys}
+    return body
+
+
+@api_view(["GET"])
+def health(request: Request) -> Response:
+    """200 whenever Django is up. It reads no database and waits on nothing (requirement 10)."""
+    return Response({"status": "ok"})
+
+
+@api_view(["POST"])
+def create_demo_job(request: Request) -> Response:
+    """Start the recorded demo-drive job. This is the only request that sets `replay` (requirement 11)."""
+    job = Job.objects.create(replay=True)
+    start_segment(str(job.id), 1)
+    job.refresh_from_db()
+    return Response(status_body(job), status=201)
+
+
+@api_view(["GET", "DELETE"])
+def job_detail(request: Request, job_id: UUID) -> Response:
+    job = Job.objects.filter(pk=job_id).first()
+    if job is None:
+        raise Http404
+    if request.method == "DELETE":
+        # Removes the job and its artifacts. Deleting the job's S3 objects comes with uploads (requirement 7).
+        job.delete()
+        return Response(status=204)
+    return Response(status_body(job))
+
+
+def _confirm(job: Job, data: dict[str, Any]) -> int:
+    index = data.get("candidate_index")
+    if type(index) is not int or not 0 <= index < len(job.template_matches):
+        raise BadInput("candidate_index must be the index of one of the offered candidates")
+    match = job.template_matches[index]
+    picked = data.get("template_category")
+    if picked is not None and not isinstance(picked, str):
+        raise BadInput("template_category must be a string")
+    if match["match"] == "unique":
+        if picked not in (None, match["template_category"]):
+            raise BadInput(f"this candidate matches the template {match['template_category']}")
+        category = match["template_category"]
+    else:
+        offered = {option["category"] for option in match["options"]} | {"none"}
+        if picked not in offered:
+            raise BadInput(f"template_category must be one of {sorted(offered)}")
+        category = picked
+    job.template_category = category
+    job.confirmed_candidate = index
+    if job.latest(Kind.USER_INVENTORY) is None:
+        # The first ideation round always has its input, even when the user declared nothing.
+        job.add_artifact(Kind.USER_INVENTORY, {"extras": [], "tools": [], "constraints": []})
+    job.to_tearing_down()
+    return 2
+
+
+def _inventory(job: Job, data: dict[str, Any]) -> None:
+    job.add_artifact(Kind.USER_INVENTORY, data)
+
+
+def _choose(job: Job, data: dict[str, Any]) -> int:
+    ideas = job.latest(Kind.BUILD_IDEAS)
+    offered = ideas.payload["ideas"] if ideas else []
+    idea = next((idea for idea in offered if idea["idea_id"] == data.get("idea_id")), None)
+    if ideas is None or idea is None:
+        raise BadInput("idea_id must name one of the ideas of the latest round")
+    chosen = {"idea": idea, "chosen_in_round": ideas.payload["round"]}
+    if "user_notes" in data:
+        chosen["user_notes"] = data["user_notes"]
+    job.add_artifact(Kind.CHOSEN_BUILD, chosen)
+    job.to_writing_manual()
+    return 3
+
+
+# endpoint: (the pause states that accept it, its handler). A handler returns the segment to start, if any.
+PauseHandler = Callable[[Job, dict[str, Any]], int | None]
+PAUSE_ENDPOINTS: dict[str, tuple[frozenset[State], PauseHandler]] = {
+    "/confirm": (frozenset({State.AWAITING_PRODUCT_CONFIRM}), _confirm),
+    "/inventory": (frozenset({State.AWAITING_PRODUCT_CONFIRM, State.AWAITING_BUILD_CHOICE}), _inventory),
+    "/choose": (frozenset({State.AWAITING_BUILD_CHOICE}), _choose),
+}
+
+
+@api_view(["POST"])
+def pause_action(request: Request, job_id: UUID, action: str) -> Response:
+    """The pause endpoints: the only way a job leaves a pause state (requirement 6).
+
+    The state transition is committed before the answer goes out, so a client may post the next input as soon
+    as this call returns (requirement 14).
+    """
+    endpoint = f"/{action}"
+    if endpoint not in PAUSE_ENDPOINTS:
+        raise Http404
+    states, handler = PAUSE_ENDPOINTS[endpoint]
+    data = request.data
+    if not isinstance(data, dict):
+        return Response({"error": "the body must be a JSON object"}, status=400)
+    with transaction.atomic():
+        job = Job.objects.select_for_update().filter(pk=job_id).first()
+        if job is None:
+            raise Http404
+        if job.status not in states:
+            return Response(
+                {"error": f"{endpoint} is not accepted while the job is {job.status}"}, status=409
+            )
+        if job.replay and {"endpoint": endpoint, "body": data} not in demo.recorded_inputs():
+            return Response({"error": RECORDED_PATH}, status=400)
+        try:
+            segment = handler(job, data)
+        except (BadInput, ContractError) as exc:
+            return Response({"error": str(exc)}, status=400)
+        job.save()
+        if segment:
+            transaction.on_commit(partial(start_segment, str(job.id), segment))
+    job.refresh_from_db()
+    return Response(status_body(job))
+
+
+@api_view(["GET"])
+def demo_model_file(request: Request, name: str) -> FileResponse:
+    """One file of the baked demo model: the GLB, the exploded GLB or USDZ, the thumbnail, the manifest."""
+    path = demo.model_dir() / name
+    # `name` is one path segment, and must be a file that is really in the folder: no traversal.
+    if name not in {entry.name for entry in demo.model_dir().iterdir() if entry.is_file()}:
+        raise Http404
+    return FileResponse(path.open("rb"), content_type=MODEL_CONTENT_TYPES.get(path.suffix))

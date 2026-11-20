@@ -3,7 +3,7 @@
 Recorded model calls for `LLM_PROVIDER=replay` (the `llm-replay` spec input). Layout:
 
 - `fixtures/<stage>/<sha256>.json`: one recorded response per canonical request, named by the SHA-256 of that request.
-- `fixtures/demo/inputs.json`: the demo-drive job's recorded pause inputs, as `{"endpoint", "body"}` entries in order (the `orchestrator` spec input, requirement 14). Not written yet.
+- `fixtures/demo/inputs.json`: the demo-drive job's recorded pause inputs, as `{"endpoint", "body"}` entries in order (the `orchestrator` spec input, requirement 14). For the slice: `/inventory`, `/confirm`, `/choose`, hand-written from `schemas/examples/hdd_demo/`.
 - `fixtures/demo/media/`: the demo video's recorded frame index and images (the `media` spec input, requirement 9). Not recorded yet.
 - `fixtures/demo/model/`: the baked demo model: a static GLB, an exploded GLB, an exploded USDZ, a thumbnail and `manifest.json`.
 - `fixtures/demo/ideator_round1_proposals.json`: five raw first-round ideas for the demo drive, before the validator runs.

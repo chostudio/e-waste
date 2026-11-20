@@ -1,0 +1,54 @@
+[
+  {
+    "endpoint": "/inventory",
+    "body": {
+      "extras": [
+        {
+          "id": "inv_clock_movement",
+          "name": "Quartz clock movement (from the clock kit)",
+          "qty": 1,
+          "spec": "Shaft thread M8; max dial thickness 6 mm; body 56 x 56 x 16 mm; comes with a hex nut and a hanger; runs on one AA battery (inv_aa_battery)."
+        },
+        {
+          "id": "inv_clock_hands",
+          "name": "Clock hands (from the same kit)",
+          "qty": 1,
+          "spec": "One set: hour, minute and second hand. They push onto the movement's shaft by hand, so no tool is needed."
+        },
+        {
+          "id": "inv_fender_washers",
+          "name": "Large fender washers",
+          "qty": 2,
+          "spec": "Steel, M8: 8.4 mm hole, 40 mm outside diameter, 1.5 mm thick."
+        },
+        {
+          "id": "inv_aa_battery",
+          "name": "AA alkaline battery, new",
+          "qty": 1,
+          "spec": "1.5 V AA cell, bought new; never a cell salvaged from a device."
+        }
+      ],
+      "tools": [
+        "Torx T8",
+        "small Torx set",
+        "spudger"
+      ],
+      "constraints": [
+        "no drill"
+      ]
+    }
+  },
+  {
+    "endpoint": "/confirm",
+    "body": {
+      "candidate_index": 0
+    }
+  },
+  {
+    "endpoint": "/choose",
+    "body": {
+      "idea_id": "idea_2",
+      "user_notes": "I've got a clock kit and two big washers, no drill."
+    }
+  }
+]

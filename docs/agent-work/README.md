@@ -136,4 +136,10 @@ What the estimate leaves out:
 
 ## What this means for the Kiroween write-up
 
-Say plainly that the research, contracts, steering, hooks, example data, spikes and deploy starters were prepared with Claude Code before the build. The product's stages are specified in `docs/kiro-inputs/` and built in Kiro. The Kiro usage log (`docs/kiro/usage-log.md`, written by the `usage-log` hook) records the Kiro part once building starts.
+Say plainly that the research, contracts, steering, hooks, example data, spikes and deploy starters were prepared with Claude Code before the build, and that Claude Code also built part of the product (next section). The parts built in Kiro are specified in `docs/kiro-inputs/`; `docs/submission/README.md` ("Who builds with what") lists which is which. The Kiro usage log (`docs/kiro/usage-log.md`, written by the `usage-log` hook) records the Kiro part once that building starts. The hackathon's credits FAQ says work done through another harness does not count as using Kiro, so nothing in this file counts towards the Kiro criterion.
+
+## Product code built with Claude Code
+
+Not included in the token counts above.
+
+- **2026-11-20, the backend skeleton (`backend/`).** The Django project, the `Job` and `Artifact` models, the django-fsm state machine, one Celery chain per segment, nine stand-in stages, the HTTP API, the demo-drive job and the category-template matcher: slice step 1 of `docs/kiro-inputs/SLICE.md`. One Claude Code session, no subagents. Checks: the pytest suite (three Hypothesis properties among its tests), ruff, pyright, mutation tests, and the VM's own `deploy/vm/ewaste-daily-check` driven against a local server until the demo job reached `ready`.

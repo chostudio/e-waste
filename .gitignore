@@ -9,3 +9,9 @@ dist/
 !.env.example
 *.blend1
 /work/
+
+# Local backend state
+*.sqlite3
+backend/staticfiles/
+backend/mutants/
+.hypothesis/
