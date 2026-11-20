@@ -19,7 +19,7 @@ backend/                  Django project (WSGI)
                           fixture and tool-record recorder; run.py passes replay=job.replay
   agents/tools/           search, fetch_page, fetch_image (SSRF guard), FCC/UPC lookups, iFixit client, each taking
                           the same replay flag; category-template matcher (longest alias)
-  contracts/              Pydantic models generated from schemas/; never edited by hand (not generated yet)
+  contracts/              Pydantic models generated from schemas/; never edited by hand
 blender/                  bpy worker: reads a ScenePlan (plus the StepGraph and the envelope), writes a static GLB, an exploded GLB and USDZ, thumbnail, manifest
                           worker.py holds the Blender code, scene_rules.py every rule that needs no Blender
 assets/                   CC0/CC-BY assets with ASSETS.md provenance
