@@ -5,6 +5,7 @@ Run from blender/:
 """
 
 import json
+import os
 import shutil
 import struct
 import subprocess
@@ -44,8 +45,6 @@ class Bake:
         self.edit("scene_plan.json", lambda plan: plan["export"].update(thumbnail=False, usdz_exploded=False))
 
     def run(self) -> subprocess.CompletedProcess:
-        import os
-
         return subprocess.run(
             [sys.executable, str(WORKER), "--", str(self.in_dir), str(self.out_dir)],
             capture_output=True,
@@ -310,3 +309,53 @@ def test_an_asset_without_its_credit_file_stops_the_bake__bpy_worker_1(bake, tmp
     result = bake.run()
     assert result.returncode == 1
     assert bake.error()["part"] in {"spudger", "torx_screwdriver"}
+
+
+# Found in review
+
+
+def test_an_asset_ref_that_is_a_path_stops_the_bake__bpy_worker_1(bake):
+    bake.no_pictures()
+    bake.edit(
+        "scene_plan.json", lambda plan: part(plan, "spudger").update(asset_ref="../schemas/common.schema")
+    )
+    result = bake.run()
+    assert result.returncode == 1
+    assert (bake.error()["part"], "not a plain asset name" in bake.error()["error"]) == ("spudger", True)
+
+
+def test_a_plan_that_says_nothing_about_the_thumbnail_gets_one__bpy_worker_7(bake):
+    bake.edit("scene_plan.json", lambda plan: plan.update(export={"glb": True, "usdz_exploded": False}))
+    assert bake.run().returncode == 0
+    assert bake.manifest()["thumbnail_key"] == "thumbnail.png"
+    assert (bake.out_dir / "thumbnail.png").stat().st_size > 1000
+
+
+def test_a_failed_rerun_leaves_none_of_the_earlier_files__bpy_worker_8(bake):
+    bake.no_pictures()
+    assert bake.run().returncode == 0
+    assert (bake.out_dir / "manifest.json").exists()
+    bake.edit("scene_plan.json", lambda plan: part(plan, "pcb").update(position=[300, 0, 0.8]))
+    assert bake.run().returncode == 1
+    assert sorted(path.name for path in bake.out_dir.iterdir()) == ["error.json"]
+    bake.edit("scene_plan.json", lambda plan: part(plan, "pcb").update(position=[10, 0, 0.8]))
+    assert bake.run().returncode == 0
+    assert sorted(path.name for path in bake.out_dir.iterdir()) == ["manifest.json", "model.glb"]
+
+
+def test_a_step_without_its_camera_stops_the_bake_with_a_json_error__bpy_worker_8(bake):
+    bake.no_pictures()
+    bake.edit("step_graph.json", lambda graph: graph["steps"][0].pop("camera"))
+    result = bake.run()
+    assert result.returncode == 1
+    assert bake.error() == {"error": "the inputs cannot be read as a plan: KeyError: 'camera'", "part": None}
+
+
+def test_an_id_too_long_for_a_node_name_stops_the_bake__bpy_worker_1(bake):
+    bake.no_pictures()
+    long_id = "inv_" + "x" * 300  # Blender 5 keeps 255 bytes of a name
+    bake.edit("scene_plan.json", lambda plan: part(plan, "inv_clock_hands").update(id=long_id))
+    bake.edit("step_graph.json", lambda graph: graph.update(steps=graph["steps"][:10]))
+    result = bake.run()
+    assert result.returncode == 1
+    assert bake.error()["part"] == long_id

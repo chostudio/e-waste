@@ -35,3 +35,9 @@ A plan that cannot be built ends with exit code 1 and `<out_dir>/error.json`: `{
 - glTF-Validator and glTF Transform compression (`.kiro/steering/blender.md`, "Post-process").
 - The backend side: starting this worker from the modeling queue (`BLENDER_RUNNER=podman`) and moving files to S3. The `bpy_worker` stage is still a stand-in that serves `fixtures/demo/model/`.
 - Requirement 9 asks for under 60 seconds on 2 vCPU; it was timed on a 4-core VPS only.
+
+## Checks on 2026-11-20
+
+- 30 rule tests and 22 bake tests pass with Blender 5.2.3 (`bpy` wheel) on the VPS; the demo plan bakes in about 3 seconds there.
+- Mutation tests of `scene_rules.py` (`uv run --no-project --with mutmut --with pytest --with hypothesis mutmut run` in this folder): 366 mutants, 346 killed, 19 survived, 1 timed out (a parent-cycle mutant that loops). The survivors were not looked at one by one.
+- `worker.py` has no mutation run: its tests need Blender.

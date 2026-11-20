@@ -21,7 +21,9 @@ It executes the plan with this fixed code and never runs code from the plan.
 import json
 import math
 import os
+import re
 import sys
+import traceback
 from pathlib import Path
 
 import bpy  # isort: skip  (first: the bpy wheel provides bmesh and mathutils only once bpy is imported)
@@ -44,6 +46,15 @@ from scene_rules import (
 MM = 0.001  # Blender and glTF work in metres; the plan is in millimetres.
 SEGMENTS = 64
 POSITION_TOLERANCE_MM = 0.01
+OUTPUTS = (
+    "model.glb",
+    "model_exploded.glb",
+    "model_exploded.usdz",
+    "thumbnail.png",
+    "manifest.json",
+    "error.json",
+)
+ASSET_NAME = re.compile(r"[a-z0-9_]+")  # a file stem in assets/, never a path
 
 # (base colour, metallic, roughness) for each material of the ScenePlan enum. No textures in v1.
 MATERIALS = {
@@ -180,6 +191,8 @@ def asset_object(part: dict, path: Path) -> bpy.types.Object:
         leftover = bpy.data.objects.get(name)
         if leftover is not None and leftover != joined:
             bpy.data.objects.remove(leftover, do_unlink=True)
+    for key in list(joined.keys()):
+        del joined[key]  # the model's own custom properties would be exported as extras
     joined.name = part["id"]
     return joined
 
@@ -187,6 +200,8 @@ def asset_object(part: dict, path: Path) -> bpy.types.Object:
 def build_part(part: dict, assets: Path, placeholders: dict, attribution: list[dict]) -> bpy.types.Object:
     if part["shape"] == "cached_asset":
         ref = part.get("asset_ref")
+        if not isinstance(ref, str) or not ASSET_NAME.fullmatch(ref):
+            raise PlanError(f"part {part['id']!r}: asset_ref {ref!r} is not a plain asset name", part["id"])
         file = assets / f"{ref}.glb"
         if file.is_file():
             credit = assets / f"{ref}.json"
@@ -209,6 +224,11 @@ def build_part(part: dict, assets: Path, placeholders: dict, attribution: list[d
         made = primitive_object(part, [{"shape": part["shape"], "dims": part.get("dims", {})}])
     else:
         raise PlanError(f"part {part['id']!r} has the unknown shape {part['shape']!r}", part["id"])
+    if made.name != part["id"]:
+        # Blender cuts a name at 63 bytes and renames a clash; the viewer finds nodes by the exact id.
+        raise PlanError(
+            f"part id {part['id']!r} cannot be a node name: Blender made it {made.name!r}", part["id"]
+        )
     made.location = Vector(part["position"]) * MM
     made.rotation_mode = (
         "XYZ"  # an imported glTF object arrives in quaternion mode, which ignores Euler angles
@@ -321,7 +341,7 @@ def run(in_dir: Path, out_dir: Path) -> None:
 
     out_dir.mkdir(parents=True, exist_ok=True)
     export_glb(out_dir / files["glb_key"])
-    if export.get("thumbnail"):
+    if export.get("thumbnail", True):
         files["thumbnail_key"] = "thumbnail.png"
         device = [part["id"] for part in parts if not is_bench_item(part)]
         render_thumbnail(out_dir / files["thumbnail_key"], boxes, device)
@@ -344,11 +364,21 @@ def main(argv: list[str]) -> int:
         print("usage: worker.py -- <in_dir> <out_dir>", file=sys.stderr)
         return 2
     in_dir, out_dir = Path(args[0]), Path(args[1])
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for name in OUTPUTS:
+        (out_dir / name).unlink(missing_ok=True)  # nothing of an earlier run may pass for this one's result
     try:
-        run(in_dir, out_dir)
+        try:
+            run(in_dir, out_dir)
+        except (KeyError, TypeError, ValueError, OSError) as broken:
+            traceback.print_exc()
+            raise PlanError(
+                f"the inputs cannot be read as a plan: {type(broken).__name__}: {broken}"
+            ) from broken
     except PlanError as error:
+        for name in OUTPUTS:
+            (out_dir / name).unlink(missing_ok=True)
         text = json.dumps(error.as_json())
-        out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / "error.json").write_text(text + "\n")
         print(text, file=sys.stderr)
         return 1
