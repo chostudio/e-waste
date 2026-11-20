@@ -98,6 +98,42 @@ The harness's own per-agent counters, which leave out cache reads, add up to 23.
 
 The main thread ran on Opus 5.5 for 217 calls, Fable 5.1 for 15 and Opus 5 for 2, after model switches during the session.
 
+## What this would cost on the pay-as-you-go API
+
+The session ran on a subscription, so none of this was billed per token. This is an estimate of what the same usage would cost at the Anthropic API list prices, computed from the token table above on 2026-11-09.
+
+Prices used for Claude Opus 5.5, per million tokens (from the `claude-api` skill's model table and its prompt-caching notes):
+
+| Token type | Price per MTok |
+|---|---:|
+| Input | $4.00 |
+| Cache write, 5-minute TTL (1.25× input) | $5.00 |
+| Cache write, 1-hour TTL (2× input) | $8.00 |
+| Cache read (0.05× input) | $0.20 |
+| Output | $20.00 |
+
+| Who | Input | Cache write | Cache read | Output | Total |
+|---|---:|---:|---:|---:|---:|
+| Main thread | $0.00 | $9.16 – $14.65 | $17.28 | $6.68 | $33 – $39 |
+| Research agents (15) | $0.01 | $25.75 – $41.20 | $68.83 | $37.38 | $132 – $147 |
+| Workflow 1 | $0.01 | $36.50 – $58.40 | $32.21 | $38.48 | $107 – $129 |
+| Workflow 2 | $0.01 | $41.16 – $65.85 | $55.96 | $47.23 | $144 – $169 |
+| **All** | **$0.04** | **$112.56 – $180.09** | **$174.28** | **$129.77** | **$417 – $484** |
+
+In short:
+
+- **About $417 to $484** at list prices, so roughly **$450**.
+- The range exists because the transcripts record cache writes as one number. The low end prices every cache write at the 5-minute rate and the high end at the 1-hour rate. The real figure sits between them.
+- **Output is 27–31% of the cost** (6.5 million tokens), **cache reads 36–42%** (871 million tokens at one twentieth of the input price), and **cache writes 27–37%**. Plain input is negligible.
+- Without caching, the same 871 million cache-read tokens would have cost $3,485 at the $4.00 input price. Caching saved about $3,300.
+
+What the estimate leaves out:
+
+- The 15 main-thread calls that ran on Fable 5.1 are priced at the Opus 5.5 rates. Fable 5.1 lists at $10 / $50 per MTok, so the real total is slightly higher.
+- Web search and web fetch calls made by the research agents may carry their own per-use fees. They are not included.
+- Tokens spent after 11:36 UTC on 2026-11-09 (the final review, commit and this section) are not counted.
+- Prices are the list prices in the skill's cached model table (dated 2026-10-06). Check the current price page before quoting this number outside the team.
+
 ## What this means for the Kiroween write-up
 
 Say plainly that the research, contracts, steering, hooks, example data, spikes and deploy starters were prepared with Claude Code before the build. The product's stages are specified in `docs/kiro-inputs/` and built in Kiro. The Kiro usage log (`docs/kiro/usage-log.md`, written by the `usage-log` hook) records the Kiro part once building starts.
