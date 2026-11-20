@@ -1,0 +1,9 @@
+{
+  // Type check for `npm run build`. The tests and their helpers in src/test/ read fixtures from outside web/,
+  // which the container build
+  // (deploy/containers/Containerfile.web copies only web/) does not have, so they are left out here;
+  // `npx tsc --noEmit` checks them with the rest.
+  "extends": "./tsconfig.json",
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts", "src/test/**"]
+}

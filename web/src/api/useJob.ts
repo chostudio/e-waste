@@ -1,0 +1,159 @@
+// The job the client follows: start it, poll it every 2 seconds while it runs, post pause inputs, delete it.
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ApiError, deleteJob, getJob, postInput, startDemoJob } from "./client";
+import { nextPollDelay } from "./polling";
+import type { RecordedInput, StatusDocument } from "./status";
+
+// The job id is the only secret, so it stays in this tab (sessionStorage), never in the URL.
+const STORAGE_KEY = "e-waste.job-id";
+
+function readStoredId(): string | null {
+  try {
+    return sessionStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function storeId(id: string | null): void {
+  try {
+    if (id) sessionStorage.setItem(STORAGE_KEY, id);
+    else sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // storage blocked: the job just does not survive a reload
+  }
+}
+
+const message = (error: unknown) => (error instanceof Error ? error.message : "Something went wrong.");
+
+export interface JobHandle {
+  job: StatusDocument | null;
+  /** A request problem (not the job's own error, which is job.error). */
+  problem: string | null;
+  busy: boolean;
+  restoring: boolean;
+  startDemo: () => Promise<void>;
+  send: (input: RecordedInput) => Promise<void>;
+  remove: () => Promise<void>;
+  leave: () => void;
+}
+
+export function useJob(): JobHandle {
+  const [job, setJob] = useState<StatusDocument | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [restoring, setRestoring] = useState(() => readStoredId() !== null);
+  const [retry, setRetry] = useState(0);
+  const failures = useRef(0);
+  // Bumped by every action; a poll answer that started under an older value is stale and dropped.
+  const generation = useRef(0);
+
+  const forget = useCallback(() => {
+    generation.current += 1;
+    storeId(null);
+    setJob(null);
+  }, []);
+
+  useEffect(() => {
+    const id = readStoredId();
+    if (!id) return;
+    const started = generation.current;
+    getJob(id)
+      .then((doc) => {
+        if (generation.current === started) setJob(doc);
+      })
+      .catch((error: unknown) => {
+        // Forget the job only when the server says it is gone; a network blip keeps it for the next reload.
+        if (error instanceof ApiError && error.status === 404) storeId(null);
+        else setProblem("Cannot reach the server to reopen your job.");
+      })
+      .finally(() => setRestoring(false));
+  }, []);
+
+  useEffect(() => {
+    if (!job) return;
+    const delay = nextPollDelay(job.status, failures.current);
+    if (delay === null) return;
+    const started = generation.current;
+    const timer = setTimeout(() => {
+      getJob(job.id)
+        .then((doc) => {
+          if (generation.current !== started) return;
+          failures.current = 0;
+          setProblem(null);
+          setJob(doc);
+        })
+        .catch((error: unknown) => {
+          if (generation.current !== started) return;
+          if (error instanceof ApiError && error.status === 404) {
+            forget();
+            setProblem("This job no longer exists.");
+            return;
+          }
+          failures.current += 1;
+          setProblem("Cannot reach the server. Trying again.");
+          setRetry((n) => n + 1);
+        });
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [job, retry, forget]);
+
+  const run = useCallback(async (action: () => Promise<StatusDocument | null>) => {
+    generation.current += 1;
+    setBusy(true);
+    setProblem(null);
+    try {
+      const doc = await action();
+      failures.current = 0;
+      storeId(doc?.id ?? null);
+      setJob(doc);
+    } catch (error) {
+      setProblem(message(error));
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  const startDemo = useCallback(() => run(startDemoJob), [run]);
+
+  const send = useCallback(
+    async (input: RecordedInput) => {
+      if (!job) return;
+      const id = job.id;
+      await run(async () => {
+        try {
+          return await postInput(id, input);
+        } catch (error) {
+          // A 409 or 400 means the screen was behind the job: show the job as it is now, with the reason.
+          if (error instanceof ApiError && (error.status === 409 || error.status === 400)) {
+            const fresh = await getJob(id);
+            setJob(fresh);
+          }
+          throw error;
+        }
+      });
+    },
+    [job, run],
+  );
+
+  const remove = useCallback(async () => {
+    if (!job) return;
+    const id = job.id;
+    await run(async () => {
+      try {
+        await deleteJob(id);
+      } catch (error) {
+        // Already gone is what the user asked for.
+        if (!(error instanceof ApiError && error.status === 404)) throw error;
+      }
+      return null;
+    });
+  }, [job, run]);
+
+  const leave = useCallback(() => {
+    forget();
+    setProblem(null);
+  }, [forget]);
+
+  return { job, problem, busy, restoring, startDemo, send, remove, leave };
+}
