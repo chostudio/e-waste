@@ -1,6 +1,6 @@
 # Backend
 
-Django API and Celery pipeline. As of 2026-11-20 it holds the job state machine, the HTTP API, the stage runner, the model-call layer with record and replay, uploads through presigned S3 URLs with housekeeping, and two real stages: `media` and `detector`. The recorded demo-drive job runs from `POST /api/jobs/demo` to `ready`; its other seven stages are still stand-ins. No model has been called over the network: the Detector replays a seeded fixture, which is a hand-written answer.
+Django API and Celery pipeline. As of 2026-11-20 it holds the job state machine, the HTTP API, the stage runner, the model-call layer with record and replay, uploads through presigned S3 URLs with housekeeping, and four real stages: `media`, `detector`, `manual` and `modeler`. The recorded demo-drive job runs from `POST /api/jobs/demo` to `ready`; its other five stages are still stand-ins. No model has been called over the network: the Detector, the Manual and the Modeler replay seeded fixtures, which are hand-written answers.
 
 Built with Claude Code, not in Kiro (`docs/submission/README.md`, "Who builds with what").
 
@@ -45,6 +45,7 @@ uv run celery -A config beat --schedule /tmp/celerybeat-schedule
 | `jobs/management/commands/seed_fixture.py` | `manage.py seed_fixture <stage>`: stores the demo's example answer as a seeded fixture |
 | `agents/llm/` | `llm.run`: providers `bedrock`, `anthropic`, `replay`; the canonical request and its key (`blocks.py`, `canonical.py`); fixture files (`store.py`); the iFixit-text guard (`guard.py`); the SDK calls (`providers.py`) |
 | `agents/detector/` | the Detector: `prompt.md` (settings and system prompt), `request.py` (what it sends), `rules.py` (its checks), `run.py` |
+| `agents/manual/`, `agents/modeler/` | the Manual and the Modeler, laid out like the Detector |
 | `agents/tools/records.py`, `agents/tools/ifixit.py` | tool records for replay, and the iFixit client's replay side |
 | `jobs/storage.py` | S3 over boto3: the job prefix `jobs/<id>/`, the presigned upload URL, prefix deletion |
 | `jobs/housekeeping.py` | deleting a job with its objects, the expiry sweep, the stuck-job watchdog |
@@ -87,6 +88,15 @@ A stage that calls a model also has:
 The Detector reads the media stage's index (`media_index.json`): up to 8 overview frames, the crops of up to 4 label regions with their 180-degree copies, and the OCR table. A replay job reads the index in `fixtures/demo/media/`. That folder does not exist until the demo video is filmed, and then the rule is: no index means no frames, no crops and no OCR rows, so the request is the system prompt plus a user turn that says nothing was extracted. That is the request the committed seeded fixture answers. Recording the demo media changes the request; seed or record its fixture again then.
 
 Code checks each answer: a candidate's `model` must be the value of one of its identifiers, every category must be non-empty, and `label_found: false` needs a `refilm_hint`. A broken rule is a validation error, so a live answer gets the repair retry. Code then sets `ocr_agrees: true` for an identifier the OCR table holds as whole tokens, adds every identifier's frames to `frames_used`, and drops a null `identifiers` or `visible_condition`, which the schema does not allow.
+
+### The Manual and the Modeler
+
+Both send their input artifacts as JSON with sorted keys and whole floats written as integers, so a payload read back from the database gives the same request, and the same fixture key, as the example files. Each also sends a list that code worked out. The Manual's is the salvage plan of requirement 1: the parts the build uses, the other cited parts to take out, the parts that may come out only because they are in the way, and the parts that stay. The Modeler's is what the plan must hold: the PartsList parts the steps use, the inventory items they animate, the tools the tool table maps, and the envelope. The Modeler sends the steps without their instructions and warnings, so rewording the Manual keeps its key. Its dimension table is the file that the `dimensions_ref` of the PartsList's `kind: "template"` source names, read from `templates/` under `DATA_ROOT` and never guessed.
+
+Code checks each answer inside the output model, as the Detector does, so a live answer that breaks a rule gets the repair retry. The rules that compare the answer with the stage's inputs read them from a context variable that `run` sets around `llm.run`; `seed_fixture` validates the example without it, so only the other rules run there.
+
+- Manual (`agents/manual/rules.py`, requirements 1 to 6): teardown steps first, numbered in order; every listed id is a PartsList part or an inventory item; every part the build uses comes out (a teardown `translate` or `fade_out` on it) or a build step lists it, used in place; every other cited part comes out; a part only the template lists, or a forbidden one, comes out only when it is on the access path of a part that does; nothing behind a `block_part` target comes out and no step moves the target; build steps use no forbidden part; a device-wide `required_step` is on the first step; a metric thread size (`M8`) in a build step is in an inventory `spec`, or the step says to measure; a `translate` moves, a `rotate` has an axis and an angle, and the anim target and the camera focus are parts of the step. Requirement 7 and invariant 5 are `checks.py`'s, built separately; `run.py` marks where it is called.
+- Modeler (`agents/modeler/rules.py`, requirements 1 to 3): every anim target, camera focus and listed PartsList part of the steps is in the plan, with each mapped tool as a `cached_asset` whose `asset_ref` is its id, and no unmapped tool or unused inventory item; ids are unique node names and parents exist without a cycle; each shape has the dims it reads; a part the dimension table lists has the table's shape and sizes; every device part's box, measured as the worker measures it, lies within the envelope plus 10%. Where the worker checks the same thing, the message is the worker's (`blender/scene_rules.py`). Requirement 5 is the bake in `fixtures/demo/model/`, whose manifest the tests compare with the demo plan.
 
 ## API
 
@@ -197,7 +207,8 @@ The rate limits count in Redis when `REDIS_URL` is set (the `throttle` cache), s
 
 ## Not built yet
 
-- Seven stages are stand-ins: `researcher`, `teardown`, `safety`, `ideator`, `manual`, `modeler`, `bpy_worker`. A job that is not the demo passes `media` and then fails at `detector`: in replay mode no fixture exists for its request, and no live provider is set up.
+- Five stages are stand-ins: `researcher`, `teardown`, `safety`, `ideator`, `bpy_worker`. A job that is not the demo passes `media` and then fails at `detector`: in replay mode no fixture exists for its request, and no live provider is set up.
+- From `manual`: requirement 7 and the check of invariant 5 (`agents/manual/checks.py`, built separately). From `modeler`: requirement 4, the revision after the worker's report.
 - From `llm-replay`: prompt caching (3), the usage table (7), vcrpy tests of the provider adapters (10), and the tool records of `search`, `fetch_page`, `fetch_image`, `reverse_image` and the FCC and UPC lookups. The live iFixit client.
 - From `detector`: the rerun on a Researcher mismatch (6), and a check that every frame the answer cites was sent (the seeded demo answer cites frames the empty demo request does not hold).
 - `/ideate`, `/photo`, `/zip`, and media requirement 8 (reusing stored frames and OCR rows by hash).
