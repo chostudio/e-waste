@@ -4,11 +4,12 @@ import socket
 import string
 from collections.abc import Iterator
 from contextlib import contextmanager
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 from hypothesis import strategies as st
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from agents.detector.run import Detection
 from contracts.detection_result_schema import Candidate, Identifier, Type
@@ -48,8 +49,12 @@ class Usage(BaseModel):
 
 
 class FakeClient:
-    """Stands in for the SDK client. messages.parse returns (or raises) the given answers in order and keeps
-    the keyword arguments of every call."""
+    """Stands in for the SDK client, and behaves as the SDK's messages.parse does (anthropic 2.12).
+
+    Each answer is an output model (sent back as its JSON text), a raw string (the model's text, valid or not)
+    or an exception to raise. Like the SDK, parse checks every text block against `output_format` when one is
+    given and raises the ValidationError itself, whatever the stop reason; with no output_format the text is
+    returned as it is and `parsed_output` is None. The keyword arguments of every call are kept."""
 
     def __init__(
         self, *answers: Any, model_id: str = "claude-sonnet-5-5", stop_reason: str = "end_turn"
@@ -65,10 +70,16 @@ class FakeClient:
         answer = self.answers.pop(0)
         if isinstance(answer, Exception):
             raise answer
+        if isinstance(answer, BaseModel):
+            answer = answer.model_dump_json(by_alias=True, exclude_unset=True)
+        output_format = params.get("output_format")
+        if output_format is not None:
+            TypeAdapter(output_format).validate_json(answer)
         client = self
 
         class Response:
-            parsed_output = answer
+            content = [SimpleNamespace(type="text", text=answer)]
+            parsed_output = None
             model = client.model_id
             stop_reason = client.stop_reason
             usage = Usage()
@@ -76,10 +87,13 @@ class FakeClient:
         return Response()
 
 
+INVALID_ANSWER = '{"candidates": [], "label_found": true, "frames_used": []}'
+
+
 def validation_error() -> ValidationError:
-    """The error messages.parse raises when the model's JSON does not fit the output model."""
+    """The error the provider gets when it validates INVALID_ANSWER, text that does not fit the model."""
     try:
-        Detection.model_validate({"candidates": [], "label_found": True, "frames_used": []})
+        Detection.model_validate_json(INVALID_ANSWER)
     except ValidationError as error:
         return error
     raise AssertionError("an empty candidate list should not validate")
@@ -129,3 +143,36 @@ def detections(draw: st.DrawFn) -> Detection:
     if draw(st.booleans()):
         fields["visible_condition"] = draw(st.none() | words)
     return Detection.model_validate(fields)
+
+
+GUIDE_VOCABULARY = [
+    "unscrew", "gasket", "bezel", "spudger", "adhesive", "ribbon", "clip", "latch", "tray", "prise", "hinge",
+    "magnet", "platter", "actuator", "shroud", "grommet", "bracket", "flange", "socket", "solder", "plinth",
+    "toggle", "ratchet", "lever", "nozzle", "washer", "rivet", "collar", "spindle", "gimbal", "wedge",
+    "chassis", "baffle", "lanyard", "sleeve", "cradle", "armature", "cowling", "retainer", "stanchion",
+]  # fmt: skip
+FILLER_VOCABULARY = [
+    "apple",
+    "river",
+    "blue",
+    "quiet",
+    "seven",
+    "garden",
+    "paper",
+    "yellow",
+    "window",
+    "cloud",
+]
+
+
+@st.composite
+def guide_lines(draw: st.DrawFn) -> list[list[str]]:
+    """Guide lines of 8 to 14 words, all different, so no two places in a guide share a run."""
+    words = draw(st.permutations(GUIDE_VOCABULARY))
+    lines, start = [], 0
+    for size in draw(st.lists(st.integers(8, 14), min_size=1, max_size=3)):
+        if start + size > len(words):
+            break
+        lines.append(list(words[start : start + size]))
+        start += size
+    return lines or [list(words[:8])]

@@ -15,6 +15,7 @@ from django.conf import settings
 from django.db import DatabaseError, transaction
 from django_fsm import ConcurrentTransition
 
+from agents import llm
 from agents.tools.template_match import load_templates, match_template
 
 from . import demo
@@ -155,7 +156,8 @@ def run_stage(job_id: str, stage_name: str) -> None:
     if not _save(job):
         return
     try:
-        outputs = runner_for(stage)(job, _read_inputs(job, stage))
+        with llm.collect_replays() as replays:
+            outputs = runner_for(stage)(job, _read_inputs(job, stage))
         _check_kinds(stage, outputs)
         with transaction.atomic():
             for kind, payload in outputs.items():
@@ -167,6 +169,11 @@ def run_stage(job_id: str, stage_name: str) -> None:
         _save(job)
         return
     job.mark_stage(stage_name, "done")
+    if replays:
+        # What the stage read, kept as it was: the status document sums these and never recomputes a
+        # request, which a later prompt or fixture change would make point at another file (SLICE.md, S2).
+        seeded = sum(replay.seeded for replay in replays)
+        job.stages[stage_name]["fixtures"] = {"replayed": len(replays), "seeded": seeded}
     if K.DISPOSAL_HANDOFF in outputs:
         job.to_blocked()
     _save(job)

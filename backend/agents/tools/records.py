@@ -15,7 +15,7 @@ from typing import Any
 from django.conf import settings
 
 from agents.llm import tool_identity
-from agents.llm.guard import refuse_ifixit_text
+from agents.llm.guard import IFIXIT_TOOLS, refuse_ifixit_text
 from agents.llm.store import write_json
 
 
@@ -41,8 +41,21 @@ def read_record(tool: str, arguments: Mapping[str, Any]) -> Any:
 
 
 def write_record(
-    tool: str, arguments: Mapping[str, Any], record: Any, *, ifixit_texts: Iterable[str] = ()
+    tool: str, arguments: Mapping[str, Any], record: Any, *, ifixit_texts: Iterable[str] | None = None
 ) -> Path:
+    """Store a tool's record.
+
+    For the iFixit tools `ifixit_texts` is required: the text of every iFixit response the call received, or
+    an empty list when it received none. Without it the guard would be a silent no-op, so a missing argument
+    is a TypeError. The record is checked as a references-only record (ifixit.check_guide_record and
+    check_find_record) and against the texts before anything is written. Any other tool may leave it out.
+    """
     key = tool_identity(tool, arguments)
-    refuse_ifixit_text(record, ifixit_texts, what=f"the record of tool {tool}, key {key}")
+    if tool in IFIXIT_TOOLS:
+        if ifixit_texts is None:
+            raise TypeError(f"write_record: ifixit_texts is required for the iFixit tool {tool}")
+        from . import ifixit  # ifixit imports this module
+
+        (ifixit.check_guide_record if tool == ifixit.TOOL else ifixit.check_find_record)(record)
+    refuse_ifixit_text(record, ifixit_texts or (), what=f"the record of tool {tool}, key {key}")
     return write_json(record_path(tool, key), record)

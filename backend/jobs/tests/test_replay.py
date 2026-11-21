@@ -1,6 +1,7 @@
 """The demo job on the real Detector: seeded fixtures, the seeded count, replay (llm-replay; SLICE.md S2)."""
 
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -131,3 +132,35 @@ def test_seed_fixture_takes_only_a_stage_that_calls_a_model__slice_s2(settings, 
     with pytest.raises(CommandError, match="not a stage that calls a model; those are: detector"):
         call_command("seed_fixture", name)
     assert not list(tmp_path.rglob("*.json"))
+
+
+# The seeded count is stored when the stage runs, not recomputed at poll time (SLICE.md, S2)
+
+
+def test_each_stage_stores_how_many_of_its_replayed_answers_were_seeded__slice_s2(api):
+    first, final = run_demo(api)
+    stored = Job.objects.get(pk=final["id"]).stages
+    assert stored["detector"]["fixtures"] == {"replayed": 1, "seeded": 1}
+    assert "fixtures" not in stored["researcher"]  # it calls no model
+    assert sum(entry.get("fixtures", {}).get("replayed", 0) for entry in stored.values()) == 4
+
+
+def test_a_poll_does_not_recompute_the_demo_request__slice_s2(api, monkeypatch):
+    """After a prompt or fixture change the demo request has another key and no fixture; a job that already
+    replayed a seeded answer still says so, instead of presenting it as the model's."""
+    first, final = run_demo(api)
+
+    def changed(stage_name):
+        raise AssertionError("the status document recomputed a request")
+
+    monkeypatch.setattr(demo, "model_request", changed)
+    again = api.get(f"/api/jobs/{final['id']}").json()
+    assert again["fixtures"] == final["fixtures"] == {"replayed": 4, "seeded": 4}
+
+
+def test_a_seeded_answer_stays_seeded_when_its_fixture_file_is_gone_later__slice_s2(api, settings, tmp_path):
+    shutil.copytree(COMMITTED, tmp_path / "fixtures")
+    settings.FIXTURES_ROOT = tmp_path / "fixtures"
+    first, final = run_demo(api)
+    shutil.rmtree(tmp_path / "fixtures" / "detector")
+    assert api.get(f"/api/jobs/{final['id']}").json()["fixtures"] == {"replayed": 4, "seeded": 4}

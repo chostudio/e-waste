@@ -258,6 +258,24 @@ def _template_problems(
     return issues
 
 
+def _match_problems(parts_list: Mapping[str, Any], found: Found) -> list[str]:
+    """With no guide in the request, source_match cannot claim a match to one (source priorities 1 and 2).
+
+    The schema's enum is exact, family, category and template, with no value for "no source". So when the
+    request carried neither a guide nor a template, every answer claims something the request cannot back,
+    and none passes: the schema lacks a value for this case.
+    """
+    claimed = parts_list["device"]["source_match"]
+    if found.guides or (claimed == "template" and found.template is not None):
+        return []
+    if found.template is None:
+        return [
+            f"device.source_match is {claimed}, but the request carried no guide and no template; the schema "
+            "has no value for no source, so this job cannot produce an accepted answer"
+        ]
+    return [f"device.source_match is {claimed}, but the request carried no guide, so it is template"]
+
+
 def _guide_problems(sources: Mapping[str, Mapping[str, Any]], found: Found) -> list[str]:
     """Every iFixit source is a guide that the request carried (source priorities 1 and 2)."""
     issues = []
@@ -288,6 +306,7 @@ def problems(parts_list: Mapping[str, Any], found: Found | None = None) -> list[
     issues += _template_problems(parts_list, sources, found)
     if found is not None:
         issues += _guide_problems(sources, found)
+        issues += _match_problems(parts_list, found)
     return issues
 
 
@@ -305,7 +324,7 @@ def settle(parts_list: Mapping[str, Any], found: Found) -> dict[str, Any]:
     - `device.source_match` is the level the guides were found at, or "template" when no guide was found and
       a template was settled (source priorities 1, 2 and 5).
     - An iFixit source takes its URL, authors, license and revision id from the guide record, where the record
-      has them.
+      has them, and loses any of these the record does not hold: the model may have invented it.
     - Every name in a guide's tools list is in `tools_required`, compared without case (requirement 3).
     - Each part the template lists takes `salvage_value` and `reusable_as` from it; with no template every
       part is "low" with no reuse (requirement 7). A part the template does not list keeps the model's.
@@ -318,9 +337,13 @@ def settle(parts_list: Mapping[str, Any], found: Found) -> dict[str, Any]:
         settled["device"]["source_match"] = "template"
     for source in settled["sources"]:
         record = found.guides.get(source.get("guideid") or 0) if source["kind"] == "ifixit_guide" else None
+        if source["kind"] != "ifixit_guide":
+            continue
         for name in GUIDE_REFERENCES:
             if record is not None and name in record:
                 source[name] = copy.deepcopy(record[name])
+            else:
+                source.pop(name, None)  # the model's value for a reference the record lacks is invented
     named = {tool.casefold() for tool in settled["tools_required"]}
     for record in found.guides.values():
         for tool in record.get("tools", []):

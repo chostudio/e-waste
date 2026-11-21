@@ -3,9 +3,11 @@
 llm-replay requirements 1, 2, 5, 6, 8, 9 and 11, and SLICE.md S2.
 """
 
+import ast
 import base64
 import json
 import os
+import stat
 import subprocess
 import sys
 import tempfile
@@ -25,14 +27,21 @@ from agents import llm
 from agents.detector.run import Detection
 from agents.llm import providers
 from agents.llm.canonical import request_key
-from agents.llm.tests.helpers import FakeClient, detections, validation_error
+from agents.llm.tests.helpers import (
+    FILLER_VOCABULARY,
+    GUIDE_VOCABULARY,
+    INVALID_ANSWER,
+    FakeClient,
+    detections,
+    guide_lines,
+    validation_error,
+)
 from jobs import demo
 
 EXAMPLE = demo.recorded_output("detection_result")
+EXAMPLE_JSON = json.dumps(EXAMPLE)
+TRUNCATED = EXAMPLE_JSON[:60]
 BLOCKS = [llm.Text("frame 3, t=4.2s"), llm.Text("OCR table: no text was read.")]
-GUIDE_LINES = st.text(alphabet="abcdefghij KLMNOP.,", min_size=12, max_size=40).filter(
-    lambda line: len(" ".join(line.split())) >= 12
-)
 
 
 @pytest.fixture
@@ -135,11 +144,11 @@ def test_a_live_call_parses_into_the_stage_model_with_tool_choice_on_auto__llm_r
     answer = Detection.model_validate(EXAMPLE)
     client = FakeClient(answer)
     live(monkeypatch, settings, client)
-    assert llm.run("detector", BLOCKS, Detection) is answer
+    assert llm.run("detector", BLOCKS, Detection) == answer
     (params,) = client.calls
-    assert params["output_format"] is Detection
+    assert "output_format" not in params  # the provider checks the stop reason before it validates
     assert params["max_tokens"] == 16000  # from agents/detector/prompt.md
-    assert params["thinking"] == {"type": "adaptive"} and params["output_config"] == {"effort": "medium"}
+    assert params["thinking"] == {"type": "adaptive"} and params["output_config"]["effort"] == "medium"
     assert "tool_choice" not in params
     assert params["messages"] == [
         {"role": "user", "content": [{"type": "text", "text": block.text} for block in BLOCKS]}
@@ -152,9 +161,9 @@ def test_a_validation_error_is_retried_once_with_the_error_appended__llm_replay_
 ):
     error = validation_error()
     answer = Detection.model_validate(EXAMPLE)
-    client = FakeClient(error, answer)
+    client = FakeClient(INVALID_ANSWER, answer)
     live(monkeypatch, settings, client)
-    assert llm.run("detector", BLOCKS, Detection) is answer
+    assert llm.run("detector", BLOCKS, Detection) == answer
     first, retry = (params["messages"] for params in client.calls)
     assert [message["role"] for message in retry] == ["user"]
     assert retry[0]["content"][:-1] == first[0]["content"]
@@ -162,16 +171,48 @@ def test_a_validation_error_is_retried_once_with_the_error_appended__llm_replay_
 
 
 @pytest.mark.parametrize(
-    ("stop_reason", "error"),
-    [("refusal", "declined to answer"), ("max_tokens", "no structured answer \\(stop reason max_tokens\\)")],
+    ("stop_reason", "text", "error"),
+    [
+        ("refusal", "I can't help with that request.", "declined to answer"),
+        ("refusal", "", "declined to answer"),
+        ("max_tokens", TRUNCATED, "no structured answer \\(stop reason max_tokens\\)"),
+        ("max_tokens", EXAMPLE_JSON, "no structured answer \\(stop reason max_tokens\\)"),
+    ],
 )
-def test_a_call_with_no_structured_answer_fails_and_stores_nothing__llm_replay_2(
-    fixtures, settings, monkeypatch, stop_reason, error
+def test_a_call_with_no_structured_answer_fails_without_a_retry_and_stores_nothing__llm_replay_2(
+    fixtures, settings, monkeypatch, stop_reason, text, error
 ):
-    live(monkeypatch, settings, FakeClient(None, stop_reason=stop_reason), record=True)
+    """The SDK validates the text inside messages.parse and raises on text that is no answer, so the stop
+    reason has to be read before the text is trusted; a retry would only repeat a refusal or a cut-off."""
+    client = FakeClient(text, text, stop_reason=stop_reason)
+    live(monkeypatch, settings, client, record=True)
     with pytest.raises(llm.LLMError, match=error):
-        llm.run("detector", BLOCKS, Detection)
+        llm.run("detector", BLOCKS, Detection, record=True)
+    assert len(client.calls) == 1
     assert stored(fixtures) == []
+
+
+def test_the_repair_retry_still_follows_an_invalid_answer_that_ended_normally__llm_replay_2(
+    fixtures, settings, monkeypatch
+):
+    client = FakeClient('{"candidates": []}', Detection.model_validate(EXAMPLE))
+    live(monkeypatch, settings, client)
+    assert llm.run("detector", BLOCKS, Detection) == Detection.model_validate(EXAMPLE)
+    assert len(client.calls) == 2
+
+
+def test_a_retry_that_is_refused_fails_with_the_refusal__llm_replay_2(fixtures, settings, monkeypatch):
+    class Refusing(FakeClient):
+        def parse(self, **params):
+            response = super().parse(**params)
+            if len(self.calls) == 2:
+                response.stop_reason = "refusal"
+            return response
+
+    client = Refusing('{"candidates": []}', "Sorry, no.")
+    live(monkeypatch, settings, client)
+    with pytest.raises(llm.LLMError, match="declined to answer"):
+        llm.run("detector", BLOCKS, Detection)
 
 
 def test_a_live_request_carries_guide_text_and_tool_results_to_the_model__llm_replay_4(
@@ -189,7 +230,7 @@ def test_a_live_request_carries_guide_text_and_tool_results_to_the_model__llm_re
 
 
 def test_a_second_validation_error_fails_the_call__llm_replay_2(fixtures, settings, monkeypatch):
-    client = FakeClient(validation_error(), validation_error(), Detection.model_validate(EXAMPLE))
+    client = FakeClient(INVALID_ANSWER, INVALID_ANSWER, Detection.model_validate(EXAMPLE))
     live(monkeypatch, settings, client, record=True)
     with pytest.raises(ValidationError):
         llm.run("detector", BLOCKS, Detection)
@@ -222,7 +263,7 @@ def test_recording_stores_the_answer_model_id_usage_and_prompt_version__llm_repl
 ):
     client = FakeClient(Detection.model_validate(EXAMPLE), model_id="anthropic.claude-sonnet-5-5")
     live(monkeypatch, settings, client, provider="bedrock", record=True)
-    llm.run("detector", BLOCKS, Detection)
+    llm.run("detector", BLOCKS, Detection, record=True)
     key = llm.fixture_key("detector", BLOCKS, Detection)
     assert stored(fixtures) == [fixtures / "detector" / f"{key}.json"]
     fixture = json.loads((fixtures / "detector" / f"{key}.json").read_text())
@@ -248,7 +289,7 @@ def test_a_recorded_answer_replaces_a_seeded_one_and_the_mark_goes__slice_s2(fix
     assert json.loads(seeded.read_text())["seeded"] is True
     recorded = EXAMPLE | {"visible_condition": "Recorded from a live call."}
     live(monkeypatch, settings, FakeClient(Detection.model_validate(recorded)), record=True)
-    llm.run("detector", BLOCKS, Detection)
+    llm.run("detector", BLOCKS, Detection, record=True)
     fixture = json.loads(seeded.read_text())
     assert (fixture["response"], "seeded" in fixture) == (recorded, False)
     assert not llm.is_seeded("detector", llm.call_key(call))
@@ -263,7 +304,7 @@ def test_seeding_again_rewrites_the_same_seeded_fixture__slice_s2(fixtures):
 
 def test_a_seeded_answer_never_replaces_a_recorded_one__slice_s2(fixtures, settings, monkeypatch):
     live(monkeypatch, settings, FakeClient(Detection.model_validate(EXAMPLE)), record=True)
-    llm.run("detector", BLOCKS, Detection)
+    llm.run("detector", BLOCKS, Detection, record=True)
     (path,) = stored(fixtures)
     before = path.read_bytes()
     with pytest.raises(llm.FixtureExists, match="recorded from a live call"):
@@ -275,8 +316,8 @@ def test_a_fixture_with_a_line_of_guide_text_is_not_written__llm_replay_8(fixtur
     guide = llm.Guide(1234, 56789, text="Step 1\nRemove the seven T8 screws around the top cover.\n")
     answer = EXAMPLE | {"visible_condition": "Remove the seven T8 screws around the top cover."}
     live(monkeypatch, settings, FakeClient(Detection.model_validate(answer)), record=True)
-    with pytest.raises(llm.IfixitTextError, match="1 line"):
-        llm.run("detector", [*BLOCKS, guide], Detection)
+    with pytest.raises(llm.IfixitTextError, match="1 run"):
+        llm.run("detector", [*BLOCKS, guide], Detection, record=True)
     assert stored(fixtures) == []
 
 
@@ -289,7 +330,7 @@ def test_replaying_a_recorded_fixture_returns_the_recorded_output__llm_replay_5_
     with tempfile.TemporaryDirectory() as root, pytest.MonkeyPatch.context() as patch:
         patch.setattr(providers, "make_client", lambda call: FakeClient(answer))
         with override_settings(FIXTURES_ROOT=Path(root), LLM_PROVIDER="anthropic", LLM_RECORD=True):
-            recorded = llm.run("detector", BLOCKS, Detection)
+            recorded = llm.run("detector", BLOCKS, Detection, record=True)
             replayed = llm.run("detector", BLOCKS, Detection, replay=True)
     assert type(replayed) is Detection
     assert replayed.model_dump(mode="json", exclude_unset=True) == recorded.model_dump(
@@ -327,38 +368,164 @@ def test_a_replay_job_never_reaches_a_provider_under_any_LLM_PROVIDER__llm_repla
             assert {path: path.read_bytes() for path in stored(root)} == before
 
 
-@hypothesis_settings(max_examples=40, deadline=None)
-@given(answer=detections(), lines=st.lists(GUIDE_LINES, min_size=1, max_size=4), data=st.data())
-def test_no_stored_fixture_holds_a_line_of_the_ifixit_text_its_request_carried__llm_replay_8(
-    answer, lines, data
+def test_the_refusal_names_no_text_of_the_guide__llm_replay_8(fixtures, settings, monkeypatch):
+    """The message becomes Job.error and a log line: it counts runs and says where, and quotes nothing."""
+    line = "Pry the zorblax gasket away from the quuxbar bezel using a plastic wedge and some patience"
+    live(
+        monkeypatch,
+        settings,
+        FakeClient(Detection.model_validate(EXAMPLE | {"visible_condition": line})),
+        record=True,
+    )
+    guide = llm.Guide(1, 2, text=f"Step 1\n{line}\n")
+    with pytest.raises(llm.IfixitTextError) as raised:
+        llm.run("detector", [*BLOCKS, guide], Detection, record=True)
+    message = str(raised.value)
+    assert not {"zorblax", "quuxbar", "gasket", "bezel", "wedge", "patience"} & set(message.split())
+    assert "1 run" in message
+
+
+def test_our_own_request_text_may_repeat_what_the_guide_says__llm_replay_8(fixtures, settings, monkeypatch):
+    """Requirement 8 checks the stored response and its metadata. The stored request holds our own words, such
+    as the names of the tools, and a guide that quotes them must not stop the recording."""
+    ours = "Call ifixit_find first, then ifixit with each guide id it returns, before you answer the user."
+    guide = llm.Guide(1, 2, text=f"Notes\n{ours}\n")
+    live(monkeypatch, settings, FakeClient(Detection.model_validate(EXAMPLE)), record=True)
+    llm.run("detector", [llm.Text(ours), guide], Detection, record=True)
+    (path,) = stored(fixtures)
+    assert ours in path.read_text()
+
+
+def test_an_answer_that_copies_the_content_of_an_ifixit_tool_result_is_not_recorded__llm_replay_8(
+    fixtures, settings, monkeypatch
 ):
-    if data.draw(st.booleans(), label="the answer copies a guide line"):
-        quoted = data.draw(st.sampled_from(lines))
-        candidate = answer.candidates[0].model_copy(update={"evidence": [quoted]})
-        answer = answer.model_copy(update={"candidates": [candidate]})
-    guide = llm.Guide(1, 2, text="\n".join(lines))
+    text = "Insert an opening pick under the lower edge of the cover and slide it toward the corner"
+    tool = llm.ToolOutput("ifixit", {"guideid": 1}, content=text)
+    answer = EXAMPLE | {"visible_condition": text}
+    live(monkeypatch, settings, FakeClient(Detection.model_validate(answer)), record=True)
+    with pytest.raises(llm.IfixitTextError):
+        llm.run("detector", [*BLOCKS, tool], Detection, record=True)
+    assert stored(fixtures) == []
+
+
+def test_the_content_of_a_tool_that_is_not_ifixit_is_ours_to_store__llm_replay_8(
+    fixtures, settings, monkeypatch
+):
+    text = "Grantee Example Corp, 100 Main Street, Springfield, equipment class DTS, frequency range 2412"
+    tool = llm.ToolOutput("fcc_lookup", {"fcc_id": "2AB12-XYZ"}, content=text)
+    answer = EXAMPLE | {"visible_condition": text}
+    live(monkeypatch, settings, FakeClient(Detection.model_validate(answer)), record=True)
+    llm.run("detector", [*BLOCKS, tool], Detection, record=True)
+    assert len(stored(fixtures)) == 1
+
+
+def test_tool_names_and_reference_fields_in_the_response_pass_the_guard__llm_replay_8_12(
+    fixtures, settings, monkeypatch
+):
+    """Requirement 12 allows references in a record: tool names among them, even when the guide lists them."""
+    guide = llm.Guide(1, 2, text="Tools: TR8 Torx Security Screwdriver, Spudger, Opening Pick\nStep 1\n")
+    answer = EXAMPLE | {"visible_condition": "Needs a TR8 Torx Security Screwdriver and a Spudger."}
+    live(monkeypatch, settings, FakeClient(Detection.model_validate(answer)), record=True)
+    llm.run("detector", [*BLOCKS, guide], Detection, record=True)
+    assert len(stored(fixtures)) == 1
+
+
+def test_recording_needs_LLM_RECORD_and_an_explicit_record_argument__llm_replay_6_11(
+    fixtures, settings, monkeypatch
+):
+    """A job on a user's video must never record what OCR read from the user's frames."""
+    live(monkeypatch, settings, FakeClient(Detection.model_validate(EXAMPLE)), record=True)
+    llm.run("detector", BLOCKS, Detection)
+    assert stored(fixtures) == []
+    live(monkeypatch, settings, FakeClient(Detection.model_validate(EXAMPLE)), record=False)
+    llm.run("detector", BLOCKS, Detection, record=True)
+    assert stored(fixtures) == []
+    live(monkeypatch, settings, FakeClient(Detection.model_validate(EXAMPLE)), record=True)
+    llm.run("detector", BLOCKS, Detection, record=True)
+    assert len(stored(fixtures)) == 1
+
+
+def test_no_stage_passes_record_to_llm_run__llm_replay_6_11():
+    """Only a management command or a test may record: the stage run.py files never pass `record`."""
+    for path in (Path(settings.BASE_DIR) / "agents").glob("*/run.py"):
+        for node in ast.walk(ast.parse(path.read_text())):
+            if isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "run":
+                assert "record" not in {keyword.arg for keyword in node.keywords}, path
+
+
+def test_a_replay_reports_whether_its_fixture_was_seeded__llm_replay_5(fixtures):
+    call = llm.make_call("detector", BLOCKS, Detection)
+    llm.seed(call, EXAMPLE)
+    with llm.collect_replays() as seen:
+        llm.run("detector", BLOCKS, Detection, replay=True)
+    assert seen == [llm.Replayed(seeded=True)]
+    recorded = {"response": EXAMPLE, "model_id": "claude-sonnet-5-5"}
+    path = fixtures / "detector" / f"{llm.call_key(call)}.json"
+    path.write_text(json.dumps(recorded))
+    with llm.collect_replays() as seen:
+        llm.run("detector", BLOCKS, Detection, replay=True)
+    assert seen == [llm.Replayed(seeded=False)]
+    # Outside a collector a replay reports nothing and works as before.
+    llm.run("detector", BLOCKS, Detection, replay=True)
+
+
+def test_a_fixture_is_readable_by_the_app_user__llm_replay_6(fixtures):
+    """mkstemp makes a file 0600, which a process of another user cannot read; the store sets 0644."""
+    path = llm.seed(llm.make_call("detector", BLOCKS, Detection), EXAMPLE)
+    assert stat.S_IMODE(path.stat().st_mode) == 0o644
+
+
+# Properties of the guard
+
+
+def _record_with_evidence(answer, evidence, guide):
+    candidate = answer.candidates[0].model_copy(update={"evidence": evidence})
+    answer = answer.model_copy(update={"candidates": [candidate]})
     with tempfile.TemporaryDirectory() as directory, pytest.MonkeyPatch.context() as patch:
         root = Path(directory)
         patch.setattr(providers, "make_client", lambda call: FakeClient(answer))
         with override_settings(FIXTURES_ROOT=root, LLM_PROVIDER="bedrock", LLM_RECORD=True):
             try:
-                llm.run("detector", [*BLOCKS, guide], Detection)
-            except llm.IfixitTextError:
-                assert stored(root) == []
-                return
-            written = [path.read_text() for path in stored(root)]
-    squeezed = [" ".join(line.split()) for line in lines]
-    for text in written:
-        for value in _strings(json.loads(text)):
-            assert not any(line in " ".join(value.split()) for line in squeezed), value
+                llm.run("detector", [*BLOCKS, guide], Detection, record=True)
+            except llm.IfixitTextError as error:
+                return str(error), stored(root)
+            return None, stored(root)
 
 
-def _strings(value):
-    if isinstance(value, str):
-        yield value
-    elif isinstance(value, dict):
-        for item in value.values():
-            yield from _strings(item)
-    elif isinstance(value, list):
-        for item in value:
-            yield from _strings(item)
+@hypothesis_settings(max_examples=60, deadline=None)
+@given(answer=detections(), lines=guide_lines(), data=st.data())
+def test_an_answer_that_copies_8_or_more_words_in_a_row_of_guide_text_is_never_recorded__llm_replay_8(
+    answer, lines, data
+):
+    """Requirement 8, as the task states it: a run of 8 consecutive words of the carried text, copied whole or
+    in part, with any case and spacing, and with other words around it."""
+    line = data.draw(st.sampled_from(lines))
+    size = data.draw(st.integers(8, len(line)))
+    start = data.draw(st.integers(0, len(line) - size))
+    copied = line[start : start + size]
+    shouted = data.draw(st.booleans())
+    spaced = data.draw(st.sampled_from([" ", "  ", " \t "])).join(w.upper() if shouted else w for w in copied)
+    before, after = (data.draw(st.sampled_from(FILLER_VOCABULARY)) for _ in range(2))
+    evidence = f"{before} {spaced} {after}"
+    guide = llm.Guide(1, 2, text="\n".join(" ".join(words) for words in lines))
+    message, written = _record_with_evidence(answer, [evidence], guide)
+    assert message is not None and written == []
+    # Never a word of the guide in the message (a leak into the log, the Job row and the status document).
+    assert not set(GUIDE_VOCABULARY) & set(message.replace(".", " ").replace(",", " ").split())
+
+
+@hypothesis_settings(max_examples=60, deadline=None)
+@given(answer=detections(), lines=guide_lines(), data=st.data())
+def test_an_answer_that_shares_only_short_phrases_with_the_guide_is_recorded__llm_replay_8(
+    answer, lines, data
+):
+    """Runs of at most 7 words, each cut off by a word the guide does not hold, are our own wording."""
+    pieces = []
+    for _ in range(data.draw(st.integers(1, 4))):
+        line = data.draw(st.sampled_from(lines))
+        size = data.draw(st.integers(1, 7))
+        start = data.draw(st.integers(0, max(0, len(line) - size)))
+        pieces += [*line[start : start + size], data.draw(st.sampled_from(FILLER_VOCABULARY))]
+    guide = llm.Guide(1, 2, text="\n".join(" ".join(words) for words in lines))
+    message, written = _record_with_evidence(answer, [" ".join(pieces)], guide)
+    assert message is None and len(written) == 1

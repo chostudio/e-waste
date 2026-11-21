@@ -292,6 +292,51 @@ def test_source_match_is_the_level_the_guides_were_found_at__teardown_priorities
     assert rules.settle(EXAMPLE, found)["device"]["source_match"] == level
 
 
+@pytest.mark.parametrize("name", rules.GUIDE_REFERENCES)
+def test_a_reference_the_guide_record_lacks_is_removed_from_its_source__teardown_1(name):
+    """The model may invent a revision id or any other reference; only a record holds the real one."""
+    held = {key: value for key, value in S2_RECORD.items() if key != name}
+    found = rules.Found(guides={159818: S1_RECORD, 168938: held}, match="family", template=HDD_TEMPLATE)
+    invented = {
+        "url": "https://www.ifixit.com/Guide/1",
+        "authors": ["Me"],
+        "license": "MIT",
+        "revisionid": 999,
+    }
+    answer = _break(lambda pl: source(pl, "S2").update({name: invented[name]}))
+    settled = rules.settle(answer, found)
+    assert name not in source(settled, "S2")
+    assert source(settled, "S1") == source(EXAMPLE, "S1")  # a record that holds everything changes nothing
+
+
+def test_an_invented_revision_id_goes_when_the_record_has_none__teardown_1():
+    answer = _break(lambda pl: source(pl, "S2").update(revisionid=999))
+    assert "revisionid" not in source(rules.settle(answer, DEMO), "S2")
+
+
+@pytest.mark.parametrize("claimed", ["exact", "family", "category", "template"])
+def test_with_no_guide_and_no_template_no_source_match_is_true__teardown_priorities(claimed):
+    """The schema enum for source_match (exact, family, category, template) has no value for no source, so
+    every answer claims something the request cannot back: it is rejected, and the message says why."""
+    answer = _break(lambda pl: pl["device"].update(source_match=claimed))
+    found = [problem for problem in rules.problems(answer, rules.Found()) if "source_match" in problem]
+    assert len(found) == 1 and "no value for no source" in found[0]
+
+
+@pytest.mark.parametrize("claimed", ["exact", "family", "category"])
+def test_a_match_to_a_guide_is_rejected_when_the_request_carried_none__teardown_priorities(claimed):
+    answer = _break(lambda pl: pl["device"].update(source_match=claimed))
+    no_guide = rules.Found(template=HDD_TEMPLATE)
+    assert any("source_match" in problem for problem in rules.problems(answer, no_guide))
+    ok = _break(lambda pl: pl["device"].update(source_match="template"))
+    assert not any("source_match" in problem for problem in rules.problems(ok, no_guide))
+
+
+def test_a_match_claim_is_not_judged_without_the_request__teardown_5():
+    answer = _break(lambda pl: pl["device"].update(source_match="exact"))
+    assert not any("source_match" in problem for problem in rules.problems(answer))
+
+
 # Properties, on lists drawn through the generated PartsList model
 
 ids = st.from_regex(r"[a-z][a-z0-9_]{0,6}", fullmatch=True)

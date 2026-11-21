@@ -43,7 +43,7 @@ def test_each_stage_records_when_it_started_and_finished__orchestrator_5():
     previous = job.created_at
     for name in ("media", "detector", "researcher"):
         entry = job.stages[name]
-        assert set(entry) == {"status", "standin", "started_at", "finished_at"}
+        assert set(entry) - {"fixtures"} == {"status", "standin", "started_at", "finished_at"}
         started, finished = (datetime.fromisoformat(entry[key]) for key in ("started_at", "finished_at"))
         assert previous <= started <= finished
         previous = finished

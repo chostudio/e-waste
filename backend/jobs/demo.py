@@ -72,17 +72,16 @@ def confirmed_candidate() -> int:
 def fixture_counts(job: Job) -> dict[str, int]:
     """How many model answers the job's stages replayed so far, and how many of those are seeded (S2).
 
-    It counts the stages that ran their own code to the end and call a model, one fixture each, and looks up
-    each one's demo request: a replay job is always the demo job. A seeded answer is hand-written, not the
-    model's.
+    It sums what each stage stored when it finished (pipeline.run_stage keeps `fixtures` on the stage's
+    entry, as llm.run reported it). It never recomputes a request: after a prompt or fixture change the demo
+    request has another key, and a lookup would call an answer the job really replayed "not seeded". A seeded
+    answer is hand-written, not the model's.
     """
-    replayed = [
-        name
-        for name, entry in job.stages.items()
-        if entry.get("status") == "done" and entry.get("standin") is False and llm.calls_model(name)
-    ]
-    seeded = sum(llm.is_seeded(name, llm.call_key(model_request(name))) for name in replayed)
-    return {"replayed": len(replayed), "seeded": seeded}
+    entries = [entry.get("fixtures", {}) for entry in job.stages.values()]
+    return {
+        "replayed": sum(entry.get("replayed", 0) for entry in entries),
+        "seeded": sum(entry.get("seeded", 0) for entry in entries),
+    }
 
 
 def standin(stage_name: str, writes: tuple[str, ...]):

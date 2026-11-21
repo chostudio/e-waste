@@ -163,6 +163,7 @@ def test_with_no_guide_found_the_template_is_the_only_source__teardown_priority_
         ifixit.FIND_TOOL,
         {"brand": "Acme", "model": "X1", "category": "3.5in SATA hard drive"},
         {"seeded": True, "match": "none", "guideids": []},
+        ifixit_texts=(),
     )
     verified = copy.deepcopy(VERIFIED)
     verified["product"] |= {"brand": "Acme", "model": "X1"}

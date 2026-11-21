@@ -8,6 +8,7 @@ not built.
 import copy
 import json
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -357,8 +358,9 @@ def test_a_replayed_answer_that_breaks_a_rule_fails_the_stage__modeler_1(setting
 
 
 class ParsingClient:
-    """Stands in for the SDK client: messages.parse validates each JSON answer with the output model, as the
-    SDK does, and keeps the keyword arguments of every call."""
+    """Stands in for the SDK client: messages.parse returns each JSON answer as the text of the response, and
+    the provider validates it with the output model once it has read the stop reason. It keeps the keyword
+    arguments of every call."""
 
     def __init__(self, *answers: dict[str, Any]) -> None:
         self.answers = list(answers)
@@ -367,10 +369,10 @@ class ParsingClient:
 
     def parse(self, **params: Any) -> Any:
         self.calls.append(params)
-        output = params["output_format"].model_validate(self.answers.pop(0))
+        text = json.dumps(self.answers.pop(0))
 
         class Response:
-            parsed_output = output
+            content = [SimpleNamespace(type="text", text=text)]
             model = "claude-sonnet-5-5"
             stop_reason = "end_turn"
             usage = Usage()
