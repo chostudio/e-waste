@@ -1,0 +1,719 @@
+{
+  "key": "a62d73342efff4645f470c3aee70a1ec3c2a0ea93b800b10286a60c534e9f49b",
+  "model_id": null,
+  "prompt_version": 1,
+  "request": {
+    "effort": "medium",
+    "max_tokens": 16000,
+    "messages": [
+      {
+        "content": [
+          {
+            "text": "The confirmed product, from the Researcher:\n{\n  \"brand\": \"Western Digital\",\n  \"category\": \"3.5in SATA hard drive\",\n  \"dimensions_mm\": {\n    \"d\": 26.1,\n    \"h\": 101.6,\n    \"w\": 147.0\n  },\n  \"model\": \"WD5000AAKX\",\n  \"radio_device\": false,\n  \"specs\": {\n    \"form_factor\": \"3.5-inch: 147 mm long, 101.6 mm wide, 26.1 mm thick\",\n    \"interface\": \"SATA\",\n    \"weight\": \"0.69 kg\"\n  }\n}",
+            "type": "text"
+          },
+          {
+            "text": "Source S1: iFixit guide 159818, found for the product family.\nURL: https://www.ifixit.com/Teardown/WD+Blue+Hard+Drive+Teardown/159818\nAuthors: Wieli. License: CC BY-NC-SA 3.0.\nRevision: not recorded.\nSteps: 15.\nTools list: empty.\nLines with a caution icon: not recorded.",
+            "type": "text"
+          },
+          {
+            "text": "Source S2: iFixit guide 168938, found for the product family.\nURL: https://www.ifixit.com/Guide/How+To+Open+A+Desktop+Hard+Drive/168938\nAuthors: gamer_Kat. License: CC BY-NC-SA 3.0.\nRevision: not recorded.\nSteps: not recorded.\nTools list: not recorded.\nLines with a caution icon: not recorded.",
+            "type": "text"
+          },
+          {
+            "text": "Category template T1, templates/categories/hdd_35.json, settled at the product-confirm pause. It is our own wording:\n{\n  \"category\": \"hdd_35\",\n  \"fasteners_typical\": [\n    {\n      \"count_max\": 8,\n      \"count_min\": 6,\n      \"for\": \"lid\",\n      \"notes\": \"Around the edge, plus often one under the label.\",\n      \"type\": \"Torx T8\"\n    },\n    {\n      \"count_max\": 6,\n      \"count_min\": 3,\n      \"for\": \"pcb\",\n      \"notes\": \"Size varies by maker; confirm on the device.\",\n      \"type\": \"Torx, small (often T6)\"\n    },\n    {\n      \"count_max\": 2,\n      \"count_min\": 1,\n      \"for\": \"vcm_top_plate\",\n      \"type\": \"Torx, small (often T6)\"\n    },\n    {\n      \"count_max\": 2,\n      \"count_min\": 1,\n      \"for\": \"head_flex_block\",\n      \"type\": \"Torx, small (often T6 or T4)\"\n    },\n    {\n      \"count_max\": 6,\n      \"count_min\": 1,\n      \"for\": \"platter_clamp\",\n      \"notes\": \"Some clamps use one centre screw instead of a ring of screws.\",\n      \"type\": \"Torx, small (often T6 or T4)\"\n    }\n  ],\n  \"hazards\": [\n    {\n      \"hazard_class\": \"data_bearing_media\",\n      \"note\": \"If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable.\",\n      \"part\": \"device\",\n      \"required_step\": \"If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable.\"\n    },\n    {\n      \"hazard_class\": \"data_bearing_media\",\n      \"note\": \"Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart.\",\n      \"part\": \"platter_1\",\n      \"required_step\": \"Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart.\"\n    },\n    {\n      \"hazard_class\": \"magnets_sharp_glass\",\n      \"note\": \"Strong magnet in place: it pinches fingers when it snaps onto steel.\",\n      \"part\": \"vcm_top_plate\",\n      \"required_step\": \"Keep your fingers out of the gap as the magnet comes free, because it snaps onto nearby steel hard enough to pinch.\"\n    },\n    {\n      \"hazard_class\": \"loose_magnets\",\n      \"note\": \"A build output when reused as a fridge magnet: keep away from children and 15 cm (6 in) from medical implants.\",\n      \"part\": \"vcm_top_plate\",\n      \"required_step\": \"Keep the salvaged magnets away from children, and 15 cm (6 in) from medical implants.\"\n    },\n    {\n      \"hazard_class\": \"magnets_sharp_glass\",\n      \"note\": \"The thin head tips have sharp edges; hold the arm by its thick body.\",\n      \"part\": \"head_arm\",\n      \"required_step\": \"Hold the arm by its thick body, not by the thin head tips, which have sharp edges.\"\n    },\n    {\n      \"hazard_class\": \"magnets_sharp_glass\",\n      \"note\": \"Strong magnet in place: it pinches fingers when it snaps onto steel.\",\n      \"part\": \"vcm_magnet_bottom\",\n      \"required_step\": \"Keep your fingers out of the gap as the magnet comes free, because it snaps onto nearby steel hard enough to pinch.\"\n    },\n    {\n      \"hazard_class\": \"loose_magnets\",\n      \"note\": \"A build output when reused as a fridge magnet: keep away from children and 15 cm (6 in) from medical implants.\",\n      \"part\": \"vcm_magnet_bottom\",\n      \"required_step\": \"Keep the salvaged magnets away from children, and 15 cm (6 in) from medical implants.\"\n    }\n  ],\n  \"label\": \"3.5-inch hard drive\",\n  \"parts\": [\n    {\n      \"access_path\": [],\n      \"id\": \"pcb\",\n      \"name\": \"Controller PCB\",\n      \"notes\": \"The green board on the underside. It carries the data and power connectors and never goes into a build as electronics.\",\n      \"qty_typical\": 1,\n      \"reusable_as\": [\n        \"decor\"\n      ],\n      \"salvage_value\": \"low\"\n    },\n    {\n      \"access_path\": [],\n      \"id\": \"lid\",\n      \"name\": \"Top cover\",\n      \"notes\": \"Brushed aluminium. One of its screws often hides under the label; press along the label to find the dip.\",\n      \"qty_typical\": 1,\n      \"reusable_as\": [\n        \"clock backplate\"\n      ],\n      \"salvage_value\": \"medium\"\n    },\n    {\n      \"access_path\": [\n        \"lid\"\n      ],\n      \"id\": \"head_dock\",\n      \"name\": \"Head parking ramp\",\n      \"notes\": \"Small plastic ramp at the platter's edge where the head tips rest when the drive is off.\",\n      \"qty_typical\": 1,\n      \"reusable_as\": [],\n      \"salvage_value\": \"low\"\n    },\n    {\n      \"access_path\": [\n        \"lid\"\n      ],\n      \"id\": \"vcm_top_plate\",\n      \"name\": \"Upper magnet plate\",\n      \"notes\": \"Steel plate with a strong magnet over the pivot end of the head arm. It snaps back onto steel.\",\n      \"qty_typical\": 1,\n      \"reusable_as\": [\n        \"fridge magnet\"\n      ],\n      \"salvage_value\": \"high\"\n    },\n    {\n      \"access_path\": [\n        \"lid\",\n        \"vcm_top_plate\"\n      ],\n      \"id\": \"head_flex_block\",\n      \"name\": \"Head contact block\",\n      \"notes\": \"Where the head arm's ribbon cable meets the base, next to the pivot. Unscrewing it frees it from the base, but the ribbon cable still ties it to the arm, so it comes out with the arm.\",\n      \"qty_typical\": 1,\n      \"reusable_as\": [],\n      \"salvage_value\": \"low\"\n    },\n    {\n      \"access_path\": [\n        \"lid\",\n        \"head_dock\"\n      ],\n      \"id\": \"platter_clamp\",\n      \"name\": \"Platter clamp\",\n      \"notes\": \"Ring at the centre of the platter, held by several small screws.\",\n      \"qty_typical\": 1,\n      \"reusable_as\": [\n        \"bezel\"\n      ],\n      \"salvage_value\": \"medium\"\n    },\n    {\n      \"access_path\": [\n        \"lid\",\n        \"head_dock\",\n        \"platter_clamp\"\n      ],\n      \"id\": \"platter_1\",\n      \"name\": \"Platter\",\n      \"notes\": \"Mirror-finish disc with a centre hole. Larger drives stack several; name the extra ones platter_2, platter_3 and lift them out from the top down. Still holds the old data. Most 3.5-inch platters are aluminium, but some drives use glass. If the platter might be glass, tighten anything through its centre hole by hand only, with a washer on each side, and wear safety glasses, because glass shatters into sharp pieces.\",\n      \"qty_typical\": 1,\n      \"reusable_as\": [\n        \"clock face\",\n        \"mirror\"\n      ],\n      \"salvage_value\": \"high\"\n    },\n    {\n      \"access_path\": [\n        \"lid\",\n        \"head_dock\",\n        \"vcm_top_plate\",\n        \"head_flex_block\",\n        \"platter_clamp\",\n        \"platter_1\"\n      ],\n      \"id\": \"head_arm\",\n      \"name\": \"Actuator arm and heads\",\n      \"notes\": \"Comes out after the platter, with the head contact block hanging from its ribbon cable. The head tips are thin and sharp.\",\n      \"qty_typical\": 1,\n      \"reusable_as\": [\n        \"display piece\"\n      ],\n      \"salvage_value\": \"medium\"\n    },\n    {\n      \"access_path\": [\n        \"lid\",\n        \"head_dock\",\n        \"vcm_top_plate\",\n        \"head_flex_block\",\n        \"platter_clamp\",\n        \"platter_1\",\n        \"head_arm\"\n      ],\n      \"id\": \"vcm_magnet_bottom\",\n      \"name\": \"Lower voice-coil magnet\",\n      \"notes\": \"Held down by its own pull and sometimes by glue; lever it up slowly with a spudger.\",\n      \"qty_typical\": 1,\n      \"reusable_as\": [\n        \"fridge magnet\"\n      ],\n      \"salvage_value\": \"high\"\n    },\n    {\n      \"access_path\": [\n        \"lid\",\n        \"head_dock\",\n        \"platter_clamp\",\n        \"platter_1\"\n      ],\n      \"id\": \"spindle_motor\",\n      \"name\": \"Spindle motor (BLDC)\",\n      \"notes\": \"Usually stays in the base casting. It needs a working motor driver to spin; the drive's own board does this only while the drive works, so a dead drive's motor needs a separate driver board.\",\n      \"qty_typical\": 1,\n      \"reusable_as\": [\n        \"turntable, needs driver\"\n      ],\n      \"salvage_value\": \"medium\"\n    },\n    {\n      \"access_path\": [\n        \"pcb\",\n        \"lid\",\n        \"head_dock\",\n        \"vcm_top_plate\",\n        \"head_flex_block\",\n        \"platter_clamp\",\n        \"platter_1\",\n        \"head_arm\",\n        \"vcm_magnet_bottom\"\n      ],\n      \"id\": \"base\",\n      \"name\": \"Base casting\",\n      \"notes\": \"The aluminium frame that is left once everything else is out. The spindle motor usually stays pressed into it.\",\n      \"qty_typical\": 1,\n      \"reusable_as\": [\n        \"paperweight\",\n        \"desk clock stand\"\n      ],\n      \"salvage_value\": \"low\"\n    }\n  ],\n  \"tools_typical\": [\n    \"Torx T8\",\n    \"Torx T6\",\n    \"Torx T4\",\n    \"spudger\"\n  ]\n}",
+            "type": "text"
+          }
+        ],
+        "role": "user"
+      }
+    ],
+    "model": "sonnet-5.5",
+    "output_schema": {
+      "$defs": {
+        "Basis": {
+          "enum": [
+            "cited",
+            "inference",
+            "template"
+          ],
+          "title": "Basis",
+          "type": "string"
+        },
+        "Device": {
+          "additionalProperties": false,
+          "properties": {
+            "brand": {
+              "title": "Brand",
+              "type": "string"
+            },
+            "model": {
+              "title": "Model",
+              "type": "string"
+            },
+            "source_match": {
+              "$ref": "#/$defs/SourceMatch"
+            }
+          },
+          "required": [
+            "brand",
+            "model",
+            "source_match"
+          ],
+          "title": "Device",
+          "type": "object"
+        },
+        "Fastener": {
+          "additionalProperties": false,
+          "properties": {
+            "count": {
+              "minimum": 1,
+              "title": "Count",
+              "type": "integer"
+            },
+            "for": {
+              "$ref": "#/$defs/PartId"
+            },
+            "notes": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Notes"
+            },
+            "source": {
+              "title": "Source",
+              "type": "string"
+            },
+            "type": {
+              "description": "e.g. 'Torx T8'; 'Torx, size unverified' when the source does not say.",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "count",
+            "for",
+            "source"
+          ],
+          "title": "Fastener",
+          "type": "object"
+        },
+        "Hazard": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "description": "Free text from the source, e.g. 'pinch'. The safety gate maps it to a hazard_class.",
+              "title": "Kind",
+              "type": "string"
+            },
+            "part": {
+              "$ref": "#/$defs/PartId"
+            },
+            "severity": {
+              "$ref": "#/$defs/Severity"
+            },
+            "source": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/SourcePointer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "required": [
+            "part",
+            "kind",
+            "severity"
+          ],
+          "title": "Hazard",
+          "type": "object"
+        },
+        "Kind": {
+          "enum": [
+            "ifixit_guide",
+            "manufacturer_page",
+            "manufacturer_manual",
+            "fcc_link",
+            "web",
+            "template",
+            "user_photo"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "Part": {
+          "additionalProperties": false,
+          "properties": {
+            "access_path": {
+              "description": "Every part that must come off before this one: the full transitive closure, not only the parts directly in the way.",
+              "items": {
+                "$ref": "#/$defs/PartId"
+              },
+              "title": "Access Path",
+              "type": "array"
+            },
+            "basis": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Basis"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "id": {
+              "$ref": "#/$defs/PartId"
+            },
+            "name": {
+              "title": "Name",
+              "type": "string"
+            },
+            "notes": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Notes"
+            },
+            "qty": {
+              "minimum": 1,
+              "title": "Qty",
+              "type": "integer"
+            },
+            "reusable_as": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Reusable As",
+              "type": "array"
+            },
+            "salvage_value": {
+              "$ref": "#/$defs/Severity"
+            },
+            "source": {
+              "$ref": "#/$defs/SourcePointer"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "qty",
+            "salvage_value",
+            "reusable_as",
+            "access_path",
+            "source"
+          ],
+          "title": "Part",
+          "type": "object"
+        },
+        "PartId": {
+          "description": "Stable snake_case id of a physical part. Also the Blender object name and the glTF node name.",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "PartId",
+          "type": "string"
+        },
+        "Severity": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "SourceMatch": {
+          "enum": [
+            "exact",
+            "family",
+            "category",
+            "template"
+          ],
+          "title": "SourceMatch",
+          "type": "string"
+        },
+        "SourcePointer": {
+          "description": "Pointer into sources[], e.g. 'S1#step10' or 'T1'.",
+          "pattern": "^[A-Z][0-9]+(#[A-Za-z0-9_,\\-]+)?$",
+          "title": "SourcePointer",
+          "type": "string"
+        },
+        "SourceRef": {
+          "additionalProperties": false,
+          "properties": {
+            "authors": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Authors"
+            },
+            "community": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "True for community-written iFixit content.",
+              "title": "Community"
+            },
+            "guideid": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "iFixit guide id. Store the reference only; iFixit terms forbid storing guide text.",
+              "title": "Guideid"
+            },
+            "id": {
+              "description": "Short id such as S1 or T1, referenced as 'S1#step10'.",
+              "pattern": "^[A-Z][0-9]+$",
+              "title": "Id",
+              "type": "string"
+            },
+            "kind": {
+              "$ref": "#/$defs/Kind"
+            },
+            "license": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "License"
+            },
+            "ref": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Repository path for kind=template, e.g. templates/hdd_35.json.",
+              "title": "Ref"
+            },
+            "retrieved_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Retrieved At"
+            },
+            "revisionid": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Revisionid"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Title"
+            },
+            "url": {
+              "anyOf": [
+                {
+                  "format": "uri",
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Url"
+            }
+          },
+          "required": [
+            "id",
+            "kind"
+          ],
+          "title": "SourceRef",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "device": {
+          "$ref": "#/$defs/Device"
+        },
+        "fasteners": {
+          "items": {
+            "$ref": "#/$defs/Fastener"
+          },
+          "title": "Fasteners",
+          "type": "array"
+        },
+        "hazards": {
+          "items": {
+            "$ref": "#/$defs/Hazard"
+          },
+          "title": "Hazards",
+          "type": "array"
+        },
+        "parts": {
+          "items": {
+            "$ref": "#/$defs/Part"
+          },
+          "minItems": 1,
+          "title": "Parts",
+          "type": "array"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "minItems": 1,
+          "title": "Sources",
+          "type": "array"
+        },
+        "tools_required": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tools Required",
+          "type": "array"
+        }
+      },
+      "required": [
+        "device",
+        "sources",
+        "parts",
+        "fasteners",
+        "tools_required",
+        "hazards"
+      ],
+      "title": "Teardown",
+      "type": "object"
+    },
+    "prompt_version": 1,
+    "stage": "teardown",
+    "system": "You list the parts of one confirmed electronic device and the order they come out in, so that a first-time maker can take it apart and reuse the parts. Answer with one PartsList.\n\nYou receive:\n- the confirmed product: brand, model, category and specs;\n- the iFixit guides found for the exact model, its product family or its category, each under a source id such as S1, with its URL, authors, license, number of steps, tools list and the lines that carry a caution icon. In a live request each guide's text follows its references;\n- the category template the user settled at the confirm step, under the source id T1, or a note that the user picked none.\n\nYour own words\n- Write every name and note in your own words. Never copy a sentence from a guide: guide text must not be stored.\n\nDevice\n- brand and model as the product gives them.\n- source_match: \"exact\", \"family\" or \"category\" for the level the guides were found at, or \"template\" when no guide was found.\n\nSources\n- List every source you rely on in sources, under the id the request gives it. For an iFixit guide copy its guideid, URL, authors and license, and set community to true when the iFixit community wrote it.\n- Record the template as one source of kind \"template\" whose ref is the path the request gives. When the user picked no template, list no template source.\n- You may add a web page you know as kind \"web\" with its URL, under the next free id (S3, S4, ...). Never add an iFixit guide the request did not give.\n\nParts\n- One entry per part a maker takes out. When a part is one the template lists, use the template's id, so the same id names it in every later step. A part the template lacks gets a new snake_case id.\n- source points at what supports the part: \"S1#step4\" for step 4 of guide S1 (steps count from 1), \"S1#line<lineid>\" for one line, or \"T1\" for the template.\n- basis:\n  - leave it out when a guide step shows the part as you name it;\n  - \"inference\" when you name, identify or count the part yourself, for example a part the guide calls something else or a quantity no source states; still point at the step closest to it, and say in notes what is unverified;\n  - \"template\" for a part only the template supports; its source is then T1.\n- access_path lists every part that must come off before this one: the whole chain, not only the part directly in the way. A part never lists itself, and no two parts wait on each other. When both parts cite steps of the same guide, every part in the access_path comes off at the same step or an earlier one.\n- salvage_value and reusable_as: copy them from the template for every part it lists. Code sets them from the template anyway.\n- notes: at most one short sentence, only when something is unverified or surprising.\n\nFasteners\n- One entry per group of screws or clips that holds one part: type, count, the part's id in for, and the steps it comes from, for example \"S1#step4,S2#step1-2\". Write \"Torx, size unverified\" when no source gives the size.\n\nTools and hazards\n- tools_required: every tool a maker needs, as short names such as \"Torx T8\" or \"spudger\". Include every tool a guide's tools list names.\n- hazards: one entry per risk to the maker from one part, with a short kind such as \"pinch\", \"sharp edge\" or \"glass\", a severity, and its source. Read every line with a caution icon and decide whether it names such a risk.",
+    "thinking": "adaptive",
+    "tools": []
+  },
+  "response": {
+    "device": {
+      "brand": "Western Digital",
+      "model": "WD5000AAKX",
+      "source_match": "family"
+    },
+    "fasteners": [
+      {
+        "count": 7,
+        "for": "lid",
+        "notes": "6 perimeter + 1 under label",
+        "source": "S1#step4,S2#step1-2",
+        "type": "Torx T8"
+      },
+      {
+        "count": 4,
+        "for": "pcb",
+        "source": "S1#step2",
+        "type": "Torx, size unverified"
+      },
+      {
+        "count": 2,
+        "for": "vcm_top_plate",
+        "source": "S1#step7",
+        "type": "Torx, size unverified"
+      },
+      {
+        "count": 2,
+        "for": "head_flex_block",
+        "source": "S1#step9",
+        "type": "Torx, size unverified"
+      },
+      {
+        "count": 3,
+        "for": "platter_clamp",
+        "source": "S1#step10",
+        "type": "Torx, size unverified"
+      }
+    ],
+    "hazards": [
+      {
+        "kind": "pinch",
+        "part": "vcm_magnet_bottom",
+        "severity": "medium",
+        "source": "T1"
+      }
+    ],
+    "parts": [
+      {
+        "access_path": [],
+        "id": "pcb",
+        "name": "Controller PCB",
+        "qty": 1,
+        "reusable_as": [
+          "decor"
+        ],
+        "salvage_value": "low",
+        "source": "S1#step2"
+      },
+      {
+        "access_path": [],
+        "id": "lid",
+        "name": "Top cover",
+        "qty": 1,
+        "reusable_as": [
+          "clock backplate"
+        ],
+        "salvage_value": "medium",
+        "source": "S1#step4"
+      },
+      {
+        "access_path": [
+          "lid"
+        ],
+        "id": "head_dock",
+        "name": "Head parking ramp",
+        "qty": 1,
+        "reusable_as": [],
+        "salvage_value": "low",
+        "source": "S1#step6"
+      },
+      {
+        "access_path": [
+          "lid"
+        ],
+        "basis": "inference",
+        "id": "vcm_top_plate",
+        "name": "Upper magnet plate (guide: bridge)",
+        "qty": 1,
+        "reusable_as": [
+          "fridge magnet"
+        ],
+        "salvage_value": "high",
+        "source": "S1#step7"
+      },
+      {
+        "access_path": [
+          "lid",
+          "vcm_top_plate"
+        ],
+        "id": "head_flex_block",
+        "name": "Head contact block",
+        "qty": 1,
+        "reusable_as": [],
+        "salvage_value": "low",
+        "source": "S1#step9"
+      },
+      {
+        "access_path": [
+          "lid",
+          "head_dock"
+        ],
+        "id": "platter_clamp",
+        "name": "Platter clamp (guide: collar)",
+        "qty": 1,
+        "reusable_as": [
+          "bezel"
+        ],
+        "salvage_value": "medium",
+        "source": "S1#step10"
+      },
+      {
+        "access_path": [
+          "lid",
+          "head_dock",
+          "platter_clamp"
+        ],
+        "basis": "inference",
+        "id": "platter_1",
+        "name": "Platter",
+        "notes": "Platter count for this model is unverified.",
+        "qty": 1,
+        "reusable_as": [
+          "clock face",
+          "mirror"
+        ],
+        "salvage_value": "high",
+        "source": "S1#step11"
+      },
+      {
+        "access_path": [
+          "lid",
+          "head_dock",
+          "vcm_top_plate",
+          "head_flex_block",
+          "platter_clamp",
+          "platter_1"
+        ],
+        "id": "head_arm",
+        "name": "Actuator arm and heads",
+        "notes": "The head contact block comes out with it, still tied to it by the ribbon cable.",
+        "qty": 1,
+        "reusable_as": [
+          "display piece"
+        ],
+        "salvage_value": "medium",
+        "source": "S1#step12"
+      },
+      {
+        "access_path": [
+          "lid",
+          "head_dock",
+          "vcm_top_plate",
+          "head_flex_block",
+          "platter_clamp",
+          "platter_1",
+          "head_arm"
+        ],
+        "id": "vcm_magnet_bottom",
+        "name": "Lower voice-coil magnet",
+        "qty": 1,
+        "reusable_as": [
+          "fridge magnet"
+        ],
+        "salvage_value": "high",
+        "source": "S1#step14"
+      },
+      {
+        "access_path": [
+          "lid",
+          "head_dock",
+          "platter_clamp",
+          "platter_1"
+        ],
+        "basis": "template",
+        "id": "spindle_motor",
+        "name": "Spindle motor (BLDC)",
+        "qty": 1,
+        "reusable_as": [
+          "turntable, needs driver"
+        ],
+        "salvage_value": "medium",
+        "source": "T1"
+      },
+      {
+        "access_path": [
+          "pcb",
+          "lid",
+          "head_dock",
+          "vcm_top_plate",
+          "head_flex_block",
+          "platter_clamp",
+          "platter_1",
+          "head_arm",
+          "vcm_magnet_bottom"
+        ],
+        "basis": "template",
+        "id": "base",
+        "name": "Base casting",
+        "notes": "What is left once everything else is out; the spindle motor usually stays pressed into it.",
+        "qty": 1,
+        "reusable_as": [
+          "paperweight",
+          "desk clock stand"
+        ],
+        "salvage_value": "low",
+        "source": "T1"
+      }
+    ],
+    "sources": [
+      {
+        "authors": [
+          "Wieli"
+        ],
+        "community": true,
+        "guideid": 159818,
+        "id": "S1",
+        "kind": "ifixit_guide",
+        "license": "CC BY-NC-SA 3.0",
+        "url": "https://www.ifixit.com/Teardown/WD+Blue+Hard+Drive+Teardown/159818"
+      },
+      {
+        "authors": [
+          "gamer_Kat"
+        ],
+        "community": true,
+        "guideid": 168938,
+        "id": "S2",
+        "kind": "ifixit_guide",
+        "license": "CC BY-NC-SA 3.0",
+        "url": "https://www.ifixit.com/Guide/How+To+Open+A+Desktop+Hard+Drive/168938"
+      },
+      {
+        "id": "S3",
+        "kind": "web",
+        "url": "https://makezine.com/article/science/energy/salvage-neodymium-magnets-old-hard-drive/"
+      },
+      {
+        "id": "T1",
+        "kind": "template",
+        "ref": "templates/categories/hdd_35.json"
+      }
+    ],
+    "tools_required": [
+      "Torx T8",
+      "Torx T6",
+      "Torx T4",
+      "spudger"
+    ]
+  },
+  "seeded": true,
+  "stage": "teardown",
+  "usage": null
+}

@@ -13,6 +13,7 @@ from typing import Any
 from django.conf import settings
 
 from agents import llm
+from agents.tools.template_match import load_templates, match_template
 
 from .models import Job
 
@@ -51,7 +52,21 @@ def model_request(stage_name: str) -> llm.Call:
 
     stage = import_module(f"agents.{stage_name}.run")
     inputs = {str(kind): recorded_output(kind) for kind in STAGES[stage_name].reads}
-    return llm.make_call(stage_name, stage.prompt_inputs(Job(replay=True), inputs), stage.OUTPUT)
+    return llm.make_call(stage_name, stage.prompt_inputs(demo_job(), inputs), stage.OUTPUT)
+
+
+def demo_job() -> Job:
+    """An unsaved Job as the demo's stages see it: replayed, with the template its confirm pause settles."""
+    category = recorded_output("detection_result")["candidates"][confirmed_candidate()]["category"]
+    templates = load_templates(settings.DATA_ROOT / "templates" / "categories")
+    return Job(replay=True, template_category=match_template(category, templates).template_category or "none")
+
+
+def confirmed_candidate() -> int:
+    """The candidate the demo's recorded /confirm input picks."""
+    return next(
+        entry["body"]["candidate_index"] for entry in recorded_inputs() if entry["endpoint"] == "/confirm"
+    )
 
 
 def fixture_counts(job: Job) -> dict[str, int]:
