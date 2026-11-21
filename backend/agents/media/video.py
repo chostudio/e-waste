@@ -14,7 +14,8 @@ import numpy as np
 
 # Requirement 2: 4 frames a second, at most 1920 px wide. ffmpeg's automatic rotation stays on, so a phone
 # video filmed sideways comes out upright.
-FFMPEG_FILTER = "fps=4,scale='min(1920,iw)':-2"
+FRAMES_PER_SECOND = 4
+FFMPEG_FILTER = f"fps={FRAMES_PER_SECOND},scale='min(1920,iw)':-2"
 OVERVIEW_LONG_EDGE = 1280
 CROP_LONG_EDGE = 2576
 MAX_IMAGE_BYTES = 5_000_000
@@ -53,15 +54,30 @@ def duration_seconds(ffmpeg: str, video: Path) -> float:
     return int(hours) * 3600 + int(minutes) * 60 + float(seconds)
 
 
-def decode(ffmpeg: str, video: Path, out_dir: Path) -> list[Path]:
-    """Decode at 4 frames a second into out_dir/f_001.jpg, f_002.jpg, ...; return them in order."""
+def ordered_frames(out_dir: Path) -> list[Path]:
+    """The decoded frames by their number: f_999 comes before f_1000, which a name sort gets wrong."""
+    return sorted(out_dir.glob("f_*.jpg"), key=lambda path: int(path.stem.removeprefix("f_")))
+
+
+def decode(ffmpeg: str, video: Path, out_dir: Path, *, max_seconds: float | None = None) -> list[Path]:
+    """Decode at 4 frames a second into out_dir/f_001.jpg, f_002.jpg, ...; return them in order.
+
+    The container's header duration is only a claim. With `max_seconds`, ffmpeg reads one second more than
+    that and no further, and the video is refused when more frames come out than `max_seconds` allows at
+    4 frames a second, plus one: a header that says 10 seconds over 10 minutes of video cannot use the
+    worker's time or disk.
+    """
     out_dir.mkdir(parents=True, exist_ok=True)
-    command = [ffmpeg, "-hide_banner", "-nostdin", "-loglevel", "error", "-i", str(video)]
-    command += ["-vf", FFMPEG_FILTER, "-q:v", "2", str(out_dir / "f_%03d.jpg")]
+    command = [ffmpeg, "-hide_banner", "-nostdin", "-loglevel", "error"]
+    if max_seconds is not None:
+        command += ["-t", f"{max_seconds + 1:g}"]  # an input option: it limits what is read
+    command += ["-i", str(video), "-vf", FFMPEG_FILTER, "-q:v", "2", str(out_dir / "f_%03d.jpg")]
     result = subprocess.run(command, capture_output=True, text=True, timeout=TIMEOUT_SECONDS, check=False)
-    frames = sorted(out_dir.glob("f_*.jpg"))
+    frames = ordered_frames(out_dir)
     if result.returncode != 0 or not frames:
         raise VideoError("The video could not be decoded. Record it again with the phone's camera app.")
+    if max_seconds is not None and len(frames) > FRAMES_PER_SECOND * max_seconds + 1:
+        raise VideoError(f"The video is longer than the {max_seconds:g}-second limit. Record a shorter clip.")
     return frames
 
 

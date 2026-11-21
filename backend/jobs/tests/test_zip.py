@@ -23,6 +23,17 @@ def test_a_zip_is_stored_at_any_state_and_shown_in_the_status__orchestrator_15(a
     assert (job.zip, job.status) == ("97331", state)
 
 
+@pytest.mark.parametrize(
+    "code", ["٩٧٣٣١", "९७३३१", "９７３３１"], ids=["arabic-indic", "devanagari", "fullwidth"]
+)
+def test_a_zip_of_non_ascii_digits_is_refused__orchestrator_15(api, code):
+    job = Job.objects.create()
+    response = api.post(f"/api/jobs/{job.id}/zip", {"zip": code}, format="json")
+    assert response.status_code == 400
+    job.refresh_from_db()
+    assert job.zip == ""
+
+
 def test_an_empty_zip_clears_it_and_the_status_drops_the_field__orchestrator_15(api):
     job = Job.objects.create(zip="97331")
     response = api.post(f"/api/jobs/{job.id}/zip", {"zip": ""}, format="json")

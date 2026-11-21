@@ -71,6 +71,9 @@ class Job(ConcurrentTransitionMixin, models.Model):
     # When the hourly sweep deletes the raw video: 24 hours after the upload. Null once it is gone, and for a
     # demo job, which has no video.
     delete_after = models.DateTimeField(null=True, blank=True)
+    # The raw video as /uploaded checked it: its ETag and size. The media stage downloads only that object.
+    upload_etag = models.CharField(max_length=128, blank=True)
+    upload_bytes = models.PositiveBigIntegerField(null=True, blank=True)
     # "" until the product-confirm pause settles it; "none" when the user picked "none of these".
     template_category = models.CharField(max_length=64, blank=True)
     # Set only by POST /api/jobs/demo: every stage of the job replays recorded data.

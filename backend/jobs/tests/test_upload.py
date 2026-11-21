@@ -16,7 +16,7 @@ from rest_framework.test import APIClient
 from agents.media import run as media
 from agents.media.index import INDEX_KEY, TextBox
 from agents.media.tests.clips import ffmpeg_exe, make_clip
-from jobs import housekeeping, storage
+from jobs import housekeeping, pipeline, storage
 from jobs.models import Job, State
 from jobs.tests.s3 import keys_under
 
@@ -182,3 +182,25 @@ def test_a_job_is_kept_when_its_files_cannot_be_deleted_yet__orchestrator_7(api,
     assert response.status_code == 503
     assert "Try again" in response.json()["error"]
     assert Job.objects.filter(pk=doc["id"]).exists()
+
+
+def test_uploaded_remembers_the_checked_object_and_a_swapped_one_fails_the_job__orchestrator_7(
+    api, monkeypatch
+):
+    """A client may PUT again after /uploaded; the media stage must refuse anything but the checked object."""
+    monkeypatch.setattr("jobs.views.start_segment", lambda job_id, segment: None)
+    doc = create(api)
+    put_video(doc, b"the video that was checked")
+    api.post(f"/api/jobs/{doc['id']}/uploaded", {}, format="json")
+    job = Job.objects.get(pk=doc["id"])
+    stored = storage.stat(storage.video_key(job.id))
+    assert stored is not None
+    assert (job.upload_bytes, job.upload_etag) == (len(b"the video that was checked"), stored.etag)
+
+    put_video(doc, b"a different, much larger object")
+    pipeline.run_stage(doc["id"], "media")
+
+    after = api.get(f"/api/jobs/{doc['id']}").json()
+    assert after["status"] == "failed"
+    assert after["error"] == "The video changed after it was uploaded. Upload it again."
+    assert after["stages"][0]["status"] == "failed"

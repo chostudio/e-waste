@@ -32,8 +32,11 @@ if [ -f "$pidfile" ]; then
   done
 fi
 # The API listens on loopback only; the web server is the one door, and it proxies /api.
+# NUM_PROXIES=0: nothing here rewrites X-Forwarded-For (`vite preview` is a plain proxy), so the header is the
+# client's own and the rate limit must ignore it. It then counts the peer address, which is the web server's:
+# every staging visitor shares one budget.
 tmux new-session -d -s ewaste-staging -n api \
-  "cd '$root/backend' && CELERY_TASK_ALWAYS_EAGER=1 LLM_PROVIDER=replay \
+  "cd '$root/backend' && CELERY_TASK_ALWAYS_EAGER=1 LLM_PROVIDER=replay NUM_PROXIES=0 \
    DATABASE_URL='sqlite:///$root/backend/staging.sqlite3' \
    uv run gunicorn config.wsgi --bind 127.0.0.1:$api_port --workers 2 --timeout 60 --pid '$pidfile' 2>&1 | tee '$root/backend/staging-api.log'"
 tmux new-window -t ewaste-staging -n web \

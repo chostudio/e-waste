@@ -155,6 +155,17 @@ def test_inventory_at_the_build_choice_pause_adds_a_version_and_keeps_the_state_
     }
 
 
+def test_a_job_takes_a_limited_number_of_inventory_versions__orchestrator_13(api, settings):
+    assert settings.MAX_INVENTORY_VERSIONS == 20
+    settings.MAX_INVENTORY_VERSIONS = 3
+    job = Job.objects.create(status=State.AWAITING_BUILD_CHOICE)
+    answers = [api.post(f"/api/jobs/{job.id}/inventory", EMPTY_INVENTORY, format="json") for _ in range(4)]
+    assert [answer.status_code for answer in answers] == [200, 200, 200, 409]
+    assert "at most 3 inventory versions" in answers[3].json()["error"]
+    assert job.artifacts.filter(kind=Kind.USER_INVENTORY).count() == 3
+    assert Job.objects.get(pk=job.pk).status == State.AWAITING_BUILD_CHOICE
+
+
 @pytest.mark.parametrize("entry", [CHOOSE], ids=["choose"])
 def test_a_pause_endpoint_is_refused_outside_its_pause__orchestrator_6(api, entry):
     doc = start_demo(api)

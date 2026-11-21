@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from importlib import import_module
 from typing import Any
 
+from celery.exceptions import SoftTimeLimitExceeded
 from django.conf import settings
 from django.db import DatabaseError, transaction
 from django_fsm import ConcurrentTransition
@@ -18,7 +19,7 @@ from django_fsm import ConcurrentTransition
 from agents import llm
 from agents.tools.template_match import load_templates, match_template
 
-from . import demo
+from . import demo, storage
 from .models import PAUSE_STATES, TERMINAL_STATES, Job, Kind, State
 
 logger = logging.getLogger(__name__)
@@ -139,8 +140,20 @@ def _save(job: Job) -> bool:
     except DatabaseError:
         if Job.objects.filter(pk=job.pk).exists():
             raise
+        # The job was deleted while the stage ran: what the stage wrote under its prefix has no owner.
+        try:
+            storage.delete_prefix(storage.job_prefix(job.pk))
+        except storage.ERRORS:
+            logger.warning("job %s: could not remove the files of a deleted job; the sweep will", job.pk)
         return False
     return True
+
+
+def _failure_text(exc: Exception) -> str:
+    """What the client sees. The soft time limit's exception carries no text of its own."""
+    if isinstance(exc, SoftTimeLimitExceeded):
+        return "The stage ran out of time. Try again."
+    return str(exc)
 
 
 def run_stage(job_id: str, stage_name: str) -> None:
@@ -165,7 +178,7 @@ def run_stage(job_id: str, stage_name: str) -> None:
     except Exception as exc:  # noqa: BLE001 - whatever stops a stage, the job must end as failed, not hang
         logger.exception("job %s: stage %s failed", job_id, stage_name)
         job.mark_stage(stage_name, "failed")
-        job.to_failed(error=str(exc))
+        job.to_failed(error=_failure_text(exc))
         _save(job)
         return
     job.mark_stage(stage_name, "done")

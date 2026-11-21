@@ -42,7 +42,14 @@ until sudo podman exec postgres pg_isready -q -h 127.0.0.1; do sleep 2; done
 sudo podman run --rm --network systemd-ewaste --env-file /etc/e-waste/app.env \
   quay.io/ORG/e-waste-app:prod python manage.py migrate --noinput
 
-sudo systemctl start api.service worker-default.service worker-research.service worker-modeling.service caddy.service
+# The bucket's CORS rule lets the browser PUT the video from https://$SITE_HOST (or UPLOAD_CORS_ORIGINS); without
+# it real S3 blocks every upload. The instance role needs s3:PutBucketCORS for this one command. If S3 refuses the
+# call, the command prints a warning and exits 0: set the rule by hand then (PUT, header Content-Type).
+sudo podman run --rm --network systemd-ewaste --env-file /etc/e-waste/app.env \
+  quay.io/ORG/e-waste-app:prod python manage.py ensure_bucket
+
+# worker-housekeeping runs the sweep and the watchdog, and Celery beat: exactly one such unit.
+sudo systemctl start api.service worker-default.service worker-housekeeping.service worker-research.service worker-modeling.service caddy.service
 
 # Once the public URL answers: run the check by hand, then enable its timer.
 sudo systemctl start ewaste-daily-check.service && sudo systemctl enable --now ewaste-daily-check.timer
@@ -69,14 +76,15 @@ Store each run-time name from `.env.example` under `/app/e-waste/<NAME>`, as a `
 | `AWS_REGION` | `us-west-2` |
 | `IFIXIT_API_KEY` | iFixit API key (secret) |
 | `TAVILY_API_KEY` | Tavily API key (secret) |
-| `SITE_HOST` | the public host name Caddy gets a certificate for |
+| `SITE_HOST` | the public host name Caddy gets a certificate for; `ensure_bucket` allows uploads from `https://<SITE_HOST>` |
+| `UPLOAD_CORS_ORIGINS` | optional: comma-separated origins the bucket's CORS rule allows, instead of `https://<SITE_HOST>` |
 | `ALERT_TOPIC_ARN` | VM only: the SNS topic the daily check publishes failures to, with an email subscription |
 
 Leave out `S3_ENDPOINT_URL` (the VM uses real S3), `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` (the instance role supplies credentials), `LLM_PROVIDER` (the units set `bedrock`), and `FFMPEG_URL` and `FFMPEG_SHA256` (build arguments, used only where the image is built). Postgres reads the three `POSTGRES_*` values only when it first creates its volume; changing them later needs `ALTER ROLE` in the database as well.
 
 ## Instance role
 
-Allow `ssm:GetParametersByPath` on `arn:aws:ssm:*:*:parameter/app/e-waste/*`, `kms:Decrypt` on the parameter key, `sns:Publish` on the alert topic, and the S3 and Bedrock permissions the backend needs. Nothing else.
+Allow `ssm:GetParametersByPath` on `arn:aws:ssm:*:*:parameter/app/e-waste/*`, `kms:Decrypt` on the parameter key, `sns:Publish` on the alert topic, and the S3 and Bedrock permissions the backend needs (`s3:PutBucketCORS` and `s3:GetBucketCORS` on the bucket, for `ensure_bucket`). Nothing else.
 
 ## Daily check
 

@@ -45,7 +45,7 @@ def run(job: Job, inputs: dict[str, Any]) -> dict[str, Any]:
         store_recorded(prefix)
     else:
         with TemporaryDirectory(prefix="media-") as workdir:
-            process(prefix, storage.video_key(job.id), Path(workdir))
+            process(prefix, storage.video_key(job.id), Path(workdir), etag=job.upload_etag)
     return {}
 
 
@@ -64,14 +64,24 @@ def store_recorded(prefix: str) -> None:
             storage.put(f"{prefix}media/{path.name}", path.read_bytes(), content_type)
 
 
-def process(prefix: str, video_key: str, workdir: Path) -> dict[str, Any]:
-    """Decode, choose frames, read text, cut label crops, store everything and return the index."""
+def process(prefix: str, video_key: str, workdir: Path, *, etag: str = "") -> dict[str, Any]:
+    """Decode, choose frames, read text, cut label crops, store everything and return the index.
+
+    `etag` is the ETag `/uploaded` checked: the download refuses any other object, and any object over
+    UPLOAD_MAX_BYTES, whatever the check saw.
+    """
     ffmpeg = settings.FFMPEG_BIN
     source = workdir / "video"
+    limit = settings.UPLOAD_MAX_BYTES
     try:
-        storage.download(video_key, source)
+        storage.download(video_key, source, etag=etag, max_bytes=limit)
     except storage.NotFound as error:
         raise MediaError("No video was uploaded for this job.") from error
+    except storage.ObjectChanged as error:
+        raise MediaError("The video changed after it was uploaded. Upload it again.") from error
+    except storage.ObjectTooLarge as error:
+        message = f"The video is over the {limit / 1e6:.0f} MB limit. Record a shorter clip."
+        raise MediaError(message) from error
     seconds = video.duration_seconds(ffmpeg, source)
     if seconds > MAX_SECONDS:
         raise MediaError(
@@ -79,7 +89,10 @@ def process(prefix: str, video_key: str, workdir: Path) -> dict[str, Any]:
             "Record a shorter clip."
         )
 
-    paths = video.decode(ffmpeg, source, workdir / "frames")
+    paths = video.decode(ffmpeg, source, workdir / "frames", max_seconds=MAX_SECONDS)
+    # The raw video is not needed again: drop its copy now, so a worker killed during OCR leaves none.
+    video_sha256 = video.sha256(source)
+    source.unlink()
     sharpness: list[float] = []
     hashes: list[int] = []
     for path in paths:  # one frame in memory at a time: a 30-second clip decodes to 120 of them
@@ -94,7 +107,7 @@ def process(prefix: str, video_key: str, workdir: Path) -> dict[str, Any]:
     sizes = {index: (image.shape[1], image.shape[0]) for index, image in frames.items()}
     crops = plan_crops(label_regions(ocr, sizes), len(frames))
     media_index = build_index(
-        video_sha256=video.sha256(source),
+        video_sha256=video_sha256,
         ffmpeg_filter=video.FFMPEG_FILTER,
         sharpness=sharpness,
         selection=selection,
