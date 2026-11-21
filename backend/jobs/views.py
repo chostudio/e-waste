@@ -1,21 +1,28 @@
-"""The HTTP API the web client polls and posts to (orchestrator spec input: 5, 6, 10, 11, 13, 14)."""
+"""The HTTP API the web client polls and posts to (orchestrator spec input: 5, 6, 7, 10, 11, 13, 14)."""
 
+import logging
 from collections.abc import Callable
 from functools import partial
 from typing import Any
 from uuid import UUID
 
+from django.conf import settings
 from django.db import transaction
 from django.http import FileResponse, Http404
-from rest_framework.decorators import api_view
+from django.utils import timezone
+from rest_framework.decorators import api_view, throttle_classes
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from . import demo
+from . import demo, housekeeping, storage
 from .models import Job, Kind, State
 from .pipeline import STAGES
 from .tasks import start_segment
+from .throttles import DemoJobThrottle, UploadJobThrottle
 from .validation import ContractError
+
+logger = logging.getLogger(__name__)
+STORAGE_DOWN = "File storage is not reachable right now. Try again in a minute."
 
 MODEL_CONTENT_TYPES = {
     ".glb": "model/gltf-binary",
@@ -65,6 +72,7 @@ def health(request: Request) -> Response:
 
 
 @api_view(["POST"])
+@throttle_classes([DemoJobThrottle])
 def create_demo_job(request: Request) -> Response:
     """Start the recorded demo-drive job. This is the only request that sets `replay` (requirement 11)."""
     job = Job.objects.create(replay=True)
@@ -73,14 +81,82 @@ def create_demo_job(request: Request) -> Response:
     return Response(status_body(job), status=201)
 
 
+@api_view(["POST"])
+@throttle_classes([UploadJobThrottle])
+def create_job(request: Request) -> Response:
+    """Start a job for the user's own video and say where to PUT it; POST /uploaded then starts segment 1.
+
+    The body is ignored, so nothing a client sends here can set `replay` (requirement 11). `delete_after` is
+    set now as well, so a video that arrives but is never confirmed is still swept 24 hours later.
+    """
+    job = Job.objects.create(delete_after=timezone.now() + housekeeping.KEEP_FOR)
+    seconds = settings.UPLOAD_URL_SECONDS
+    try:
+        url = storage.upload_url(storage.video_key(job.id), seconds)
+    except storage.ERRORS:  # signing needs credentials, though it calls no server
+        logger.exception("job %s: could not sign the upload URL", job.id)
+        job.delete()
+        return Response({"error": STORAGE_DOWN}, status=503)
+    upload = {"method": "PUT", "url": url, "expires_in": seconds, "max_bytes": settings.UPLOAD_MAX_BYTES}
+    return Response(status_body(job) | {"upload": upload}, status=201)
+
+
+@api_view(["POST"])
+def upload_done(request: Request, job_id: UUID) -> Response:
+    """The client's PUT finished: check that the video is there and not too large, then start segment 1.
+
+    Only the size is checked here, from the object's metadata. The 30-second limit needs the file itself, so
+    the media stage checks it and fails the job with the reason (media spec input, requirement 1).
+    """
+    with transaction.atomic():
+        job = Job.objects.select_for_update().filter(pk=job_id).first()
+        if job is None:
+            raise Http404
+        if job.replay:
+            return Response({"error": "the demo job replays a recorded video and has no upload"}, status=409)
+        if job.status != State.UPLOADED:
+            return Response({"error": f"/uploaded is not accepted while the job is {job.status}"}, status=409)
+        key = storage.video_key(job.id)
+        try:
+            size = storage.size(key)
+            if size is None:
+                return Response({"error": "no video has arrived at the upload URL yet"}, status=409)
+            refusal = _size_refusal(size)
+            if refusal:
+                storage.delete(key)
+                return Response({"error": refusal}, status=400)
+        except storage.ERRORS:
+            logger.exception("job %s: storage failed while checking the upload", job.id)
+            return Response({"error": STORAGE_DOWN}, status=503)
+        job.to_extracting_frames()
+        job.delete_after = timezone.now() + housekeeping.KEEP_FOR
+        job.save()
+        transaction.on_commit(partial(start_segment, str(job.id), 1))
+    job.refresh_from_db()
+    return Response(status_body(job))
+
+
+def _size_refusal(size: int) -> str:
+    if size == 0:
+        return "The uploaded video is empty. Upload it again."
+    limit = settings.UPLOAD_MAX_BYTES
+    if size > limit:
+        return f"The video is {size / 1e6:.0f} MB; the limit is {limit / 1e6:.0f} MB. Record a shorter clip."
+    return ""
+
+
 @api_view(["GET", "DELETE"])
 def job_detail(request: Request, job_id: UUID) -> Response:
     job = Job.objects.filter(pk=job_id).first()
     if job is None:
         raise Http404
     if request.method == "DELETE":
-        # Removes the job and its artifacts. Deleting the job's S3 objects comes with uploads (requirement 7).
-        job.delete()
+        # Every object under the job's prefix, then the job and its artifacts (requirement 7).
+        try:
+            housekeeping.delete_job(job)
+        except storage.ERRORS:
+            logger.exception("job %s: storage failed while deleting the job", job.id)
+            return Response({"error": STORAGE_DOWN}, status=503)
         return Response(status=204)
     return Response(status_body(job))
 

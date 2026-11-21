@@ -13,6 +13,7 @@ from typing import Any
 
 from django.conf import settings
 from django.db import DatabaseError, transaction
+from django_fsm import ConcurrentTransition
 
 from agents.tools.template_match import load_templates, match_template
 
@@ -118,13 +119,22 @@ def _names(kinds) -> str:
     return ", ".join(sorted(str(kind) for kind in kinds)) or "nothing"
 
 
-def _save(job: Job) -> None:
-    """Update the job row. A job that was deleted while its stage ran stays deleted."""
+def _save(job: Job) -> bool:
+    """Update the job row; False when there was nothing to update.
+
+    A job that was deleted while its stage ran stays deleted. A job whose state changed meanwhile, such as one
+    the watchdog moved to `failed`, keeps what the other side wrote.
+    """
     try:
         job.save(force_update=True)
+    except ConcurrentTransition:
+        logger.warning("job %s changed state while its stage ran; this task's update is dropped", job.pk)
+        return False
     except DatabaseError:
         if Job.objects.filter(pk=job.pk).exists():
             raise
+        return False
+    return True
 
 
 def run_stage(job_id: str, stage_name: str) -> None:
@@ -137,7 +147,8 @@ def run_stage(job_id: str, stage_name: str) -> None:
     if job.status != stage.state:
         job.enter(stage.state)
     job.mark_stage(stage_name, "running", standin=stage_name in settings.STAGE_STANDINS)
-    _save(job)
+    if not _save(job):
+        return
     try:
         outputs = runner_for(stage)(job, _read_inputs(job, stage))
         _check_kinds(stage, outputs)

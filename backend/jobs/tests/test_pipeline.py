@@ -154,7 +154,10 @@ def test_segment_one_stores_the_recorded_outputs_and_pauses__slice_s1():
         Kind.VERIFIED_PRODUCT: demo.recorded_output(Kind.VERIFIED_PRODUCT),
     }
     assert [job.stages[name]["status"] for name in ("media", "detector", "researcher")] == ["done"] * 3
-    assert all(job.stages[name]["standin"] for name in job.stages)
+    assert {name for name in job.stages if job.stages[name]["standin"]} == settings.STAGE_STANDINS & set(
+        job.stages
+    )
+    assert job.stages["media"]["standin"] is False
 
 
 def test_the_demo_drive_gets_its_template_match_at_the_confirm_pause__orchestrator_5():
@@ -169,13 +172,15 @@ def test_the_demo_drive_gets_its_template_match_at_the_confirm_pause__orchestrat
     ]
 
 
-def test_a_stand_in_stage_fails_a_job_that_is_not_the_demo__slice_s1():
+def test_a_stand_in_stage_fails_a_job_that_is_not_the_demo__slice_s1(monkeypatch):
+    # Media is real; it needs an uploaded video (jobs/tests/test_upload.py), so here it reads nothing.
+    replace_runner(monkeypatch, "media", {})
     job = Job.objects.create()
     tasks.start_segment(str(job.id), 1)
     job.refresh_from_db()
-    assert (job.status, job.error) == (State.FAILED, "stage media is not built yet")
-    assert job.stages["media"]["status"] == "failed"
-    assert "detector" not in job.stages
+    assert (job.status, job.error) == (State.FAILED, "stage detector is not built yet")
+    assert job.stages["detector"]["status"] == "failed"
+    assert "researcher" not in job.stages
     assert not job.artifacts.exists()
 
 

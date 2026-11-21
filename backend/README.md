@@ -1,6 +1,8 @@
 # Backend
 
-Django API and Celery pipeline. As of 2026-11-20 this is the walking skeleton of the slice (`docs/kiro-inputs/SLICE.md`, step 1): the job state machine, the HTTP API and nine stand-in stages. The recorded demo-drive job runs from `POST /api/jobs/demo` to `ready`. No stage calls a model yet.
+Django API and Celery pipeline. As of 2026-11-20 this is the walking skeleton of the slice (`docs/kiro-inputs/SLICE.md`, step 1): the job state machine, the HTTP API and the stage runner. The recorded demo-drive job runs from `POST /api/jobs/demo` to `ready`. No stage calls a model yet.
+
+The second pass (SLICE.md, step 4) added uploads through presigned S3 URLs, the real `media` stage, deletion of a job's stored objects, the hourly sweep of raw videos and old demo jobs, a rate limit on job creation and a watchdog for stuck jobs. `media` is the only real stage; the other eight are stand-ins.
 
 Built with Claude Code, not in Kiro (`docs/submission/README.md`, "Who builds with what").
 
@@ -9,8 +11,8 @@ Built with Claude Code, not in Kiro (`docs/submission/README.md`, "Who builds wi
 ```bash
 cd backend
 uv sync
-uv run pytest -q                  # no services needed
-uv run ruff check . && uv run pyright
+uv run pytest -q                  # no services needed: S3 is mocked (moto), ffmpeg comes from imageio-ffmpeg
+uv run ruff check . && uv run ruff format --check . && uv run pyright
 ```
 
 A local API with no Postgres, Redis or worker: every chain runs inside the request.
@@ -23,6 +25,15 @@ CELERY_TASK_ALWAYS_EAGER=1 uv run python manage.py runserver 127.0.0.1:8080
 
 With no `DATABASE_URL` the database is `backend/dev.sqlite3`. `compose.yaml` runs the same code on Postgres and Redis with three workers.
 
+Uploads, `DELETE` and the media stage need an S3 endpoint with the bucket in `S3_BUCKET` already created: `podman compose up s3` gives SeaweedFS on `127.0.0.1:8333`. The media stage needs `ffmpeg` on `PATH`, or its path in `FFMPEG_BIN`. Without S3, the demo job still runs (it stores nothing yet), but deleting it answers 503.
+
+The housekeeping tasks run under Celery beat, one process for the whole deployment:
+
+```bash
+uv run celery -A config beat --schedule /tmp/celerybeat-schedule
+# or, with a single worker-default process, embed it: celery -A config worker -Q default -c 2 -B
+```
+
 ## Layout
 
 | Path | Holds |
@@ -33,11 +44,15 @@ With no `DATABASE_URL` the database is `backend/dev.sqlite3`. `compose.yaml` run
 | `jobs/demo.py` | what the demo job replays: recorded outputs, recorded pause inputs, the baked model |
 | `jobs/views.py`, `jobs/urls.py` | the API below |
 | `jobs/validation.py` | checks a payload against its JSON Schema in `schemas/` |
+| `jobs/storage.py` | S3 over boto3: the job prefix `jobs/<id>/`, the presigned upload URL, prefix deletion |
+| `jobs/housekeeping.py` | deleting a job with its objects, the expiry sweep, the stuck-job watchdog |
+| `jobs/throttles.py` | the per-IP rate limits on job creation |
+| `agents/media/` | the media stage: `run.py`, the pure rules (`selection.py`, `geometry.py`, `index.py`), ffmpeg and OpenCV (`video.py`), RapidOCR (`ocr.py`) |
 | `agents/tools/template_match.py` | the category-template matcher (longest alias wins) |
 
 ## Adding a real stage
 
-1. Write `agents/<stage>/run.py` with `run(job, inputs) -> dict`. `inputs` maps each artifact kind the stage reads to its latest payload; the result maps each kind it writes to a payload. The stage names and their kinds are the `STAGES` table in `jobs/pipeline.py`.
+1. Write `agents/<stage>/run.py` with `run(job, inputs) -> dict`. `inputs` maps each artifact kind the stage reads to its latest payload; the result maps each kind it writes to a payload. The stage names and their kinds are the `STAGES` table in `jobs/pipeline.py`. Files a stage stores go under the job's prefix (`jobs/storage.py`), so deleting the job removes them.
 2. Delete the stage's name from `DEFAULT_STANDINS` in `config/settings.py`. The `STAGE_STANDINS` environment variable overrides that list for one environment.
 
 The orchestrator validates every output against its schema and ends the job as `failed`, with the error stored, when a stage raises or returns something else.
@@ -49,17 +64,70 @@ Paths have no trailing slash. Bodies and answers are JSON. The job id is a rando
 | Request | Answer |
 |---|---|
 | `GET /api/health` | 200 `{"status": "ok"}`; reads no database |
-| `POST /api/jobs/demo` | 201 and the status document of a new demo job |
+| `POST /api/jobs/demo` | 201 and the status document of a new demo job. 429 over the rate limit |
+| `POST /api/jobs` | 201: the status document of a new job at `uploaded`, plus `upload` (below). Body ignored. 429 over the rate limit |
+| `POST /api/jobs/{id}/uploaded` | body `{}`. 200 and the status document once segment 1 has started (below) |
 | `GET /api/jobs/{id}` | 200 and the status document |
-| `DELETE /api/jobs/{id}` | 204; removes the job and its artifacts |
+| `DELETE /api/jobs/{id}` | 204; removes every object under `jobs/{id}/`, then the job and its artifacts. 503 when storage cannot be reached; the job stays |
 | `POST /api/jobs/{id}/inventory` | body: a UserInventory. Accepted at both pauses; the state stays |
 | `POST /api/jobs/{id}/confirm` | body: `{"candidate_index": 0, "template_category": "hdd_35"}`. Accepted at `awaiting_product_confirm` |
 | `POST /api/jobs/{id}/choose` | body: `{"idea_id": "idea_2", "user_notes": "..."}`. Accepted at `awaiting_build_choice` |
 | `GET /api/demo/model/{name}` | one file of the baked demo model in `fixtures/demo/model/` |
 
-A pause endpoint answers with the status document after its state transition. It answers 409 outside its pause, 400 for a body it cannot accept, and 404 for an unknown job. `/ideate`, `/photo`, `/zip` and the upload are not built.
+A pause endpoint answers with the status document after its state transition. It answers 409 outside its pause, 400 for a body it cannot accept, and 404 for an unknown job. `/ideate`, `/photo` and `/zip` are not built.
 
 `template_category` in `/confirm` is needed only when the confirmed candidate's match is `tie` or `none`: then it is one of the offered `options`, or `"none"`. `user_notes` in `/choose` is optional.
+
+### Uploading a video
+
+1. `POST /api/jobs` answers with the status document and:
+
+   ```json
+   "upload": {"method": "PUT", "url": "https://...", "expires_in": 600, "max_bytes": 300000000}
+   ```
+
+   `url` is a presigned S3 URL for the job's own key `jobs/{id}/video`. Only the `host` header is signed, so the client may send any `Content-Type`.
+2. The client sends the file with one `PUT` to `url` (`xhr.upload` gives progress) before `expires_in` seconds pass.
+3. `POST /api/jobs/{id}/uploaded` checks the object's size from its metadata and starts segment 1, whose first stage is `media`. It answers:
+   - 200 and the status document, now at `extracting_frames` (or further along, when `CELERY_TASK_ALWAYS_EAGER` runs the chain inside the request);
+   - 409 when no object has arrived yet (the job keeps waiting), when the job has left `uploaded`, or for a demo job;
+   - 400 for an empty video or one over `max_bytes`; the object is deleted and the job keeps waiting for a new PUT;
+   - 503 when storage cannot be reached.
+
+The 30-second limit needs the file itself, so `/uploaded` does not check it: the media stage does, and fails the job with "The video is 31.0 seconds long; the limit is 30 seconds. Record a shorter clip." The client checks the length before uploading too (`web-client` requirement 2).
+
+`replay` is never set by these routes; only `POST /api/jobs/demo` sets it. A job that gets no `/uploaded` within `STUCK_JOB_MINUTES` ends as `failed` (the watchdog, below).
+
+### The media stage
+
+`agents/media/run.py` writes no Artifact. Under `jobs/{id}/media/` it stores up to 8 overview frames (`frame_NNN.jpg`, 1280 px on the long edge), up to 4 label crops (`crop_N.jpg`, at decoded resolution), a 180-degree copy of each crop with fewer than 12 recognised characters (`crop_N_r180.jpg`), and `media_index.json`: `video_sha256`, `ffmpeg_filter`, `decoded_frames`, `frames[]`, `ranked[]` (one entry per bucket), `crops[]` and `ocr[]`, as `docs/kiro-inputs/media.md` lists them. Every `key` in the index is relative to `jobs/{id}/`, so a recorded index works under any job. A demo job copies `fixtures/demo/media/` instead and runs neither ffmpeg nor OCR; until that folder exists it stores nothing.
+
+OCR is RapidOCR 3 on onnxruntime, with the models its wheel ships; it downloads nothing. Text boxes merge into one label region when they overlap, touch or are closer than half a line height.
+
+### Housekeeping
+
+Celery beat (`CELERY_BEAT_SCHEDULE` in `config/settings.py`) runs two tasks on the `default` queue:
+
+- `jobs.tasks.sweep_expired`, hourly: deletes each raw video whose `delete_after` has passed (24 hours after `/uploaded`, or after `POST /api/jobs` when no upload was confirmed), deletes demo jobs older than 24 hours with their objects, and deletes objects under a `jobs/{id}/` whose job no longer exists. Hourly rather than daily, so no video outlives its 24 hours by more than an hour.
+- `jobs.tasks.fail_stuck_jobs`, every minute: a job that has sat in a running state (`uploaded` included) for `STUCK_JOB_MINUTES` moves to `failed` with an error saying so. A stage still running for it cannot bring it back: `Job` refuses a save over a state that changed under it (`ConcurrentTransitionMixin`), and the next stage of the chain sees `failed` and stops.
+
+### Settings added by the second pass
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `S3_ENDPOINT_URL` | unset: Amazon S3 | the API's S3 endpoint (`http://s3:8333` in compose) |
+| `S3_PUBLIC_ENDPOINT_URL` | `S3_ENDPOINT_URL` | the endpoint the browser reaches for the presigned PUT (`http://127.0.0.1:8333` for compose) |
+| `S3_BUCKET`, `AWS_REGION` | `e-waste-dev`, `us-west-2` | |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | unset: boto3's chain | the instance role on the VM |
+| `UPLOAD_URL_SECONDS` | `600` | how long the upload URL is valid |
+| `UPLOAD_MAX_BYTES` | `300000000` | the largest video `/uploaded` accepts |
+| `FFMPEG_BIN` | `ffmpeg` | the media stage's ffmpeg |
+| `STUCK_JOB_MINUTES` | `15` | the watchdog's limit |
+| `SWEEP_INTERVAL_SECONDS` | `3600` | how often the sweep runs |
+| `DEMO_JOB_RATE`, `UPLOAD_JOB_RATE` | `20/hour`, `10/hour` | job creations per client IP |
+| `NUM_PROXIES` | `1` | proxies in front of Django; the client is that many entries from the end of `X-Forwarded-For` |
+
+The rate limits count in Redis when `REDIS_URL` is set (the `throttle` cache), so every gunicorn worker shares one count. Only job creation is limited: polling, pause posts and `DELETE` never are, and the VM's daily check makes one demo job a day from its own address, which no other client can spend.
 
 ### The status document
 
@@ -96,14 +164,18 @@ A pause endpoint answers with the status document after its state transition. It
 
 ## Not built yet
 
-- Every stage: all nine are stand-ins, so a job that is not the demo ends as `failed` with "stage media is not built yet".
+- Every stage but `media`: eight are stand-ins, so a job that is not the demo passes `media` and ends as `failed` with "stage detector is not built yet".
 - `llm.run`, fixtures keyed by request hash, and `seed_fixture`.
-- Uploads, S3, the 24-hour video deletion, `/ideate`, `/photo`, `/zip`, the Detector rerun on a mismatch.
+- `/ideate`, `/photo`, `/zip`, the Detector rerun on a mismatch, and media requirement 8 (reusing stored frames and OCR rows by hash).
+- `fixtures/demo/media/`: the demo video is not filmed yet.
 - Any use of the generated Pydantic models in `contracts/` (`bash scripts/gen_contracts.sh`): the skeleton itself validates with `jsonschema` only.
 
-## Known gaps, from the code review of 2026-11-20
+## Known gaps, from the code reviews of 2026-11-20
 
-- A worker killed in the middle of a stage leaves its job in a running state for good: nothing times a job out. A task delivered twice can store a second artifact version.
-- `POST /api/jobs/demo` has no rate limit, and nothing deletes old demo jobs. Add both before the judges' URL is public.
+- A task delivered twice can store a second artifact version. A stage that finishes after the watchdog failed its job still stores its artifact, although the job stays `failed`.
+- A stage that writes objects for a job deleted while the stage ran leaves them until the next hourly sweep.
+- Beat needs one process per deployment; `compose.yaml`, the Quadlet units and the OpenShift manifests do not start one yet.
+- The rate limit sees the real client only behind exactly `NUM_PROXIES` proxies that append to `X-Forwarded-For`. On the VM that is Caddy. In OpenShift the Route sits in front of Caddy, and Caddy replaces the header unless `trusted_proxies` names the router, so every client there shares one address.
+- The presigned PUT cannot cap the size; `/uploaded` refuses an object over `UPLOAD_MAX_BYTES` and deletes it, after it was stored.
 - `ALLOWED_HOSTS` defaults to `*`; set `DJANGO_ALLOWED_HOSTS` once the API builds any absolute URL.
-- Mutation tests (`DATA_ROOT=<repo root> uv run --with mutmut mutmut run`, 2026-11-20, before the review fixes): 507 mutants, 496 killed, 11 survived. The survivors change error or log wording, or drop arguments that `Artifact.save` passes through.
+- Mutation tests (`DATA_ROOT=<repo root> uv run --with mutmut mutmut run`, 2026-11-20, before the review fixes): 507 mutants, 496 killed, 11 survived. The survivors change error or log wording, or drop arguments that `Artifact.save` passes through. Not run on the second pass.

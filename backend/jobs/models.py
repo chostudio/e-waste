@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any
 
 from django.db import models
 from django.utils import timezone
-from django_fsm import FSMField, transition
+from django_fsm import ConcurrentTransitionMixin, FSMField, transition
 
 from .validation import validate
 
@@ -56,7 +56,10 @@ def _template_settled(job: Any) -> bool:
     return bool(job.template_category)
 
 
-class Job(models.Model):
+class Job(ConcurrentTransitionMixin, models.Model):
+    """A save raises ConcurrentTransition when the row's status changed since this object read it, so a stage
+    that finishes late cannot undo what the watchdog or a pause endpoint wrote (jobs/housekeeping.py)."""
+
     artifacts: "RelatedManager[Artifact]"
 
     # The id is random and appears only in the job's own URLs: it is the per-job secret of v1.
@@ -65,6 +68,8 @@ class Job(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     zip = models.CharField(max_length=5, blank=True)
+    # When the hourly sweep deletes the raw video: 24 hours after the upload. Null once it is gone, and for a
+    # demo job, which has no video.
     delete_after = models.DateTimeField(null=True, blank=True)
     # "" until the product-confirm pause settles it; "none" when the user picked "none of these".
     template_category = models.CharField(max_length=64, blank=True)

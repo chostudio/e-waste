@@ -66,7 +66,7 @@ def test_a_stage_taken_off_the_stand_in_list_runs_its_own_code__slice_s1(monkeyp
     monkeypatch.setitem(sys.modules, "agents.detector.run", real_stage)
     job = paused_demo_job()
     assert stored(job, Kind.DETECTION_RESULT).payload == detection
-    assert (job.stages["detector"]["standin"], job.stages["media"]["standin"]) == (False, True)
+    assert (job.stages["detector"]["standin"], job.stages["researcher"]["standin"]) == (False, True)
 
 
 def test_each_stage_is_queued_on_its_own_queue__orchestrator_1_8(monkeypatch):
