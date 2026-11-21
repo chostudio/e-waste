@@ -3,7 +3,7 @@
 # `vite preview`, both started from this checkout. For looking at the app on a tailnet, not for judges.
 #
 #   bash scripts/staging.sh <address to listen on> [web port] [api port]
-#   bash scripts/staging.sh 100.81.108.112          # then open http://<that address>:18081
+#   bash scripts/staging.sh <tailscale ip>           # then open http://<that address>:18081
 #
 # What it is not: no Postgres (SQLite in backend/staging.sqlite3), no Redis and no worker (every Celery chain
 # runs inside the request), no S3. The recorded demo job works; a job from an uploaded video does not.
