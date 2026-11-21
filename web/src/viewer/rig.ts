@@ -5,6 +5,7 @@
 import { Group, type Material, type Mesh, type Object3D, Quaternion, Vector3 } from "three";
 import type { ModelManifest, Vec3 } from "../api/contracts";
 import type { SceneHome, SceneTransform } from "./clip";
+import { nearestPartAncestor } from "./parents";
 
 export interface RigPart {
   id: string;
@@ -58,16 +59,7 @@ export function buildRig(scene: Object3D, manifest: ModelManifest): Rig {
       missing.push(part.id);
       continue;
     }
-    let up = node.parent;
-    parents[part.id] = null;
-    while (up) {
-      const parentId = idByNode.get(up.name);
-      if (parentId) {
-        parents[part.id] = parentId;
-        break;
-      }
-      up = up.parent;
-    }
+    parents[part.id] = nearestPartAncestor(node, idByNode);
 
     const object = copyWithout(node, isPartNode);
     const position = new Vector3();

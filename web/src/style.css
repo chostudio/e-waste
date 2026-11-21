@@ -133,6 +133,23 @@ button.quiet {
   background: #3a1d1f;
   position: relative;
   z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* On the manual the banner floats under the top bar (Exit, Whole device), so it never covers them. */
+.banner-manual {
+  position: fixed;
+  top: calc(max(10px, env(safe-area-inset-top)) + 60px);
+  left: 12px;
+  right: 12px;
+  z-index: 10000;
+}
+
+.banner-manual .banner {
+  border-radius: 10px;
 }
 
 .card {

@@ -2,7 +2,7 @@
 // clips; the step's `anim` says what moves, and the clip is sampled from the pose model so cumulative moves,
 // parents and rotation pivots all come out right:
 //   translate -> VectorKeyframeTrack on .position, rotate -> QuaternionKeyframeTrack on .quaternion,
-//   fade_in / fade_out -> NumberKeyframeTrack on .material.opacity, none -> no track for the part.
+//   fade_in / fade_out -> one NumberKeyframeTrack on .material.opacity per mesh of the part, none -> no track for the part.
 // A tool animation adds a QuaternionKeyframeTrack on the tool part for the same duration.
 import { AnimationClip, type KeyframeTrack, NumberKeyframeTrack, QuaternionKeyframeTrack, VectorKeyframeTrack } from "three";
 import type { Vec3 } from "../api/contracts";
@@ -44,6 +44,8 @@ export interface ClipInput {
   homes: Record<string, SceneHome>;
   /** The track name's node part for a part id, e.g. the object's uuid. */
   nodeName: (partId: string) => string;
+  /** The track name's node for each mesh of a part (the part's node itself may be a group): fades bind here. */
+  meshNames: (partId: string) => string[];
   tool?: ToolPlay | null;
   samplesPerSecond?: number;
 }
@@ -56,7 +58,7 @@ export function stepDuration(model: Model, index: number): number {
 }
 
 export function buildStepClip(input: ClipInput): AnimationClip {
-  const { model, index, homes, nodeName } = input;
+  const { model, index, homes, nodeName, meshNames } = input;
   const step = model.steps[index];
   if (!step) throw new Error(`no step at index ${index}`);
   const duration = stepDuration(model, index);
@@ -78,8 +80,9 @@ export function buildStepClip(input: ClipInput): AnimationClip {
       tracks.push(new QuaternionKeyframeTrack(`${nodeName(id)}.quaternion`, times, quaternions));
     }
     if (step.anim.type === "fade_in" || step.anim.type === "fade_out") {
+      // Opacity lives on materials, so the track binds to each mesh of the part: its node may be a group.
       const opacities = samples.map((pose) => pose.opacity[id]!);
-      tracks.push(new NumberKeyframeTrack(`${nodeName(id)}.material.opacity`, times, opacities));
+      for (const mesh of meshNames(id)) tracks.push(new NumberKeyframeTrack(`${mesh}.material.opacity`, times, opacities));
     }
   }
 

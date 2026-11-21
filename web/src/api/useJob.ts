@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, deleteJob, getJob, postInput, startDemoJob } from "./client";
 import { nextPollDelay } from "./polling";
+import { canStartNew, leaveAction, restoreOutcome, type SavedJob } from "./saved";
 import type { RecordedInput, StatusDocument } from "./status";
 
 // The job id is the only secret, so it stays in this tab (sessionStorage), never in the URL.
@@ -39,7 +40,15 @@ export interface JobHandle {
   send: (input: RecordedInput) => Promise<void>;
   /** Delete the job; true when it is gone. */
   remove: () => Promise<boolean>;
-  leave: () => void;
+  /** "Back to start": the demo job is dropped; the user's own job is deleted first. True when it is gone. */
+  leave: () => Promise<boolean>;
+  /** "Exit" on the manual: the demo job is dropped; the user's own job stays stored, to reopen or delete. */
+  exit: () => void;
+  /** A job stored in this tab that is not open (left with Exit, or not reachable when the page loaded). */
+  saved: SavedJob | null;
+  reopen: () => Promise<void>;
+  /** Delete the saved job; true when it is gone. */
+  discardSaved: () => Promise<boolean>;
 }
 
 export function useJob(): JobHandle {
@@ -47,6 +56,7 @@ export function useJob(): JobHandle {
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [restoring, setRestoring] = useState(() => readStoredId() !== null);
+  const [saved, setSaved] = useState<SavedJob | null>(null);
   const [retry, setRetry] = useState(0);
   const failures = useRef(0);
   // Bumped by every action; a poll answer that started under an older value is stale and dropped.
@@ -58,21 +68,40 @@ export function useJob(): JobHandle {
     setJob(null);
   }, []);
 
-  useEffect(() => {
+  // Open the job stored in this tab. Forget it only when the server says it is gone; a network blip keeps it, and
+  // the start screen then offers "Try again" and holds back new jobs, which would overwrite the stored id.
+  const reopen = useCallback(async () => {
     const id = readStoredId();
-    if (!id) return;
+    if (!id) {
+      setSaved(null);
+      return;
+    }
     const started = generation.current;
-    getJob(id)
-      .then((doc) => {
-        if (generation.current === started) setJob(doc);
-      })
-      .catch((error: unknown) => {
-        // Forget the job only when the server says it is gone; a network blip keeps it for the next reload.
-        if (error instanceof ApiError && error.status === 404) storeId(null);
-        else setProblem("Cannot reach the server to reopen your job.");
-      })
-      .finally(() => setRestoring(false));
+    setBusy(true);
+    setProblem(null);
+    try {
+      const doc = await getJob(id);
+      if (generation.current !== started) return;
+      setSaved(null);
+      setJob(doc);
+    } catch (error) {
+      if (generation.current !== started) return;
+      if (restoreOutcome(error) === "gone") {
+        storeId(null);
+        setSaved(null);
+        setProblem("Your earlier job no longer exists.");
+      } else {
+        setSaved({ id, failed: true });
+        setProblem("Cannot reach the server to reopen your job.");
+      }
+    } finally {
+      setBusy(false);
+    }
   }, []);
+
+  useEffect(() => {
+    if (readStoredId()) void reopen().finally(() => setRestoring(false));
+  }, [reopen]);
 
   useEffect(() => {
     if (!job) return;
@@ -123,8 +152,9 @@ export function useJob(): JobHandle {
   }, []);
 
   const startDemo = useCallback(async () => {
+    if (!canStartNew(saved)) return;
     await run(startDemoJob);
-  }, [run]);
+  }, [run, saved]);
 
   const follow = useCallback(
     (doc: StatusDocument) => {
@@ -167,10 +197,48 @@ export function useJob(): JobHandle {
     });
   }, [job, run]);
 
-  const leave = useCallback(() => {
-    forget();
-    setProblem(null);
-  }, [forget]);
+  const finish = useCallback(
+    async (keepResult: boolean): Promise<boolean> => {
+      if (!job) return true;
+      const action = leaveAction(job.replay, keepResult);
+      if (action === "delete") return remove();
+      if (action === "keep") {
+        // The id is already stored; stop following the job and show the start screen with it offered.
+        generation.current += 1;
+        setSaved({ id: job.id, failed: false });
+        setJob(null);
+      } else {
+        forget();
+      }
+      setProblem(null);
+      return true;
+    },
+    [job, remove, forget],
+  );
 
-  return { job, problem, busy, restoring, startDemo, follow, send, remove, leave };
+  const leave = useCallback(() => finish(false), [finish]);
+  const exit = useCallback(() => void finish(true), [finish]);
+
+  const discardSaved = useCallback(async () => {
+    const id = saved?.id ?? readStoredId();
+    if (!id) return true;
+    setBusy(true);
+    setProblem(null);
+    try {
+      await deleteJob(id);
+    } catch (error) {
+      // Already gone is what the user asked for.
+      if (!(error instanceof ApiError && error.status === 404)) {
+        setProblem(message(error));
+        return false;
+      }
+    } finally {
+      setBusy(false);
+    }
+    storeId(null);
+    setSaved(null);
+    return true;
+  }, [saved]);
+
+  return { job, problem, busy, restoring, startDemo, follow, send, remove, leave, exit, saved, reopen, discardSaved };
 }

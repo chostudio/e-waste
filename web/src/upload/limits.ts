@@ -7,6 +7,13 @@ export const MAX_SECONDS = 30;
 const MB = 1_000_000;
 
 /**
+ * The upload size limit the backend publishes (backend/README.md): its default max_bytes. A file over it is
+ * refused before POST /api/jobs, so it never spends the rate limit. The ticket's own max_bytes is still checked
+ * after the job exists, in case the server runs with another limit.
+ */
+export const PUBLISHED_MAX_BYTES = 300_000_000;
+
+/**
  * Why a picked file cannot be sent, or null when it may be. `seconds` is null when this browser could not read
  * the clip's length; the clip then goes ahead and the media stage checks it.
  */

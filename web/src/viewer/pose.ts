@@ -113,6 +113,13 @@ export function descendants(model: Model, id: string): string[] {
   return out;
 }
 
+/** The parts above `id` in the parent tree, nearest first. */
+function ancestors(model: Model, id: string): string[] {
+  const out: string[] = [];
+  for (let up = model.parts.get(id)?.parent; up; up = model.parts.get(up)?.parent) out.push(up);
+  return out;
+}
+
 /** The part and everything that moves with it. */
 export function subtree(model: Model, id: string): string[] {
   return [id, ...descendants(model, id)];
@@ -123,9 +130,11 @@ export function initialPose(model: Model): Pose {
   const opacity: Record<string, number> = {};
   for (const id of model.parts.keys()) {
     rigid[id] = IDENTITY_RIGID;
-    // A part whose first fade is a fade_in is not there until that step.
+    // A part whose first fade is a fade_in is not there until that step. A fade acts on the target's whole
+    // subtree (see applyStep), so the first fade aimed at the part or at one of its ancestors decides.
+    const lineage = new Set([id, ...ancestors(model, id)]);
     const firstFade = model.steps.find(
-      (step) => step.anim.target === id && (step.anim.type === "fade_in" || step.anim.type === "fade_out"),
+      (step) => lineage.has(step.anim.target) && (step.anim.type === "fade_in" || step.anim.type === "fade_out"),
     );
     opacity[id] = firstFade?.anim.type === "fade_in" ? 0 : 1;
   }

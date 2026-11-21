@@ -12,10 +12,9 @@ export type ArLink =
 export function detectPlatform(userAgent: string, maxTouchPoints: number, supportsArRel: boolean): Platform {
   if (/android/i.test(userAgent)) return "android";
   // iPadOS reports a Mac user agent; touch points tell them apart.
-  if (supportsArRel || /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1)) {
-    return "ios";
-  }
-  return "other";
+  const isIos = /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1);
+  // An iOS browser that cannot open rel="ar" (an in-app view, say) has no AR link to offer.
+  return isIos && supportsArRel ? "ios" : "other";
 }
 
 /** The browser this page runs in. */
@@ -29,6 +28,23 @@ export function currentPlatform(): Platform {
   return detectPlatform(navigator.userAgent, navigator.maxTouchPoints ?? 0, supportsArRel);
 }
 
+const isHttps = (url: string) => new URL(url).protocol === "https:";
+
+const fileUrl = (files: Record<string, string>, pageUrl: string) => (key: string | null | undefined) =>
+  key && files[key] ? new URL(files[key], pageUrl).href : null;
+
+/** True when the Android link is missing only because the file would not be served over https. */
+export function arNeedsHttps(
+  platform: Platform,
+  manifest: ModelManifest,
+  files: Record<string, string>,
+  pageUrl: string,
+): boolean {
+  if (platform !== "android") return false;
+  const file = fileUrl(files, pageUrl)(manifest.exploded_glb_key);
+  return file !== null && !isHttps(file);
+}
+
 /**
  * The AR link for `platform`, or null when it has none: no link outside iOS and Android, and none when the
  * manifest's key for that platform is null or the status document's `files` map has no URL for it.
@@ -40,14 +56,15 @@ export function arLink(
   pageUrl: string,
   title: string,
 ): ArLink | null {
-  const urlFor = (key: string | null | undefined) => (key && files[key] ? new URL(files[key], pageUrl).href : null);
+  const urlFor = fileUrl(files, pageUrl);
   if (platform === "ios") {
     const href = urlFor(manifest.usdz_key);
     return href ? { kind: "ios", href, thumbnail: urlFor(manifest.thumbnail_key) } : null;
   }
   if (platform === "android") {
     const file = urlFor(manifest.exploded_glb_key);
-    if (!file) return null;
+    // Scene Viewer fetches the file itself and only takes an https URL.
+    if (!file || !isHttps(file)) return null;
     const query = `file=${encodeURIComponent(file)}&mode=ar_preferred&title=${encodeURIComponent(title)}`;
     const fallback = encodeURIComponent(pageUrl);
     const href =
