@@ -144,3 +144,17 @@ Not included in the token counts above.
 
 - **2026-11-20, the backend skeleton (`backend/`).** The Django project, the `Job` and `Artifact` models, the django-fsm state machine, one Celery chain per segment, nine stand-in stages, the HTTP API, the demo-drive job and the category-template matcher: slice step 1 of `docs/kiro-inputs/SLICE.md`. One Claude Code session, no subagents. Checks: the pytest suite (three Hypothesis properties among its tests), ruff, pyright, mutation tests, and the VM's own `deploy/vm/ewaste-daily-check` driven against a local server until the demo job reached `ready`.
 - **2026-11-20, the Blender worker (`blender/`).** `worker.py` and `scene_rules.py` from `docs/kiro-inputs/bpy-worker.md`, starting from the second spike. Same session, no subagents. Checks: 30 tests of the rules (Hypothesis properties for the envelope and the explode vectors) and 17 bake tests with Blender 5.2.3 on the VPS; the worker reproduces the steps, cameras, boxes and explode vectors of the hand-written example manifest. One bug the bake tests caught: an imported asset ignored the plan's rotation.
+- **2026-11-20, the big build session.** One Claude Code session orchestrated subagents, each in its own git worktree, and merged their branches. Tests and builds ran on a homelab machine over ssh while the laptop was on battery.
+
+  | Agent | Model | Built | Subagent tokens |
+  |---|---|---|---|
+  | Model layer and Detector | Opus | `backend/agents/llm/`, `agents/detector/`, `seed_fixture` | 470,987 |
+  | Web client | Opus | `web/`: demo flow, progress, pauses, 3D manual, AR links | 354,210 |
+  | Upload, storage, media | Opus | `jobs/storage.py`, `jobs/housekeeping.py`, `agents/media/`, upload API | 402,515 |
+  | Teardown | Opus | `backend/agents/teardown/`, the iFixit record reader | 322,828 |
+  | Manual and Modeler | Opus | `backend/agents/manual/`, `agents/modeler/` | 407,880 |
+  | Client upload path | Opus | consent, capture, upload and delete screens | 235,369 |
+  | Three reviewers | Opus | read-only reviews: model layer and stages; jobs, storage and media; web client. 36 findings | 731,220 |
+
+  These numbers are the totals each subagent reported; the orchestrating session and the three fix agents that followed are not in them. The reviewers found two serious defects (guide text quoted in an error message; an uploaded video that could be swapped after its size check), which were fixed before the code was pushed. No model stage has made a live call: every model answer in the demo is a seeded fixture, a hand-written example.
+

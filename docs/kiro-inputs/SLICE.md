@@ -27,8 +27,8 @@ Paste S1 with the `orchestrator` input and S2 with the `llm-replay` input. Both 
 |---|---|---|
 | 1 | `orchestrator` with every stage a stand-in, and the category-template matcher (`teardown` requirement 9) that the confirm pause needs. **Done on 2026-11-20 with Claude Code**: `backend/README.md` | `POST /api/jobs/demo`, then the recorded `/inventory`, `/confirm` and `/choose`, ends in `ready` with ten Artifact kinds stored (every kind except `disposal_handoff`, which only a blocked job writes) |
 | 2 | The parts that need no model: the `safety-gate` rule table, the `ideator` validator, the `manual` order check (requirement 7) and the `bpy-worker` (**done on 2026-11-20 with Claude Code**: `blender/README.md`) | Each replaces its stand-in or checks the stand-in's output, and its property tests pass |
-| 3 | `llm-replay`, then the model stages on seeded fixtures: `detector`, `teardown`, `manual`, `modeler` | Each stage's `run.py` replays its fixture and validates the output twice (model, then JSON Schema) |
-| 4 | Second pass, before the judges' URL goes live | Rows marked "second pass" below |
+| 3 | `llm-replay`, then the model stages on seeded fixtures: `detector`, `teardown`, `manual`, `modeler`. **Done on 2026-11-20 with Claude Code** (`backend/agents/`); the `manual` order check is still Kiro's | Each stage's `run.py` replays its fixture and validates the output twice (model, then JSON Schema) |
+| 4 | Second pass, before the judges' URL goes live. **Built on 2026-11-20 with Claude Code:** `media`, upload, job deletion, the sweep of old videos, and the client's consent, capture and upload screens. Open: the Blender runner in the backend, and a run of the whole stack in containers | Rows marked "second pass" below |
 
 Step 2 comes before step 3 on purpose. Those parts carry the invariants in `.kiro/steering/contracts.md`, cost no model tokens, and are what the video's safety and closed-world beats rest on.
 
