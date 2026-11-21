@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 
 import dj_database_url
+from celery.schedules import crontab
 from django.core.management.utils import get_random_secret_key
 
 BASE_DIR = Path(__file__).resolve().parent.parent  # backend/ in a checkout, /opt/app-root/src in the image
@@ -97,15 +98,40 @@ UPLOAD_MAX_BYTES = int(os.environ.get("UPLOAD_MAX_BYTES", str(300 * 1000 * 1000)
 # The media stage's ffmpeg. The app image has one on PATH; tests take imageio-ffmpeg's binary.
 FFMPEG_BIN = os.environ.get("FFMPEG_BIN", "ffmpeg")
 
-# Housekeeping (jobs/housekeeping.py), run by Celery beat: `celery -A config beat`, or `-B` on the one
-# worker-default process. The sweep deletes raw videos 24 hours after upload, demo jobs older than 24 hours
-# and objects of deleted jobs. It runs hourly, so no video outlives its 24 hours by more than an hour.
+# The origins whose browsers may PUT the video to the bucket; `manage.py ensure_bucket` writes them into the
+# bucket's CORS rule. Default: this site's own origin, else the Vite dev server.
+SITE_HOST = os.environ.get("SITE_HOST", "")
+UPLOAD_CORS_ORIGINS = _names(os.environ.get("UPLOAD_CORS_ORIGINS", "")) or (
+    [f"https://{SITE_HOST}"] if SITE_HOST else ["http://localhost:5173", "http://127.0.0.1:5173"]
+)
+# POST /inventory stores a new version each time; a job takes at most this many.
+MAX_INVENTORY_VERSIONS = int(os.environ.get("MAX_INVENTORY_VERSIONS", "20"))
+
+# Housekeeping (jobs/housekeeping.py), run by Celery beat on its own `housekeeping` queue, whose one small
+# worker also runs beat (`worker-housekeeping`; one beat per deployment). The sweep deletes raw videos 24
+# hours after upload, demo jobs older than 24 hours and objects of deleted jobs. It runs once an hour, at a
+# fixed minute, so no video outlives its 24 hours by more than an hour. A crontab entry fires even when the
+# worker restarts more often than hourly, which an interval kept in a schedule file in /tmp does not.
+# A stage that is running is stuck after STUCK_JOB_MINUTES, measured from its own start. A job waiting for a
+# worker has made no progress yet: it is stuck after QUEUED_JOB_MINUTES, measured from its last update.
 STUCK_JOB_MINUTES = int(os.environ.get("STUCK_JOB_MINUTES", "15"))
-SWEEP_INTERVAL_SECONDS = int(os.environ.get("SWEEP_INTERVAL_SECONDS", "3600"))
+QUEUED_JOB_MINUTES = int(os.environ.get("QUEUED_JOB_MINUTES", "60"))
+SWEEP_MINUTE = int(os.environ.get("SWEEP_MINUTE", "17"))
 CELERY_BEAT_SCHEDULE = {
-    "sweep-expired": {"task": "jobs.tasks.sweep_expired", "schedule": float(SWEEP_INTERVAL_SECONDS)},
+    "sweep-expired": {"task": "jobs.tasks.sweep_expired", "schedule": crontab(minute=SWEEP_MINUTE)},
     "fail-stuck-jobs": {"task": "jobs.tasks.fail_stuck_jobs", "schedule": 60.0},
 }
+# The housekeeping tasks do not share the media and model stages' two slots on `default`.
+CELERY_TASK_ROUTES = {
+    "jobs.tasks.sweep_expired": {"queue": "housekeeping"},
+    "jobs.tasks.fail_stuck_jobs": {"queue": "housekeeping"},
+}
+# No task runs as long as the watchdog's limit: it is stopped (soft limit first, so the stage can fail the job
+# with a reason) before the watchdog would fail the job under it.
+CELERY_TASK_TIME_LIMIT = max(60, (STUCK_JOB_MINUTES - 1) * 60)
+CELERY_TASK_SOFT_TIME_LIMIT = CELERY_TASK_TIME_LIMIT - min(60, CELERY_TASK_TIME_LIMIT // 2)
+# A worker takes one task at a time, so a long stage does not hold back tasks queued behind it.
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 
 # Job creation per client IP (jobs/throttles.py). The VM's daily check makes one demo job a day, from its own
 # address, so other clients cannot spend its budget. NUM_PROXIES=1: the client is the last X-Forwarded-For

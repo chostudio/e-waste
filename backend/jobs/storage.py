@@ -5,6 +5,7 @@ Every object of a job lives under its prefix, `jobs/<job id>/`, so deleting a jo
 it is cheap next to a stage, and it keeps no state between tests.
 """
 
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 from uuid import UUID
@@ -28,6 +29,14 @@ class NotFound(LookupError):
 
 class StorageError(RuntimeError):
     """The object store answered, but did not do what was asked."""
+
+
+class ObjectChanged(RuntimeError):
+    """The object is not the one that was checked: its ETag differs."""
+
+
+class ObjectTooLarge(RuntimeError):
+    """The object is larger than the caller allows."""
 
 
 # What a caller catches to tell the user that storage is unavailable right now.
@@ -75,14 +84,21 @@ def _missing(error: ClientError) -> bool:
     return error.response.get("Error", {}).get("Code") in {"404", "NoSuchKey", "NotFound"}
 
 
-def size(key: str) -> int | None:
-    """The object's size in bytes, or None when there is no such object."""
+@dataclass(frozen=True)
+class ObjectInfo:
+    size: int
+    etag: str
+
+
+def stat(key: str) -> ObjectInfo | None:
+    """The object's size in bytes and ETag, or None when there is no such object."""
     try:
-        return client().head_object(Bucket=settings.S3_BUCKET, Key=key)["ContentLength"]
+        head = client().head_object(Bucket=settings.S3_BUCKET, Key=key)
     except ClientError as error:
         if _missing(error):
             return None
         raise
+    return ObjectInfo(size=head["ContentLength"], etag=head.get("ETag", ""))
 
 
 def put(key: str, body: bytes, content_type: str) -> None:
@@ -98,13 +114,41 @@ def get(key: str) -> bytes:
         raise
 
 
-def download(key: str, path: Path) -> None:
+def download(key: str, path: Path, *, etag: str = "", max_bytes: int | None = None) -> None:
+    """Stream the object into `path`.
+
+    With `etag`, the read is conditional (`IfMatch`): an object that was replaced since raises ObjectChanged.
+    With `max_bytes`, the read stops once the object is larger: ObjectTooLarge, and `path` is removed. Both
+    keep a client from swapping a huge object in after `/uploaded` checked a small one.
+    """
+    s3 = client()
     try:
-        client().download_file(settings.S3_BUCKET, key, str(path))
+        if etag:
+            answer = s3.get_object(Bucket=settings.S3_BUCKET, Key=key, IfMatch=etag)
+        else:
+            answer = s3.get_object(Bucket=settings.S3_BUCKET, Key=key)
     except ClientError as error:
         if _missing(error):
             raise NotFound(key) from error
+        if error.response.get("Error", {}).get("Code") in {"PreconditionFailed", "412"}:
+            raise ObjectChanged(key) from error
         raise
+    body = answer["Body"]
+    try:
+        if max_bytes is not None and answer.get("ContentLength", 0) > max_bytes:
+            raise ObjectTooLarge(key)
+        received = 0
+        with path.open("wb") as out:
+            for chunk in body.iter_chunks(chunk_size=1 << 20):
+                received += len(chunk)
+                if max_bytes is not None and received > max_bytes:
+                    raise ObjectTooLarge(key)
+                out.write(chunk)
+    except BaseException:
+        path.unlink(missing_ok=True)
+        raise
+    finally:
+        body.close()
 
 
 def list_keys(prefix: str) -> list[str]:

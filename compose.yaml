@@ -55,8 +55,18 @@ services:
       - path: .env
         required: false
     environment: *app_env
-    # -B embeds Celery beat: the hourly sweep of expired videos and the stuck-job watchdog. One beat only.
-    command: celery -A config worker -Q default -c 2 -B --schedule /tmp/celerybeat-schedule
+    command: celery -A config worker -Q default -c 2
+    depends_on: [api]
+
+  worker-housekeeping:
+    image: e-waste-app
+    env_file:
+      - path: .env
+        required: false
+    environment: *app_env
+    # Its own queue, so the hourly sweep and the watchdog never wait behind a media or model stage. -B embeds
+    # Celery beat: one beat only, so run exactly one of these.
+    command: celery -A config worker -Q housekeeping -c 1 -B --schedule /tmp/celerybeat-schedule
     depends_on: [api]
 
   worker-research:

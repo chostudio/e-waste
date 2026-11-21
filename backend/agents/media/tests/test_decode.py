@@ -37,3 +37,28 @@ def test_a_file_that_is_not_a_video_is_refused_with_a_reason__media_1(ffmpeg, tm
     junk.write_bytes(b"not a video at all")
     with pytest.raises(video.VideoError, match="could not be read"):
         video.duration_seconds(ffmpeg, junk)
+
+
+def test_frames_are_ordered_by_number_not_by_name__media_2(tmp_path):
+    for number in (2, 999, 1000, 10, 1):
+        (tmp_path / f"f_{number:03d}.jpg").touch()
+    assert [path.name for path in video.ordered_frames(tmp_path)] == [
+        "f_001.jpg",
+        "f_002.jpg",
+        "f_010.jpg",
+        "f_999.jpg",
+        "f_1000.jpg",
+    ]
+
+
+def test_a_clip_that_runs_past_the_limit_is_refused_and_only_the_limit_is_decoded__media_1(ffmpeg, tmp_path):
+    clip = make_clip(ffmpeg, tmp_path / "long.mp4", seconds=45, size="64x48", rate=1)
+    with pytest.raises(video.VideoError, match="longer than the 30-second limit"):
+        video.decode(ffmpeg, clip, tmp_path / "frames", max_seconds=30)
+    # ffmpeg stopped reading at 31 seconds: 124 frames, not 180.
+    assert len(list((tmp_path / "frames").glob("f_*.jpg"))) <= 124
+
+
+def test_a_clip_of_exactly_the_limit_is_decoded__media_1(ffmpeg, tmp_path):
+    clip = make_clip(ffmpeg, tmp_path / "ok.mp4", seconds=30, size="64x48", rate=1)
+    assert 119 <= len(video.decode(ffmpeg, clip, tmp_path / "frames", max_seconds=30)) <= 121

@@ -144,3 +144,41 @@ def test_text_in_the_video_reaches_the_ocr_table_and_a_label_crop__media_4_5(ffm
         cx <= x and cy <= y and x + w <= cx + cw and y + h <= cy + ch
         for cx, cy, cw, ch in (crop["box"] for crop in index["crops"] if crop["frame"] == read[0]["frame"])
     )
+
+
+def test_a_header_that_understates_the_length_does_not_get_the_video_through__media_1(
+    ffmpeg, s3, tmp_path, monkeypatch
+):
+    """The container says 5 seconds; the video runs 45. The decode is capped and the job is refused."""
+    monkeypatch.setattr(media.video, "duration_seconds", lambda ffmpeg, source: 5.0)
+    job = Job.objects.create()
+    upload(job, make_clip(ffmpeg, tmp_path / "long.mp4", seconds=45, size="64x48", rate=1))
+    with pytest.raises(media.video.VideoError, match="longer than the 30-second limit"):
+        media.run(job, {})
+
+
+def test_the_raw_video_is_gone_from_the_worker_before_ocr_starts__media_10(ffmpeg, s3, tmp_path, monkeypatch):
+    """A worker killed during OCR must not leave the raw video in its temp folder."""
+    seen: list[bool] = []
+    workdir = tmp_path / "work"
+    workdir.mkdir()
+
+    def engine_check():
+        seen.append((workdir / "video").exists())
+        return one_label
+
+    monkeypatch.setattr(media, "ocr_engine", engine_check)
+    job = Job.objects.create()
+    clip = make_clip(ffmpeg, tmp_path / "clip.mp4", seconds=2)
+    upload(job, clip)
+    index = media.process(storage.job_prefix(job.id), storage.video_key(job.id), workdir)
+    assert seen == [False]
+    assert index["video_sha256"] == hashlib.sha256(clip.read_bytes()).hexdigest()
+
+
+def test_a_video_over_the_size_limit_is_refused_by_the_stage_itself__orchestrator_7(s3, settings):
+    settings.UPLOAD_MAX_BYTES = 1_000_000
+    job = Job.objects.create()
+    storage.put(storage.video_key(job.id), b"x" * 2_000_000, "video/mp4")
+    with pytest.raises(media.MediaError, match="over the 1 MB limit"):
+        media.run(job, {})

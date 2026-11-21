@@ -25,12 +25,13 @@ With no `DATABASE_URL` the database is `backend/dev.sqlite3`. `compose.yaml` run
 
 Uploads, `DELETE` and the media stage need an S3 endpoint with the bucket in `S3_BUCKET` already created: `podman compose up s3` gives SeaweedFS on `127.0.0.1:8333`. The media stage needs `ffmpeg` on `PATH`, or its path in `FFMPEG_BIN`. Without S3, the demo job still runs (it stores nothing yet), but deleting it answers 503.
 
-The housekeeping tasks run under Celery beat, one process for the whole deployment:
+The housekeeping tasks run on their own queue, `housekeeping`, under Celery beat: one process for the whole deployment, which is the `worker-housekeeping` service (compose, the Quadlet unit, the OpenShift Deployment). Beat is not on the default worker.
 
 ```bash
-uv run celery -A config beat --schedule /tmp/celerybeat-schedule
-# or, with a single worker-default process, embed it: celery -A config worker -Q default -c 2 -B
+uv run celery -A config worker -Q housekeeping -c 1 -B --schedule /tmp/celerybeat-schedule
 ```
+
+`ensure_bucket` makes the bucket if it is missing and sets its CORS rule, so the browser may `PUT` the video with a `Content-Type` header from the site's origin: `podman compose run --rm api python manage.py ensure_bucket`. See `UPLOAD_CORS_ORIGINS` below.
 
 ## Layout
 
@@ -116,7 +117,7 @@ Paths have no trailing slash. Bodies and answers are JSON. The job id is a rando
 | `POST /api/jobs/{id}/uploaded` | body `{}`. 200 and the status document once segment 1 has started (below) |
 | `GET /api/jobs/{id}` | 200 and the status document |
 | `DELETE /api/jobs/{id}` | 204; removes every object under `jobs/{id}/`, then the job and its artifacts. 503 when storage cannot be reached; the job stays |
-| `POST /api/jobs/{id}/inventory` | body: a UserInventory. Accepted at both pauses; the state stays |
+| `POST /api/jobs/{id}/inventory` | body: a UserInventory. Accepted at both pauses; the state stays. 409 once the job has `MAX_INVENTORY_VERSIONS` (20) versions |
 | `POST /api/jobs/{id}/confirm` | body: `{"candidate_index": 0, "template_category": "hdd_35"}`. Accepted at `awaiting_product_confirm` |
 | `POST /api/jobs/{id}/choose` | body: `{"idea_id": "idea_2", "user_notes": "..."}`. Accepted at `awaiting_build_choice` |
 | `POST /api/jobs/{id}/zip` | body: `{"zip": "97331"}`, five digits as a string, or `""` to clear. Accepted at any state; the status document then carries `zip` |
@@ -136,13 +137,13 @@ A pause endpoint answers with the status document after its state transition. It
 
    `url` is a presigned S3 URL for the job's own key `jobs/{id}/video`. Only the `host` header is signed, so the client may send any `Content-Type`.
 2. The client sends the file with one `PUT` to `url` (`xhr.upload` gives progress) before `expires_in` seconds pass.
-3. `POST /api/jobs/{id}/uploaded` checks the object's size from its metadata and starts segment 1, whose first stage is `media`. It answers:
+3. `POST /api/jobs/{id}/uploaded` checks the object's size from its metadata, stores the object's ETag and size on the job (`upload_etag`, `upload_bytes`), and starts segment 1, whose first stage is `media`. The stage downloads the object with `If-Match` on that ETag and stops reading past `UPLOAD_MAX_BYTES`, so an object swapped in after the check fails the job ("The video changed after it was uploaded. Upload it again.") instead of being decoded. It answers:
    - 200 and the status document, now at `extracting_frames` (or further along, when `CELERY_TASK_ALWAYS_EAGER` runs the chain inside the request);
    - 409 when no object has arrived yet (the job keeps waiting), when the job has left `uploaded`, or for a demo job;
    - 400 for an empty video or one over `max_bytes`; the object is deleted and the job keeps waiting for a new PUT;
    - 503 when storage cannot be reached.
 
-The 30-second limit needs the file itself, so `/uploaded` does not check it: the media stage does, and fails the job with "The video is 31.0 seconds long; the limit is 30 seconds. Record a shorter clip." The client checks the length before uploading too (`web-client` requirement 2).
+The 30-second limit needs the file itself, so `/uploaded` does not check it: the media stage does, and fails the job with "The video is 31.0 seconds long; the limit is 30 seconds. Record a shorter clip." The header's duration is only a claim, so the decode is also capped with `-t` at 31 seconds, and the job fails when more than 121 frames (4 a second for 30 seconds, plus one) come out. The stage deletes its temporary copy of the video as soon as the hash and the decode are done, before OCR starts. The client checks the length before uploading too (`web-client` requirement 2).
 
 `replay` is never set by these routes; only `POST /api/jobs/demo` sets it. A job that gets no `/uploaded` within `STUCK_JOB_MINUTES` ends as `failed` (the watchdog, below).
 
@@ -154,10 +155,10 @@ OCR is RapidOCR 3 on onnxruntime, with the models its wheel ships; it downloads 
 
 ### Housekeeping
 
-Celery beat (`CELERY_BEAT_SCHEDULE` in `config/settings.py`) runs two tasks on the `default` queue:
+Celery beat (`CELERY_BEAT_SCHEDULE` in `config/settings.py`) runs two tasks on the `housekeeping` queue (`CELERY_TASK_ROUTES`), which has one small consumer of its own, so neither waits behind a media or model stage. Every task has a time limit under the watchdog's: `CELERY_TASK_TIME_LIMIT` is `STUCK_JOB_MINUTES - 1` minutes (840 s) and the soft limit 60 s earlier; a stage that hits the soft limit fails its job with "The stage ran out of time." A worker prefetches one task at a time (`CELERY_WORKER_PREFETCH_MULTIPLIER = 1`).
 
-- `jobs.tasks.sweep_expired`, hourly: deletes each raw video whose `delete_after` has passed (24 hours after `/uploaded`, or after `POST /api/jobs` when no upload was confirmed), deletes demo jobs older than 24 hours with their objects, and deletes objects under a `jobs/{id}/` whose job no longer exists. Hourly rather than daily, so no video outlives its 24 hours by more than an hour.
-- `jobs.tasks.fail_stuck_jobs`, every minute: a job that has sat in a running state (`uploaded` included) for `STUCK_JOB_MINUTES` moves to `failed` with an error saying so. A stage still running for it cannot bring it back: `Job` refuses a save over a state that changed under it (`ConcurrentTransitionMixin`), and the next stage of the chain sees `failed` and stops.
+- `jobs.tasks.sweep_expired`, hourly: deletes each raw video whose `delete_after` has passed (24 hours after `/uploaded`, or after `POST /api/jobs` when no upload was confirmed), deletes demo jobs older than 24 hours with their objects, and deletes objects under a `jobs/{id}/` whose job no longer exists. Hourly rather than daily, so no video outlives its 24 hours by more than an hour. It is a crontab entry at minute `SWEEP_MINUTE` (17), not an interval, so a worker that restarts more often than hourly cannot keep it from firing. A storage error on one job is logged and the job is tried again next hour; the other jobs and passes still run.
+- `jobs.tasks.fail_stuck_jobs`, every minute. A job with a running stage is stuck when that stage's `started_at` is older than `STUCK_JOB_MINUTES`; a job in a running state with no running stage is waiting in a queue and is stuck only after `QUEUED_JOB_MINUTES` (60), measured from `updated_at`. An `uploaded` job counts by `STUCK_JOB_MINUTES` from `updated_at`: it waits for the client, not for a worker. A stuck job moves to `failed` with an error saying so. A stage still running for it cannot bring it back: `Job` refuses a save over a state that changed under it (`ConcurrentTransitionMixin`), and the next stage of the chain sees `failed` and stops.
 
 ### Settings added by the second pass
 
@@ -168,12 +169,15 @@ Celery beat (`CELERY_BEAT_SCHEDULE` in `config/settings.py`) runs two tasks on t
 | `S3_BUCKET`, `AWS_REGION` | `e-waste-dev`, `us-west-2` | |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | unset: boto3's chain | the instance role on the VM |
 | `UPLOAD_URL_SECONDS` | `600` | how long the upload URL is valid |
-| `UPLOAD_MAX_BYTES` | `300000000` | the largest video `/uploaded` accepts |
+| `UPLOAD_MAX_BYTES` | `300000000` | the largest video `/uploaded` accepts, and the most the media stage downloads |
+| `UPLOAD_CORS_ORIGINS` | `https://<SITE_HOST>` when `SITE_HOST` is set, else `http://localhost:5173,http://127.0.0.1:5173` | comma-separated origins that `ensure_bucket` allows to `PUT` with a `Content-Type` header. `.env.example` sets `SITE_HOST=localhost`, so local development sets this to the http origin |
+| `MAX_INVENTORY_VERSIONS` | `20` | `user_inventory` versions a job takes; the next `/inventory` answers 409 |
 | `FFMPEG_BIN` | `ffmpeg` | the media stage's ffmpeg |
-| `STUCK_JOB_MINUTES` | `15` | the watchdog's limit |
-| `SWEEP_INTERVAL_SECONDS` | `3600` | how often the sweep runs |
+| `STUCK_JOB_MINUTES` | `15` | the watchdog's limit for a running stage, from its start |
+| `QUEUED_JOB_MINUTES` | `60` | the watchdog's limit for a job waiting for a worker, from its last update |
+| `SWEEP_MINUTE` | `17` | the minute of each hour at which the sweep runs |
 | `DEMO_JOB_RATE`, `UPLOAD_JOB_RATE` | `20/hour`, `10/hour` | job creations per client IP |
-| `NUM_PROXIES` | `1` | proxies in front of Django; the client is that many entries from the end of `X-Forwarded-For` |
+| `NUM_PROXIES` | `1` | proxies in front of Django that append to `X-Forwarded-For`; the client is that many entries from the end. `0` means no proxy: the header is ignored and the peer address (`REMOTE_ADDR`) counts, which is DRF's own rule. `scripts/staging.sh` sets `0`, so every staging visitor, behind `vite preview`, shares one address |
 
 The rate limits count in Redis when `REDIS_URL` is set (the `throttle` cache), so every gunicorn worker shares one count. Only job creation is limited: polling, pause posts and `DELETE` never are, and the VM's daily check makes one demo job a day from its own address, which no other client can spend.
 
@@ -226,9 +230,9 @@ The rate limits count in Redis when `REDIS_URL` is set (the `throttle` cache), s
 ## Known gaps, from the code reviews of 2026-11-20
 
 - A task delivered twice can store a second artifact version. A stage that finishes after the watchdog failed its job still stores its artifact, although the job stays `failed`.
-- A stage that writes objects for a job deleted while the stage ran leaves them until the next hourly sweep.
-- Beat needs one process per deployment; `compose.yaml`, the Quadlet units and the OpenShift manifests do not start one yet.
-- The rate limit sees the real client only behind exactly `NUM_PROXIES` proxies that append to `X-Forwarded-For`. On the VM that is Caddy. In OpenShift the Route sits in front of Caddy, and Caddy replaces the header unless `trusted_proxies` names the router, so every client there shares one address.
-- The presigned PUT cannot cap the size; `/uploaded` refuses an object over `UPLOAD_MAX_BYTES` and deletes it, after it was stored.
+- A stage that finds its job deleted removes the job's objects at once, but if storage fails at that moment they stay until the next hourly sweep.
+- Beat needs exactly one process per deployment: the `worker-housekeeping` service. A second one would run every housekeeping task twice.
+- The rate limit sees the real client only behind exactly `NUM_PROXIES` proxies that append to `X-Forwarded-For`. On the VM that is Caddy (`NUM_PROXIES=1`). On OpenShift the router sits in front of Caddy, so `NUM_PROXIES=1` counts every visitor as the router. It needs Caddy `trusted_proxies` naming the router and `NUM_PROXIES=2`. Caddy is not changed, and this setup is untested.
+- The presigned PUT has no size limit: the full fix is a presigned POST policy with a `content-length-range` condition, which would also change the client. Until then an unconfirmed upload can occupy up to the store's single-PUT limit (5 GB on S3) until the sweep removes it, 24 hours after `POST /api/jobs`. After `/uploaded`, the media stage reads only the checked object (`If-Match` on its ETag) and no more than `UPLOAD_MAX_BYTES` of it.
 - `ALLOWED_HOSTS` defaults to `*`; set `DJANGO_ALLOWED_HOSTS` once the API builds any absolute URL.
 - Mutation tests (`DATA_ROOT=<repo root> uv run --with mutmut mutmut run`, 2026-11-20, before the review fixes): 507 mutants, 496 killed, 11 survived. The survivors change error or log wording, or drop arguments that `Artifact.save` passes through. Not run on the second pass.

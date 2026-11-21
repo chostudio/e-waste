@@ -59,6 +59,17 @@ def test_other_clients_cannot_spend_the_daily_checks_budget__review_rate_limit(m
         clock[0] += DAY
 
 
+def test_with_no_proxy_the_header_is_ignored_and_the_peer_address_counts__review_rate_limit(settings):
+    """NUM_PROXIES=0 (scripts/staging.sh): DRF's get_ident answers REMOTE_ADDR, so a client cannot pick its
+    own address by sending X-Forwarded-For."""
+    settings.REST_FRAMEWORK = {**settings.REST_FRAMEWORK, "NUM_PROXIES": 0}
+    settings.DEMO_JOB_RATE = "1/hour"
+    api = APIClient(REMOTE_ADDR=VISITOR)
+    assert demo(api, HTTP_X_FORWARDED_FOR="1.1.1.1") == 201
+    assert demo(api, HTTP_X_FORWARDED_FOR="2.2.2.2") == 429
+    assert demo(APIClient(REMOTE_ADDR=VM), HTTP_X_FORWARDED_FOR="1.1.1.1") == 201
+
+
 def test_an_address_put_in_front_of_the_proxys_cannot_escape_the_limit__review_rate_limit(settings):
     """Caddy appends the real client address to X-Forwarded-For; anything before it is the client's own."""
     settings.DEMO_JOB_RATE = "1/hour"

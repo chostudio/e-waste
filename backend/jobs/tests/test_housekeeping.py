@@ -3,6 +3,9 @@
 from datetime import timedelta
 
 import pytest
+from botocore.exceptions import EndpointConnectionError
+from celery.exceptions import SoftTimeLimitExceeded
+from celery.schedules import crontab
 from django.utils import timezone
 
 from config.celery import app
@@ -13,6 +16,7 @@ from jobs.tests.s3 import keys_under
 pytestmark = pytest.mark.django_db
 
 HOUR = timedelta(hours=1)
+MINUTE = timedelta(minutes=1)
 
 
 def stored(job: Job, *names: str) -> list[str]:
@@ -142,6 +146,111 @@ def test_beat_runs_the_sweep_and_the_watchdog__orchestrator_9():
         tasks.fail_stuck_jobs.name,
     }
     assert all(entry["task"] in app.tasks for entry in schedule.values())
-    # Hourly at most, so a raw video is gone within 25 hours of its upload.
+    # Once an hour at a fixed minute, so a raw video is gone within 25 hours of its upload. A crontab entry
+    # fires even when the worker restarts more often than hourly; an interval kept in /tmp would not.
     sweep = next(entry for entry in schedule.values() if entry["task"] == tasks.sweep_expired.name)
-    assert sweep["schedule"] <= 3600
+    assert isinstance(sweep["schedule"], crontab)
+    assert len(sweep["schedule"].minute) == 1 and len(sweep["schedule"].hour) == 24
+    watchdog = next(entry for entry in schedule.values() if entry["task"] == tasks.fail_stuck_jobs.name)
+    assert watchdog["schedule"] == 60.0
+
+
+def test_the_housekeeping_tasks_have_a_queue_of_their_own__review_queues():
+    for task in (tasks.sweep_expired, tasks.fail_stuck_jobs):
+        assert app.amqp.router.route({}, task.name)["queue"].name == "housekeeping"
+    assert app.amqp.router.route({}, tasks.run_stage.name)["queue"].name == "default"
+
+
+def test_no_task_may_run_as_long_as_the_watchdog_waits__review_queues(settings):
+    limit = app.conf.task_time_limit
+    assert 0 < limit < settings.STUCK_JOB_MINUTES * 60
+    assert 0 < app.conf.task_soft_time_limit < limit
+    assert app.conf.worker_prefetch_multiplier == 1
+
+
+def test_a_stage_that_hits_the_soft_time_limit_fails_the_job_with_a_reason__review_queues(monkeypatch):
+    def too_slow(job: Job, inputs: dict) -> dict:
+        raise SoftTimeLimitExceeded()
+
+    real = pipeline.runner_for
+    monkeypatch.setattr(
+        pipeline, "runner_for", lambda stage: too_slow if stage.name == "detector" else real(stage)
+    )
+    job = Job.objects.create(replay=True)
+    pipeline.run_stage(str(job.id), "media")
+    job.refresh_from_db()
+    pipeline.run_stage(str(job.id), "detector")
+    job.refresh_from_db()
+    assert (job.status, job.error) == (State.FAILED, "The stage ran out of time. Try again.")
+
+
+# The watchdog measures a running stage from its own start, and a queued job by the longer limit
+
+
+def test_a_running_stage_is_stuck_by_its_own_start_not_by_the_last_save__review_watchdog(settings):
+    settings.STUCK_JOB_MINUTES, settings.QUEUED_JOB_MINUTES = 15, 60
+    now = timezone.now()
+    started = (now - timedelta(minutes=20)).isoformat()
+    stages = {"detector": {"status": "running", "started_at": started}}
+    job = Job.objects.create(status=State.DETECTING, stages=stages)
+    aged(job, updated_at=now - timedelta(minutes=1))  # something saved the job a minute ago
+    assert housekeeping.fail_stuck_jobs(now) == [str(job.id)]
+
+
+def test_a_queued_job_is_given_the_longer_limit__review_watchdog(settings):
+    settings.STUCK_JOB_MINUTES, settings.QUEUED_JOB_MINUTES = 15, 60
+    now = timezone.now()
+    done = {"media": {"status": "done"}}
+    waiting = aged(Job.objects.create(status=State.DETECTING, stages=done), updated_at=now - 40 * MINUTE)
+    forgotten = aged(Job.objects.create(status=State.DETECTING, stages=done), updated_at=now - 61 * MINUTE)
+    assert housekeeping.fail_stuck_jobs(now) == [str(forgotten.id)]
+    assert Job.objects.get(pk=waiting.pk).status == State.DETECTING
+    forgotten.refresh_from_db()
+    assert forgotten.error == "The job stopped: no progress for 60 minutes while detecting. Try again."
+
+
+# One storage error does not stop the sweep
+
+
+def test_a_storage_error_on_one_job_does_not_stop_the_other_passes__review_sweep(monkeypatch):
+    now = timezone.now()
+    first = Job.objects.create(status=State.FAILED, delete_after=now - HOUR)
+    second = Job.objects.create(status=State.FAILED, delete_after=now - HOUR)
+    (second_video,) = stored(second, "video")
+    old_demo = aged(Job.objects.create(replay=True, status=State.READY), created_at=now - 25 * HOUR)
+    (demo_key,) = stored(old_demo, "media/media_index.json")
+    gone = Job.objects.create(status=State.READY)
+    (orphan_key,) = stored(gone, "media/frame_000.jpg")
+    Job.objects.filter(pk=gone.pk).delete()
+
+    real_delete, real_delete_prefix = storage.delete, storage.delete_prefix
+
+    def flaky_delete(key: str) -> None:
+        if key == storage.video_key(first.id):
+            raise EndpointConnectionError(endpoint_url="http://s3.invalid")
+        real_delete(key)
+
+    def flaky_prefix(prefix: str) -> int:
+        if prefix == storage.job_prefix(old_demo.id):
+            raise EndpointConnectionError(endpoint_url="http://s3.invalid")
+        return real_delete_prefix(prefix)
+
+    monkeypatch.setattr(storage, "delete", flaky_delete)
+    monkeypatch.setattr(storage, "delete_prefix", flaky_prefix)
+
+    assert housekeeping.sweep_expired(now) == {"videos": 1, "demo_jobs": 0, "orphans": 1}
+
+    assert keys_under(storage.job_prefix(second.id)) == []  # its video went, though the first failed
+    assert second_video not in keys_under(storage.job_prefix(second.id))
+    assert Job.objects.get(pk=first.pk).delete_after is not None  # tried again next time
+    assert keys_under(storage.job_prefix(old_demo.id)) == [demo_key]
+    assert keys_under(storage.job_prefix(gone.id)) == []
+    assert orphan_key not in keys_under(storage.job_prefix(gone.id))
+
+
+def test_a_storage_error_while_listing_the_stored_jobs_is_logged_not_raised__review_sweep(monkeypatch):
+    def unreachable() -> list[str]:
+        raise EndpointConnectionError(endpoint_url="http://s3.invalid")
+
+    monkeypatch.setattr(storage, "job_ids", unreachable)
+    assert housekeeping.sweep_expired()["orphans"] == 0

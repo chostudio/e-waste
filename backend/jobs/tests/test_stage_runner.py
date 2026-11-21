@@ -5,9 +5,11 @@ from datetime import datetime
 from types import SimpleNamespace
 
 import pytest
+from botocore.exceptions import EndpointConnectionError
 
-from jobs import demo, pipeline, tasks
+from jobs import demo, pipeline, storage, tasks
 from jobs.models import Job, Kind, State
+from jobs.tests.s3 import keys_under
 from jobs.tests.test_pipeline import confirm, paused_demo_job, stored
 
 pytestmark = pytest.mark.django_db
@@ -167,3 +169,31 @@ def test_a_job_deleted_while_its_stage_runs_stays_deleted__orchestrator_7(monkey
     job = Job.objects.create(replay=True)
     tasks.start_segment(str(job.id), 1)
     assert not Job.objects.filter(pk=job.pk).exists()
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("storage_up", [True, False])
+def test_the_objects_a_stage_wrote_for_a_job_deleted_meanwhile_are_removed_at_once__orchestrator_7(
+    monkeypatch, storage_up
+):
+    job = Job.objects.create(replay=True)
+    prefix = storage.job_prefix(job.id)
+
+    def detector(job: Job, inputs: dict) -> dict:
+        storage.put(prefix + "media/late.jpg", b"late write", "image/jpeg")
+        Job.objects.filter(pk=job.pk).delete()
+        return {Kind.DETECTION_RESULT: demo.recorded_output(Kind.DETECTION_RESULT)}
+
+    real = pipeline.runner_for
+    monkeypatch.setattr(
+        pipeline, "runner_for", lambda stage: detector if stage.name == "detector" else real(stage)
+    )
+    if not storage_up:
+
+        def unreachable(prefix: str) -> int:
+            raise EndpointConnectionError(endpoint_url="http://s3.invalid")
+
+        monkeypatch.setattr(storage, "delete_prefix", unreachable)
+    tasks.start_segment(str(job.id), 1)  # a storage error here must not fail the task
+    assert not Job.objects.filter(pk=job.pk).exists()
+    assert keys_under(prefix) == ([] if storage_up else [prefix + "media/late.jpg"])

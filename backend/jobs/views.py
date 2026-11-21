@@ -24,7 +24,8 @@ from .validation import ContractError
 
 logger = logging.getLogger(__name__)
 STORAGE_DOWN = "File storage is not reachable right now. Try again in a minute."
-ZIP_CODE = re.compile(r"(\d{5})?")
+# ASCII digits only: `\d` would also take the digits of other scripts.
+ZIP_CODE = re.compile(r"([0-9]{5})?")
 
 MODEL_CONTENT_TYPES = {
     ".glb": "model/gltf-binary",
@@ -37,6 +38,10 @@ RECORDED_PATH = "The demo follows a recorded path: post the next entry of record
 
 class BadInput(ValueError):
     """The body of a pause request is not acceptable; the text goes back to the client with a 400."""
+
+
+class Conflict(ValueError):
+    """The body is fine, but the job cannot take it; the text goes back to the client with a 409."""
 
 
 def status_body(job: Job) -> dict[str, Any]:
@@ -140,16 +145,18 @@ def upload_done(request: Request, job_id: UUID) -> Response:
             return Response({"error": f"/uploaded is not accepted while the job is {job.status}"}, status=409)
         key = storage.video_key(job.id)
         try:
-            size = storage.size(key)
-            if size is None:
+            found = storage.stat(key)
+            if found is None:
                 return Response({"error": "no video has arrived at the upload URL yet"}, status=409)
-            refusal = _size_refusal(size)
+            refusal = _size_refusal(found.size)
             if refusal:
                 storage.delete(key)
                 return Response({"error": refusal}, status=400)
         except storage.ERRORS:
             logger.exception("job %s: storage failed while checking the upload", job.id)
             return Response({"error": STORAGE_DOWN}, status=503)
+        # The media stage downloads exactly this object: one that replaced it later is refused there.
+        job.upload_etag, job.upload_bytes = found.etag, found.size
         job.to_extracting_frames()
         job.delete_after = timezone.now() + housekeeping.KEEP_FOR
         job.save()
@@ -210,6 +217,9 @@ def _confirm(job: Job, data: dict[str, Any]) -> int:
 
 
 def _inventory(job: Job, data: dict[str, Any]) -> None:
+    limit = settings.MAX_INVENTORY_VERSIONS
+    if job.artifacts.filter(kind=Kind.USER_INVENTORY).count() >= limit:
+        raise Conflict(f"a job takes at most {limit} inventory versions; this one has them all")
     job.add_artifact(Kind.USER_INVENTORY, data)
 
 
@@ -264,6 +274,8 @@ def pause_action(request: Request, job_id: UUID, action: str) -> Response:
             segment = handler(job, data)
         except (BadInput, ContractError) as exc:
             return Response({"error": str(exc)}, status=400)
+        except Conflict as exc:
+            return Response({"error": str(exc)}, status=409)
         job.save()
         if segment:
             transaction.on_commit(partial(start_segment, str(job.id), segment))
