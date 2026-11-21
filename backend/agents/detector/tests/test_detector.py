@@ -185,6 +185,25 @@ def test_ocr_agrees_when_ocr_read_the_same_identifier__detector_4(value, ocr, ag
     assert settled["identifiers"][0]["ocr_agrees"] is agrees
 
 
+@pytest.mark.parametrize("claimed", [True, False])
+def test_with_an_ocr_table_the_table_decides_ocr_agrees_in_both_directions__detector_4(claimed):
+    """A string OCR did not read must not keep the model's claim that it did; one OCR read agrees whatever
+    the model said."""
+    answer = with_example()
+    answer["identifiers"] = [
+        {"type": "model_number", "value": "WD5000AAKX", "frames": [13], "ocr_agrees": claimed},
+        {"type": "part_number", "value": "WCC2E7654321", "frames": [13], "ocr_agrees": claimed},
+    ]
+    settled = rules.settle(answer, ["MDL: WD5000AAKX", "WD-WCC2E7"])
+    assert [identifier["ocr_agrees"] for identifier in settled["identifiers"]] == [True, False]
+
+
+def test_without_ocr_rows_the_models_ocr_agrees_stays__detector_4():
+    """The demo's request carries no OCR rows, and its seeded answer is hand-written (the demo chain)."""
+    answer = with_example()
+    assert rules.settle(answer, [])["identifiers"] == answer["identifiers"]
+
+
 tokens = st.text(alphabet="ABCDEFGHJKMNPRSTWXYZ0123456789-", min_size=1, max_size=10)
 
 

@@ -5,13 +5,18 @@ stage's prompt.md (canonical.parse_prompt). The provider is settings.LLM_PROVIDE
 replay (llm-replay requirement 1). Replay mode, which is LLM_PROVIDER=replay or replay=True, returns the
 answer stored under the request's fixture key and calls nothing (5). A job's run.py passes
 replay=job.replay, so a replay job replays whatever LLM_PROVIDER says and never records (11). A live call
-records its fixture when LLM_RECORD=1 (6), after checking that the fixture stores no iFixit text (8).
+records its fixture only when LLM_RECORD=1 and the caller passes record=True (6): a stage's run.py never
+does, so a job cannot record the OCR text of a user's frames. The fixture is checked first: it stores no
+iFixit text (8).
 
 One llm.run call stores one fixture: the answer that passed validation, after the repair retry if there was
 one.
 """
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -23,7 +28,7 @@ from pydantic import BaseModel
 from . import providers, store
 from .blocks import Block, Guide, Image, Text, ToolOutput, bytes_identity, frame_identity, tool_identity
 from .canonical import Call, Prompt, PromptError, TooManyImages, canonical_request, parse_prompt, request_key
-from .guard import IfixitTextError, refuse_ifixit_text
+from .guard import IFIXIT_TOOLS, IfixitTextError, refuse_ifixit_text
 from .providers import LLMError
 from .store import FixtureExists, MissingFixture, is_seeded
 
@@ -37,12 +42,14 @@ __all__ = [
     "LLMError",
     "MissingFixture",
     "PromptError",
+    "Replayed",
     "Text",
     "TooManyImages",
     "ToolOutput",
     "bytes_identity",
     "call_key",
     "calls_model",
+    "collect_replays",
     "fixture_key",
     "frame_identity",
     "is_seeded",
@@ -104,25 +111,70 @@ def _fixture(call: Call, request: dict[str, Any], response: Any, **fields: Any) 
     } | fields
 
 
+@dataclass(frozen=True)
+class Replayed:
+    """One answer that llm.run replayed: whether its fixture was seeded (hand-written, not the model's)."""
+
+    seeded: bool
+
+
+_replays: ContextVar[list[Replayed] | None] = ContextVar("llm_replays", default=None)
+
+
+@contextmanager
+def collect_replays() -> Iterator[list[Replayed]]:
+    """Collect what each replayed llm.run call inside the block read, in order. The job runner uses it to
+    store, per stage, how many of its answers were replayed and how many of those were seeded."""
+    seen: list[Replayed] = []
+    token = _replays.set(seen)
+    try:
+        yield seen
+    finally:
+        _replays.reset(token)
+
+
+def ifixit_texts(blocks: Iterable[Block]) -> list[str]:
+    """The iFixit text a request carries: guide text, and the content of an iFixit tool result."""
+    return [
+        block.text if isinstance(block, Guide) else block.content
+        for block in blocks
+        if isinstance(block, Guide) or (isinstance(block, ToolOutput) and block.tool in IFIXIT_TOOLS)
+    ]
+
+
 def run[M: BaseModel](
-    stage: str, inputs: Iterable[Block], output_model: type[M], *, replay: bool = False
+    stage: str, inputs: Iterable[Block], output_model: type[M], *, replay: bool = False, record: bool = False
 ) -> M:
+    """Ask the model, or replay the stored answer.
+
+    A live call is recorded only when settings.LLM_RECORD is set (LLM_RECORD=1) and the caller passes
+    `record=True`. Only a management command or a test passes it: a stage's run.py never does, so a job on a
+    user's video cannot record, because its request holds what OCR read from the user's frames (serials,
+    IMEIs, MAC addresses), whatever the environment says (requirements 6 and 11).
+    """
     call = make_call(stage, inputs, output_model)
     request = canonical_request(call)
     key = request_key(request)
     if replay or call.provider == "replay":
-        return output_model.model_validate(store.read_fixture(stage, key)["response"])
+        fixture = store.read_fixture(stage, key)
+        output = output_model.model_validate(fixture["response"])
+        replays = _replays.get()
+        if replays is not None:
+            replays.append(Replayed(seeded=fixture.get("seeded") is True))
+        return output
     if call.provider not in providers.LIVE:
         raise ImproperlyConfigured(f"LLM_PROVIDER is bedrock, anthropic or replay, not {call.provider!r}")
     answer = providers.call_model(call, output_model)
-    if settings.LLM_RECORD:
+    if settings.LLM_RECORD and record:
         response = answer.output.model_dump(mode="json", by_alias=True, exclude_unset=True)
         recorded_at = call.requested_at.isoformat() if call.requested_at else None
         fixture = _fixture(
             call, request, response, model_id=answer.model_id, usage=answer.usage, recorded_at=recorded_at
         )
-        guide_texts = [block.text for block in call.blocks if isinstance(block, Guide)]
-        refuse_ifixit_text(fixture, guide_texts, what=f"the fixture of stage {stage}")
+        # The stored request holds our own words and identities, so the guard reads the rest: the response and
+        # its metadata (requirement 8).
+        stored = {name: value for name, value in fixture.items() if name != "request"}
+        refuse_ifixit_text(stored, ifixit_texts(call.blocks), what=f"the fixture of stage {stage}")
         store.write_fixture(stage, key, fixture)
     return answer.output
 

@@ -67,16 +67,25 @@ def api_content(blocks: tuple[Block, ...]) -> list[dict[str, Any]]:
 
 
 def api_params(call: Call, output_model: type[BaseModel]) -> dict[str, Any]:
-    """The keyword arguments of `client.messages.parse` for this call and its provider."""
+    """The keyword arguments of `client.messages.parse` for this call and its provider.
+
+    The schema goes in `output_config.format`, as `messages.parse` itself would put it, and `output_format` is
+    left out on purpose. With `output_format` the SDK validates the answer text inside `parse` and raises a
+    ValidationError before the caller sees the response, so a refusal (stop reason "refusal") or a cut-off
+    answer ("max_tokens") would reach us as a validation error and get a pointless repair retry. Without it
+    `parse` returns the response untouched, call_model reads the stop reason first and validates after.
+    """
+    from anthropic import transform_schema
+
     prompt = call.prompt
+    json_schema = {"type": "json_schema", "schema": transform_schema(output_model)}
     params: dict[str, Any] = {
         "model": MODEL_IDS[prompt.model][call.provider],
         "max_tokens": prompt.max_tokens,
         "system": prompt.system,
         "messages": [{"role": "user", "content": api_content(call.blocks)}],
         "thinking": {"type": prompt.thinking},
-        "output_config": {"effort": prompt.effort},
-        "output_format": output_model,
+        "output_config": {"effort": prompt.effort, "format": json_schema},
     }
     # No tool_choice: it stays on auto, because Opus 5.5 rejects a forced tool choice (requirement 2).
     if call.tools:
@@ -99,15 +108,27 @@ def call_model[M: BaseModel](call: Call, output_model: type[M]) -> Answer[M]:
     """One structured call, and one repair retry with the validation error appended (requirement 2)."""
     client = make_client(call)
     params = api_params(call, output_model)
+    response = client.messages.parse(**params)
     try:
-        response = client.messages.parse(**params)
+        output = _validated(call, response, output_model)
     except ValidationError as error:
         content = [*params["messages"][0]["content"], {"type": "text", "text": REPAIR.format(error=error)}]
         retry: dict[str, Any] = {**params, "messages": [{"role": "user", "content": content}]}
         response = client.messages.parse(**retry)
+        output = _validated(call, response, output_model)
+    return Answer(output=output, model_id=response.model, usage=response.usage.model_dump(mode="json"))
+
+
+def _validated[M: BaseModel](call: Call, response: Any, output_model: type[M]) -> M:
+    """The answer in `response`, or LLMError when the stop reason says there is none.
+
+    The stop reason is read before the text is validated: a refusal or an answer cut off at max_tokens has no
+    structured answer, and its text is not worth a repair retry. Only a ValidationError on text from a call
+    that ended normally leaves here, and call_model retries it once.
+    """
     if response.stop_reason == "refusal":
         raise LLMError(f"stage {call.stage}: the model declined to answer")
-    output = response.parsed_output
-    if not isinstance(output, output_model):
+    if response.stop_reason not in ("end_turn", "stop_sequence"):
         raise LLMError(f"stage {call.stage}: no structured answer (stop reason {response.stop_reason})")
-    return Answer(output=output, model_id=response.model, usage=response.usage.model_dump(mode="json"))
+    text = "".join(block.text for block in response.content if block.type == "text")
+    return output_model.model_validate_json(text)

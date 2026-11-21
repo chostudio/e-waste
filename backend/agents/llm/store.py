@@ -63,6 +63,9 @@ def write_json(path: Path, value: Any) -> Path:
     try:
         with os.fdopen(handle, "w", encoding="utf-8") as file:
             file.write(text)
+        # mkstemp makes the file 0600 and the rename keeps that, so a fixture written by root would be
+        # unreadable to the app user. Fixtures hold our own wording only (requirement 8): 0644 is fine.
+        os.chmod(temporary, 0o644)
         os.replace(temporary, path)
     except BaseException:
         Path(temporary).unlink(missing_ok=True)

@@ -52,16 +52,18 @@ def ocr_read(value: str, ocr_texts: Iterable[str]) -> bool:
 def settle(result: Mapping[str, Any], ocr_texts: Iterable[str]) -> dict[str, Any]:
     """A copy of `result` with what code decides filled in.
 
-    - An identifier that the OCR pass read too gets `ocr_agrees: true` (requirement 4). One that OCR did not
-      read keeps the model's value: the demo's seeded answer assumes an OCR pass that has not been recorded.
+    - When the request carried OCR rows, `ocr_agrees` of every identifier comes from them, in both directions:
+      true when OCR read the identifier too, false when it did not, whatever the model said (requirement 4).
+      With no OCR rows the model's value stays: the demo's seeded answer assumes an OCR pass that has not been
+      recorded, and its request carries no rows.
     - `frames_used` gains every frame an identifier was read in (requirement 8).
     - A null `identifiers` or `visible_condition` is left out, which is what the JSON Schema allows.
     """
     texts = list(ocr_texts)
     settled = {name: value for name, value in result.items() if not (name in NOT_NULL and value is None)}
-    if "identifiers" in settled:
+    if "identifiers" in settled and texts:
         settled["identifiers"] = [
-            dict(identifier) | ({"ocr_agrees": True} if ocr_read(identifier["value"], texts) else {})
+            dict(identifier) | {"ocr_agrees": ocr_read(identifier["value"], texts)}
             for identifier in settled["identifiers"]
         ]
     used = list(settled["frames_used"])

@@ -1,32 +1,34 @@
 """Keep iFixit text out of what is stored (llm-replay requirement 8; tech.md, "iFixit content is transient").
 
-A live request may carry guide text to the model. Before a fixture or a tool record is written, the recorder
-looks for each line of that text in every string the record would store, and refuses to write on a match.
-Whitespace is collapsed on both sides first. Lines shorter than MIN_LINE characters are not checked: a step
-title such as "Step 3" would match our own wording by accident. This module is pure: no Django, no SDK.
+A live request may carry iFixit text to the model: a guide's text, or the content of an iFixit tool result.
+Before a fixture or a tool record is written, the recorder looks for that text in every string the record
+would store, and refuses to write when a run of MIN_RUN_WORDS or more consecutive words of it appears in one
+of them. The comparison ignores case and squeezes whitespace, so a partial copy of a line, a copy with other
+words around it, and a guide passed as one long line are all caught. Runs shorter than MIN_RUN_WORDS are not
+checked: a tool name or a step title is also our own wording by accident.
+
+The error message never holds iFixit text. It is stored as Job.error, logged and shown in the status
+document. It gives the number of leaked runs and where each starts: the index of the carried text and of the
+word in it. This module is pure: no Django, no SDK.
 """
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from typing import Any
 
-MIN_LINE = 12
+MIN_RUN_WORDS = 8
+# The tools whose results are iFixit content (agents/tools/ifixit.py): their ToolOutput text is carried text.
+IFIXIT_TOOLS = frozenset({"ifixit", "ifixit_find"})
 
 
 class IfixitTextError(ValueError):
     """A fixture or tool record would store text from an iFixit response."""
 
 
-def _squeeze(text: str) -> str:
-    return " ".join(text.split())
+def _words(text: str) -> list[str]:
+    return text.casefold().split()
 
 
-def carried_lines(texts: Iterable[str]) -> set[str]:
-    """The lines of the given iFixit texts that the guard looks for."""
-    lines = (_squeeze(line) for text in texts for line in text.splitlines())
-    return {line for line in lines if len(line) >= MIN_LINE}
-
-
-def _strings(value: Any) -> Iterable[str]:
+def _strings(value: Any) -> Iterator[str]:
     if isinstance(value, str):
         yield value
     elif isinstance(value, dict):
@@ -38,19 +40,36 @@ def _strings(value: Any) -> Iterable[str]:
             yield from _strings(item)
 
 
-def leaked_lines(stored: Any, texts: Iterable[str]) -> list[str]:
-    """The carried lines that appear in some string of `stored`."""
-    lines = carried_lines(texts)
-    if not lines:
+def _runs(words: list[str]) -> Iterator[tuple[str, ...]]:
+    for start in range(len(words) - MIN_RUN_WORDS + 1):
+        yield tuple(words[start : start + MIN_RUN_WORDS])
+
+
+def leaked_runs(stored: Any, texts: Iterable[str]) -> list[tuple[int, int]]:
+    """Where carried text appears in some string of `stored`.
+
+    Each entry is (index of the carried text, index of the word) at which a run of MIN_RUN_WORDS words that
+    the record also holds begins; a longer copy gives one entry per word it covers, minus the last few.
+    """
+    stored_runs = {run for string in _strings(stored) for run in _runs(_words(string))}
+    if not stored_runs:
         return []
-    strings = [_squeeze(string) for string in _strings(stored)]
-    return sorted(line for line in lines if any(line in string for string in strings))
+    found = []
+    for number, text in enumerate(texts):
+        words = _words(text)
+        found += [(number, start) for start, run in enumerate(_runs(words)) if run in stored_runs]
+    return found
 
 
 def refuse_ifixit_text(stored: Any, texts: Iterable[str], *, what: str) -> None:
-    leaked = leaked_lines(stored, texts)
-    if leaked:
-        raise IfixitTextError(
-            f"{what} would store {len(leaked)} line(s) of iFixit text, starting with {leaked[0]!r}; "
-            "fixtures and records hold our own wording only"
-        )
+    leaked = leaked_runs(stored, texts)
+    if not leaked:
+        return
+    # Consecutive starts are one copy: count a run of them once.
+    previous = {(number, start + 1) for number, start in leaked}
+    copies = [entry for entry in leaked if entry not in previous]
+    where = ", ".join(f"text {number} word {start}" for number, start in copies)
+    raise IfixitTextError(
+        f"{what} would store {len(copies)} run(s) of {MIN_RUN_WORDS} or more words of iFixit text "
+        f"({where}); fixtures and records hold our own wording only"
+    )
