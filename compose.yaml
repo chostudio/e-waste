@@ -3,6 +3,7 @@
 # Compose reads .env for the ${...} values below. Each has a dev default, so .env is optional, except for building
 # e-waste-app: that needs FFMPEG_URL and FFMPEG_SHA256 from .env.
 # Migrations run as a separate step, not on API start: `podman compose run --rm api python manage.py migrate`.
+# The upload bucket is made the same way, once: `podman compose run --rm api python manage.py ensure_bucket`.
 services:
   postgres:
     image: docker.io/library/postgres:17
@@ -43,6 +44,8 @@ services:
       DATABASE_URL: postgres://${POSTGRES_USER:-ewaste}:${POSTGRES_PASSWORD:-ewaste-dev}@postgres:5432/${POSTGRES_DB:-ewaste}
       REDIS_URL: redis://redis:6379/0
       S3_ENDPOINT_URL: http://s3:8333
+      # The address the browser uses for the presigned upload: the object store as the host sees it.
+      S3_PUBLIC_ENDPOINT_URL: http://127.0.0.1:8333
     ports: ["127.0.0.1:8080:8080"]
     depends_on: [postgres, redis, s3]
 
@@ -52,7 +55,8 @@ services:
       - path: .env
         required: false
     environment: *app_env
-    command: celery -A config worker -Q default -c 2
+    # -B embeds Celery beat: the hourly sweep of expired videos and the stuck-job watchdog. One beat only.
+    command: celery -A config worker -Q default -c 2 -B --schedule /tmp/celerybeat-schedule
     depends_on: [api]
 
   worker-research:
@@ -84,6 +88,9 @@ services:
     image: docker.io/library/node:22-alpine
     working_dir: /app
     command: sh -c "npm ci && npm run dev -- --host 0.0.0.0 --port 5173"
+    environment:
+      # The dev server proxies /api to the API container.
+      API_PROXY_TARGET: http://api:8080
     volumes: [./web:/app]
     ports: ["127.0.0.1:5173:5173"]
 
