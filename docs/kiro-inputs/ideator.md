@@ -69,8 +69,8 @@ Where the code goes (.kiro/steering/structure.md, "A stage is run(job, inputs)")
 - backend/agents/ideator/run.py: run(job, inputs). The model round does not exist yet. For a demo job
   (job.replay) it reads the round's raw proposals from fixtures/demo/ideator_round1_proposals.json and
   returns {"build_ideas": ...} from the validator. For any other job it raises with the message
-  "the Ideator's model round is not built yet". "round" is the number of BuildIdeas artifacts the job
-  already has, plus one.
+  "the Ideator's model round is not built yet". "round" is the round of the proposals file (2 for the
+  demo: it replays the full demo's second round), so the ChosenBuild stays equal to its example.
 - Delete "ideator" from DEFAULT_STANDINS in backend/config/settings.py.
 
 A raw proposal has the BuildIdea fields but may break the schema, for example with more than 3 extras:
@@ -82,8 +82,8 @@ too_many_extras, missing_tool.
 
 Done when:
 - the five proposals of the fixture give the three ideas and the two rejections of
-  schemas/examples/hdd_demo/build_ideas.json, with the same reason values (the detail wording is
-  yours, and round is the job's own count);
+  schemas/examples/hdd_demo/build_ideas.json, with the same round and the same reason values (the
+  detail wording is yours);
 - every property in "Properties for PBT" that concerns the four reasons is a Hypothesis test drawing
   PartsList, UserInventory and SafetyReport from the generated models in backend/contracts/;
 - "cd backend && uv run ruff check . && uv run pytest -q" passes, the demo-job tests in

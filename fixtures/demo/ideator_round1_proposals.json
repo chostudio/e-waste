@@ -1,6 +1,6 @@
 {
-  "note": "Hand-written stand-in for the Ideator's first model round on the demo drive: five raw proposals, before the validator runs. Not a recorded model answer. See docs/kiro-inputs/SLICE.md.",
-  "round": 1,
+  "note": "Hand-written stand-in for the Ideator's first model round on the demo drive: five raw proposals, before the validator runs. Not a recorded model answer. See docs/kiro-inputs/SLICE.md. The round is 2 because the example chain in schemas/examples/hdd_demo/ records the full demo's second round; the slice runs it as its only round and keeps the number, so every later artifact stays equal to its example.",
+  "round": 2,
   "proposals": [
     {
       "idea_id": "idea_1",
