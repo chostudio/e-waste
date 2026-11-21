@@ -54,9 +54,10 @@ def test_the_demo_job_runs_the_real_detector_on_its_seeded_fixture__slice_s2(api
     assert final["status"] == "ready"
     assert stage(final, "detector")["standin"] is False
     assert final["artifacts"]["detection_result"] == {"version": 1, "payload": EXAMPLE}
-    # The status says which answers are seeded: the Detector's at the pause, the Teardown's too at the end.
+    # The status says which answers are seeded: the Detector's at the pause; the Teardown's, the Manual's
+    # and the Modeler's too at the end.
     assert first["fixtures"] == {"replayed": 1, "seeded": 1}
-    assert final["fixtures"] == {"replayed": 2, "seeded": 2}
+    assert final["fixtures"] == {"replayed": 4, "seeded": 4}
 
 
 def test_a_demo_job_counts_a_recorded_answer_as_not_seeded__slice_s2(api, settings, tmp_path):
