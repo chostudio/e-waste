@@ -22,7 +22,8 @@ api_port="${3:-18080}"
 tmux kill-session -t ewaste-staging 2>/dev/null || true
 # Closing the tmux session only sends a hang-up, which gunicorn takes as "reload" and survives: the old server
 # would keep the port and go on serving the old code. So stop it through its pid file and wait until it is gone.
-pidfile="$root/backend/staging-gunicorn.pid"
+# The pid file lives outside the checkout: a copy step that mirrors the checkout (rsync --delete) would remove it.
+pidfile="${TMPDIR:-/tmp}/ewaste-staging-gunicorn-$api_port.pid"
 if [ -f "$pidfile" ]; then
   old="$(cat "$pidfile")"
   kill "$old" 2>/dev/null || true
