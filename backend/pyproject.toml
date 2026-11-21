@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Django API and Celery pipeline for the e-waste teardown and build manual"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "anthropic[bedrock]>=2.12.0",
     "celery[redis]>=5.5",
     "dj-database-url>=2.3",
     "django>=5.2,<5.3",
@@ -53,5 +54,5 @@ exclude = ["**/migrations", ".venv"]
 # there the default DATA_ROOT would point at backend/.
 paths_to_mutate = ["jobs/", "agents/"]
 do_not_mutate = ["*/migrations/*", "*/tests/*"]
-tests_dir = ["jobs/tests/", "agents/tools/tests/"]
-also_copy = ["config/", "conftest.py", "manage.py"]
+tests_dir = ["jobs/tests/", "agents/tools/tests/", "agents/llm/tests/", "agents/detector/tests/"]
+also_copy = ["config/", "contracts/", "conftest.py", "manage.py"]

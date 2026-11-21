@@ -154,7 +154,9 @@ def test_segment_one_stores_the_recorded_outputs_and_pauses__slice_s1():
         Kind.VERIFIED_PRODUCT: demo.recorded_output(Kind.VERIFIED_PRODUCT),
     }
     assert [job.stages[name]["status"] for name in ("media", "detector", "researcher")] == ["done"] * 3
-    assert all(job.stages[name]["standin"] for name in job.stages)
+    # The Detector left the stand-in list: it runs its own code on its seeded fixture (llm-replay, S2).
+    standins = {name for name in job.stages if job.stages[name]["standin"]}
+    assert standins == {"media", "detector", "researcher"} & settings.STAGE_STANDINS
 
 
 def test_the_demo_drive_gets_its_template_match_at_the_confirm_pause__orchestrator_5():
