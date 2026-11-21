@@ -1,6 +1,7 @@
 """The HTTP API the web client polls and posts to (orchestrator spec input: 5, 6, 7, 10, 11, 13, 14)."""
 
 import logging
+import re
 from collections.abc import Callable
 from functools import partial
 from typing import Any
@@ -23,6 +24,7 @@ from .validation import ContractError
 
 logger = logging.getLogger(__name__)
 STORAGE_DOWN = "File storage is not reachable right now. Try again in a minute."
+ZIP_CODE = re.compile(r"(\d{5})?")
 
 MODEL_CONTENT_TYPES = {
     ".glb": "model/gltf-binary",
@@ -51,6 +53,8 @@ def status_body(job: Job) -> dict[str, Any]:
             for kind, artifact in latest.items()
         },
     }
+    if job.zip:
+        body["zip"] = job.zip
     if job.status == State.FAILED:
         body["error"] = job.error
     if job.status == State.AWAITING_PRODUCT_CONFIRM:
@@ -101,6 +105,22 @@ def create_job(request: Request) -> Response:
         return Response({"error": STORAGE_DOWN}, status=503)
     upload = {"method": "PUT", "url": url, "expires_in": seconds, "max_bytes": settings.UPLOAD_MAX_BYTES}
     return Response(status_body(job) | {"upload": upload}, status=201)
+
+
+@api_view(["POST"])
+def set_zip(request: Request, job_id: UUID) -> Response:
+    """Store the user's US ZIP code, at any state; an empty string clears it (orchestrator requirement 15).
+
+    The disposal card of a blocked job uses the ZIP for its drop-off links. Rewriting a card that already
+    exists for a new ZIP comes with the safety gate's own code; until then the ZIP is only stored.
+    """
+    code = request.data.get("zip") if isinstance(request.data, dict) else None
+    if not isinstance(code, str) or not ZIP_CODE.fullmatch(code):
+        return Response({"error": "zip must be five digits, as a string, or empty to clear it"}, status=400)
+    # One UPDATE of one column: a stage that is running on the same job writes other columns.
+    if not Job.objects.filter(pk=job_id).update(zip=code):
+        raise Http404
+    return Response(status_body(Job.objects.get(pk=job_id)))
 
 
 @api_view(["POST"])

@@ -103,6 +103,7 @@ Paths have no trailing slash. Bodies and answers are JSON. The job id is a rando
 | `POST /api/jobs/{id}/inventory` | body: a UserInventory. Accepted at both pauses; the state stays |
 | `POST /api/jobs/{id}/confirm` | body: `{"candidate_index": 0, "template_category": "hdd_35"}`. Accepted at `awaiting_product_confirm` |
 | `POST /api/jobs/{id}/choose` | body: `{"idea_id": "idea_2", "user_notes": "..."}`. Accepted at `awaiting_build_choice` |
+| `POST /api/jobs/{id}/zip` | body: `{"zip": "97331"}`, five digits as a string, or `""` to clear. Accepted at any state; the status document then carries `zip` |
 | `GET /api/demo/model/{name}` | one file of the baked demo model in `fixtures/demo/model/` |
 
 A pause endpoint answers with the status document after its state transition. It answers 409 outside its pause, 400 for a body it cannot accept, and 404 for an unknown job. `/ideate`, `/photo` and `/zip` are not built.
@@ -200,7 +201,7 @@ The rate limits count in Redis when `REDIS_URL` is set (the `throttle` cache), s
 - Seven stages are stand-ins: `researcher`, `teardown`, `safety`, `ideator`, `manual`, `modeler`, `bpy_worker`. A job that is not the demo passes `media` and then fails at `detector`: in replay mode no fixture exists for its request, and no live provider is set up.
 - From `llm-replay`: prompt caching (3), the usage table (7), vcrpy tests of the provider adapters (10), and the tool records of `search`, `fetch_page`, `fetch_image`, `reverse_image` and the FCC and UPC lookups. The live iFixit client.
 - From `detector`: the rerun on a Researcher mismatch (6), and a check that every frame the answer cites was sent (the seeded demo answer cites frames the empty demo request does not hold).
-- `/ideate`, `/photo`, `/zip`, and media requirement 8 (reusing stored frames and OCR rows by hash).
+- `/ideate`, `/photo`, rewriting a blocked job's disposal card when its ZIP changes (`/zip` only stores the code), and media requirement 8 (reusing stored frames and OCR rows by hash).
 - `fixtures/demo/media/`: the demo video is not filmed yet, so the demo's Detector request carries no frames.
 - The generated Pydantic models in `contracts/` (`bash scripts/gen_contracts.sh`) are used only by the Detector so far; the rest validates with `jsonschema`.
 

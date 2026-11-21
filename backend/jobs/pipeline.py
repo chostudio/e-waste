@@ -119,14 +119,19 @@ def _names(kinds) -> str:
     return ", ".join(sorted(str(kind) for kind in kinds)) or "nothing"
 
 
+# What a running stage may change on its job.
+STAGE_FIELDS = ("status", "stages", "error", "template_matches", "updated_at")
+
+
 def _save(job: Job) -> bool:
     """Update the job row; False when there was nothing to update.
 
     A job that was deleted while its stage ran stays deleted. A job whose state changed meanwhile, such as one
-    the watchdog moved to `failed`, keeps what the other side wrote.
+    the watchdog moved to `failed`, keeps what the other side wrote. Only the fields a stage owns are written,
+    so a field a request set while the stage ran (the ZIP code) is not put back to its old value.
     """
     try:
-        job.save(force_update=True)
+        job.save(force_update=True, update_fields=STAGE_FIELDS)
     except ConcurrentTransition:
         logger.warning("job %s changed state while its stage ran; this task's update is dropped", job.pk)
         return False

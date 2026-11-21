@@ -26,10 +26,12 @@ class Command(BaseCommand):
             self.stdout.write(f"bucket {settings.S3_BUCKET} exists")
             return
         # Amazon S3 wants the region spelled out everywhere but us-east-1; SeaweedFS ignores it.
-        where = (
-            {}
-            if settings.AWS_REGION == "us-east-1"
-            else {"CreateBucketConfiguration": {"LocationConstraint": settings.AWS_REGION}}
-        )
-        client.create_bucket(Bucket=settings.S3_BUCKET, **where)
+        if settings.AWS_REGION == "us-east-1":
+            client.create_bucket(Bucket=settings.S3_BUCKET)
+        else:
+            client.create_bucket(
+                Bucket=settings.S3_BUCKET,
+                # The stubs list every region name; ours comes from the environment as a plain string.
+                CreateBucketConfiguration={"LocationConstraint": settings.AWS_REGION},  # pyright: ignore[reportArgumentType]
+            )
         self.stdout.write(f"bucket {settings.S3_BUCKET} created")
