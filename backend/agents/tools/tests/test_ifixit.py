@@ -116,3 +116,76 @@ def test_no_tool_record_holds_a_line_of_the_ifixit_text_its_call_received__llm_r
 def test_a_record_holds_what_was_written__llm_replay_12(fixtures):
     write_record("fcc_lookup", {"fcc_id": "2AB12-XYZ"}, {"grantee": "Example Corp"})
     assert read_record("fcc_lookup", {"fcc_id": "2AB12-XYZ"}) == {"grantee": "Example Corp"}
+
+
+# Seeded records and the guide search (llm-replay requirement 12; teardown source priorities 1 and 2)
+
+FIND = {"brand": "Western Digital", "model": "WD5000AAKX", "category": "3.5in SATA hard drive"}
+
+
+def test_a_seeded_record_may_leave_out_what_is_not_known__llm_replay_12(fixtures):
+    seeded = {key: value for key, value in GUIDE.items() if key not in ("revisionid", "tools", "steps")}
+    write_record("ifixit", {"guideid": 1234}, seeded | {"seeded": True})
+    assert ifixit.guide(1234, replay=True)["seeded"] is True
+    write_record("ifixit", {"guideid": 1234}, GUIDE | {"seeded": True, "steps": [{}, {"stepid": 2}]})
+    assert len(ifixit.guide(1234, replay=True)["steps"]) == 2
+
+
+@pytest.mark.parametrize(
+    "record",
+    [
+        {key: value for key, value in GUIDE.items() if key != "revisionid"},
+        GUIDE | {"steps": [{"stepid": 1}]},
+        GUIDE | {"seeded": False},
+        GUIDE | {"seeded": True, "url": None},
+        GUIDE | {"seeded": True, "steps": [{"lines": [{"lineid": 11}]}]},
+        {key: value for key, value in GUIDE.items() if key != "url"} | {"seeded": True},
+    ],
+    ids=[
+        "live without a revision",
+        "live step without lines",
+        "seeded false",
+        "seeded url null",
+        "seeded line without its flag",
+        "seeded without a url",
+    ],
+)
+def test_only_a_seeded_record_leaves_out_values__llm_replay_12(fixtures, record):
+    write_record("ifixit", {"guideid": 1234}, record)
+    with pytest.raises(ifixit.IfixitRecordError):
+        ifixit.guide(1234, replay=True)
+
+
+def test_the_guide_search_replays_its_record__teardown_1(fixtures):
+    write_record("ifixit_find", FIND, {"match": "family", "guideids": [159818, 168938]})
+    assert ifixit.find_guides(*FIND.values(), replay=True) == {
+        "match": "family",
+        "guideids": [159818, 168938],
+    }
+    with pytest.raises(MissingToolRecord, match="tool ifixit_find"):
+        ifixit.find_guides("Western Digital", "WD5000AAKS", "3.5in SATA hard drive", replay=True)
+
+
+def test_the_live_guide_search_is_not_built__teardown_1(fixtures, settings):
+    settings.LLM_PROVIDER = "bedrock"
+    write_record("ifixit_find", FIND, {"match": "none", "guideids": []})
+    with pytest.raises(ifixit.LiveIfixitNotBuilt):
+        ifixit.find_guides(*FIND.values())
+
+
+@pytest.mark.parametrize(
+    "record",
+    [
+        {"match": "model", "guideids": [1]},
+        {"match": "none", "guideids": [1]},
+        {"match": "exact", "guideids": []},
+        {"match": "exact", "guideids": [1, 1]},
+        {"match": "exact", "guideids": [True]},
+        {"match": "exact", "guideids": [1], "titles": ["How to open it"]},
+    ],
+    ids=["unknown level", "none with a guide", "exact with none", "repeated id", "flag as id", "titles"],
+)
+def test_a_guide_search_record_holds_a_level_and_guide_ids_only__teardown_1(fixtures, record):
+    write_record("ifixit_find", FIND, record)
+    with pytest.raises(ifixit.IfixitRecordError):
+        ifixit.find_guides(*FIND.values(), replay=True)

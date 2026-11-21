@@ -45,6 +45,7 @@ uv run celery -A config beat --schedule /tmp/celerybeat-schedule
 | `jobs/management/commands/seed_fixture.py` | `manage.py seed_fixture <stage>`: stores the demo's example answer as a seeded fixture |
 | `agents/llm/` | `llm.run`: providers `bedrock`, `anthropic`, `replay`; the canonical request and its key (`blocks.py`, `canonical.py`); fixture files (`store.py`); the iFixit-text guard (`guard.py`); the SDK calls (`providers.py`) |
 | `agents/detector/` | the Detector: `prompt.md` (settings and system prompt), `request.py` (what it sends), `rules.py` (its checks), `run.py` |
+| `agents/teardown/` | the Teardown, in the same four files |
 | `agents/tools/records.py`, `agents/tools/ifixit.py` | tool records for replay, and the iFixit client's replay side |
 | `jobs/storage.py` | S3 over boto3: the job prefix `jobs/<id>/`, the presigned upload URL, prefix deletion |
 | `jobs/housekeeping.py` | deleting a job with its objects, the expiry sweep, the stuck-job watchdog |
@@ -87,6 +88,12 @@ A stage that calls a model also has:
 The Detector reads the media stage's index (`media_index.json`): up to 8 overview frames, the crops of up to 4 label regions with their 180-degree copies, and the OCR table. A replay job reads the index in `fixtures/demo/media/`. That folder does not exist until the demo video is filmed, and then the rule is: no index means no frames, no crops and no OCR rows, so the request is the system prompt plus a user turn that says nothing was extracted. That is the request the committed seeded fixture answers. Recording the demo media changes the request; seed or record its fixture again then.
 
 Code checks each answer: a candidate's `model` must be the value of one of its identifiers, every category must be non-empty, and `label_found: false` needs a `refilm_hint`. A broken rule is a validation error, so a live answer gets the repair retry. Code then sets `ocr_agrees: true` for an identifier the OCR table holds as whole tokens, adds every identifier's frames to `frames_used`, and drops a null `identifiers` or `visible_condition`, which the schema does not allow.
+
+### The Teardown
+
+`agents/teardown/` (same layout as the Detector) reads the VerifiedProduct and the job's settled template, `templates/categories/<Job.template_category>.json`. `ifixit.find_guides` (tool `ifixit_find`) gives the level the guides were found at (`exact`, `family`, `category` or `none`) and their ids; `ifixit.guide` gives each one's references. Both are replay only. The request names each guide as S1, S2, ... with its step count, tools list and caution lines (hazard candidates), and the template as T1. A guide record with a revision id also adds a `Guide` block keyed by `(guideid, revisionid)`; the demo's seeded records have none.
+
+`rules.py` rejects an answer unless every source pointer resolves (invariant 3), every cited step or line exists in its guide, every part id it names is a part, `access_path` has no cycle, lists the full chain and agrees with the guide's step order, the settled template is the one template source, and exactly the parts that point at the template carry `basis: "template"`. The request reaches the validator through a context variable around `llm.run`, so a live answer gets the repair retry for all of these. Code then sets `source_match` from the search level, copies each guide's URL, authors, license and revision id from its record, adds the guide's tools to `tools_required`, takes `salvage_value` and `reusable_as` from the template (`low` and none after "none of these"), and marks a part with no citation `basis: "inference"`. `jobs/demo.py` computes the demo's request with an unsaved Job that has no template; for it `template_category()` matches the product's category instead.
 
 ## API
 
@@ -197,9 +204,10 @@ The rate limits count in Redis when `REDIS_URL` is set (the `throttle` cache), s
 
 ## Not built yet
 
-- Seven stages are stand-ins: `researcher`, `teardown`, `safety`, `ideator`, `manual`, `modeler`, `bpy_worker`. A job that is not the demo passes `media` and then fails at `detector`: in replay mode no fixture exists for its request, and no live provider is set up.
+- Six stages are stand-ins: `researcher`, `safety`, `ideator`, `manual`, `modeler`, `bpy_worker`. A job that is not the demo passes `media` and then fails at `detector`: in replay mode no fixture exists for its request, and no live provider is set up.
 - From `llm-replay`: prompt caching (3), the usage table (7), vcrpy tests of the provider adapters (10), and the tool records of `search`, `fetch_page`, `fetch_image`, `reverse_image` and the FCC and UPC lookups. The live iFixit client.
 - From `detector`: the rerun on a Researcher mismatch (6), and a check that every frame the answer cites was sent (the seeded demo answer cites frames the empty demo request does not hold).
+- From `teardown`: the Redis cache (2), the "none of these" path past its salvage rule (10), variant rules (11), the photo request (6), source priorities 3 and 4, and the live iFixit client with its guide search. The demo's guide records leave out the revision ids, every step and line id, the caution flags, and S2's steps and tools, which the repository does not hold, so in the demo the stage cannot check a line id or a step of S2.
 - `/ideate`, `/photo`, `/zip`, and media requirement 8 (reusing stored frames and OCR rows by hash).
 - `fixtures/demo/media/`: the demo video is not filmed yet, so the demo's Detector request carries no frames.
 - The generated Pydantic models in `contracts/` (`bash scripts/gen_contracts.sh`) are used only by the Detector so far; the rest validates with `jsonschema`.

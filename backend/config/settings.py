@@ -65,7 +65,7 @@ CELERY_TASK_ALWAYS_EAGER = os.environ.get("CELERY_TASK_ALWAYS_EAGER") == "1"
 # Stages that have no implementation yet. A stand-in stores the stage's recorded output for the demo-drive job
 # and fails any other job (docs/kiro-inputs/SLICE.md, S1). Removing a name switches that stage to
 # agents/<name>/run.py.
-DEFAULT_STANDINS = "researcher,teardown,safety,ideator,manual,modeler,bpy_worker"
+DEFAULT_STANDINS = "researcher,safety,ideator,manual,modeler,bpy_worker"
 STAGE_STANDINS = frozenset(_names(os.environ.get("STAGE_STANDINS", DEFAULT_STANDINS)))
 
 # Model calls (agents/llm/). bedrock or anthropic call the model; replay reads fixtures and calls nothing.
