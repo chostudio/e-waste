@@ -18,3 +18,4 @@ backend/mutants/
 blender/mutants/
 backend/staging-api.log
 web/staging-web.log
+backend/staging-gunicorn.pid
