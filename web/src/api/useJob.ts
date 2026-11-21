@@ -2,24 +2,32 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, deleteJob, getJob, postInput, startDemoJob } from "./client";
 import { nextPollDelay } from "./polling";
-import { canStartNew, leaveAction, restoreOutcome, type SavedJob } from "./saved";
+import {
+  canStartNew,
+  decodeStored,
+  encodeStored,
+  leaveAction,
+  restoreOutcome,
+  type SavedJob,
+  type StoredJob,
+} from "./saved";
 import type { RecordedInput, StatusDocument } from "./status";
 
 // The job id is the only secret, so it stays in this tab (sessionStorage), never in the URL.
 const STORAGE_KEY = "e-waste.job-id";
 
-function readStoredId(): string | null {
+function readStored(): StoredJob | null {
   try {
-    return sessionStorage.getItem(STORAGE_KEY);
+    return decodeStored(sessionStorage.getItem(STORAGE_KEY));
   } catch {
     return null;
   }
 }
 
 /** Also used by the upload, so that a reload in the middle of one can still delete its job. */
-export function storeId(id: string | null): void {
+export function storeId(id: string | null, demo = false): void {
   try {
-    if (id) sessionStorage.setItem(STORAGE_KEY, id);
+    if (id) sessionStorage.setItem(STORAGE_KEY, encodeStored({ id, demo }));
     else sessionStorage.removeItem(STORAGE_KEY);
   } catch {
     // storage blocked: the job just does not survive a reload
@@ -55,7 +63,7 @@ export function useJob(): JobHandle {
   const [job, setJob] = useState<StatusDocument | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [restoring, setRestoring] = useState(() => readStoredId() !== null);
+  const [restoring, setRestoring] = useState(() => readStored() !== null);
   const [saved, setSaved] = useState<SavedJob | null>(null);
   const [retry, setRetry] = useState(0);
   const failures = useRef(0);
@@ -71,11 +79,12 @@ export function useJob(): JobHandle {
   // Open the job stored in this tab. Forget it only when the server says it is gone; a network blip keeps it, and
   // the start screen then offers "Try again" and holds back new jobs, which would overwrite the stored id.
   const reopen = useCallback(async () => {
-    const id = readStoredId();
-    if (!id) {
+    const stored = readStored();
+    if (!stored) {
       setSaved(null);
       return;
     }
+    const { id, demo } = stored;
     const started = generation.current;
     setBusy(true);
     setProblem(null);
@@ -86,7 +95,11 @@ export function useJob(): JobHandle {
       setJob(doc);
     } catch (error) {
       if (generation.current !== started) return;
-      if (restoreOutcome(error) === "gone") {
+      const outcome = restoreOutcome(error, demo);
+      if (outcome === "drop") {
+        storeId(null);
+        setSaved(null);
+      } else if (outcome === "gone") {
         storeId(null);
         setSaved(null);
         setProblem("Your earlier job no longer exists.");
@@ -100,7 +113,7 @@ export function useJob(): JobHandle {
   }, []);
 
   useEffect(() => {
-    if (readStoredId()) void reopen().finally(() => setRestoring(false));
+    if (readStored()) void reopen().finally(() => setRestoring(false));
   }, [reopen]);
 
   useEffect(() => {
@@ -138,7 +151,7 @@ export function useJob(): JobHandle {
     try {
       const doc = await action();
       failures.current = 0;
-      storeId(doc?.id ?? null);
+      storeId(doc?.id ?? null, doc?.replay === true);
       setJob(doc);
       return true;
     } catch (error) {
@@ -220,7 +233,7 @@ export function useJob(): JobHandle {
   const exit = useCallback(() => void finish(true), [finish]);
 
   const discardSaved = useCallback(async () => {
-    const id = saved?.id ?? readStoredId();
+    const id = saved?.id ?? readStored()?.id;
     if (!id) return true;
     setBusy(true);
     setProblem(null);

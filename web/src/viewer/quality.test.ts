@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { maxPixelRatio } from "./quality";
+import { FALLBACK_PIXEL_RATIO, FLIPFLOPS, fallbackPixelRatio, maxPixelRatio } from "./quality";
 
 describe("max pixel ratio", () => {
   it("follows the device between 1 and 2", () => {
@@ -16,5 +16,20 @@ describe("max pixel ratio", () => {
     expect(maxPixelRatio(0)).toBe(1);
     expect(maxPixelRatio(undefined)).toBe(1);
     expect(maxPixelRatio(Number.NaN)).toBe(1);
+  });
+});
+
+describe("the ratio the monitor settles on", () => {
+  it("stops flipping after a few swings", () => {
+    expect(Number.isFinite(FLIPFLOPS)).toBe(true);
+    expect(FLIPFLOPS).toBe(3);
+  });
+
+  it("is 1.5, or the device ratio when that is lower", () => {
+    expect(fallbackPixelRatio(3)).toBe(FALLBACK_PIXEL_RATIO);
+    expect(fallbackPixelRatio(2)).toBe(1.5);
+    expect(fallbackPixelRatio(1.25)).toBe(1.25);
+    expect(fallbackPixelRatio(1)).toBe(1);
+    expect(fallbackPixelRatio(undefined)).toBe(1);
   });
 });

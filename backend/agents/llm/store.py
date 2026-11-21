@@ -23,7 +23,8 @@ class MissingFixture(LookupError):
         # The message becomes the failed job's error, which users see: no server paths in it.
         super().__init__(
             f"no fixture for stage {stage}, key {key} (fixtures/{stage}/{key}.json). Recording one is a "
-            f"deliberate step: LLM_RECORD=1 with a live provider, or `manage.py seed_fixture {stage}`"
+            f"deliberate step: `manage.py record_stage <job id> {stage}` with LLM_RECORD=1 and a live "
+            f"provider, or `manage.py seed_fixture {stage}`"
         )
         self.stage = stage
         self.key = key

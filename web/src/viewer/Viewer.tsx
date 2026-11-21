@@ -21,7 +21,7 @@ import {
   subtree,
 } from "./pose";
 import { buildRig, disposeRig, placePart, setPartOpacity } from "./rig";
-import { maxPixelRatio } from "./quality";
+import { FLIPFLOPS, fallbackPixelRatio, maxPixelRatio } from "./quality";
 import { toolAxis, toolPartFor } from "./tools";
 
 /** The longest frame the step player advances by: after an idle spell the first frame's delta is huge. */
@@ -177,7 +177,8 @@ function StepPlayer({ manifest, glbUrl, stepIndex, playToken, explode, toolTexts
 }
 
 export function ManualViewer(props: ViewerProps) {
-  const maxDpr = maxPixelRatio(typeof window === "undefined" ? 1 : window.devicePixelRatio);
+  const deviceRatio = typeof window === "undefined" ? 1 : window.devicePixelRatio;
+  const maxDpr = maxPixelRatio(deviceRatio);
   const [dpr, setDpr] = useState(maxDpr);
   const overview = useMemo(() => presetToScene(overviewCamera(props.manifest.parts)), [props.manifest]);
   return (
@@ -188,8 +189,14 @@ export function ManualViewer(props: ViewerProps) {
         camera={{ fov: FOV_DEG, near: 0.005, far: 50, position: overview.position }}
         onCreated={addRoomEnvironment}
       >
-        {/* No onFallback: it fires after repeated inclines on a fast phone and would pin the ratio at 1. */}
-        <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(maxDpr)} />
+        {/* After FLIPFLOPS swings the monitor stops and onFallback settles the ratio, so a phone near the
+            thresholds does not switch between 1 and 2 forever. */}
+        <PerformanceMonitor
+          flipflops={FLIPFLOPS}
+          onDecline={() => setDpr(1)}
+          onIncline={() => setDpr(maxDpr)}
+          onFallback={() => setDpr(fallbackPixelRatio(deviceRatio))}
+        />
         <color attach="background" args={["#14161a"]} />
         <ambientLight intensity={0.6} />
         <directionalLight position={[0.3, 0.5, 0.2]} intensity={2.2} />

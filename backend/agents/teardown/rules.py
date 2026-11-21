@@ -261,18 +261,12 @@ def _template_problems(
 def _match_problems(parts_list: Mapping[str, Any], found: Found) -> list[str]:
     """With no guide in the request, source_match cannot claim a match to one (source priorities 1 and 2).
 
-    The schema's enum is exact, family, category and template, with no value for "no source". So when the
-    request carried neither a guide nor a template, every answer claims something the request cannot back,
-    and none passes: the schema lacks a value for this case.
+    With neither a guide nor a template there is nothing to check: `settle` writes "none" whatever the model
+    said, so the answer is not rejected over it.
     """
     claimed = parts_list["device"]["source_match"]
-    if found.guides or (claimed == "template" and found.template is not None):
+    if found.guides or found.template is None or claimed == "template":
         return []
-    if found.template is None:
-        return [
-            f"device.source_match is {claimed}, but the request carried no guide and no template; the schema "
-            "has no value for no source, so this job cannot produce an accepted answer"
-        ]
     return [f"device.source_match is {claimed}, but the request carried no guide, so it is template"]
 
 
@@ -321,8 +315,8 @@ def cited(part: Mapping[str, Any], sources: Mapping[str, Mapping[str, Any]]) -> 
 def settle(parts_list: Mapping[str, Any], found: Found) -> dict[str, Any]:
     """A copy of `parts_list` with what code decides filled in.
 
-    - `device.source_match` is the level the guides were found at, or "template" when no guide was found and
-      a template was settled (source priorities 1, 2 and 5).
+    - `device.source_match` is the level the guides were found at, "template" when no guide was found and a
+      template was settled, or "none" when there was neither (source priorities 1, 2 and 5).
     - An iFixit source takes its URL, authors, license and revision id from the guide record, where the record
       has them, and loses any of these the record does not hold: the model may have invented it.
     - Every name in a guide's tools list is in `tools_required`, compared without case (requirement 3).
@@ -335,6 +329,8 @@ def settle(parts_list: Mapping[str, Any], found: Found) -> dict[str, Any]:
         settled["device"]["source_match"] = found.match
     elif found.template is not None:
         settled["device"]["source_match"] = "template"
+    else:
+        settled["device"]["source_match"] = "none"
     for source in settled["sources"]:
         record = found.guides.get(source.get("guideid") or 0) if source["kind"] == "ifixit_guide" else None
         if source["kind"] != "ifixit_guide":

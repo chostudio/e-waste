@@ -49,19 +49,19 @@ def ocr_read(value: str, ocr_texts: Iterable[str]) -> bool:
     return False
 
 
-def settle(result: Mapping[str, Any], ocr_texts: Iterable[str]) -> dict[str, Any]:
+def settle(result: Mapping[str, Any], ocr_texts: Iterable[str], *, replay: bool = False) -> dict[str, Any]:
     """A copy of `result` with what code decides filled in.
 
-    - When the request carried OCR rows, `ocr_agrees` of every identifier comes from them, in both directions:
-      true when OCR read the identifier too, false when it did not, whatever the model said (requirement 4).
-      With no OCR rows the model's value stays: the demo's seeded answer assumes an OCR pass that has not been
-      recorded, and its request carries no rows.
+    - `ocr_agrees` of every identifier comes from the OCR table, in both directions: true when OCR read the
+      identifier too, false when it did not, whatever the model said (requirement 4). A live job whose OCR
+      read nothing gets false everywhere. A replay job whose request carried no OCR rows keeps the model's
+      value: the demo's seeded answer assumes an OCR pass that has not been recorded.
     - `frames_used` gains every frame an identifier was read in (requirement 8).
     - A null `identifiers` or `visible_condition` is left out, which is what the JSON Schema allows.
     """
     texts = list(ocr_texts)
     settled = {name: value for name, value in result.items() if not (name in NOT_NULL and value is None)}
-    if "identifiers" in settled and texts:
+    if "identifiers" in settled and (texts or not replay):
         settled["identifiers"] = [
             dict(identifier) | {"ocr_agrees": ocr_read(identifier["value"], texts)}
             for identifier in settled["identifiers"]

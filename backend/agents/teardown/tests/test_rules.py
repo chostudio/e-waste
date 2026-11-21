@@ -314,13 +314,23 @@ def test_an_invented_revision_id_goes_when_the_record_has_none__teardown_1():
     assert "revisionid" not in source(rules.settle(answer, DEMO), "S2")
 
 
-@pytest.mark.parametrize("claimed", ["exact", "family", "category", "template"])
-def test_with_no_guide_and_no_template_no_source_match_is_true__teardown_priorities(claimed):
-    """The schema enum for source_match (exact, family, category, template) has no value for no source, so
-    every answer claims something the request cannot back: it is rejected, and the message says why."""
+@pytest.mark.parametrize("claimed", ["exact", "family", "category", "template", "none"])
+def test_with_no_guide_and_no_template_the_answer_is_accepted_and_source_match_is_none__teardown_priorities(
+    claimed,
+):
+    """A job where the user picked none of the templates and no guide was found must be able to finish: the
+    answer is not rejected over source_match, and code settles it as "none" whatever the model said."""
     answer = _break(lambda pl: pl["device"].update(source_match=claimed))
-    found = [problem for problem in rules.problems(answer, rules.Found()) if "source_match" in problem]
-    assert len(found) == 1 and "no value for no source" in found[0]
+    found = rules.Found()
+    assert not any("source_match" in problem for problem in rules.problems(answer, found))
+    assert rules.settle(answer, found)["device"]["source_match"] == "none"
+
+
+def test_none_is_a_value_the_schema_and_the_generated_model_accept__teardown_priorities():
+    from contracts.parts_list_schema import PartsList
+
+    answer = _break(lambda pl: pl["device"].update(source_match="none"))
+    assert PartsList.model_validate(answer).device.source_match.value == "none"
 
 
 @pytest.mark.parametrize("claimed", ["exact", "family", "category"])

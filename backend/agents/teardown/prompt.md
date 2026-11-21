@@ -17,7 +17,7 @@ Your own words
 
 Device
 - brand and model as the product gives them.
-- source_match: "exact", "family" or "category" for the level the guides were found at, or "template" when no guide was found.
+- source_match: "exact", "family" or "category" for the level the guides were found at, "template" when no guide was found, or "none" when there was neither a guide nor a template.
 
 Sources
 - List every source you rely on in sources, under the id the request gives it. For an iFixit guide copy its guideid, URL, authors and license, and set community to true when the iFixit community wrote it.
