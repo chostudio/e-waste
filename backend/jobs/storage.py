@@ -12,7 +12,13 @@ from uuid import UUID
 
 import boto3
 from botocore.config import Config
-from botocore.exceptions import BotoCoreError, ClientError
+from botocore.exceptions import (
+    BotoCoreError,
+    ClientError,
+    IncompleteReadError,
+    ReadTimeoutError,
+    ResponseStreamingError,
+)
 from django.conf import settings
 
 if TYPE_CHECKING:
@@ -38,6 +44,10 @@ class ObjectChanged(RuntimeError):
 class ObjectTooLarge(RuntimeError):
     """The object is larger than the caller allows."""
 
+
+# A download that breaks mid-stream is read again, this many times in all.
+DOWNLOAD_ATTEMPTS = 3
+STREAM_ERRORS = (ResponseStreamingError, IncompleteReadError, ReadTimeoutError)
 
 # What a caller catches to tell the user that storage is unavailable right now.
 ERRORS = (BotoCoreError, ClientError, StorageError)
@@ -120,7 +130,22 @@ def download(key: str, path: Path, *, etag: str = "", max_bytes: int | None = No
     With `etag`, the read is conditional (`IfMatch`): an object that was replaced since raises ObjectChanged.
     With `max_bytes`, the read stops once the object is larger: ObjectTooLarge, and `path` is removed. Both
     keep a client from swapping a huge object in after `/uploaded` checked a small one.
+
+    A stream that breaks or times out is read again from the start, up to DOWNLOAD_ATTEMPTS times, and the
+    partial file is removed each time. When every attempt fails, StorageError says so in plain words: the
+    message becomes Job.error, and botocore's own text names the endpoint URL.
     """
+    for attempt in range(1, DOWNLOAD_ATTEMPTS + 1):
+        try:
+            _download_once(key, path, etag, max_bytes)
+            return
+        except STREAM_ERRORS as error:
+            path.unlink(missing_ok=True)
+            if attempt == DOWNLOAD_ATTEMPTS:
+                raise StorageError("the file could not be read from storage; try again") from error
+
+
+def _download_once(key: str, path: Path, etag: str, max_bytes: int | None) -> None:
     s3 = client()
     try:
         if etag:

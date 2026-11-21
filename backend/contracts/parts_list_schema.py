@@ -3,8 +3,8 @@
 
 from __future__ import annotations
 from enum import Enum
-from pydantic import BaseModel, ConfigDict, Field
 from typing import Annotated
+from pydantic import BaseModel, ConfigDict, Field
 from . import common_schema
 
 
@@ -13,6 +13,7 @@ class SourceMatch(Enum):
     family = "family"
     category = "category"
     template = "template"
+    none = "none"
 
 
 class Device(BaseModel):
@@ -21,7 +22,12 @@ class Device(BaseModel):
     )
     brand: str
     model: str
-    source_match: SourceMatch
+    source_match: Annotated[
+        SourceMatch,
+        Field(
+            description="The level at which iFixit guides were found (exact, family, category), template when only a category template was the source, none when there was neither a guide nor a template and every part is inferred."
+        ),
+    ]
 
 
 class Part(BaseModel):

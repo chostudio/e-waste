@@ -72,7 +72,7 @@ STAGE_STANDINS = frozenset(_names(os.environ.get("STAGE_STANDINS", DEFAULT_STAND
 # Model calls (agents/llm/). bedrock or anthropic call the model; replay reads fixtures and calls nothing.
 # A job with its replay flag set replays whatever this says.
 LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "replay")
-# 1: store every successful live call as a fixture. Recording is a deliberate human step.
+# 1: let `manage.py record_stage` store its successful live calls as fixtures. A job never records.
 LLM_RECORD = os.environ.get("LLM_RECORD") == "1"
 # Replay fixtures (fixtures/<stage>/), tool records (fixtures/tools/<tool>/) and the demo's recorded media.
 FIXTURES_ROOT = DATA_ROOT / "fixtures"

@@ -198,10 +198,23 @@ def test_with_an_ocr_table_the_table_decides_ocr_agrees_in_both_directions__dete
     assert [identifier["ocr_agrees"] for identifier in settled["identifiers"]] == [True, False]
 
 
-def test_without_ocr_rows_the_models_ocr_agrees_stays__detector_4():
+def test_a_replay_job_without_ocr_rows_keeps_the_models_ocr_agrees__detector_4():
     """The demo's request carries no OCR rows, and its seeded answer is hand-written (the demo chain)."""
     answer = with_example()
-    assert rules.settle(answer, [])["identifiers"] == answer["identifiers"]
+    assert rules.settle(answer, [], replay=True)["identifiers"] == answer["identifiers"]
+
+
+@pytest.mark.parametrize("claimed", [True, False])
+def test_a_live_job_whose_ocr_read_nothing_gets_ocr_agrees_false__detector_4(claimed):
+    """No OCR text means OCR agrees with no identifier, whatever the model said."""
+    answer = with_example()
+    for identifier in answer["identifiers"]:
+        identifier["ocr_agrees"] = claimed
+    settled = rules.settle(answer, [])
+    assert settled["identifiers"]
+    assert [identifier["ocr_agrees"] for identifier in settled["identifiers"]] == [False] * len(
+        settled["identifiers"]
+    )
 
 
 tokens = st.text(alphabet="ABCDEFGHJKMNPRSTWXYZ0123456789-", min_size=1, max_size=10)

@@ -2,6 +2,7 @@
 
 import json
 import tempfile
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -10,6 +11,7 @@ from hypothesis import given
 from hypothesis import settings as hypothesis_settings
 from hypothesis import strategies as st
 
+from agents import llm
 from agents.llm import tool_identity
 from agents.llm.guard import IfixitTextError
 from agents.llm.store import write_json
@@ -29,9 +31,12 @@ GUIDE = {
 
 
 @pytest.fixture
-def fixtures(settings, tmp_path) -> Path:
+def fixtures(settings, tmp_path) -> Iterator[Path]:
+    """An empty fixtures folder, with recording on: these tests write records the way a live run does."""
     settings.FIXTURES_ROOT = tmp_path
-    return tmp_path
+    settings.LLM_RECORD = True
+    with llm.recording():
+        yield tmp_path
 
 
 def write_raw(tool: str, arguments: dict, record) -> None:
@@ -88,7 +93,11 @@ def test_a_guide_record_holds_references_only__llm_replay_12(fixtures, record):
 def test_a_replayed_guide_is_the_record_written_and_a_missing_one_names_its_key__llm_replay_12(
     asked, recorded
 ):
-    with tempfile.TemporaryDirectory() as root, override_settings(FIXTURES_ROOT=Path(root)):
+    with (
+        tempfile.TemporaryDirectory() as root,
+        override_settings(FIXTURES_ROOT=Path(root), LLM_RECORD=True),
+        llm.recording(),
+    ):
         for guideid in recorded:
             write_record("ifixit", {"guideid": guideid}, GUIDE | {"guideid": guideid}, ifixit_texts=())
         for guideid in asked:
@@ -108,7 +117,11 @@ def test_a_record_that_holds_8_or_more_words_in_a_row_of_ifixit_text_is_refused_
     start = data.draw(st.integers(0, len(line) - size))
     name = " ".join(line[start : start + size])
     texts = ["\n".join(" ".join(words) for words in lines)]
-    with tempfile.TemporaryDirectory() as root, override_settings(FIXTURES_ROOT=Path(root)):
+    with (
+        tempfile.TemporaryDirectory() as root,
+        override_settings(FIXTURES_ROOT=Path(root), LLM_RECORD=True),
+        llm.recording(),
+    ):
         with pytest.raises(IfixitTextError) as raised:
             write_record(
                 "ifixit", {"guideid": 1234}, GUIDE | {"tools": ["Spudger", name]}, ifixit_texts=texts
@@ -127,8 +140,13 @@ def test_tool_names_that_share_only_short_phrases_with_the_ifixit_text_are_kept_
         start = data.draw(st.integers(0, max(0, len(line) - size)))
         names.append(" ".join(line[start : start + size]))
     texts = ["\n".join(" ".join(words) for words in lines)]
-    with tempfile.TemporaryDirectory() as root, override_settings(FIXTURES_ROOT=Path(root)):
+    with (
+        tempfile.TemporaryDirectory() as root,
+        override_settings(FIXTURES_ROOT=Path(root), LLM_RECORD=True),
+        llm.recording(),
+    ):
         path = write_record("ifixit", {"guideid": 1234}, GUIDE | {"tools": names}, ifixit_texts=texts)
+        assert path is not None
         assert json.loads(path.read_text())["tools"] == names
 
 
@@ -244,3 +262,18 @@ def test_a_guide_search_record_holds_a_level_and_guide_ids_only__teardown_1(fixt
     write_raw("ifixit_find", FIND, record)
     with pytest.raises(ifixit.IfixitRecordError):
         ifixit.find_guides(*FIND.values(), replay=True)
+
+
+def test_a_live_record_is_written_only_inside_the_recording_context_with_LLM_RECORD__llm_replay_6_12(
+    settings, tmp_path
+):
+    settings.FIXTURES_ROOT = tmp_path
+    arguments = {"fcc_id": "2AB12-XYZ"}
+    settings.LLM_RECORD = True
+    assert write_record("fcc_lookup", arguments, {"grantee": "Example Corp"}) is None
+    with llm.recording():
+        settings.LLM_RECORD = False
+        assert write_record("fcc_lookup", arguments, {"grantee": "Example Corp"}) is None
+        settings.LLM_RECORD = True
+        assert write_record("fcc_lookup", arguments, {"grantee": "Example Corp"}) is not None
+    assert read_record("fcc_lookup", arguments) == {"grantee": "Example Corp"}

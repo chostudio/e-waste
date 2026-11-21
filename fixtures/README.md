@@ -9,7 +9,7 @@ Recorded model calls for `LLM_PROVIDER=replay` (the `llm-replay` spec input). La
 - `fixtures/demo/model/`: the baked demo model: a static GLB, an exploded GLB, an exploded USDZ, a thumbnail and `manifest.json`.
 - `fixtures/demo/ideator_round1_proposals.json`: five raw first-round ideas for the demo drive, before the validator runs.
 
-Fixtures hold our own wording only: no iFixit text, no full-resolution user frames, no secrets. Recording one is a deliberate human step (`LLM_RECORD=1`). The app image copies this folder (`deploy/containers/Containerfile.app`).
+Fixtures hold our own wording only: no iFixit text, no full-resolution user frames, no secrets. Recording one is a deliberate human step: `LLM_RECORD=1` with a live provider, then `manage.py record_stage <job id> <stage>`. The app image copies this folder (`deploy/containers/Containerfile.app`).
 
 ## What is hand-made, as of 2026-11-20
 

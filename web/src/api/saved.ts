@@ -31,8 +31,38 @@ export function backLabel(replay: boolean): string {
   return replay ? BACK_TO_START : DELETE_AND_GO_BACK;
 }
 
-/** Reopening the stored job: "gone" when the server says it does not exist, otherwise it may be a network blip. */
-export function restoreOutcome(error: unknown): "gone" | "unreachable" {
+/** The job id kept in this tab, and whether it is the demo job: the demo holds no video and is never "saved". */
+export interface StoredJob {
+  id: string;
+  demo: boolean;
+}
+
+export function encodeStored(job: StoredJob): string {
+  return JSON.stringify(job);
+}
+
+/** Reads what encodeStored wrote, or a bare id as an earlier version stored it (the user's own job). */
+export function decodeStored(raw: string | null): StoredJob | null {
+  if (!raw) return null;
+  if (!raw.startsWith("{")) return { id: raw, demo: false };
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (typeof value === "object" && value !== null) {
+      const { id, demo } = value as { id?: unknown; demo?: unknown };
+      if (typeof id === "string" && id) return { id, demo: demo === true };
+    }
+  } catch {
+    // unusable: no job
+  }
+  return null;
+}
+
+/**
+ * Reopening the stored job: "gone" when the server says it does not exist, otherwise it may be a network blip.
+ * A demo job that cannot be reached is "drop": it holds nothing to keep or delete, so the client forgets it.
+ */
+export function restoreOutcome(error: unknown, demo = false): "gone" | "unreachable" | "drop" {
+  if (demo) return "drop";
   return error instanceof ApiError && error.status === 404 ? "gone" : "unreachable";
 }
 

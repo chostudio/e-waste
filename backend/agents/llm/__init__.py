@@ -5,9 +5,9 @@ stage's prompt.md (canonical.parse_prompt). The provider is settings.LLM_PROVIDE
 replay (llm-replay requirement 1). Replay mode, which is LLM_PROVIDER=replay or replay=True, returns the
 answer stored under the request's fixture key and calls nothing (5). A job's run.py passes
 replay=job.replay, so a replay job replays whatever LLM_PROVIDER says and never records (11). A live call
-records its fixture only when LLM_RECORD=1 and the caller passes record=True (6): a stage's run.py never
-does, so a job cannot record the OCR text of a user's frames. The fixture is checked first: it stores no
-iFixit text (8).
+records its fixture only when LLM_RECORD=1 and the call runs inside `recording()` (6): a stage's run.py never
+enters it, so a job cannot record the OCR text of a user's frames; the `record_stage` command does. The
+fixture is checked first: it stores no iFixit text (8).
 
 One llm.run call stores one fixture: the answer that passed validation, after the repair retry if there was
 one.
@@ -54,6 +54,8 @@ __all__ = [
     "frame_identity",
     "is_seeded",
     "make_call",
+    "recording",
+    "recording_enabled",
     "run",
     "seed",
     "tool_identity",
@@ -133,6 +135,27 @@ def collect_replays() -> Iterator[list[Replayed]]:
         _replays.reset(token)
 
 
+_recording: ContextVar[bool] = ContextVar("llm_recording", default=False)
+
+
+@contextmanager
+def recording() -> Iterator[None]:
+    """Mark the calls inside the block as ones that may be recorded. A fixture or a tool record is still
+    written only when LLM_RECORD=1. Only a management command or a test enters it: a stage's run.py never
+    does, so a job on a user's video cannot record, because its request holds what OCR read from the user's
+    frames (serials, IMEIs, MAC addresses), whatever the environment says (requirements 6 and 11)."""
+    token = _recording.set(True)
+    try:
+        yield
+    finally:
+        _recording.reset(token)
+
+
+def recording_enabled() -> bool:
+    """Whether a live call or a tool may write a record now: LLM_RECORD=1 and inside `recording()`."""
+    return bool(settings.LLM_RECORD) and _recording.get()
+
+
 def ifixit_texts(blocks: Iterable[Block]) -> list[str]:
     """The iFixit text a request carries: guide text, and the content of an iFixit tool result."""
     return [
@@ -143,14 +166,11 @@ def ifixit_texts(blocks: Iterable[Block]) -> list[str]:
 
 
 def run[M: BaseModel](
-    stage: str, inputs: Iterable[Block], output_model: type[M], *, replay: bool = False, record: bool = False
+    stage: str, inputs: Iterable[Block], output_model: type[M], *, replay: bool = False
 ) -> M:
     """Ask the model, or replay the stored answer.
 
-    A live call is recorded only when settings.LLM_RECORD is set (LLM_RECORD=1) and the caller passes
-    `record=True`. Only a management command or a test passes it: a stage's run.py never does, so a job on a
-    user's video cannot record, because its request holds what OCR read from the user's frames (serials,
-    IMEIs, MAC addresses), whatever the environment says (requirements 6 and 11).
+    A live call is recorded only when LLM_RECORD=1 and the call runs inside `recording()` (see there).
     """
     call = make_call(stage, inputs, output_model)
     request = canonical_request(call)
@@ -165,7 +185,7 @@ def run[M: BaseModel](
     if call.provider not in providers.LIVE:
         raise ImproperlyConfigured(f"LLM_PROVIDER is bedrock, anthropic or replay, not {call.provider!r}")
     answer = providers.call_model(call, output_model)
-    if settings.LLM_RECORD and record:
+    if recording_enabled():
         response = answer.output.model_dump(mode="json", by_alias=True, exclude_unset=True)
         recorded_at = call.requested_at.isoformat() if call.requested_at else None
         fixture = _fixture(

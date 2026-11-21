@@ -4,7 +4,9 @@ import {
   backLabel,
   BACK_TO_START,
   canStartNew,
+  decodeStored,
   DELETE_AND_GO_BACK,
+  encodeStored,
   leaveAction,
   reopenLabel,
   restoreOutcome,
@@ -43,5 +45,28 @@ describe("a stored job that is not open", () => {
     expect(canStartNew(null)).toBe(true);
     expect(canStartNew({ id: "j", failed: false })).toBe(false);
     expect(canStartNew({ id: "j", failed: true })).toBe(false);
+  });
+});
+
+describe("the job id stored in this tab", () => {
+  it("keeps the demo mark together with the id", () => {
+    expect(decodeStored(encodeStored({ id: "j1", demo: true }))).toEqual({ id: "j1", demo: true });
+    expect(decodeStored(encodeStored({ id: "j2", demo: false }))).toEqual({ id: "j2", demo: false });
+  });
+
+  it("reads a bare id, as an earlier version stored it, as the user's own job", () => {
+    expect(decodeStored("abc")).toEqual({ id: "abc", demo: false });
+  });
+
+  it("reads nothing, or something unusable, as no job", () => {
+    expect(decodeStored(null)).toBeNull();
+    expect(decodeStored("")).toBeNull();
+    expect(decodeStored('{"id":5}')).toBeNull();
+  });
+
+  it("drops a demo job that cannot be reached, whatever the reason, and never offers it as saved", () => {
+    expect(restoreOutcome(new TypeError("Failed to fetch"), true)).toBe("drop");
+    expect(restoreOutcome(new ApiError("Down.", 503), true)).toBe("drop");
+    expect(restoreOutcome(new ApiError("Not found.", 404), true)).toBe("drop");
   });
 });

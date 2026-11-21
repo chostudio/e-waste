@@ -348,6 +348,10 @@ export interface CategoryTemplate {
       | "data_bearing_media"
       | "magnets_sharp_glass";
     note?: string;
+    /**
+     * The one imperative sentence the Manual shows on the first step that touches the part. The safety gate copies it into the finding's required_step. When absent, the gate uses the row text of the hazard class in the safety policy.
+     */
+    required_step?: string;
   }[];
   /**
    * What the user should photograph to confirm template parts, e.g. 'the opened drive from above'.
@@ -611,7 +615,10 @@ export interface PartsList {
   device: {
     brand: string;
     model: string;
-    source_match: "exact" | "family" | "category" | "template";
+    /**
+     * The level at which iFixit guides were found (exact, family, category), template when only a category template was the source, none when there was neither a guide nor a template and every part is inferred.
+     */
+    source_match: "exact" | "family" | "category" | "template" | "none";
   };
   /**
    * @minItems 1
