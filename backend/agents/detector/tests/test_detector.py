@@ -18,6 +18,7 @@ from agents.llm.canonical import MAX_IMAGE_BLOCKS, Call, Prompt, canonical_reque
 from agents.llm.tests.helpers import FakeClient, detections
 from jobs import demo
 from jobs.models import Job
+from jobs.tests.s3 import mocked_bucket
 from jobs.validation import validate
 
 EXAMPLE = demo.recorded_output("detection_result")
@@ -114,8 +115,8 @@ def test_a_replay_job_with_recorded_media_replays_its_own_fixture__detector_1(re
     assert payload == EXAMPLE
 
 
-def test_a_job_that_is_not_the_demo_has_no_frames_yet():
-    with pytest.raises(MediaNotReady):
+def test_a_job_whose_media_stage_stored_no_index_cannot_be_detected__detector_1(settings):
+    with mocked_bucket(settings), pytest.raises(MediaNotReady, match="stored no frame index"):
         run(Job(replay=False), {})
 
 

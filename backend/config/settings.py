@@ -65,7 +65,7 @@ CELERY_TASK_ALWAYS_EAGER = os.environ.get("CELERY_TASK_ALWAYS_EAGER") == "1"
 # Stages that have no implementation yet. A stand-in stores the stage's recorded output for the demo-drive job
 # and fails any other job (docs/kiro-inputs/SLICE.md, S1). Removing a name switches that stage to
 # agents/<name>/run.py.
-DEFAULT_STANDINS = "media,researcher,teardown,safety,ideator,manual,modeler,bpy_worker"
+DEFAULT_STANDINS = "researcher,teardown,safety,ideator,manual,modeler,bpy_worker"
 STAGE_STANDINS = frozenset(_names(os.environ.get("STAGE_STANDINS", DEFAULT_STANDINS)))
 
 # Model calls (agents/llm/). bedrock or anthropic call the model; replay reads fixtures and calls nothing.
@@ -73,7 +73,52 @@ STAGE_STANDINS = frozenset(_names(os.environ.get("STAGE_STANDINS", DEFAULT_STAND
 LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "replay")
 # 1: store every successful live call as a fixture. Recording is a deliberate human step.
 LLM_RECORD = os.environ.get("LLM_RECORD") == "1"
-# The Bedrock client's region; credentials come from the AWS credential chain.
-AWS_REGION = os.environ.get("AWS_REGION", "")
 # Replay fixtures (fixtures/<stage>/), tool records (fixtures/tools/<tool>/) and the demo's recorded media.
 FIXTURES_ROOT = DATA_ROOT / "fixtures"
+
+# --- Uploads, object storage, the media stage, housekeeping and rate limits (second pass) ---
+
+# Object storage over the S3 API: SeaweedFS in compose.yaml, Amazon S3 on the VM. Every object of a job lives
+# under jobs/<job id>/ (jobs/storage.py). With no endpoint URL boto3 talks to Amazon S3, and with no keys it
+# uses its own credential chain (the instance role on the VM).
+S3_ENDPOINT_URL = os.environ.get("S3_ENDPOINT_URL") or None
+# The endpoint the user's browser reaches for the presigned upload, when it differs from the API's own (in
+# compose the API reaches http://s3:8333 and the browser http://127.0.0.1:8333).
+S3_PUBLIC_ENDPOINT_URL = os.environ.get("S3_PUBLIC_ENDPOINT_URL") or S3_ENDPOINT_URL
+S3_BUCKET = os.environ.get("S3_BUCKET", "e-waste-dev")
+# Also the Bedrock client's region (agents/llm/providers.py).
+AWS_REGION = os.environ.get("AWS_REGION", "us-west-2")
+AWS_ACCESS_KEY_ID = os.environ.get("AWS_ACCESS_KEY_ID") or None
+AWS_SECRET_ACCESS_KEY = os.environ.get("AWS_SECRET_ACCESS_KEY") or None
+# How long the presigned upload URL stays valid, and the largest video POST /uploaded accepts. A 30-second
+# 4K60 HEVC phone clip is about 220 MB.
+UPLOAD_URL_SECONDS = int(os.environ.get("UPLOAD_URL_SECONDS", "600"))
+UPLOAD_MAX_BYTES = int(os.environ.get("UPLOAD_MAX_BYTES", str(300 * 1000 * 1000)))
+# The media stage's ffmpeg. The app image has one on PATH; tests take imageio-ffmpeg's binary.
+FFMPEG_BIN = os.environ.get("FFMPEG_BIN", "ffmpeg")
+
+# Housekeeping (jobs/housekeeping.py), run by Celery beat: `celery -A config beat`, or `-B` on the one
+# worker-default process. The sweep deletes raw videos 24 hours after upload, demo jobs older than 24 hours
+# and objects of deleted jobs. It runs hourly, so no video outlives its 24 hours by more than an hour.
+STUCK_JOB_MINUTES = int(os.environ.get("STUCK_JOB_MINUTES", "15"))
+SWEEP_INTERVAL_SECONDS = int(os.environ.get("SWEEP_INTERVAL_SECONDS", "3600"))
+CELERY_BEAT_SCHEDULE = {
+    "sweep-expired": {"task": "jobs.tasks.sweep_expired", "schedule": float(SWEEP_INTERVAL_SECONDS)},
+    "fail-stuck-jobs": {"task": "jobs.tasks.fail_stuck_jobs", "schedule": 60.0},
+}
+
+# Job creation per client IP (jobs/throttles.py). The VM's daily check makes one demo job a day, from its own
+# address, so other clients cannot spend its budget. NUM_PROXIES=1: the client is the last X-Forwarded-For
+# entry, the one Caddy writes; an address a client puts in front of it is ignored.
+DEMO_JOB_RATE = os.environ.get("DEMO_JOB_RATE", "20/hour")
+UPLOAD_JOB_RATE = os.environ.get("UPLOAD_JOB_RATE", "10/hour")
+REST_FRAMEWORK["NUM_PROXIES"] = int(os.environ.get("NUM_PROXIES", "1"))
+# The throttle counts live in Redis when there is one, so every gunicorn worker sees the same count.
+CACHES = {
+    "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"},
+    "throttle": (
+        {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": os.environ["REDIS_URL"]}
+        if os.environ.get("REDIS_URL")
+        else {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "throttle"}
+    ),
+}

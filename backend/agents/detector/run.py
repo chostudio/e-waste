@@ -6,6 +6,7 @@ Detection extends with the rules of rules.py, and then, after rules.settle, agai
 """
 
 import json
+from functools import partial
 from pathlib import Path
 from typing import Any, Self
 
@@ -14,7 +15,9 @@ from pydantic import model_validator
 
 from agents import llm
 from agents.llm.blocks import Block
+from agents.tools.media_files import INDEX_KEY
 from contracts.detection_result_schema import DetectionResult
+from jobs import storage
 from jobs.models import Job, Kind
 from jobs.validation import validate
 
@@ -57,23 +60,34 @@ def media_index(job: Job) -> dict[str, Any] | None:
     Recording the demo media changes the request, so its fixture must then be seeded or recorded again.
     """
     if not job.replay:
-        raise MediaNotReady("the Detector needs the media stage's frames, and only the demo job has them yet")
+        try:
+            return json.loads(storage.get(storage.job_prefix(job.id) + INDEX_KEY))
+        except storage.NotFound:
+            raise MediaNotReady("the media stage stored no frame index for this job") from None
     path = media_dir() / "media_index.json"
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
 
-def _blocks(index: dict[str, Any] | None) -> list[Block]:
-    return request.blocks(index, request.local_loader(media_dir()))
+def _loader(job: Job) -> request.Loader:
+    """Where an image named in the index is read from: the demo's recorded folder, or the job's storage."""
+    if job.replay:
+        return request.local_loader(media_dir())
+    prefix = storage.job_prefix(job.id)
+    return lambda key: partial(storage.get, prefix + key)
+
+
+def _blocks(job: Job, index: dict[str, Any] | None) -> list[Block]:
+    return request.blocks(index, _loader(job))
 
 
 def prompt_inputs(job: Job, inputs: dict[str, Any]) -> list[Block]:
     """The user turn of the Detector's request. The Detector reads no artifact, so `inputs` is empty."""
-    return _blocks(media_index(job))
+    return _blocks(job, media_index(job))
 
 
 def run(job: Job, inputs: dict[str, Any]) -> dict[str, Any]:
     index = media_index(job)
-    answer = llm.run(STAGE, _blocks(index), Detection, replay=job.replay)
+    answer = llm.run(STAGE, _blocks(job, index), Detection, replay=job.replay)
     ocr_texts = [row["text"] for row in request.ocr_rows(index)]
     payload = rules.settle(answer.model_dump(mode="json", by_alias=True, exclude_unset=True), ocr_texts)
     validate(Kind.DETECTION_RESULT, payload)
