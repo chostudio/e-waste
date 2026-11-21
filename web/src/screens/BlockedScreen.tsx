@@ -1,6 +1,7 @@
 // A blocked job ends in the DisposalHandoff card instead of a manual (safety-policy.md, "Outcomes"). The ZIP
 // field of web-client requirement 12 needs POST /api/jobs/{id}/zip, which the backend does not have yet.
 import type { DisposalHandoff } from "../api/contracts";
+import { backLabel } from "../api/saved";
 import { safeUrl } from "../api/sources";
 import type { StatusDocument } from "../api/status";
 import { Card, DeleteJobButton, StagesDisclosure } from "./common";
@@ -75,7 +76,7 @@ export function BlockedScreen({
       <div className="actions">
         <DeleteJobButton job={job} screen="blocked" onDelete={onDelete} busy={busy} />
         <button onClick={onLeave} disabled={busy}>
-          Back to start
+          {backLabel(job.replay)}
         </button>
       </div>
     </main>

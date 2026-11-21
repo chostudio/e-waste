@@ -13,6 +13,7 @@ import {
   type UploadPhase,
   uploadVideo,
 } from "./flow";
+import { PUBLISHED_MAX_BYTES } from "./limits";
 
 const doc = (id: string, status: JobStatus, error?: string): StatusDocument => ({
   id,
@@ -140,6 +141,28 @@ describe("upload: the size limit", () => {
     expect(end).toMatchObject({ step: "stopped", jobId: "job-1", retry: null });
   });
 
+  it("refuses a file over the published limit before creating a job, so no rate limit is spent", async () => {
+    const deps = fakeDeps();
+    const huge = { size: PUBLISHED_MAX_BYTES + 1 } as Blob; // a real Blob this size would fill memory
+    const { end, phases } = await run(deps, huge);
+    expect(end).toEqual({
+      step: "stopped",
+      jobId: null,
+      message: "The video is 301 MB; the limit is 300 MB. Record a shorter clip.",
+      retry: null,
+    });
+    expect(phases).toEqual([]);
+    expect(deps.createJob).not.toHaveBeenCalled();
+  });
+
+  it("still checks the ticket's max_bytes for a file under the published limit", async () => {
+    const deps = fakeDeps({ createJob: vi.fn(async () => created("job-1", 1_000_000)) });
+    const { end } = await run(deps, { size: 2_000_000 } as Blob);
+    expect(end).toMatchObject({ step: "stopped", jobId: null, message: expect.stringContaining("limit is 1 MB") });
+    expect(deps.createJob).toHaveBeenCalledTimes(1);
+    expect(deps.deleteJob).toHaveBeenCalledWith("job-1");
+  });
+
   it("refuses an empty file", async () => {
     const deps = fakeDeps();
     expect((await run(deps, clip(0))).end).toMatchObject({ step: "stopped", message: "The file is empty. Record the clip again." });
@@ -255,7 +278,8 @@ describe("upload: POST /uploaded", () => {
 });
 
 describe("upload: cancelling", () => {
-  it("stops the PUT, never calls /uploaded, and names the job to delete", async () => {
+  // The abort wiring of the real PUT (signal to xhr.abort) is tested in put.test.ts; this one only covers the flow.
+  it("ends as cancelled when the PUT is aborted, never calls /uploaded, and names the job to delete", async () => {
     const controller = new AbortController();
     const deps = fakeDeps({
       put: vi.fn(async (_url: string, _file: Blob, _progress: unknown, signal: AbortSignal) => {

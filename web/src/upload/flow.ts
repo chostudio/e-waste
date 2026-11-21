@@ -3,7 +3,7 @@
 // `UploadDeps`, so this runs without a browser in the tests.
 import { ApiError, type CreatedJob } from "../api/client";
 import type { StatusDocument } from "../api/status";
-import { sizeRefusal } from "./limits";
+import { PUBLISHED_MAX_BYTES, sizeRefusal } from "./limits";
 
 /** A PUT to the presigned URL that did not end in a 2xx. `status` is 0 when no answer came (network, CORS). */
 export class PutError extends Error {
@@ -103,6 +103,9 @@ export function uploadVideo(
   abandoned: string | null = null,
 ): Promise<UploadPhase> {
   return unlessCancelled(signal, async () => {
+    // Before any request: an oversize pick must not spend one of the few new jobs the rate limit allows.
+    const early = sizeRefusal(file.size, PUBLISHED_MAX_BYTES);
+    if (early) return stopped(null, early, null);
     report({ step: "creating" });
     // Best effort: an abandoned job rarely holds a video (its PUT failed, or /uploaded deleted the object). If
     // one did arrive, the sweep deletes it 24 hours after the job was created, and the watchdog ends the job.

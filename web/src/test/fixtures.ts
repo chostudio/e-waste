@@ -16,6 +16,7 @@ import type {
 import type { RecordedInput, StatusDocument } from "../api/status";
 import type { ScenePlan } from "../api/types";
 import { add, multiply, type Quat, rotate } from "../viewer/math";
+import { type NodeLike, nearestPartAncestor } from "../viewer/parents";
 
 const repo = new URL("../../../", import.meta.url);
 
@@ -76,10 +77,23 @@ export function parseGlbNodes(bytes: Buffer): Map<string, GlbNode> {
   return out;
 }
 
-/** Part parents as the viewer reads them: from the GLB node tree. */
-export function glbParents(): Record<string, string | null> {
+/** Part parents as the viewer reads them: the production walk over the GLB node tree, keyed by part id. */
+export function glbParents(manifest: ModelManifest = demoManifest()): Record<string, string | null> {
+  const nodes = glbNodes("fixtures/demo/model/model.glb");
+  const idByNode = new Map(manifest.parts.map((part) => [part.node_name, part.id]));
+  const asNodeLike = (name: string): NodeLike => {
+    const parent = nodes.get(name)?.parent;
+    return {
+      name,
+      get parent() {
+        return parent ? asNodeLike(parent) : null;
+      },
+    };
+  };
   const parents: Record<string, string | null> = {};
-  for (const node of glbNodes("fixtures/demo/model/model.glb").values()) parents[node.name] = node.parent;
+  for (const part of manifest.parts) {
+    if (nodes.has(part.node_name)) parents[part.id] = nearestPartAncestor(asNodeLike(part.node_name), idByNode);
+  }
   return parents;
 }
 

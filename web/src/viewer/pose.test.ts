@@ -150,6 +150,20 @@ describe("fades", () => {
     expect(initialPose(local).opacity.lid).toBe(1);
   });
 
+  it("starts the children of a fade_in part hidden too, as the step fades the whole subtree", () => {
+    const parented: ModelManifest = {
+      ...manifest,
+      steps: [{ id: "build_01", camera: "close_lid", anim: { target: "head_arm", type: "fade_in" } }],
+    };
+    const withParents = buildModel(parented, glbParents());
+    expect(withParents.parts.get("head_flex_block")?.parent).toBe("head_arm");
+    const start = initialPose(withParents);
+    expect(start.opacity.head_arm).toBe(0);
+    expect(start.opacity.head_flex_block).toBe(0);
+    expect(start.opacity.lid).toBe(1);
+    expect(poseAfter(withParents, 1).opacity.head_flex_block).toBe(1);
+  });
+
   it("fades out and in", () => {
     expect(poseDuring(local, 0, 0.25).opacity.lid).toBeCloseTo(0.75);
     expect(poseAfter(local, 1).opacity.lid).toBe(0);

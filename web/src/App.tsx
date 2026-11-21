@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { screenFor } from "./api/polling";
 import { useJob } from "./api/useJob";
 import { BlockedScreen } from "./screens/BlockedScreen";
@@ -18,9 +18,15 @@ const ManualScreen = lazy(() => import("./screens/ManualScreen").then((module) =
 type OwnStep = "start" | "consent" | "capture";
 
 export default function App() {
-  const { job, problem, busy, restoring, startDemo, follow, send, remove, leave } = useJob();
+  const { job, problem, busy, restoring, startDemo, follow, send, remove, leave, exit, saved, reopen, discardSaved } =
+    useJob();
   const upload = useUpload(follow);
   const [own, setOwn] = useState<OwnStep>("start");
+  // The banner the user closed; a new or returning problem shows it again.
+  const [dismissed, setDismissed] = useState<string | null>(null);
+  useEffect(() => {
+    if (!problem) setDismissed(null);
+  }, [problem]);
 
   if (restoring) return <main className="page"><p className="lead">Loading your job...</p></main>;
 
@@ -53,7 +59,17 @@ export default function App() {
         />
       );
     }
-    return <StartScreen onStart={() => void startDemo()} onOwn={() => setOwn("consent")} busy={busy} problem={problem} />;
+    return (
+      <StartScreen
+        onStart={() => void startDemo()}
+        onOwn={() => setOwn("consent")}
+        busy={busy}
+        problem={problem}
+        saved={saved}
+        onReopen={() => void reopen()}
+        onDiscardSaved={() => void discardSaved()}
+      />
+    );
   }
 
   const onSend = (input: Parameters<typeof send>[0]) => void send(input);
@@ -63,15 +79,25 @@ export default function App() {
     void remove().then((gone) => {
       if (gone) setOwn("consent");
     });
-  const banner = problem && <p className="problem banner" role="alert">{problem}</p>;
+  const onLeave = () => void leave();
+  const banner =
+    problem && problem !== dismissed ? (
+      <div className="problem banner" role="alert">
+        <span>{problem}</span>
+        <button className="quiet" onClick={() => setDismissed(problem)} aria-label="Dismiss this message">
+          Close
+        </button>
+      </div>
+    ) : null;
 
   switch (screenFor(job.status)) {
     case "manual":
       return (
         <>
-          {banner}
+          {/* On the manual the banner sits under the top bar, so it never covers Exit. */}
+          {banner && <div className="banner-manual">{banner}</div>}
           <Suspense fallback={<main className="page"><p className="lead">Loading the 3D manual...</p></main>}>
-            <ManualScreen job={job} onLeave={leave} onDelete={onDelete} busy={busy} />
+            <ManualScreen job={job} onLeave={exit} onDelete={onDelete} busy={busy} />
           </Suspense>
         </>
       );
@@ -93,21 +119,21 @@ export default function App() {
       return (
         <>
           {banner}
-          <BlockedScreen job={job} onLeave={leave} onDelete={onDelete} busy={busy} />
+          <BlockedScreen job={job} onLeave={onLeave} onDelete={onDelete} busy={busy} />
         </>
       );
     case "failed":
       return (
         <>
           {banner}
-          <FailedScreen job={job} onDelete={onDelete} onRecordAgain={onRecordAgain} onLeave={leave} busy={busy} />
+          <FailedScreen job={job} onDelete={onDelete} onRecordAgain={onRecordAgain} onLeave={onLeave} busy={busy} />
         </>
       );
     default:
       return (
         <>
           {banner}
-          <ProgressScreen job={job} onDelete={onDelete} onRecordAgain={onRecordAgain} onLeave={leave} busy={busy} />
+          <ProgressScreen job={job} onDelete={onDelete} onRecordAgain={onRecordAgain} onLeave={onLeave} busy={busy} />
         </>
       );
   }

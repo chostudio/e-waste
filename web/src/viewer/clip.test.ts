@@ -12,9 +12,15 @@ function homesOf(m: ModelManifest): Record<string, SceneHome> {
   return Object.fromEntries(m.parts.map((part) => [part.id, { position: toScene(bboxCentre(part)), quaternion: IDENTITY }]));
 }
 
-function clipFor(model: Model, stepId: string, m: ModelManifest = manifest) {
+function clipFor(model: Model, stepId: string, m: ModelManifest = manifest, meshes: Record<string, string[]> = {}) {
   const index = m.steps.findIndex((s) => s.id === stepId);
-  return buildStepClip({ model, index, homes: homesOf(m), nodeName: (id) => id });
+  return buildStepClip({
+    model,
+    index,
+    homes: homesOf(m),
+    nodeName: (id) => id,
+    meshNames: (id) => meshes[id] ?? [`${id}_mesh`],
+  });
 }
 
 const first = (values: ArrayLike<number>, size: number) => Array.from(values).slice(0, size);
@@ -60,6 +66,7 @@ describe("step clips", () => {
       index,
       homes: homesOf(manifest),
       nodeName: (id) => id,
+      meshNames: (id) => [`${id}_mesh`],
       tool: { partId: "spudger", anim: "spudger_pry", axisLocal: [1, 0, 0] },
     });
     expect(withTool.duration).toBe(1.5);
@@ -76,6 +83,7 @@ describe("step clips", () => {
       index,
       homes: homesOf(manifest),
       nodeName: (id) => id,
+      meshNames: (id) => [`${id}_mesh`],
       tool: { partId: "torx_screwdriver", anim: "screwdriver_spin", axisLocal: [0, 1, 0] },
     });
     const track = clip.tracks.find((t) => t.name === "torx_screwdriver.quaternion")!;
@@ -88,10 +96,20 @@ describe("step clips", () => {
     it(`${type}: an opacity track`, () => {
       const m: ModelManifest = { ...manifest, steps: [{ id: "build_01", camera: "close_lid", anim: { target: "lid", type, duration_s: 1 } }] };
       const clip = clipFor(buildModel(m), "build_01", m);
-      expect(clip.tracks.map((t) => t.name)).toEqual(["lid.material.opacity"]);
+      expect(clip.tracks.map((t) => t.name)).toEqual(["lid_mesh.material.opacity"]);
       const track = clip.tracks[0]!;
       expect(track.values[0]).toBe(type === "fade_out" ? 1 : 0);
       expect(track.values[track.values.length - 1]).toBe(type === "fade_out" ? 0 : 1);
     });
   }
+
+  it("fade: one opacity track per mesh when the part's node is a group of meshes", () => {
+    const m: ModelManifest = {
+      ...manifest,
+      steps: [{ id: "build_01", camera: "close_lid", anim: { target: "lid", type: "fade_out", duration_s: 1 } }],
+    };
+    const clip = clipFor(buildModel(m), "build_01", m, { lid: ["mesh-a", "mesh-b"] });
+    expect(clip.tracks.map((t) => t.name)).toEqual(["mesh-a.material.opacity", "mesh-b.material.opacity"]);
+    expect(clip.tracks.every((t) => t.values[t.values.length - 1] === 0)).toBe(true);
+  });
 });

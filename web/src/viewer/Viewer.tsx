@@ -3,8 +3,8 @@
 // last frame. Earlier parts are ghosted, the step's part is outlined, and the camera moves to the step's preset.
 import { CameraControls, type CameraControlsImpl, Outlines, PerformanceMonitor, useGLTF } from "@react-three/drei";
 import { Canvas, createPortal, type RootState, useFrame, useThree } from "@react-three/fiber";
-import { Component, type ReactNode, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { type AnimationAction, type AnimationClip, AnimationMixer, LoopOnce, type Mesh, PMREMGenerator } from "three";
+import { Component, Fragment, type ReactNode, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type AnimationAction, type AnimationClip, AnimationMixer, LoopOnce, PMREMGenerator } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { ModelManifest } from "../api/contracts";
 import { FOV_DEG, overviewCamera, presetToScene, type SceneCamera } from "./camera";
@@ -21,6 +21,7 @@ import {
   subtree,
 } from "./pose";
 import { buildRig, disposeRig, placePart, setPartOpacity } from "./rig";
+import { maxPixelRatio } from "./quality";
 import { toolAxis, toolPartFor } from "./tools";
 
 /** The longest frame the step player advances by: after an idle spell the first frame's delta is huge. */
@@ -121,6 +122,7 @@ function StepPlayer({ manifest, glbUrl, stepIndex, playToken, explode, toolTexts
         index: stepIndex,
         homes,
         nodeName: (id) => rig.parts.get(id)?.object.uuid ?? id,
+        meshNames: (id) => rig.parts.get(id)?.meshes.map((mesh) => mesh.uuid) ?? [],
         tool,
       });
       const played = mixer.clipAction(built);
@@ -162,17 +164,20 @@ function StepPlayer({ manifest, glbUrl, stepIndex, playToken, explode, toolTexts
   });
 
   const target = model.steps[stepIndex]?.anim.target;
-  const outlined = target ? rig.parts.get(target)?.object : undefined;
+  // Every mesh of the target part, also when its node is a group of meshes.
+  const outlined = target ? (rig.parts.get(target)?.meshes ?? []) : [];
   return (
     <>
       <primitive object={rig.root} />
-      {outlined && (outlined as Mesh).isMesh && createPortal(<Outlines thickness={4} color="#ff9f1a" />, outlined)}
+      {outlined.map((mesh) => (
+        <Fragment key={mesh.uuid}>{createPortal(<Outlines thickness={4} color="#ff9f1a" />, mesh)}</Fragment>
+      ))}
     </>
   );
 }
 
 export function ManualViewer(props: ViewerProps) {
-  const maxDpr = Math.min(2, typeof window === "undefined" ? 1 : window.devicePixelRatio || 1);
+  const maxDpr = maxPixelRatio(typeof window === "undefined" ? 1 : window.devicePixelRatio);
   const [dpr, setDpr] = useState(maxDpr);
   const overview = useMemo(() => presetToScene(overviewCamera(props.manifest.parts)), [props.manifest]);
   return (
@@ -183,7 +188,8 @@ export function ManualViewer(props: ViewerProps) {
         camera={{ fov: FOV_DEG, near: 0.005, far: 50, position: overview.position }}
         onCreated={addRoomEnvironment}
       >
-        <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(maxDpr)} onFallback={() => setDpr(1)} flipflops={3} />
+        {/* No onFallback: it fires after repeated inclines on a fast phone and would pin the ratio at 1. */}
+        <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(maxDpr)} />
         <color attach="background" args={["#14161a"]} />
         <ambientLight intensity={0.6} />
         <directionalLight position={[0.3, 0.5, 0.2]} intensity={2.2} />

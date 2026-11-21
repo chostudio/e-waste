@@ -1,4 +1,5 @@
 import { failureNote } from "../api/failure";
+import { backLabel } from "../api/saved";
 import { STATUS_LABELS, type StatusDocument } from "../api/status";
 import { DeleteJobButton, StageList } from "./common";
 
@@ -64,7 +65,7 @@ export function FailedScreen({ job, onDelete, onRecordAgain, onLeave, busy }: { 
         {!job.replay && <RecordAgain onRecordAgain={onRecordAgain} busy={busy} />}
         <DeleteJobButton job={job} screen="failed" onDelete={onDelete} busy={busy} />
         <button onClick={onLeave} disabled={busy}>
-          Back to start
+          {backLabel(job.replay)}
         </button>
       </div>
     </main>

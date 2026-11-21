@@ -6,7 +6,7 @@ import type { GraphStep, ModelManifest, SourceRef } from "../api/contracts";
 import { nameOf, partNames } from "../api/names";
 import { findSource, parsePointer, safeUrl, sourceLabel } from "../api/sources";
 import type { StatusDocument } from "../api/status";
-import { arLink, currentPlatform } from "../viewer/ar";
+import { arLink, arNeedsHttps, currentPlatform } from "../viewer/ar";
 import { phaseOf } from "../viewer/pose";
 import { ManualViewer } from "../viewer/Viewer";
 import { AttributionCard } from "./AttributionCard";
@@ -83,11 +83,15 @@ function StepDetail({
 }
 
 function ArButton({ manifest, files }: { manifest: ModelManifest; files: Record<string, string> }) {
+  const platform = useMemo(() => currentPlatform(), []);
   const link = useMemo(
-    () => arLink(currentPlatform(), manifest, files, window.location.href, "Exploded model"),
-    [manifest, files],
+    () => arLink(platform, manifest, files, window.location.href, "Exploded model"),
+    [platform, manifest, files],
   );
   if (!link) {
+    if (arNeedsHttps(platform, manifest, files, window.location.href)) {
+      return <p className="fine">View in AR needs this site to be opened over https.</p>;
+    }
     const hasAny = Boolean(manifest.usdz_key || manifest.exploded_glb_key);
     return hasAny ? <p className="fine">View in AR opens on an iPhone, an iPad or an Android phone.</p> : null;
   }
@@ -177,6 +181,7 @@ export function ManualScreen({
           <p className="viewer-message">The 3D model files are not available for this job.</p>
         )}
         <div className="viewer-bar">
+          {/* For the user's own job Exit keeps it: the start screen offers to reopen or delete it. */}
           <button className="quiet" onClick={onLeave}>
             Exit
           </button>
