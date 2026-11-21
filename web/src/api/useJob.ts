@@ -15,7 +15,8 @@ function readStoredId(): string | null {
   }
 }
 
-function storeId(id: string | null): void {
+/** Also used by the upload, so that a reload in the middle of one can still delete its job. */
+export function storeId(id: string | null): void {
   try {
     if (id) sessionStorage.setItem(STORAGE_KEY, id);
     else sessionStorage.removeItem(STORAGE_KEY);
@@ -33,8 +34,11 @@ export interface JobHandle {
   busy: boolean;
   restoring: boolean;
   startDemo: () => Promise<void>;
+  /** Follow a job the upload has started. */
+  follow: (job: StatusDocument) => void;
   send: (input: RecordedInput) => Promise<void>;
-  remove: () => Promise<void>;
+  /** Delete the job; true when it is gone. */
+  remove: () => Promise<boolean>;
   leave: () => void;
 }
 
@@ -98,7 +102,7 @@ export function useJob(): JobHandle {
     return () => clearTimeout(timer);
   }, [job, retry, forget]);
 
-  const run = useCallback(async (action: () => Promise<StatusDocument | null>) => {
+  const run = useCallback(async (action: () => Promise<StatusDocument | null>): Promise<boolean> => {
     generation.current += 1;
     setBusy(true);
     setProblem(null);
@@ -107,14 +111,27 @@ export function useJob(): JobHandle {
       failures.current = 0;
       storeId(doc?.id ?? null);
       setJob(doc);
+      return true;
     } catch (error) {
       setProblem(message(error));
+      // The action dropped the poll in flight; a running job keeps being followed.
+      setRetry((n) => n + 1);
+      return false;
     } finally {
       setBusy(false);
     }
   }, []);
 
-  const startDemo = useCallback(() => run(startDemoJob), [run]);
+  const startDemo = useCallback(async () => {
+    await run(startDemoJob);
+  }, [run]);
+
+  const follow = useCallback(
+    (doc: StatusDocument) => {
+      void run(async () => doc);
+    },
+    [run],
+  );
 
   const send = useCallback(
     async (input: RecordedInput) => {
@@ -137,9 +154,9 @@ export function useJob(): JobHandle {
   );
 
   const remove = useCallback(async () => {
-    if (!job) return;
+    if (!job) return true;
     const id = job.id;
-    await run(async () => {
+    return run(async () => {
       try {
         await deleteJob(id);
       } catch (error) {
@@ -155,5 +172,5 @@ export function useJob(): JobHandle {
     setProblem(null);
   }, [forget]);
 
-  return { job, problem, busy, restoring, startDemo, send, remove, leave };
+  return { job, problem, busy, restoring, startDemo, follow, send, remove, leave };
 }

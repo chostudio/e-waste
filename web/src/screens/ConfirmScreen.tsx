@@ -5,7 +5,7 @@ import { candidatesToShow, needsLabelHelp } from "../api/confirm";
 import type { UserInventory, VerifiedProduct } from "../api/contracts";
 import { nextRecordedInput } from "../api/recorded";
 import type { RecordedInput, StatusDocument, TemplateMatch } from "../api/status";
-import { Card, DemoNote, InventoryView, SourceList, StagesDisclosure } from "./common";
+import { Card, DeleteJobButton, DemoNote, InventoryView, SourceList, StagesDisclosure } from "./common";
 
 const FEATURE_TEXT: Record<VerifiedProduct["feature_checks"][number]["feature"], string> = {
   label_layout: "Label layout",
@@ -103,10 +103,12 @@ function ProductCard({ product }: { product: VerifiedProduct }) {
 export function ConfirmScreen({
   job,
   onSend,
+  onDelete,
   busy,
 }: {
   job: StatusDocument;
   onSend: (input: RecordedInput) => void;
+  onDelete: () => void;
   busy: boolean;
 }) {
   const detection = job.artifacts.detection_result?.payload;
@@ -188,6 +190,7 @@ export function ConfirmScreen({
           </button>
         )}
       </div>
+      <DeleteJobButton job={job} screen="confirm" onDelete={onDelete} busy={busy} own />
     </main>
   );
 }

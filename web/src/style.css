@@ -582,3 +582,77 @@ button.quiet {
   border-top: 1px solid var(--line);
   padding-top: 12px;
 }
+
+/* Own device: consent, capture, upload */
+.consent {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.consent li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.consent li:last-child {
+  border-bottom: 0;
+}
+
+.consent strong {
+  display: block;
+}
+
+/* A label styled as a big button; the file input inside stays focusable but invisible. */
+.file-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 1.05rem;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.file-button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.file-button input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.file-button:focus-within {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.file-button[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+  pointer-events: none;
+}
+
+.upload-progress {
+  display: block;
+  width: 100%;
+  height: 14px;
+  margin: 4px 0 10px;
+  accent-color: var(--accent);
+}
