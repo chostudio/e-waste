@@ -1,9 +1,12 @@
 export function StartScreen({
   onStart,
+  onOwn,
   busy,
   problem,
 }: {
   onStart: () => void;
+  /** Film your own device: the consent screen comes first. */
+  onOwn: () => void;
   busy: boolean;
   problem: string | null;
 }) {
@@ -25,7 +28,16 @@ export function StartScreen({
         </button>
         {problem && <p className="problem">{problem}</p>}
       </section>
-      <p className="fine">Recording your own device comes in a later version.</p>
+      <section className="card">
+        <h2>Film your own device</h2>
+        <p>
+          Record 10 to 30 seconds of a dead gadget, or choose a clip you already have. Before the camera opens, you see
+          where the video goes and how long it is kept.
+        </p>
+        <button className="big" onClick={onOwn} disabled={busy}>
+          Film your own device
+        </button>
+      </section>
     </main>
   );
 }

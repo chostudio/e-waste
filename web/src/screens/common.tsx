@@ -1,8 +1,11 @@
-// Pieces several screens share: the stage list, source lists, the inventory card, the demo note.
+// Pieces several screens share: the stage list, source lists, the inventory card, the demo note, the delete
+// button.
 import type { ReactNode } from "react";
 import type { SourceRef, UserInventory } from "../api/contracts";
+import { deleteOffer } from "../api/deletion";
+import type { Screen } from "../api/polling";
 import { KIND_TEXT, safeUrl, sourceLabel } from "../api/sources";
-import { STAGE_LABELS, type StageStatus } from "../api/status";
+import { STAGE_LABELS, type StageStatus, type StatusDocument } from "../api/status";
 
 const STAGE_STATUS_TEXT: Record<StageStatus["status"], string> = {
   pending: "Waiting",
@@ -120,6 +123,31 @@ export function DemoNote() {
       Demo drive: this job follows a recorded path, so each answer is filled in for you. Tap the button to send it.
     </p>
   );
+}
+
+/** One-tap deletion (web-client requirement 13), on the screens that offer it. */
+export function DeleteJobButton({
+  job,
+  screen,
+  onDelete,
+  busy,
+  own,
+}: {
+  job: StatusDocument;
+  screen: Screen;
+  onDelete: () => void;
+  busy: boolean;
+  /** In a row of its own, for a screen with no actions row to put it in. */
+  own?: boolean;
+}) {
+  const label = deleteOffer(screen, job.replay);
+  if (!label) return null;
+  const button = (
+    <button className="danger" onClick={onDelete} disabled={busy}>
+      {label}
+    </button>
+  );
+  return own ? <div className="actions">{button}</div> : button;
 }
 
 export function Card({ title, children, className }: { title?: string; children: ReactNode; className?: string }) {

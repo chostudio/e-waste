@@ -10,6 +10,7 @@ import { arLink, currentPlatform } from "../viewer/ar";
 import { phaseOf } from "../viewer/pose";
 import { ManualViewer } from "../viewer/Viewer";
 import { AttributionCard } from "./AttributionCard";
+import { DeleteJobButton } from "./common";
 
 // Ascending, as react-modal-sheet 5 wants: closed, a peek with the step header, about half, full.
 const SNAP_POINTS = [0, 200, 0.6, 1];
@@ -108,7 +109,17 @@ function ArButton({ manifest, files }: { manifest: ModelManifest; files: Record<
   );
 }
 
-export function ManualScreen({ job, onLeave }: { job: StatusDocument; onLeave: () => void }) {
+export function ManualScreen({
+  job,
+  onLeave,
+  onDelete,
+  busy,
+}: {
+  job: StatusDocument;
+  onLeave: () => void;
+  onDelete: () => void;
+  busy: boolean;
+}) {
   const manifest = job.artifacts.model_manifest?.payload;
   const graph = job.artifacts.step_graph?.payload;
   const files = useMemo(() => job.files ?? {}, [job.files]);
@@ -131,7 +142,10 @@ export function ManualScreen({ job, onLeave }: { job: StatusDocument; onLeave: (
     return (
       <main className="page">
         <p className="problem">This job has no 3D model.</p>
-        <button onClick={onLeave}>Back to start</button>
+        <div className="actions">
+          <DeleteJobButton job={job} screen="manual" onDelete={onDelete} busy={busy} />
+          <button onClick={onLeave}>Back to start</button>
+        </div>
       </main>
     );
   }
@@ -267,6 +281,7 @@ export function ManualScreen({ job, onLeave }: { job: StatusDocument; onLeave: (
                 technician. Read the warnings on each step, stop if something looks damaged or gets hot, and go ahead at
                 your own risk. Children under 13 need an adult.
               </p>
+              <DeleteJobButton job={job} screen="manual" onDelete={onDelete} busy={busy} own />
             </div>
           </Sheet.Content>
         </Sheet.Container>

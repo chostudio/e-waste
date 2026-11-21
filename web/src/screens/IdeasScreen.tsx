@@ -6,7 +6,7 @@ import { nameOf, partNames } from "../api/names";
 import { nextRecordedInput } from "../api/recorded";
 import type { RecordedInput, StatusDocument } from "../api/status";
 import { groupByTier, REASON_TEXT } from "../ideas/group";
-import { Card, DemoNote, InventoryView, StagesDisclosure } from "./common";
+import { Card, DeleteJobButton, DemoNote, InventoryView, StagesDisclosure } from "./common";
 
 function IdeaCard({
   idea,
@@ -74,10 +74,12 @@ function IdeaCard({
 export function IdeasScreen({
   job,
   onSend,
+  onDelete,
   busy,
 }: {
   job: StatusDocument;
   onSend: (input: RecordedInput) => void;
+  onDelete: () => void;
   busy: boolean;
 }) {
   const ideas = job.artifacts.build_ideas?.payload;
@@ -140,6 +142,7 @@ export function IdeasScreen({
           <InventoryView inventory={inventory} />
         </details>
       )}
+      <DeleteJobButton job={job} screen="ideas" onDelete={onDelete} busy={busy} own />
     </main>
   );
 }

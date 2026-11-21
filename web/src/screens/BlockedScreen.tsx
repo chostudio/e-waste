@@ -1,9 +1,9 @@
 // A blocked job ends in the DisposalHandoff card instead of a manual (safety-policy.md, "Outcomes"). The ZIP
-// field (web-client requirement 12) is a second-pass item.
+// field of web-client requirement 12 needs POST /api/jobs/{id}/zip, which the backend does not have yet.
 import type { DisposalHandoff } from "../api/contracts";
 import { safeUrl } from "../api/sources";
 import type { StatusDocument } from "../api/status";
-import { Card, StagesDisclosure } from "./common";
+import { Card, DeleteJobButton, StagesDisclosure } from "./common";
 
 export function DisposalCard({ handoff }: { handoff: DisposalHandoff }) {
   return (
@@ -51,7 +51,17 @@ export function DisposalCard({ handoff }: { handoff: DisposalHandoff }) {
   );
 }
 
-export function BlockedScreen({ job, onLeave }: { job: StatusDocument; onLeave: () => void }) {
+export function BlockedScreen({
+  job,
+  onLeave,
+  onDelete,
+  busy,
+}: {
+  job: StatusDocument;
+  onLeave: () => void;
+  onDelete: () => void;
+  busy: boolean;
+}) {
   const handoff = job.artifacts.disposal_handoff?.payload;
   return (
     <main className="page">
@@ -63,7 +73,10 @@ export function BlockedScreen({ job, onLeave }: { job: StatusDocument; onLeave: 
         <p className="problem">The safety check stopped this job, but the job has no hand-off card.</p>
       )}
       <div className="actions">
-        <button onClick={onLeave}>Back to start</button>
+        <DeleteJobButton job={job} screen="blocked" onDelete={onDelete} busy={busy} />
+        <button onClick={onLeave} disabled={busy}>
+          Back to start
+        </button>
       </div>
     </main>
   );
