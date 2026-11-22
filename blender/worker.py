@@ -45,6 +45,12 @@ from scene_rules import (
 
 MM = 0.001  # Blender and glTF work in metres; the plan is in millimetres.
 SEGMENTS = 64
+# Edge rounding of the parametric shapes (soften): at most this wide, at most this share of the thinnest
+# side, in this many steps, on edges whose faces meet at more than this angle (radians).
+BEVEL_MM = 0.5
+BEVEL_SHARE = 0.22
+BEVEL_SEGMENTS = 2
+SHARP_ANGLE = 0.6
 POSITION_TOLERANCE_MM = 0.01
 OUTPUTS = (
     "model.glb",
@@ -160,6 +166,7 @@ def primitive_object(part: dict, pieces: list[dict]) -> bpy.types.Object:
                     f"part {part['id']!r}: shape {piece.get('shape')!r} needs {missing} in its dims",
                     part["id"],
                 ) from None
+        soften(mesh)
         data = bpy.data.meshes.new(part["id"] + "_mesh")
         mesh.to_mesh(data)
     finally:
@@ -167,7 +174,38 @@ def primitive_object(part: dict, pieces: list[dict]) -> bpy.types.Object:
     data.materials.append(material(part["material"]))
     made = bpy.data.objects.new(part["id"], data)
     bpy.context.scene.collection.objects.link(made)
+    # Smooth shading alone would bend the light across a box's flat faces. Normals weighted by face area
+    # keep the big faces flat and let only the rounded edges turn; the export applies the modifier.
+    made.modifiers.new("normals", "WEIGHTED_NORMAL").keep_sharp = False
     return made
+
+
+def soften(mesh: bmesh.types.BMesh) -> None:
+    """Round every sharp edge a little and shade the mesh smooth.
+
+    A shape with razor edges catches no light on them: a metal box then reads as a flat drawing. The rounding
+    is at most BEVEL_MM wide and never more than BEVEL_SHARE of the shape's thinnest side, so a 0.3 mm label
+    keeps its faces, and it cuts inside the shape, so the part's bounding box stays the plan's.
+    """
+    low = [min(vert.co[i] for vert in mesh.verts) for i in range(3)]
+    high = [max(vert.co[i] for vert in mesh.verts) for i in range(3)]
+    thinnest = min(high[i] - low[i] for i in range(3))
+    width = min(BEVEL_MM * MM, thinnest * BEVEL_SHARE)
+    sharp = [
+        edge for edge in mesh.edges if len(edge.link_faces) == 2 and edge.calc_face_angle(0.0) > SHARP_ANGLE
+    ]
+    if sharp and width > 0:
+        bmesh.ops.bevel(
+            mesh,
+            geom=sharp,
+            offset=width,
+            segments=BEVEL_SEGMENTS,
+            profile=0.5,
+            affect="EDGES",
+            clamp_overlap=True,
+        )
+    for face in mesh.faces:
+        face.smooth = True
 
 
 def asset_object(part: dict, path: Path) -> bpy.types.Object:

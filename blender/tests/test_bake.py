@@ -136,6 +136,33 @@ def test_the_built_boxes_and_vectors_match_the_hand_written_manifest__bpy_worker
         assert made["explode_vector"] == pytest.approx(hand["explode_vector"], abs=1e-3), hand["id"]
 
 
+def test_a_shape_has_softened_edges_and_keeps_its_box__bpy_worker_1(demo):
+    """A box with razor edges catches no light on them and reads as a drawing. The worker rounds every sharp
+    edge a little and exports its own normals; the part's box stays the plan's (the test above)."""
+    path = demo[0].out_dir / "model.glb"
+    gltf = glb_json(path)
+    data = path.read_bytes()
+    json_length = struct.unpack_from("<I", data, 12)[0]
+    binary = data[20 + json_length + 8 :]
+
+    def normals(part_id: str) -> set[tuple[float, ...]]:
+        node = next(node for node in gltf["nodes"] if node["name"] == part_id)
+        accessor = gltf["accessors"][gltf["meshes"][node["mesh"]]["primitives"][0]["attributes"]["NORMAL"]]
+        view = gltf["bufferViews"][accessor["bufferView"]]
+        start = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
+        stride = view.get("byteStride", 12)
+        return {
+            tuple(round(value, 2) for value in struct.unpack_from("<3f", binary, start + i * stride))
+            for i in range(accessor["count"])
+        }
+
+    # A plain box has 6 directions; a rounded edge adds the ones in between.
+    assert len(normals("lid")) > 6
+    assert len(normals("base_wall_front")) > 6
+    # A plain 64-sided cylinder has 64 directions around and 2 at its ends.
+    assert len(normals("spindle_motor")) > 66
+
+
 def test_the_built_steps_and_cameras_match_the_hand_written_manifest__bpy_worker_5(demo):
     manifest = demo[0].manifest()
     assert manifest["steps"] == HAND_WRITTEN["steps"]

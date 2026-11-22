@@ -2,10 +2,27 @@
 // every step snap all parts to their pose after the previous step, then play this step's clip once, held on its
 // last frame. Earlier parts are ghosted, the step's part is outlined and tinted, its tool comes to the part and
 // works on it, and the camera frames what moves, whatever the screen's shape.
-import { CameraControls, type CameraControlsImpl, Outlines, PerformanceMonitor, useGLTF } from "@react-three/drei";
+import {
+  CameraControls,
+  type CameraControlsImpl,
+  ContactShadows,
+  Outlines,
+  PerformanceMonitor,
+  useGLTF,
+} from "@react-three/drei";
 import { Canvas, createPortal, type RootState, useFrame, useThree } from "@react-three/fiber";
 import { Component, Fragment, type ReactNode, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { type AnimationAction, type AnimationClip, AnimationMixer, LoopOnce, PMREMGenerator, Vector3 } from "three";
+import {
+  type AnimationAction,
+  type AnimationClip,
+  AnimationMixer,
+  CanvasTexture,
+  type Group,
+  LoopOnce,
+  PMREMGenerator,
+  SRGBColorSpace,
+  Vector3,
+} from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { ModelManifest, Vec3 } from "../api/contracts";
 import { enclose, FOV_DEG, frame, overviewCamera, partSphere, presetToScene, type Sphere } from "./camera";
@@ -269,6 +286,63 @@ function StepPlayer({ manifest, glbUrl, stepIndex, playToken, explode, toolTexts
   );
 }
 
+/** The bench is the plane the device's underside lies on: y = 0 in the scene. */
+const BENCH_SIZE_M = 0.8;
+const BENCH_REACH_M = 0.3;
+
+/** The page's background colour, which the bench fades into at its rim. */
+const BACKGROUND = "#14161a";
+
+/** A picture of a pool of light: brightest in the middle, the background's own colour at the rim. */
+function poolOfLight(): CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const context = canvas.getContext("2d");
+  if (context) {
+    const pool = context.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    pool.addColorStop(0, "#3b404b");
+    pool.addColorStop(0.5, "#24272e");
+    pool.addColorStop(1, BACKGROUND);
+    context.fillStyle = pool;
+    context.fillRect(0, 0, size, size);
+  }
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
+
+/**
+ * The bench: a pool of light under the device and a soft shadow of everything that stands or hovers over it.
+ * On a flat dark background the parts float, a shadow has nothing to fall on, and a part that lifts off shows
+ * no sign of having left. Both are hidden while the camera looks from under the bench, as it does for the board
+ * on the drive's underside: seen from below they would lie over the very part the step is about.
+ */
+function BenchShadow() {
+  const group = useRef<Group>(null);
+  const pool = useMemo(poolOfLight, []);
+  useEffect(() => () => pool.dispose(), [pool]);
+  useFrame(({ camera }) => {
+    if (group.current) group.current.visible = camera.position.y > 0.002;
+  });
+  return (
+    <group ref={group}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.0016, 0]}>
+        <circleGeometry args={[BENCH_SIZE_M * 0.6, 48]} />
+        <meshBasicMaterial map={pool} toneMapped={false} />
+      </mesh>
+      <ContactShadows
+        position={[0, -0.0008, 0]}
+        scale={BENCH_SIZE_M}
+        far={BENCH_REACH_M}
+        blur={2.4}
+        opacity={0.55}
+        resolution={512}
+      />
+    </group>
+  );
+}
+
 export function ManualViewer(props: ViewerProps) {
   const deviceRatio = typeof window === "undefined" ? 1 : window.devicePixelRatio;
   const [quality, setQuality] = useState(() => initialQuality(deviceRatio));
@@ -286,13 +360,14 @@ export function ManualViewer(props: ViewerProps) {
         {/* The monitor only reports; nextQuality decides. The monitor's own flipflops counter counts every
             report, also a row of good ones, and would settle a fast phone below its full ratio. */}
         <PerformanceMonitor onDecline={() => report("down")} onIncline={() => report("up")} />
-        <color attach="background" args={["#14161a"]} />
+        <color attach="background" args={[BACKGROUND]} />
         <ambientLight intensity={0.35} />
         <directionalLight position={[0.3, 0.5, 0.2]} intensity={1.5} />
         <directionalLight position={[-0.3, -0.2, -0.3]} intensity={0.45} />
         <Suspense fallback={null}>
           <StepPlayer {...props} />
         </Suspense>
+        <BenchShadow />
         <CameraControls makeDefault minDistance={0.02} maxDistance={3} />
       </Canvas>
     </ViewerErrorBoundary>
