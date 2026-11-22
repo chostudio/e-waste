@@ -50,6 +50,11 @@ class Fake:
     def mode(self, name: str) -> None:
         self.monkeypatch.setenv("BLENDER_FAKE_MODE", name)
 
+    def refuses(self, report: Any) -> None:
+        """Make the worker refuse the plan and leave `report` as its error.json."""
+        self.mode("plan_error")
+        self.monkeypatch.setenv("BLENDER_FAKE_ERROR", json.dumps(report))
+
     def record(self) -> dict[str, Any]:
         return json.loads(self.record_path.read_text())
 
@@ -64,6 +69,7 @@ def fake_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     monkeypatch.setenv("BLENDER_FAKE_MODEL", str(demo.model_dir()))
     monkeypatch.setenv("BLENDER_FAKE_RECORD", str(record))
     monkeypatch.delenv("BLENDER_FAKE_MODE", raising=False)
+    monkeypatch.delenv("BLENDER_FAKE_ERROR", raising=False)
     return record
 
 

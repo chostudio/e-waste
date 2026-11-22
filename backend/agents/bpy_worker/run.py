@@ -17,6 +17,7 @@ the plan against the envelope the plan was written for.
 
 import json
 import logging
+import re
 import shutil
 import tempfile
 from pathlib import Path
@@ -34,6 +35,17 @@ from . import runners
 from .errors import WorkerFailed
 
 logger = logging.getLogger(__name__)
+
+# How much of the worker's own error text reaches Job.error, and how much of it the log.
+REPORT_LIMIT = 300
+LOGGED_REPORT = 4000
+# What looks like an absolute path in that text: a slash that begins a word, or a drive letter, up to the next
+# space, quote, comma or closing bracket. blender/worker.py writes one into two of its messages: the assets
+# folder ("no asset or placeholder named ... in <folder>") and the file of an OSError it wraps ("the inputs
+# cannot be read as a plan: ...").
+ABSOLUTE_PATH = re.compile(r"""(?<![\w.:/<])/[^\s'"),;]+|\b[A-Za-z]:\\[^\s'"),;]+""")
+# A ScenePlan part id, as the worker echoes it in `part`.
+PART_ID = re.compile(r"[A-Za-z0-9_]{1,63}")
 
 # The worker's input files (blender/README.md), by the artifact each one is.
 INPUT_FILES = {
@@ -89,13 +101,21 @@ def write_inputs(in_dir: Path, inputs: dict[str, Any], dimensions: dict[str, Any
 
 
 def failure(code: int, out_dir: Path) -> WorkerFailed:
-    """What a non-zero exit means: the worker's own report when it left one, else the exit code."""
+    """What a non-zero exit means: the worker's own report when it left one, else the exit code.
+
+    The report's text becomes part of Job.error, so it is cut to REPORT_LIMIT characters and loses whatever
+    looks like an absolute path; all of it goes to the log. A `part` that is not a plain id is dropped.
+    """
     try:
         report = json.loads((out_dir / "error.json").read_text(encoding="utf-8"))
         text, part = str(report["error"]), report.get("part")
     except (OSError, ValueError, KeyError, TypeError):
         return WorkerFailed(f"The Blender worker stopped with exit code {code} and left no error report.")
-    if not isinstance(part, str):
+    logger.error("the Blender worker's error report: %s (part %r)", text[:LOGGED_REPORT], part)
+    text = ABSOLUTE_PATH.sub("<path>", text)
+    if len(text) > REPORT_LIMIT:
+        text = text[:REPORT_LIMIT].rstrip() + "…"
+    if not isinstance(part, str) or not PART_ID.fullmatch(part):
         return WorkerFailed(f"The 3D model could not be built: {text}")
     return WorkerFailed(f"The 3D model could not be built: {text} (part {part})", part)
 

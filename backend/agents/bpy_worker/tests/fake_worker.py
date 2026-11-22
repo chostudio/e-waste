@@ -5,7 +5,8 @@
 It copies the baked demo model from BLENDER_FAKE_MODEL (fixtures/demo/model/) into <out_dir> and leaves out
 what the plan's `export` flags turn off, as the real worker does. BLENDER_FAKE_MODE picks another ending:
 
-  plan_error    error.json that names a part, exit 1 (a plan the real worker refuses)
+  plan_error    error.json that names a part, exit 1 (a plan the real worker refuses); BLENDER_FAKE_ERROR,
+                when set, is what the file holds
   crash         exit 3 and no error.json
   sleep         start a child process and never finish (for the timeout)
   no_manifest   the files without manifest.json, exit 0
@@ -51,8 +52,9 @@ def main(argv: list[str]) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     print("fake worker: Blender would print its progress here")
     if mode == "plan_error":
-        (out_dir / "error.json").write_text(json.dumps(PLAN_ERROR) + "\n")
-        print(json.dumps(PLAN_ERROR), file=sys.stderr)
+        report = os.environ.get("BLENDER_FAKE_ERROR") or json.dumps(PLAN_ERROR)
+        (out_dir / "error.json").write_text(report + "\n")
+        print(report, file=sys.stderr)
         return 1
     if mode == "crash":
         print("Segmentation fault (fake)", file=sys.stderr)

@@ -139,3 +139,62 @@ def test_an_output_file_that_cannot_be_read_fails_without_its_path_and_stores_no
     # model.glb was stored before the fault, and is taken back.
     assert stored(job) == []
     assert fake.left_behind() == []
+
+
+# The worker's own report: its text goes into Job.error, so it is cut to size and loses its paths
+
+NO_ASSET = "part 'driver': no asset or placeholder named 'torx_t9' in /opt/worker/assets"
+NO_FILE = (
+    "the inputs cannot be read as a plan: FileNotFoundError: [Errno 2] No such file or directory: "
+    "'/work/models/blender-7/in/step_graph.json'"
+)
+BUILT = "The 3D model could not be built: "
+
+
+@pytest.mark.parametrize(
+    ("report", "message", "part"),
+    [
+        # The two messages of blender/worker.py that hold a path: the assets folder, and a wrapped OSError.
+        (
+            {"error": NO_ASSET, "part": "driver"},
+            BUILT + "part 'driver': no asset or placeholder named 'torx_t9' in <path> (part driver)",
+            "driver",
+        ),
+        (
+            {"error": NO_FILE, "part": None},
+            BUILT + "the inputs cannot be read as a plan: FileNotFoundError: [Errno 2] No such file or "
+            "directory: '<path>'",
+            None,
+        ),
+        (
+            {"error": "see (/home/dev/plan.blend), then C:\\Users\\dev\\plan.json", "part": "../../etc"},
+            BUILT + "see (<path>), then <path>",
+            None,
+        ),
+        # A slash inside a word, or alone, is no path: the text stays as the worker wrote it.
+        (
+            {"error": "part 'lid' is 3/4 outside the envelope; w/h is 1.45, x / y is 0.5", "part": "lid"},
+            BUILT + "part 'lid' is 3/4 outside the envelope; w/h is 1.45, x / y is 0.5 (part lid)",
+            "lid",
+        ),
+    ],
+)
+def test_the_workers_report_reaches_the_user_without_a_path_of_the_server__bpy_worker_8(
+    fake: Fake, caplog, report, message, part
+):
+    fake.refuses(report)
+    with pytest.raises(WorkerFailed) as raised:
+        run(own_job(), demo_inputs())
+    assert (str(raised.value), raised.value.part) == (message, part)
+    # The operator still gets all of it.
+    assert report["error"] in caplog.text
+
+
+def test_a_long_report_is_cut_short__bpy_worker_8(fake: Fake):
+    fake.refuses({"error": "the plan is wrong in many ways, " * 400, "part": "lid"})
+    with pytest.raises(WorkerFailed) as raised:
+        run(own_job(), demo_inputs())
+    text = str(raised.value)
+    assert text.startswith(BUILT + "the plan is wrong in many ways, the plan is wrong")
+    assert text.endswith("… (part lid)")
+    assert len(text) < 400
