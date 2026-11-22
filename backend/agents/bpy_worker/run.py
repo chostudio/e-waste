@@ -87,7 +87,8 @@ def store(folder: str, out_dir: Path) -> dict[str, Any]:
     """Upload the files the worker's manifest names to `folder`, and return the manifest naming their keys.
 
     Nothing is uploaded unless the manifest is a valid ModelManifest and every file it names is a file of
-    `out_dir` itself. A failed upload is told in plain words: botocore's own text names the endpoint URL.
+    `out_dir` itself. When the uploads stop part-way, whatever stops them, the files stored so far are removed
+    again. A failed upload is told in plain words: botocore's own text names the endpoint URL.
     """
     try:
         manifest = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))
@@ -101,13 +102,30 @@ def store(folder: str, out_dir: Path) -> dict[str, Any]:
             raise WorkerFailed(
                 f"The Blender worker's manifest names a file it did not write: {field} = {name!r}"
             )
+    tried: list[str] = []
     try:
         for field in fields:
             path = out_dir / manifest[field]
             content_type = CONTENT_TYPES.get(path.suffix, "application/octet-stream")
+            tried.append(folder + path.name)
             storage.put(folder + path.name, path.read_bytes(), content_type)
             manifest[field] = folder + path.name
-    except storage.ERRORS as error:
-        logger.exception("the model files could not be stored under %s", folder)
-        raise storage.StorageError("The 3D model files could not be stored. Try again.") from error
+    except BaseException as error:
+        # No manifest will name these files, so they go again: after a failed PUT, and after the soft time
+        # limit, which arrives as an exception between or inside two uploads.
+        take_back(tried)
+        if isinstance(error, storage.ERRORS):
+            logger.exception("the model files could not be stored under %s", folder)
+            raise storage.StorageError("The 3D model files could not be stored. Try again.") from error
+        raise
     return manifest
+
+
+def take_back(keys: list[str]) -> None:
+    """Remove what a failed run stored, the key whose upload failed included. Best effort: a removal that
+    fails is logged and the caller's own error stands; the files then stay until the job is deleted."""
+    for key in keys:
+        try:
+            storage.delete(key)
+        except Exception:  # noqa: BLE001 - whatever stops a removal, the first error is the one to report
+            logger.exception("could not remove %s after the failed upload", key)
