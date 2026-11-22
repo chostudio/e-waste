@@ -59,16 +59,20 @@ def pick() -> Runner:
         root = Path(settings.BLENDER_WORK_DIR or tempfile.gettempdir())
         if not root.is_dir():
             raise NoRunner(f"BLENDER_WORK_DIR is {str(root)!r}, which is not a folder.")
-        return Runner(local, root)
+        try:
+            command = shlex.split(settings.BLENDER_COMMAND)
+        except ValueError as error:
+            raise NoRunner(f"BLENDER_COMMAND cannot be read as a command line: {error}.") from error
+        return Runner(partial(local, command), root)
     if name == "podman":
         root = _podman_work_root()
         return Runner(partial(in_podman, root), root)
     raise NoRunner(f"BLENDER_RUNNER is {name!r}; it must be none, local or podman.")
 
 
-def local(in_dir: Path, out_dir: Path, name: str, timeout: int) -> int:
-    """Run BLENDER_COMMAND with the two folders appended, in a process group of its own."""
-    command = [*shlex.split(settings.BLENDER_COMMAND), str(in_dir), str(out_dir)]
+def local(command: list[str], in_dir: Path, out_dir: Path, name: str, timeout: int) -> int:
+    """Run `command` (BLENDER_COMMAND) with the two folders appended, in a process group of its own."""
+    command = [*command, str(in_dir), str(out_dir)]
     # Blender prints a lot; a file takes it all without a pipe to drain, and is gone when it is closed.
     with tempfile.TemporaryFile() as log:
         try:

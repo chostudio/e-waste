@@ -252,7 +252,24 @@ def test_a_worker_that_overruns_is_stopped_with_everything_it_started__runner_co
 
 def test_a_command_that_is_not_installed_fails_in_plain_words__runner_contract(fake: Fake, settings):
     settings.BLENDER_COMMAND = "/no/such/blender -b --python worker.py --"
-    with pytest.raises(WorkerFailed, match="/no/such/blender"):
+    with pytest.raises(WorkerFailed) as raised:
+        run(own_job(), demo_inputs())
+    assert str(raised.value) == (
+        "The Blender command could not be started (/no/such/blender): No such file or directory."
+    )
+    assert fake.left_behind() == []
+
+
+def test_a_command_that_cannot_be_split_into_words_is_a_setting_to_fix__runner_contract(fake: Fake, settings):
+    settings.BLENDER_COMMAND = "blender -b --python 'worker.py --"
+    with pytest.raises(NoRunner, match="BLENDER_COMMAND cannot be read as a command line"):
+        run(own_job(), demo_inputs())
+    assert fake.left_behind() == []
+
+
+def test_a_work_folder_that_does_not_exist_is_a_setting_to_fix__runner_contract(fake: Fake, settings):
+    settings.BLENDER_WORK_DIR = "/no/such/folder"
+    with pytest.raises(NoRunner, match="BLENDER_WORK_DIR is '/no/such/folder', which is not a folder"):
         run(own_job(), demo_inputs())
 
 
