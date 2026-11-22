@@ -39,6 +39,7 @@ A plan that cannot be built ends with exit code 1 and `<out_dir>/error.json`: `{
   - `BLENDER_RUNNER=podman`, the judges' VM, has never run against Podman: its tests check the API calls it sends to a fake socket.
   - `BLENDER_RUNNER=openshift-job` is not built; the stage refuses it.
   - The demo job still gets the files baked in `fixtures/demo/model/` and runs no Blender.
+- Two of `worker.py`'s error messages hold an absolute path of the machine it runs on: "no asset or placeholder named ... in (the assets folder)", and "the inputs cannot be read as a plan: ..." when it wraps an `OSError`, whose text names the file. The backend cuts paths out of the text before a user sees it (`backend/agents/bpy_worker/run.py`, `failure`); the worker itself still writes them.
 - Requirement 9 asks for under 60 seconds on 2 vCPU; it was timed on a 4-core VPS only.
 
 ## Checks on 2026-11-22
