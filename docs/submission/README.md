@@ -82,6 +82,18 @@ So code that Claude Code writes earns nothing on the Kiro criterion, and the wri
 
 The Kiro column is small in code, so it fits few credits, and it is what the video and the write-up show: a spec, its properties, a counterexample, a rejected idea. Each item replaces one stand-in or checks one stand-in's output, so the demo job keeps reaching `ready` while it lands.
 
+### Call of 21 November: what both members settled
+
+Jakhangir showed Chris the staging demo. What came out of the call:
+
+- **One product.** The video and the judges' demo show one device, the hard drive.
+- **Client.** The web client stays until the submission. Nobody asked to switch to React Native; both use React.
+- **Kiro.** Chris proposed, and Jakhangir agreed, to get the working version done first and then have Kiro build the modules again. `docs/kiro-inputs/REBUILD.md` has the recipe, the order and what the write-up may claim. The three parts in the Kiro column above still come first, because they were never built.
+- **AWS.** Chris gives access to his AWS account and sets a spending cap before any server runs. Whether the account's credits pay for Claude on Bedrock is not known yet; `docs/deployment.md` ("Credits: check before you spend") says how to check, and his fallback is Amazon's own models on Bedrock. The checklist row "One Haiku call on Bedrock" now means a call from that account.
+- **The 3D manual.** Chris's remarks on the demo were: one step showed a blank rectangle, the exploded view pulled the parts too far, the moving part was hard to spot, and no step showed which tool to use. They were worked in the same night (`web/` and `blender/`; the demo model was baked again).
+- **Footage.** Film the drive in person. A video of the same drive that is already online may be used only with its owner's permission, and the rules forbid third-party trademarks in the video either way.
+- **Devpost.** The team link did not open for Chris; Jakhangir sends it again.
+
 ## Kiro credits
 
 From https://kiroween.devpost.com/details/credit-info (read 2026-11-20):
