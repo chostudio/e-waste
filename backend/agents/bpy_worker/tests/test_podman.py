@@ -174,7 +174,7 @@ def test_a_container_left_by_a_killed_run_of_the_job_is_removed_first__runner_co
 def test_a_plan_the_worker_refuses_in_its_container_fails_with_the_part__bpy_worker_8(
     podman: FakePodman, monkeypatch, tmp_path
 ):
-    monkeypatch.setenv("FAKE_WORKER_MODE", "plan_error")
+    monkeypatch.setenv("BLENDER_FAKE_MODE", "plan_error")
     job = own_job()
     with pytest.raises(WorkerFailed, match=r"past the envelope on z \(part lid\)") as raised:
         run(job, demo_inputs())

@@ -35,8 +35,10 @@ PODMAN_WORK_DIR = "/work/models"
 # it could remove the container.
 PODMAN_BACKSTOP_SECONDS = 60
 LOG_TAIL_BYTES = 4000
-# The `local` runner's subprocess gets no environment variable whose name holds one of these.
-SECRET_WORDS = ("KEY", "SECRET", "TOKEN", "PASSWORD", "DATABASE_URL", "REDIS_URL")
+# All that the `local` runner's subprocess gets of this process's environment: what finding and running
+# Blender or `uv run` takes (the locale, uv's and Blender's own settings, the worker's asset folder).
+ENVIRONMENT_NAMES = frozenset({"PATH", "HOME", "TMPDIR", "LANG", "WORKER_ASSETS"})
+ENVIRONMENT_PREFIXES = ("LC_", "UV_", "BLENDER_")
 
 # (in_dir, out_dir, a name for the run, the time limit in seconds) -> the worker's exit code
 Start = Callable[[Path, Path, str, int], int]
@@ -74,15 +76,16 @@ def pick() -> Runner:
 
 
 def worker_environment() -> dict[str, str]:
-    """This process's environment without the variables whose names say they hold a secret.
+    """The few variables of this process's environment that the `local` runner's subprocess gets.
 
     The worker never holds S3 credentials (bpy-worker spec input), and a subprocess would inherit them with
-    the database URL and every API key. The worker needs none of it: it reads and writes two folders.
+    the database URL and every API key. A list of what may pass holds back a secret under any name; a list of
+    names to drop would only hold back the ones somebody thought of.
     """
     return {
         name: value
         for name, value in os.environ.items()
-        if not any(word in name.upper() for word in SECRET_WORDS)
+        if name in ENVIRONMENT_NAMES or name.startswith(ENVIRONMENT_PREFIXES)
     }
 
 

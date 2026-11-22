@@ -2,8 +2,8 @@
 
   python fake_worker.py [anything] -- <in_dir> <out_dir>
 
-It copies the baked demo model from FAKE_WORKER_MODEL (fixtures/demo/model/) into <out_dir> and leaves out
-what the plan's `export` flags turn off, as the real worker does. FAKE_WORKER_MODE picks another ending:
+It copies the baked demo model from BLENDER_FAKE_MODEL (fixtures/demo/model/) into <out_dir> and leaves out
+what the plan's `export` flags turn off, as the real worker does. BLENDER_FAKE_MODE picks another ending:
 
   plan_error    error.json that names a part, exit 1 (a plan the real worker refuses)
   crash         exit 3 and no error.json
@@ -13,9 +13,12 @@ what the plan's `export` flags turn off, as the real worker does. FAKE_WORKER_MO
   stray_key     a manifest whose glb_key points outside <out_dir>
   missing_file  a manifest that names a file that was not written
 
-When FAKE_WORKER_RECORD is set, it first writes there what it was given: its arguments, its input files, the
+When BLENDER_FAKE_RECORD is set, it first writes there what it was given: its arguments, its input files, the
 names of its environment variables and, in `sleep` mode, the two process ids. It imports nothing of the
 project: it runs as a plain script.
+
+Its own variables are named BLENDER_* because the `local` runner hands its subprocess a short list of
+variables, and that prefix is on it.
 """
 
 import json
@@ -31,7 +34,7 @@ PLAN_ERROR = {"error": "part 'lid' reaches 14.2 mm past the envelope on z", "par
 
 def main(argv: list[str]) -> int:
     in_dir, out_dir = (Path(arg) for arg in argv[argv.index("--") + 1 :])
-    mode = os.environ.get("FAKE_WORKER_MODE", "")
+    mode = os.environ.get("BLENDER_FAKE_MODE", "")
     record: dict = {
         "argv": argv,
         "inputs": {path.name: json.loads(path.read_text()) for path in sorted(in_dir.iterdir())},
@@ -41,8 +44,8 @@ def main(argv: list[str]) -> int:
     if mode == "sleep":
         child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
         record["pids"] = [os.getpid(), child.pid]
-    if os.environ.get("FAKE_WORKER_RECORD"):
-        Path(os.environ["FAKE_WORKER_RECORD"]).write_text(json.dumps(record))
+    if os.environ.get("BLENDER_FAKE_RECORD"):
+        Path(os.environ["BLENDER_FAKE_RECORD"]).write_text(json.dumps(record))
     if child:
         time.sleep(60)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -55,7 +58,7 @@ def main(argv: list[str]) -> int:
         print("Segmentation fault (fake)", file=sys.stderr)
         return 3
 
-    baked = Path(os.environ["FAKE_WORKER_MODEL"])
+    baked = Path(os.environ["BLENDER_FAKE_MODEL"])
     manifest = json.loads((baked / "manifest.json").read_text())
     export = record["inputs"]["scene_plan.json"].get("export", {})
     if not export.get("thumbnail", True):

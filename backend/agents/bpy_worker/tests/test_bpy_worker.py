@@ -115,7 +115,9 @@ def test_a_parts_list_with_no_template_gives_the_worker_no_dimension_table__bpy_
     assert sorted(fake.record()["inputs"]) == ["scene_plan.json", "step_graph.json", "verified_product.json"]
 
 
-SECRETS = (
+# What the backend's own process holds and the worker must not: credentials, and everything else that is not
+# on the short list (a secret under a name nobody thought of is held back with the rest).
+HELD_BACK = (
     "AWS_ACCESS_KEY_ID",
     "AWS_SECRET_ACCESS_KEY",
     "AWS_SESSION_TOKEN",
@@ -124,18 +126,35 @@ SECRETS = (
     "REDIS_URL",
     "POSTGRES_PASSWORD",
     "TAVILY_API_KEY",
+    "S3_ENDPOINT_URL",
+    "CONTAINER_HOST",
+    "PYTHONPATH",
+    "XDG_CACHE_HOME",
+    "SOMETHING_ELSE",
 )
 
 
-def test_the_worker_process_gets_none_of_the_backends_secrets__runner_contract(fake: Fake, monkeypatch):
+def test_the_worker_process_gets_a_short_list_of_variables_and_nothing_else__runner_contract(
+    fake: Fake, monkeypatch, tmp_path
+):
     """The spec input: the worker never holds S3 credentials. A subprocess would inherit them all."""
-    for name in SECRETS:
-        monkeypatch.setenv(name, "a-secret-value")
-    monkeypatch.setenv("WORKER_ASSETS", "/somewhere/assets")
+    passed_on = {name: os.environ[name] for name in ("PATH", "BLENDER_FAKE_MODEL", "BLENDER_FAKE_RECORD")} | {
+        "HOME": str(tmp_path),
+        "TMPDIR": str(tmp_path),
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+        "UV_NO_PROGRESS": "1",
+        "WORKER_ASSETS": "/somewhere/assets",
+        "BLENDER_USER_RESOURCES": "/somewhere/blender-user",
+    }
+    for name in list(os.environ):
+        monkeypatch.delenv(name)
+    for name, value in (passed_on | dict.fromkeys(HELD_BACK, "a-value")).items():
+        monkeypatch.setenv(name, value)
     run(own_job(), demo_inputs())
-    given = set(fake.record()["env"])
-    assert given & set(SECRETS) == set()
-    assert {"PATH", "WORKER_ASSETS", "FAKE_WORKER_MODEL", "FAKE_WORKER_RECORD"} <= given
+    # macOS puts this one into every process by itself.
+    given = set(fake.record()["env"]) - {"__CF_USER_TEXT_ENCODING"}
+    assert given == set(passed_on)
 
 
 def test_the_default_command_is_the_specs_blender_line__runner_contract(monkeypatch):

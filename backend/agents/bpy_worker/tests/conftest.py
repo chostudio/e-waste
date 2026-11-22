@@ -48,7 +48,7 @@ class Fake:
     monkeypatch: pytest.MonkeyPatch
 
     def mode(self, name: str) -> None:
-        self.monkeypatch.setenv("FAKE_WORKER_MODE", name)
+        self.monkeypatch.setenv("BLENDER_FAKE_MODE", name)
 
     def record(self) -> dict[str, Any]:
         return json.loads(self.record_path.read_text())
@@ -61,9 +61,9 @@ class Fake:
 def fake_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     """Tell the fake worker where the baked model is and where to write what it was given."""
     record = tmp_path / "record.json"
-    monkeypatch.setenv("FAKE_WORKER_MODEL", str(demo.model_dir()))
-    monkeypatch.setenv("FAKE_WORKER_RECORD", str(record))
-    monkeypatch.delenv("FAKE_WORKER_MODE", raising=False)
+    monkeypatch.setenv("BLENDER_FAKE_MODEL", str(demo.model_dir()))
+    monkeypatch.setenv("BLENDER_FAKE_RECORD", str(record))
+    monkeypatch.delenv("BLENDER_FAKE_MODE", raising=False)
     return record
 
 
