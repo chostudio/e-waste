@@ -327,9 +327,10 @@ function BenchShadow() {
   });
   return (
     <group ref={group}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.0016, 0]}>
+      {/* Drawn first and without depth, as a backdrop: a part that drops under the bench stays in view. */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.0016, 0]} renderOrder={-1}>
         <circleGeometry args={[BENCH_SIZE_M * 0.6, 48]} />
-        <meshBasicMaterial map={pool} toneMapped={false} />
+        <meshBasicMaterial map={pool} toneMapped={false} depthWrite={false} />
       </mesh>
       <ContactShadows
         position={[0, -0.0008, 0]}
