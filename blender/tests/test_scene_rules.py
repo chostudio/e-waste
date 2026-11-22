@@ -212,6 +212,43 @@ def test_a_parts_vector_is_the_unit_of_its_first_teardown_translate__bpy_worker_
     assert math.sqrt(sum(v * v for v in vector)) == pytest.approx(1.0, abs=1e-3)
 
 
+def test_a_part_removed_earlier_explodes_farther__bpy_worker_4():
+    """Parts that leave the same way would rise together and still cover each other. The length of a vector
+    is the part's place in the teardown order: 1 for the first part out, 1/n for the last of n."""
+    parts = [part("base"), part("platter"), part("lid"), part("clamp"), part("spudger", shape="cached_asset")]
+    steps = [
+        step("t1", "teardown", "lid"),
+        step("t2", "teardown", "lid", (0, 0, 100)),
+        step("t3", "teardown", "clamp", (0, 0, 30)),
+        step("t4", "teardown", "lid", (50, 0, 0)),
+        step("t5", "teardown", "platter", (0, 40, 0)),
+        step("b1", "build", "base", (0, 0, 10)),
+    ]
+    vectors = explode_vectors(parts, steps)
+    assert vectors["lid"] == pytest.approx([0, 0, 1.0], abs=1e-4)
+    assert vectors["clamp"] == pytest.approx([0, 0, 2 / 3], abs=1e-4)
+    assert vectors["platter"] == pytest.approx([0, 1 / 3, 0], abs=1e-4)
+    assert vectors["base"] == vectors["spudger"] == [0.0, 0.0, 0.0]
+
+
+@given(vectors=st.lists(moves, min_size=1, max_size=8))
+def test_explode_lengths_fall_evenly_from_one_in_teardown_order__bpy_worker_4(vectors):
+    assume(all(math.sqrt(sum(v * v for v in vector)) > 1e-3 for vector in vectors))
+    ids = [f"part_{index}" for index in range(len(vectors))]
+    steps = [step(f"t{index}", "teardown", ids[index], vector) for index, vector in enumerate(vectors)]
+    # The plan lists the parts in another order than the steps take them out.
+    made = explode_vectors([part(part_id) for part_id in reversed(ids)], steps)
+    lengths = [math.sqrt(sum(v * v for v in made[part_id])) for part_id in ids]
+    expected = [(len(ids) - index) / len(ids) for index in range(len(ids))]
+    assert lengths == pytest.approx(expected, abs=1e-3)
+
+
+def test_a_teardown_translate_of_no_length_counts_as_no_move__bpy_worker_4():
+    steps = [step("t1", "teardown", "lid", (0, 0, 0)), step("t2", "teardown", "clamp", (0, 0, 5))]
+    vectors = explode_vectors([part("lid"), part("clamp")], steps)
+    assert vectors == {"lid": [0.0, 0.0, 0.0], "clamp": [0.0, 0.0, 1.0]}
+
+
 @given(move=moves)
 def test_bench_items_and_parts_no_teardown_step_translates_stay_put__bpy_worker_4(move):
     parts = [part("torx_screwdriver", shape="cached_asset"), part("inv_washer"), part("base"), part("pcb")]

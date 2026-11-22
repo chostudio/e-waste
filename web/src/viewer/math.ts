@@ -48,3 +48,39 @@ export function rotate(q: Quat, v: Vec3): Vec3 {
     vz + qw * tz + (qx * ty - qy * tx),
   ];
 }
+
+export const dot = (a: Vec3, b: Vec3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+export const cross = (a: Vec3, b: Vec3): Vec3 => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
+
+/** The shortest turn that takes the direction `from` onto the direction `to`. */
+export function fromTo(from: Vec3, to: Vec3): Quat {
+  const a = normalize(from);
+  const b = normalize(to);
+  const d = dot(a, b);
+  if (d > 1 - 1e-9) return IDENTITY;
+  if (d < -1 + 1e-9) {
+    // Opposite directions: half a turn about any axis square to `from`.
+    const other: Vec3 = Math.abs(a[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
+    return axisAngle(cross(a, other), Math.PI);
+  }
+  return axisAngle(cross(a, b), Math.acos(d));
+}
+
+/** The rotation a share `t` (0..1) of the way from `a` to `b`, along the shorter arc. */
+export function slerp(a: Quat, b: Quat, t: number): Quat {
+  let cos = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+  const end: Quat = cos < 0 ? [-b[0], -b[1], -b[2], -b[3]] : b;
+  cos = Math.abs(cos);
+  if (cos > 1 - 1e-9) return t < 1 ? a : end;
+  const angle = Math.acos(cos);
+  const wa = Math.sin((1 - t) * angle) / Math.sin(angle);
+  const wb = Math.sin(t * angle) / Math.sin(angle);
+  return [a[0] * wa + end[0] * wb, a[1] * wa + end[1] * wb, a[2] * wa + end[2] * wb, a[3] * wa + end[3] * wb];
+}
+
+export const lerp = (a: Vec3, b: Vec3, t: number): Vec3 => add(a, scale(sub(b, a), t));

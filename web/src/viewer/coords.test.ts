@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Vec3 } from "../api/contracts";
 import { demoManifest, glbNodes } from "../test/fixtures";
 import { presetToScene } from "./camera";
-import { directionToScene, quatToScene, toScene } from "./coords";
+import { directionToScene, fromScene, quatToScene, toScene } from "./coords";
 import { axisAngle, type Quat, rotate } from "./math";
 import { bboxCentre } from "./pose";
 
@@ -15,6 +15,11 @@ describe("manifest space (mm, Z up) to scene space (m, Y up)", () => {
     expectVec(toScene([1000, 2000, 3000]), [1, 3, -2]);
     expectVec(toScene([-20, -150, 18.135]), [-0.02, 0.018135, 0.15]);
     expectVec(directionToScene([0, 0, 1]), [0, 1, 0]);
+  });
+
+  it("comes back from scene space to the same manifest point", () => {
+    expectVec(fromScene([1, 3, -2]), [1000, 2000, 3000]);
+    expectVec(fromScene(toScene([-20, -150, 18.135])), [-20, -150, 18.135]);
   });
 
   it("places every part's GLB node at its manifest bounding-box centre", () => {

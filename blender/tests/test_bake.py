@@ -196,8 +196,25 @@ def test_the_exploded_files_show_each_part_80_mm_along_its_vector__bpy_worker_6(
     assert vectors["torx_screwdriver"] == vectors["inv_clock_movement"] == [0.0, 0.0, 0.0]
 
 
-def test_placeholder_tools_carry_no_credit__bpy_worker_1(demo):
-    assert demo[0].manifest()["attribution"] == []
+def test_the_demo_tools_bring_the_credits_of_their_models__bpy_worker_1(demo):
+    credits = [
+        json.loads((REPO / "assets" / f"{name}.json").read_text()) for name in ("torx_screwdriver", "spudger")
+    ]
+    assert demo[0].manifest()["attribution"] == credits
+    # Each credit says the model is generated, so nobody takes it for a hand-made or openly licensed one.
+    assert all("AI-generated" in credit["license"] for credit in credits)
+
+
+def test_placeholder_tools_carry_no_credit__bpy_worker_1(bake, tmp_path):
+    assets = tmp_path / "assets"
+    assets.mkdir()
+    shutil.copy(REPO / "assets" / "placeholders.json", assets / "placeholders.json")
+    bake.env["WORKER_ASSETS"] = str(assets)
+    bake.no_pictures()
+    result = bake.run()
+    assert result.returncode == 0, result.stderr[-2000:]
+    assert bake.manifest()["attribution"] == []
+    assert {"torx_screwdriver", "spudger"} <= {entry["id"] for entry in bake.manifest()["parts"]}
 
 
 # Refusals

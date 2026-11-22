@@ -512,6 +512,12 @@ button.quiet {
   font-size: 0.8rem;
 }
 
+.step-tool {
+  margin-top: 2px;
+  color: var(--accent, #ff9f1a);
+  font-size: 0.85rem;
+}
+
 .sheet-body {
   padding: 4px 16px calc(24px + env(safe-area-inset-bottom));
 }

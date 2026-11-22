@@ -26,7 +26,7 @@ The worker turns a ScenePlan into files for the web viewer and for AR. It runs w
 
 - **Static GLB:** the assembled device, no animations. Export extras. The viewer builds the step clips. Its key is `glb_key` in the manifest.
 - **Explode vectors** come from the StepGraph, by role. Tools, build extras (`inv_` ids) and static context parts get a zero vector. Every other part gets the unit vector of the `anim.vector_mm` of the first teardown step whose `anim.target` is that part and whose `anim.type` is `translate`, and a zero vector when no such step exists. The worker never reads a PartsList, so `access_path` plays no part here.
-- **Exploded GLB:** one static exploded pose, each part offset along its explode vector, for Android Scene Viewer. Its key is `exploded_glb_key`.
+- **Exploded GLB:** one static exploded pose, each part offset along its explode vector, for Android Scene Viewer. Its key is `exploded_glb_key`. A part's explode vector points along its first teardown `translate`, and its length is the part's place in the teardown order (1 for the first part out, 1/n for the last of n), so parts that leave the same way separate.
 - **Exploded USDZ:** the same pose, exported with Blender's USD exporter, for AR Quick Look on iOS. Its key is `usdz_key`.
 - **Post-process** both GLBs: run glTF-Validator, then glTF Transform compression with node names kept. `join` and `flatten` would merge part nodes and break the step player.
 - **manifest.json:** follows `schemas/model_manifest.schema.json`, with the four file keys (`glb_key`, `exploded_glb_key`, `usdz_key`, `thumbnail_key`), each part's bounding box in millimetres and its explode vector.

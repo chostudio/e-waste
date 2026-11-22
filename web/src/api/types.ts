@@ -90,7 +90,7 @@ export type BuildIdea = {
  */
 export type Vec3 = [number, number, number];
 /**
- * Unit vector of the part's first teardown translate; zero for tools, inv_ items and static parts. The viewer offsets the part by vector x 80 mm x slider; a child's offset adds to its parent's. The exploded GLB and USDZ show the slider at 1.
+ * The direction of the part's first teardown translate, with a length that falls evenly with the part's place in the teardown order: 1 for the first part out, 1/n for the last of n, so parts that leave the same way separate. Zero for tools, inv_ items and parts no teardown step translates. The viewer offsets the part by vector x 80 mm x slider; a child's offset adds to its parent's. The exploded GLB and USDZ show the slider at 1.
  *
  * @minItems 3
  * @maxItems 3

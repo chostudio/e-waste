@@ -1,7 +1,7 @@
 {
-  "key": "beeaa70856b2bf2b33cd4819d95e51b329514986c01b05550f0eca96ca396394",
+  "key": "f0c946718acb1743df32ed9e9ee2dc446d32467e1777f775e2284e864b64edd5",
   "model_id": null,
-  "prompt_version": 1,
+  "prompt_version": 2,
   "request": {
     "effort": "high",
     "max_tokens": 16000,
@@ -21,7 +21,7 @@
             "type": "text"
           },
           {
-            "text": "Dimension table templates/dimensions/hdd_35.json:\n{\n  \"build_extras\": {\n    \"aa_battery\": {\n      \"basis\": \"standard AA cell size; no source in docs/research: measure one. 'thickness' is the cell's length, because a ScenePlan cylinder runs its thickness along its axis. On the clock it lies against the movement's back face, 12 mm off the shaft\",\n      \"diameter\": 14.5,\n      \"thickness\": 50.5\n    },\n    \"clock_hands\": {\n      \"basis\": \"one box stands for all three hands. A typical kit's hands are 36, 51 and 55 mm long (hour, minute, second; docs/research/12-reuse-3d-assets.md, ref 17), and the box takes the longest, 55 mm. The source does not say how a hand is measured. The box assumes 55 mm overall with an 8 mm tail behind the shaft, so on the clock its centre sits 19.5 mm from the shaft toward 12 o'clock and its tip 47 mm out, just inside the 47.5 mm platter radius (inference). If the lengths run from the shaft to the tip instead, the minute hand reaches about 3.5 mm and the second hand about 7.5 mm past a 95 mm platter's edge, so the Ideator or Manual should accept the overhang or suggest shorter hands. Width and thickness: measure\",\n      \"x\": 4,\n      \"y\": 55,\n      \"z\": 2\n    },\n    \"clock_movement\": {\n      \"basis\": \"typical kit; read the user's kit spec when given\",\n      \"max_dial_thickness\": 6,\n      \"shaft_thread\": \"M8\",\n      \"x\": 56,\n      \"y\": 56,\n      \"z\": 16\n    },\n    \"fender_washers\": {\n      \"basis\": \"the demo inventory's spec for inv_fender_washers (M8, 40 mm outside, each 1.5 mm thick, washer_thickness); read the user's spec when given. 'thickness' is what the scene draws: the pair as one ring, washer (1.5) plus platter (1.27) plus washer (1.5), so once the platter sits between them it shows as one washer on each face (scene_note, rule 4)\",\n      \"count\": 2,\n      \"diameter\": 40,\n      \"inner_diameter\": 8.4,\n      \"thickness\": 4.27,\n      \"washer_thickness\": 1.5\n    }\n  },\n  \"category\": \"3.5in hard drive\",\n  \"envelope\": {\n    \"basis\": \"SFF-8301 3.5-inch form factor (docs/research/12-reuse-3d-assets.md); fallback when VerifiedProduct has no dimensions_mm\",\n    \"x\": 147,\n    \"y\": 101.6,\n    \"z\": 26.1\n  },\n  \"explode_note\": \"Explode vectors in schemas/examples/hdd_demo/model_manifest.json follow the worker's rule in .kiro/steering/blender.md ('Export') and docs/kiro-inputs/bpy-worker.md, requirement 4: tools, build extras (inv_ ids) and static context parts that no step moves (base, spindle_motor) get [0, 0, 0], and every other part gets the unit vector of the vector_mm of the first teardown step that translates it. So lid, head_dock, vcm_top_plate, head_flex_block, platter_clamp, platter_1 and vcm_magnet_bottom get [0, 0, 1], pcb gets [0, 0, -1], and head_arm gets [25, 20, 30] normalised to four places, [0.5698, 0.4558, 0.6838]. The viewer offsets each part by its vector times one slider value (80 mm at full explode in spikes/viewer), and the exploded GLB and USDZ show the slider at full. Because every vector has length 1, parts that leave in the same direction move the same distance: the seven parts that lift along +Z rise together and keep their rest spacing, so in the exploded pose the lid still covers the platter. The stack separates only from base and spindle_motor, which stay, and from head_arm, pcb and head_flex_block, which move another way. head_flex_block follows head_arm's offset (scene_note, rule 1), and its own [0, 0, 1] lifts it a further 80 mm, clear above the arm, at full explode. Separating the stacked parts would need a vector whose length grows with the teardown distance, and that needs blender.md, bpy-worker.md and docs/architecture.md to change first. The model_manifest schema still describes the vector as 'unit-ish' and derived from access_path; docs/architecture.md ('Still open') asks the schema owners to update that.\",\n  \"holes\": {\n    \"basis\": \"SFF-8301 table 4-1 and WD white paper; which A-number marks which feature is inferred\",\n    \"bottom_edge_inset\": 3.18,\n    \"bottom_lateral_pitch\": 95.25,\n    \"bottom_lengthwise_pitch_required\": 41.28,\n    \"side_height\": 6.35,\n    \"side_offset\": 28.5,\n    \"side_pitch\": 101.6,\n    \"thread\": \"6-32 UNC-2B\"\n  },\n  \"note\": \"Default dimensions for the parametric HDD in the bpy worker. The demo plan schemas/examples/hdd_demo/scene_plan.json takes every size from this file. Every size key in 'parts' and 'build_extras' (x, y, z, diameter, inner_diameter, thickness) is a ScenePlan dims key, so the Modeler copies those values unchanged; the other keys (casting_height, count, washer_thickness, shaft_thread, max_dial_thickness) are information only. The plan follows the ScenePlan coordinate convention: the drive's bottom face (the controller board) sits on z = 0 and the drive is centred on X and Y; tools and build extras rest on the bench, on z = 0, outside the drive's footprint. Each build_extras key is the demo inventory id without its 'inv_' prefix. Values marked 'measure' have no public source: measure the demo drive once and replace them. Sources and caveats: docs/research/12-reuse-3d-assets.md.\",\n  \"parts\": {\n    \"base\": {\n      \"basis\": \"footprint from SFF-8301. Drawn as the casting's floor, 3 mm thick (measure), above the controller board: v1 primitives have no open-top tray, and a solid box as tall as the casting would hide every part inside it. The side walls, about 23 mm tall from the board to the lid, are left out for now\",\n      \"casting_height\": 23,\n      \"x\": 147,\n      \"y\": 101.6,\n      \"z\": 3\n    },\n    \"head_arm\": {\n      \"basis\": \"measure\",\n      \"x\": 60,\n      \"y\": 12,\n      \"z\": 3\n    },\n    \"head_dock\": {\n      \"basis\": \"measure. The head parking ramp, drawn as a small block at the platter's outer edge, beside the head tips\",\n      \"x\": 10,\n      \"y\": 6,\n      \"z\": 5\n    },\n    \"head_flex_block\": {\n      \"basis\": \"measure. The head contact block, drawn standing on the casting floor next to the arm's pivot\",\n      \"x\": 12,\n      \"y\": 10,\n      \"z\": 4\n    },\n    \"lid\": {\n      \"basis\": \"envelope from SFF-8301; thickness: measure\",\n      \"x\": 147,\n      \"y\": 101.6,\n      \"z\": 1.5\n    },\n    \"pcb\": {\n      \"basis\": \"measure\",\n      \"x\": 100,\n      \"y\": 70,\n      \"z\": 1.6\n    },\n    \"platter_1\": {\n      \"basis\": \"the 95 mm diameter and 25 mm hole come from one unsourced hobby page (unverified). A substrate patent puts the largest 3.5-inch substrate at about 97 mm across and the usual aluminium one at 1.27 mm thick (docs/research/12-reuse-3d-assets.md, refs 13 and 14). Measure\",\n      \"diameter\": 95,\n      \"inner_diameter\": 25,\n      \"thickness\": 1.27\n    },\n    \"platter_clamp\": {\n      \"basis\": \"measure\",\n      \"diameter\": 32,\n      \"inner_diameter\": 25,\n      \"thickness\": 2\n    },\n    \"spindle_motor\": {\n      \"basis\": \"measure. Drawn as one cylinder standing on the casting floor; its top is flush with the platter's top face, so the hub fills the platter's 25 mm hole\",\n      \"diameter\": 25,\n      \"thickness\": 12\n    },\n    \"vcm_magnet_bottom\": {\n      \"basis\": \"measure\",\n      \"x\": 38,\n      \"y\": 28,\n      \"z\": 3\n    },\n    \"vcm_top_plate\": {\n      \"basis\": \"measure\",\n      \"x\": 40,\n      \"y\": 30,\n      \"z\": 3\n    }\n  },\n  \"scene_note\": \"The demo plan assumes four rules that the contracts do not state yet. (1) Every ScenePlan position and rotation is in world coordinates at rest, child parts included, and a child follows its parent's step anims and explode offset. head_flex_block has parent head_arm so that it follows the arm out of the drive, but its position is not relative to the arm. Its only vector_mm is along Z and head_arm turns only about Z, so world axes and the arm's axes move it the same way. (2) Shape 'ring' reads inner_diameter; 'disc' and 'cylinder' are solid. platter_1 is a ring because the spindle hub fills its centre hole. (3) No bench plane is drawn at z = 0, so underside work goes below it: teardown_10 lowers the board out of the drive's bottom, build_06 puts the battery on the back of the face-up clock, and the cameras iso_back_pcb, build_iso_back_inv_clock_movement and build_iso_back_inv_aa_battery look up from below, as the user sees the part after turning the drive or clock over. (4) inv_fender_washers is drawn as one ring for the washer, platter, washer sandwich, so from build_03 on it overlaps platter_1 where the washers clamp the platter (radius 12.5 to 20 mm around the shaft). An overlap check must allow that one pair. Each build step moves its extra from the bench in one straight line, so on the way the washers pass through the movement and the platter, the hands through the washers and the platter, and the battery through the movement. Only a lift-then-place anim, which the step_graph contract does not have yet, would avoid that.\",\n  \"tools\": {\n    \"torx_t6_tip\": 1.75,\n    \"torx_t8_tip\": 2.4\n  },\n  \"units\": \"mm\"\n}",
+            "text": "Dimension table templates/dimensions/hdd_35.json:\n{\n  \"build_extras\": {\n    \"aa_battery\": {\n      \"basis\": \"standard AA cell size; no source in docs/research: measure one. 'thickness' is the cell's length, because a ScenePlan cylinder runs its thickness along its axis. On the clock it lies against the movement's back face, 12 mm off the shaft\",\n      \"diameter\": 14.5,\n      \"thickness\": 50.5\n    },\n    \"clock_hands\": {\n      \"basis\": \"one box stands for all three hands. A typical kit's hands are 36, 51 and 55 mm long (hour, minute, second; docs/research/12-reuse-3d-assets.md, ref 17), and the box takes the longest, 55 mm. The source does not say how a hand is measured. The box assumes 55 mm overall with an 8 mm tail behind the shaft, so on the clock its centre sits 19.5 mm from the shaft toward 12 o'clock and its tip 47 mm out, just inside the 47.5 mm platter radius (inference). If the lengths run from the shaft to the tip instead, the minute hand reaches about 3.5 mm and the second hand about 7.5 mm past a 95 mm platter's edge, so the Ideator or Manual should accept the overhang or suggest shorter hands. Width and thickness: measure\",\n      \"x\": 4,\n      \"y\": 55,\n      \"z\": 2\n    },\n    \"clock_movement\": {\n      \"basis\": \"typical kit; read the user's kit spec when given\",\n      \"max_dial_thickness\": 6,\n      \"shaft_thread\": \"M8\",\n      \"x\": 56,\n      \"y\": 56,\n      \"z\": 16\n    },\n    \"fender_washers\": {\n      \"basis\": \"the demo inventory's spec for inv_fender_washers (M8, 40 mm outside, each 1.5 mm thick, washer_thickness); read the user's spec when given. 'thickness' is what the scene draws: the pair as one ring, washer (1.5) plus platter (1.27) plus washer (1.5), so once the platter sits between them it shows as one washer on each face (scene_note, rule 4)\",\n      \"count\": 2,\n      \"diameter\": 40,\n      \"inner_diameter\": 8.4,\n      \"thickness\": 4.27,\n      \"washer_thickness\": 1.5\n    }\n  },\n  \"category\": \"3.5in hard drive\",\n  \"details\": {\n    \"base_wall\": {\n      \"basis\": \"from the top of the casting floor (z = 4.6) to the underside of the lid (z = 24.6); the two short walls are 1.5 mm thick so the magnet plates still fit\",\n      \"height\": 20,\n      \"parent\": \"base\",\n      \"thickness\": 2\n    },\n    \"lid_label\": {\n      \"basis\": \"measure\",\n      \"parent\": \"lid\",\n      \"x\": 80,\n      \"y\": 60,\n      \"z\": 0.3\n    },\n    \"lid_screw\": {\n      \"basis\": \"six Torx T8 heads around the edge and one under the label (lid_screw_hidden), drawn slightly proud of the label so a first-time user sees where to look\",\n      \"count\": 7,\n      \"diameter\": 5,\n      \"parent\": \"lid\",\n      \"thickness\": 1\n    },\n    \"note\": \"Static details that are not PartsList parts. They make the drive read as a closed box with a lid and show where the screws are. The Modeler may add them with ids of its own; the demo plan uses base_wall_front, base_wall_back, base_wall_left, base_wall_right, lid_screw_1 to lid_screw_6, lid_screw_hidden and lid_label. Sizes: measure.\"\n  },\n  \"envelope\": {\n    \"basis\": \"SFF-8301 3.5-inch form factor (docs/research/12-reuse-3d-assets.md); fallback when VerifiedProduct has no dimensions_mm\",\n    \"x\": 147,\n    \"y\": 101.6,\n    \"z\": 26.1\n  },\n  \"explode_note\": \"Explode vectors in schemas/examples/hdd_demo/model_manifest.json follow the worker's rule (blender/scene_rules.py, docs/kiro-inputs/bpy-worker.md requirement 4): tools, build extras (inv_ ids) and parts that no teardown step translates (base, its walls, spindle_motor, the lid's screws and label) get [0, 0, 0]. Every other part gets the direction of the vector_mm of the first teardown step that translates it, with a length that falls evenly with its place in the teardown order: 1 for the first part out (the lid) and 1/9 for the last of the nine (pcb). The viewer offsets each part by its vector times 80 mm times the slider, and the exploded GLB and USDZ show the slider at 1, so the lid rises 80 mm, the head parking ramp about 71 mm, and so on down to the platter: parts that leave the same way no longer rise together, and the lid no longer covers the platter in the exploded pose. A child adds its parent's offset to its own: head_flex_block follows head_arm and rises further by its own vector, and the lid's screws and label ride with the lid.\",\n  \"holes\": {\n    \"basis\": \"SFF-8301 table 4-1 and WD white paper; which A-number marks which feature is inferred\",\n    \"bottom_edge_inset\": 3.18,\n    \"bottom_lateral_pitch\": 95.25,\n    \"bottom_lengthwise_pitch_required\": 41.28,\n    \"side_height\": 6.35,\n    \"side_offset\": 28.5,\n    \"side_pitch\": 101.6,\n    \"thread\": \"6-32 UNC-2B\"\n  },\n  \"note\": \"Default dimensions for the parametric HDD in the bpy worker. The demo plan schemas/examples/hdd_demo/scene_plan.json takes every size from this file. Every size key in 'parts' and 'build_extras' (x, y, z, diameter, inner_diameter, thickness) is a ScenePlan dims key, so the Modeler copies those values unchanged; the other keys (casting_height, count, washer_thickness, shaft_thread, max_dial_thickness) are information only. The plan follows the ScenePlan coordinate convention: the drive's bottom face (the controller board) sits on z = 0 and the drive is centred on X and Y; tools and build extras rest on the bench, on z = 0, outside the drive's footprint. Each build_extras key is the demo inventory id without its 'inv_' prefix. Values marked 'measure' have no public source: measure the demo drive once and replace them. Sources and caveats: docs/research/12-reuse-3d-assets.md.\",\n  \"parts\": {\n    \"base\": {\n      \"basis\": \"footprint from SFF-8301. Drawn as the casting's floor, 3 mm thick (measure), above the controller board: v1 primitives have no open-top tray, and a solid box as tall as the casting would hide every part inside it. The side walls are four thin boxes of their own (details.base_wall), with base as their parent\",\n      \"casting_height\": 23,\n      \"x\": 147,\n      \"y\": 101.6,\n      \"z\": 3\n    },\n    \"head_arm\": {\n      \"basis\": \"measure\",\n      \"x\": 60,\n      \"y\": 12,\n      \"z\": 3\n    },\n    \"head_dock\": {\n      \"basis\": \"measure. The head parking ramp, drawn as a small block at the platter's outer edge, beside the head tips\",\n      \"x\": 10,\n      \"y\": 6,\n      \"z\": 5\n    },\n    \"head_flex_block\": {\n      \"basis\": \"measure. The head contact block, drawn standing on the casting floor next to the arm's pivot\",\n      \"x\": 12,\n      \"y\": 10,\n      \"z\": 4\n    },\n    \"lid\": {\n      \"basis\": \"envelope from SFF-8301; thickness: measure\",\n      \"x\": 147,\n      \"y\": 101.6,\n      \"z\": 1.5\n    },\n    \"pcb\": {\n      \"basis\": \"measure\",\n      \"x\": 100,\n      \"y\": 70,\n      \"z\": 1.6\n    },\n    \"platter_1\": {\n      \"basis\": \"the 95 mm diameter and 25 mm hole come from one unsourced hobby page (unverified). A substrate patent puts the largest 3.5-inch substrate at about 97 mm across and the usual aluminium one at 1.27 mm thick (docs/research/12-reuse-3d-assets.md, refs 13 and 14). Measure\",\n      \"diameter\": 95,\n      \"inner_diameter\": 25,\n      \"thickness\": 1.27\n    },\n    \"platter_clamp\": {\n      \"basis\": \"measure\",\n      \"diameter\": 32,\n      \"inner_diameter\": 25,\n      \"thickness\": 2\n    },\n    \"spindle_motor\": {\n      \"basis\": \"measure. Drawn as one cylinder standing on the casting floor; its top is flush with the platter's top face, so the hub fills the platter's 25 mm hole\",\n      \"diameter\": 25,\n      \"thickness\": 12\n    },\n    \"vcm_magnet_bottom\": {\n      \"basis\": \"measure\",\n      \"x\": 38,\n      \"y\": 28,\n      \"z\": 3\n    },\n    \"vcm_top_plate\": {\n      \"basis\": \"measure\",\n      \"x\": 40,\n      \"y\": 30,\n      \"z\": 3\n    }\n  },\n  \"scene_note\": \"The demo plan assumes four rules that the contracts do not state yet. (1) Every ScenePlan position and rotation is in world coordinates at rest, child parts included, and a child follows its parent's step anims and explode offset. head_flex_block has parent head_arm so that it follows the arm out of the drive, but its position is not relative to the arm. Its only vector_mm is along Z and head_arm turns only about Z, so world axes and the arm's axes move it the same way. (2) Shape 'ring' reads inner_diameter; 'disc' and 'cylinder' are solid. platter_1 is a ring because the spindle hub fills its centre hole. (3) No bench plane is drawn at z = 0, so underside work goes below it: teardown_10 lowers the board out of the drive's bottom, build_06 puts the battery on the back of the face-up clock, and the cameras iso_back_pcb, build_iso_back_inv_clock_movement and build_iso_back_inv_aa_battery look up from below, as the user sees the part after turning the drive or clock over. (4) inv_fender_washers is drawn as one ring for the washer, platter, washer sandwich, so from build_03 on it overlaps platter_1 where the washers clamp the platter (radius 12.5 to 20 mm around the shaft). An overlap check must allow that one pair. Each build step moves its extra from the bench in one straight line, so on the way the washers pass through the movement and the platter, the hands through the washers and the platter, and the battery through the movement. Only a lift-then-place anim, which the step_graph contract does not have yet, would avoid that.\",\n  \"tools\": {\n    \"torx_t6_tip\": 1.75,\n    \"torx_t8_tip\": 2.4\n  },\n  \"units\": \"mm\"\n}",
             "type": "text"
           },
           {
@@ -300,9 +300,9 @@
       "title": "Plan",
       "type": "object"
     },
-    "prompt_version": 1,
+    "prompt_version": 2,
     "stage": "modeler",
-    "system": "You plan the 3D scene of one device for a step-by-step salvage manual. A fixed Blender worker builds your plan from simple shapes, and the app plays each step's animation on it, so the plan holds every part the steps use, each where it rests before the first step. You write no code.\n\nYou receive the product with its dimensions, the device's parts, the manual's steps (their parts, tools, animations and cameras, without the instructions), the dimension table of the device's category when there is one, and a list that code worked out of what the plan holds. Answer with one ScenePlan.\n\nParts\n- Add the parts the list names: one for each PartsList part the steps use, one for each inventory item the steps animate, and one for each tool. A part's id is its id in the PartsList, the steps or the tool list, unchanged: it becomes the 3D node's name, and the app finds the part by it.\n- You may add PartsList parts that no step uses as static context parts, so the device looks whole, such as the base casting. Add nothing else, and no id twice.\n- Draw every device part and inventory item as a shape with dims: box or plate (x, y, z), cylinder or disc (diameter and thickness, solid), or ring (diameter, inner_diameter and thickness). A cylinder, disc or ring stands on its own Z axis, and its thickness runs along that axis.\n- A tool is shape \"cached_asset\" with asset_ref equal to its id, and no dims.\n- When the dimension table lists a part, use the table's shape, if it gives one, and copy its x, y, z, diameter, inner_diameter and thickness into dims unchanged. An inventory item may be listed under build_extras, by its id with or without the inv_ prefix. Size any other part from the product's specs, its name and the parts around it.\n- material: the closest one in the list.\n\nPlacement\n- Units are millimetres, Z up. The device's bottom face sits on z = 0, and the device is centred on X and Y. position is the centre of the shape, in world coordinates.\n- Keep every device part inside the envelope: x from -w/2 to w/2, y from -h/2 to h/2, z from 0 to d. Stack the parts as the access paths say: a part that comes off before another lies above it or outside it.\n- Each teardown step moves its part by anim.vector_mm from where it rests. Place the part so that the move carries it clear of the parts that stay.\n- rotation_deg turns a part about its centre, in degrees about X, then Y, then Z. Leave it out when the part is not turned.\n- parent only groups parts: a child follows its parent's moves. Give a part a parent when it comes out together with that part, such as a cable block that hangs from an arm. position and rotation_deg stay world coordinates even then.\n- Tools and inventory items rest on a bench beside the device, on z = 0 and outside the device's footprint. Place each inventory item so that the moves of its build steps, added up in order, bring it to where it belongs in the finished build.\n\nexport: glb, usdz_exploded and thumbnail are all true.",
+    "system": "You plan the 3D scene of one device for a step-by-step salvage manual. A fixed Blender worker builds your plan from simple shapes, and the app plays each step's animation on it, so the plan holds every part the steps use, each where it rests before the first step. You write no code.\n\nYou receive the product with its dimensions, the device's parts, the manual's steps (their parts, tools, animations and cameras, without the instructions), the dimension table of the device's category when there is one, and a list that code worked out of what the plan holds. Answer with one ScenePlan.\n\nParts\n- Add the parts the list names: one for each PartsList part the steps use, one for each inventory item the steps animate, and one for each tool. A part's id is its id in the PartsList, the steps or the tool list, unchanged: it becomes the 3D node's name, and the app finds the part by it.\n- You may add static context parts that no step moves, so the device looks whole and a first-time user can find their way on it: PartsList parts that no step uses, such as the base casting, and plain details of the casing under ids of your own, such as its side walls, the screw heads of a cover and its label. When the dimension table has a details section, take their sizes from it. Give a detail the part it travels with as its parent. Add nothing else, and no id twice.\n- Draw every device part and inventory item as a shape with dims: box or plate (x, y, z), cylinder or disc (diameter and thickness, solid), or ring (diameter, inner_diameter and thickness). A cylinder, disc or ring stands on its own Z axis, and its thickness runs along that axis.\n- A tool is shape \"cached_asset\" with asset_ref equal to its id, and no dims.\n- When the dimension table lists a part, use the table's shape, if it gives one, and copy its x, y, z, diameter, inner_diameter and thickness into dims unchanged. An inventory item may be listed under build_extras, by its id with or without the inv_ prefix. Size any other part from the product's specs, its name and the parts around it.\n- material: the closest one in the list.\n\nPlacement\n- Units are millimetres, Z up. The device's bottom face sits on z = 0, and the device is centred on X and Y. position is the centre of the shape, in world coordinates.\n- Keep every device part inside the envelope: x from -w/2 to w/2, y from -h/2 to h/2, z from 0 to d. Stack the parts as the access paths say: a part that comes off before another lies above it or outside it.\n- Each teardown step moves its part by anim.vector_mm from where it rests. Place the part so that the move carries it clear of the parts that stay.\n- rotation_deg turns a part about its centre, in degrees about X, then Y, then Z. Leave it out when the part is not turned.\n- parent only groups parts: a child follows its parent's moves. Give a part a parent when it comes out together with that part, such as a cable block that hangs from an arm. position and rotation_deg stay world coordinates even then.\n- Tools and inventory items rest on a bench beside the device, on z = 0 and outside the device's footprint. Place each inventory item so that the moves of its build steps, added up in order, bring it to where it belongs in the finished build.\n\nexport: glb, usdz_exploded and thumbnail are all true.",
     "thinking": "adaptive",
     "tools": []
   },
@@ -327,6 +327,70 @@
           3.1
         ],
         "shape": "plate"
+      },
+      {
+        "dims": {
+          "x": 147.0,
+          "y": 2.0,
+          "z": 20.0
+        },
+        "id": "base_wall_front",
+        "material": "aluminium_brushed",
+        "parent": "base",
+        "position": [
+          0,
+          -49.8,
+          14.6
+        ],
+        "shape": "box"
+      },
+      {
+        "dims": {
+          "x": 147.0,
+          "y": 2.0,
+          "z": 20.0
+        },
+        "id": "base_wall_back",
+        "material": "aluminium_brushed",
+        "parent": "base",
+        "position": [
+          0,
+          49.8,
+          14.6
+        ],
+        "shape": "box"
+      },
+      {
+        "dims": {
+          "x": 1.5,
+          "y": 97.6,
+          "z": 20.0
+        },
+        "id": "base_wall_left",
+        "material": "aluminium_brushed",
+        "parent": "base",
+        "position": [
+          -72.75,
+          0,
+          14.6
+        ],
+        "shape": "box"
+      },
+      {
+        "dims": {
+          "x": 1.5,
+          "y": 97.6,
+          "z": 20.0
+        },
+        "id": "base_wall_right",
+        "material": "aluminium_brushed",
+        "parent": "base",
+        "position": [
+          72.75,
+          0,
+          14.6
+        ],
+        "shape": "box"
       },
       {
         "dims": {
@@ -356,6 +420,127 @@
           25.35
         ],
         "shape": "plate"
+      },
+      {
+        "dims": {
+          "x": 80.0,
+          "y": 60.0,
+          "z": 0.3
+        },
+        "id": "lid_label",
+        "material": "plastic_white",
+        "parent": "lid",
+        "position": [
+          -5,
+          0,
+          26.25
+        ],
+        "shape": "plate"
+      },
+      {
+        "dims": {
+          "diameter": 5.0,
+          "thickness": 1.0
+        },
+        "id": "lid_screw_1",
+        "material": "steel",
+        "parent": "lid",
+        "position": [
+          -66,
+          -44,
+          26.4
+        ],
+        "shape": "cylinder"
+      },
+      {
+        "dims": {
+          "diameter": 5.0,
+          "thickness": 1.0
+        },
+        "id": "lid_screw_2",
+        "material": "steel",
+        "parent": "lid",
+        "position": [
+          0,
+          -44,
+          26.4
+        ],
+        "shape": "cylinder"
+      },
+      {
+        "dims": {
+          "diameter": 5.0,
+          "thickness": 1.0
+        },
+        "id": "lid_screw_3",
+        "material": "steel",
+        "parent": "lid",
+        "position": [
+          66,
+          -44,
+          26.4
+        ],
+        "shape": "cylinder"
+      },
+      {
+        "dims": {
+          "diameter": 5.0,
+          "thickness": 1.0
+        },
+        "id": "lid_screw_4",
+        "material": "steel",
+        "parent": "lid",
+        "position": [
+          -66,
+          44,
+          26.4
+        ],
+        "shape": "cylinder"
+      },
+      {
+        "dims": {
+          "diameter": 5.0,
+          "thickness": 1.0
+        },
+        "id": "lid_screw_5",
+        "material": "steel",
+        "parent": "lid",
+        "position": [
+          0,
+          44,
+          26.4
+        ],
+        "shape": "cylinder"
+      },
+      {
+        "dims": {
+          "diameter": 5.0,
+          "thickness": 1.0
+        },
+        "id": "lid_screw_6",
+        "material": "steel",
+        "parent": "lid",
+        "position": [
+          66,
+          44,
+          26.4
+        ],
+        "shape": "cylinder"
+      },
+      {
+        "dims": {
+          "diameter": 5.0,
+          "thickness": 1.0
+        },
+        "id": "lid_screw_hidden",
+        "material": "steel",
+        "parent": "lid",
+        "position": [
+          20,
+          12,
+          26.5
+        ],
+        "shape": "cylinder"
       },
       {
         "dims": {
@@ -559,7 +744,7 @@
         "position": [
           -110,
           0,
-          13.5
+          9.4
         ],
         "rotation_deg": [
           90,
@@ -575,7 +760,7 @@
         "position": [
           -150,
           0,
-          3
+          4.2
         ],
         "shape": "cached_asset"
       }

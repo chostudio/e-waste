@@ -7,7 +7,7 @@
 import { AnimationClip, type KeyframeTrack, NumberKeyframeTrack, QuaternionKeyframeTrack, VectorKeyframeTrack } from "three";
 import type { Vec3 } from "../api/contracts";
 import { quatToScene, toScene } from "./coords";
-import { add, axisAngle, multiply, type Quat, rotate } from "./math";
+import { add, axisAngle, lerp, multiply, type Quat, rotate, slerp } from "./math";
 import { applyStep, easeInOut, type Model, poseAfter, type Rigid, subtree } from "./pose";
 import { type ToolAnim, toolAngle } from "./tools";
 
@@ -36,7 +36,14 @@ export interface ToolPlay {
   anim: ToolAnim;
   /** Unit axis in the tool's own frame (see toolAxis). */
   axisLocal: Vec3;
+  /** Where the tool works on the part (see toolWork). Without it the tool plays where it rests. */
+  work?: SceneTransform;
 }
+
+/** How long a tool takes to reach the part, work on it and return, before the part itself moves. */
+export const TOOL_TIME_S = 2.2;
+/** The share of that time the tool spends on the way there, and again on the way back. */
+export const TOOL_TRAVEL = 0.22;
 
 export interface ClipInput {
   model: Model;
@@ -62,13 +69,18 @@ export function buildStepClip(input: ClipInput): AnimationClip {
   const step = model.steps[index];
   if (!step) throw new Error(`no step at index ${index}`);
   const duration = stepDuration(model, index);
-  const frames = Math.max(2, Math.ceil(duration * (input.samplesPerSecond ?? SAMPLES_PER_SECOND)));
-  const times = Array.from({ length: frames + 1 }, (_, i) => (duration * i) / frames);
+  const rate = input.samplesPerSecond ?? SAMPLES_PER_SECOND;
   const start = poseAfter(model, index);
-  const samples = times.map((time) => applyStep(model, start, index, easeInOut(time / duration)));
+  const moved = model.parts.has(step.anim.target) ? subtree(model, step.anim.target) : [];
+  const tool = input.tool && !moved.includes(input.tool.partId) && homes[input.tool.partId] ? input.tool : null;
+  // A tool with a place to work goes first: the part waits `lead` seconds, then makes its own move.
+  const lead = tool?.work ? TOOL_TIME_S : 0;
+  const total = lead + duration;
+  const frames = Math.max(2, Math.ceil(total * rate));
+  const times = Array.from({ length: frames + 1 }, (_, i) => (total * i) / frames);
+  const samples = times.map((time) => applyStep(model, start, index, easeInOut((time - lead) / duration)));
   const tracks: KeyframeTrack[] = [];
 
-  const moved = model.parts.has(step.anim.target) ? subtree(model, step.anim.target) : [];
   for (const id of moved) {
     const home = homes[id];
     if (!home) continue;
@@ -86,14 +98,34 @@ export function buildStepClip(input: ClipInput): AnimationClip {
     }
   }
 
-  const tool = input.tool;
-  if (tool && !moved.includes(tool.partId) && homes[tool.partId]) {
-    const base = sceneTransform(homes[tool.partId]!, start.rigid[tool.partId]!).quaternion;
-    const quaternions = times.flatMap((time) =>
-      multiply(base, axisAngle(tool.axisLocal, toolAngle(tool.anim, time / duration))),
-    );
-    tracks.push(new QuaternionKeyframeTrack(`${nodeName(tool.partId)}.quaternion`, times, quaternions));
+  if (tool) {
+    const rest = sceneTransform(homes[tool.partId]!, start.rigid[tool.partId]!);
+    const name = nodeName(tool.partId);
+    const work = tool.work;
+    if (work) {
+      // Go to the part, work there, come back: the tool is at rest again before the part moves.
+      const toolFrames = Math.max(4, Math.ceil(lead * rate));
+      const toolTimes = Array.from({ length: toolFrames + 1 }, (_, i) => (lead * i) / toolFrames);
+      const placed = toolTimes.map((time): SceneTransform => {
+        const share = time / lead;
+        const away = Math.min(share, 1 - share) / TOOL_TRAVEL; // 0 at rest, 1 and more at the part
+        if (away < 1) {
+          const k = easeInOut(away);
+          return { position: lerp(rest.position, work.position, k), quaternion: slerp(rest.quaternion, work.quaternion, k) };
+        }
+        const done = (share - TOOL_TRAVEL) / (1 - 2 * TOOL_TRAVEL);
+        const turn = axisAngle(tool.axisLocal, toolAngle(tool.anim, done));
+        return { position: work.position, quaternion: multiply(work.quaternion, turn) };
+      });
+      tracks.push(new VectorKeyframeTrack(`${name}.position`, toolTimes, placed.flatMap((p) => p.position)));
+      tracks.push(new QuaternionKeyframeTrack(`${name}.quaternion`, toolTimes, placed.flatMap((p) => p.quaternion)));
+    } else {
+      const quaternions = times.flatMap((time) =>
+        multiply(rest.quaternion, axisAngle(tool.axisLocal, toolAngle(tool.anim, time / duration))),
+      );
+      tracks.push(new QuaternionKeyframeTrack(`${name}.quaternion`, times, quaternions));
+    }
   }
 
-  return new AnimationClip(step.id, duration, tracks);
+  return new AnimationClip(step.id, total, tracks);
 }

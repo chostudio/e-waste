@@ -26,6 +26,90 @@
       ]
     },
     {
+      "id": "base_wall_front",
+      "node_name": "base_wall_front",
+      "bbox_mm": {
+        "min": [
+          -73.5,
+          -50.8,
+          4.6
+        ],
+        "max": [
+          73.5,
+          -48.8,
+          24.6
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "base_wall_back",
+      "node_name": "base_wall_back",
+      "bbox_mm": {
+        "min": [
+          -73.5,
+          48.8,
+          4.6
+        ],
+        "max": [
+          73.5,
+          50.8,
+          24.6
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "base_wall_left",
+      "node_name": "base_wall_left",
+      "bbox_mm": {
+        "min": [
+          -73.5,
+          -48.8,
+          4.6
+        ],
+        "max": [
+          -72.0,
+          48.8,
+          24.6
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "base_wall_right",
+      "node_name": "base_wall_right",
+      "bbox_mm": {
+        "min": [
+          72.0,
+          -48.8,
+          4.6
+        ],
+        "max": [
+          73.5,
+          48.8,
+          24.6
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
       "id": "spindle_motor",
       "node_name": "spindle_motor",
       "bbox_mm": {
@@ -68,6 +152,174 @@
       ]
     },
     {
+      "id": "lid_label",
+      "node_name": "lid_label",
+      "bbox_mm": {
+        "min": [
+          -45.0,
+          -30.0,
+          26.1
+        ],
+        "max": [
+          35.0,
+          30.0,
+          26.4
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "lid_screw_1",
+      "node_name": "lid_screw_1",
+      "bbox_mm": {
+        "min": [
+          -68.5,
+          -46.5,
+          25.9
+        ],
+        "max": [
+          -63.5,
+          -41.5,
+          26.9
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "lid_screw_2",
+      "node_name": "lid_screw_2",
+      "bbox_mm": {
+        "min": [
+          -2.5,
+          -46.5,
+          25.9
+        ],
+        "max": [
+          2.5,
+          -41.5,
+          26.9
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "lid_screw_3",
+      "node_name": "lid_screw_3",
+      "bbox_mm": {
+        "min": [
+          63.5,
+          -46.5,
+          25.9
+        ],
+        "max": [
+          68.5,
+          -41.5,
+          26.9
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "lid_screw_4",
+      "node_name": "lid_screw_4",
+      "bbox_mm": {
+        "min": [
+          -68.5,
+          41.5,
+          25.9
+        ],
+        "max": [
+          -63.5,
+          46.5,
+          26.9
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "lid_screw_5",
+      "node_name": "lid_screw_5",
+      "bbox_mm": {
+        "min": [
+          -2.5,
+          41.5,
+          25.9
+        ],
+        "max": [
+          2.5,
+          46.5,
+          26.9
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "lid_screw_6",
+      "node_name": "lid_screw_6",
+      "bbox_mm": {
+        "min": [
+          63.5,
+          41.5,
+          25.9
+        ],
+        "max": [
+          68.5,
+          46.5,
+          26.9
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "lid_screw_hidden",
+      "node_name": "lid_screw_hidden",
+      "bbox_mm": {
+        "min": [
+          17.5,
+          9.5,
+          26.0
+        ],
+        "max": [
+          22.5,
+          14.5,
+          27.0
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
       "id": "head_dock",
       "node_name": "head_dock",
       "bbox_mm": {
@@ -85,7 +337,7 @@
       "explode_vector": [
         0.0,
         0.0,
-        1.0
+        0.8889
       ]
     },
     {
@@ -106,7 +358,7 @@
       "explode_vector": [
         0.0,
         0.0,
-        1.0
+        0.7778
       ]
     },
     {
@@ -125,9 +377,9 @@
         ]
       },
       "explode_vector": [
-        0.5698,
-        0.4558,
-        0.6838
+        0.1899,
+        0.1519,
+        0.2279
       ]
     },
     {
@@ -148,7 +400,7 @@
       "explode_vector": [
         0.0,
         0.0,
-        1.0
+        0.6667
       ]
     },
     {
@@ -169,7 +421,7 @@
       "explode_vector": [
         0.0,
         0.0,
-        1.0
+        0.5556
       ]
     },
     {
@@ -190,7 +442,7 @@
       "explode_vector": [
         0.0,
         0.0,
-        1.0
+        0.4444
       ]
     },
     {
@@ -211,7 +463,7 @@
       "explode_vector": [
         0.0,
         0.0,
-        1.0
+        0.2222
       ]
     },
     {
@@ -232,7 +484,7 @@
       "explode_vector": [
         0.0,
         0.0,
-        -1.0
+        -0.1111
       ]
     },
     {
@@ -324,14 +576,14 @@
       "node_name": "torx_screwdriver",
       "bbox_mm": {
         "min": [
-          -123.5,
-          -104.5,
-          0.0
+          -119.3038,
+          -80.0,
+          -0.0178
         ],
         "max": [
-          -96.5,
-          104.5,
-          27.0
+          -100.6962,
+          80.0,
+          18.8178
         ]
       },
       "explode_vector": [
@@ -345,14 +597,14 @@
       "node_name": "spudger",
       "bbox_mm": {
         "min": [
-          -155.0,
+          -155.4442,
           -60.0,
-          0.0
+          0.0749
         ],
         "max": [
-          -145.0,
+          -144.5558,
           60.0,
-          6.0
+          8.3251
         ]
       },
       "explode_vector": [
@@ -788,5 +1040,18 @@
       ]
     }
   },
-  "attribution": []
+  "attribution": [
+    {
+      "asset": "torx_screwdriver: generated for this project with Higgsfield (picture: seedream_5_0_flash, 3D model: sam_3_3d), then sized and turned with blender/prepare_asset.py",
+      "license": "AI-generated, not hand-made; used under the Higgsfield Terms of Use; not covered by this repository's open-source licence",
+      "author": "the e-waste team",
+      "url": "https://higgsfield.ai/terms-of-use-agreement"
+    },
+    {
+      "asset": "spudger: generated for this project with Higgsfield (picture: seedream_5_0_flash, 3D model: sam_3_3d), then sized and turned with blender/prepare_asset.py",
+      "license": "AI-generated, not hand-made; used under the Higgsfield Terms of Use; not covered by this repository's open-source licence",
+      "author": "the e-waste team",
+      "url": "https://higgsfield.ai/terms-of-use-agreement"
+    }
+  ]
 }

@@ -24,8 +24,8 @@ const model = buildModel(manifest, glbParents());
 const graph = stepGraph();
 
 describe("the demo model", () => {
-  it("has 17 parts and 16 steps, with a none, a rotate and a parented part", () => {
-    expect(model.parts.size).toBe(17);
+  it("has 29 parts and 16 steps, with a none, a rotate and a parented part", () => {
+    expect(model.parts.size).toBe(29);
     expect(model.steps).toHaveLength(16);
     expect(model.steps.map((s) => s.anim.type)).toContain("none");
     expect(model.steps.map((s) => s.anim.type)).toContain("rotate");
@@ -176,25 +176,45 @@ describe("explode", () => {
   it("offsets a part by its vector x 80 mm x slider", () => {
     expectVec(explodeOffset(model, "lid", 0.5), [0, 0, 40]);
     expectVec(explodeOffset(model, "base", 1), [0, 0, 0]);
-    expectVec(explodeOffset(model, "pcb", 1), [0, 0, -80]);
+    // The board is the last of the nine parts out, so it travels a ninth of the way, downwards.
+    expectVec(explodeOffset(model, "pcb", 1), [0, 0, -80 / 9], 2);
+  });
+
+  it("moves a part that comes out earlier further than one that comes out later", () => {
+    const rise = (id: string) => explodeOffset(model, id, 1)[2];
+    const order = ["lid", "head_dock", "vcm_top_plate", "platter_clamp", "platter_1", "vcm_magnet_bottom"];
+    const heights = order.map(rise);
+    expect([...heights].sort((a, b) => b - a)).toEqual(heights);
+    expect(new Set(heights).size).toBe(order.length);
   });
 
   it("adds a parent's offset to its child's", () => {
     const arm = manifest.parts.find((p) => p.id === "head_arm")!.explode_vector;
-    expectVec(explodeOffset(model, "head_flex_block", 1), [arm[0] * 80, arm[1] * 80, 80 + arm[2] * 80]);
+    const own = manifest.parts.find((p) => p.id === "head_flex_block")!.explode_vector;
+    expect(own[2]).toBeGreaterThan(0);
+    expectVec(explodeOffset(model, "head_flex_block", 1), [arm[0] * 80, arm[1] * 80, (own[2] + arm[2]) * 80]);
+    // The lid's screws and label have no vector of their own and ride with the lid.
+    expectVec(explodeOffset(model, "lid_screw_1", 1), explodeOffset(model, "lid", 1));
   });
 });
 
 describe("ghosting", () => {
   const index = (id: string) => manifest.steps.findIndex((s) => s.id === id);
 
-  it("ghosts nothing in the overview or on the first step", () => {
+  const extras = ["inv_aa_battery", "inv_clock_hands", "inv_clock_movement", "inv_fender_washers"];
+
+  it("ghosts nothing in the overview", () => {
     expect(ghostedParts(model, -1).size).toBe(0);
-    expect(ghostedParts(model, 0).size).toBe(0);
+  });
+
+  it("during the teardown, ghosts the build's extras that wait on the bench", () => {
+    expect([...ghostedParts(model, 0)].sort()).toEqual(extras);
+    // The platter is used by the build too, but the teardown takes it out, so it stays solid until then.
+    expect(ghostedParts(model, index("teardown_03")).has("platter_1")).toBe(false);
   });
 
   it("ghosts the parts earlier teardown steps moved, not the none step's part", () => {
-    expect([...ghostedParts(model, index("teardown_02"))]).toEqual([]);
+    expect([...ghostedParts(model, index("teardown_02"))].sort()).toEqual(extras);
     expect(ghostedParts(model, index("teardown_03")).has("lid")).toBe(true);
     expect(ghostedParts(model, index("teardown_03")).has("head_dock")).toBe(false);
   });
