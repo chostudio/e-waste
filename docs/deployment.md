@@ -226,7 +226,13 @@ Checked in the AWS console on 2026-11-22, signed in to the team's account as an 
 
 **Credentials on a laptop without an access key.** The Bedrock console's "API keys" page makes a short-term key. It lasts as long as the console session, 12 hours at most, and carries the signed-in user's permissions. The SDK reads it from `AWS_BEARER_TOKEN_BEDROCK`. It works for Bedrock only: S3 still needs AWS credentials.
 
-**If the quota does not arrive in time,** the choices are Anthropic's own API (`LLM_PROVIDER=anthropic`, cash, the same models and prices) or an older Claude model that has quota. The second needs code changes: the prompts set `effort` and adaptive thinking, which the older models do not all accept.
+**What the team does meanwhile (decided 2026-11-22).** The pipeline runs on Amazon Nova 2 Lite first: `LLM_PROVIDER=nova` (`backend/agents/llm/nova.py`). Chris's reasons: it works on the account today, it is Amazon's own model in an Amazon hackathon, and it is cheap ($0.30 per million input tokens and $2.50 per million output tokens on the global profile, with reasoning billed as output). A test in the Bedrock playground got an answer from it that day; the backend has not called it yet, and nobody has measured its answers on this pipeline. Three things to know about it:
+
+- It has no Bedrock structured outputs, so the answer's schema goes as the input schema of one forced tool. AWS advises tool schemas no deeper than two levels; ours are deeper.
+- Its reasoning stops at "medium" here. "high" must be sent without a token ceiling, which this project does not do.
+- AWS's model card says "EOL no sooner than: Dec 02, 2026". The app must run until 2027-01-29, so watch for a retirement notice.
+
+A stage that needs more than Nova gives goes to Claude. On this account that means the use case form first, and then either the 5.5 quota or the stand-ins `BEDROCK_MODEL_IDS` names (Sonnet 4.6 and Opus 4.6 have quota; `backend/README.md`). Anthropic's own API (`LLM_PROVIDER=anthropic`, cash, the same models and prices) stays the last resort.
 
 ### What Bedrock does not have
 

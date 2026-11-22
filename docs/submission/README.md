@@ -130,6 +130,8 @@ Before the test call, `scripts/gates/aws_check.py` prints what the credentials o
 
 **On 2026-11-22** Jakhangir signed in to Chris's account, so the test call moves there. It cannot be made yet. Anthropic's use case form has not been sent for the account, and the account's token quota for the three 5.5 models is 0 (`docs/deployment.md`, "Before the first Claude call on Bedrock"). Both are for Chris, who owns the account. The same look at the console and at AWS's model cards showed that the backend pointed at an endpoint (Mantle) that does not serve these models from `us-west-2`; it now calls `bedrock-runtime` with `global.` model ids.
 
+**Later that day** Chris chose Amazon Nova for now: it answers on the account today, and an Amazon model suits an Amazon hackathon. Claude stays for a stage that needs more thinking. The backend has a Nova provider (`LLM_PROVIDER=nova`) since then; `scripts/gates/nova_test_call.py` is its one-call check. Say in the write-up which stages ran on which model: a recorded fixture names it in `model_id`.
+
 If the credits do not cover Claude, use option (b) of D6: pay for the Anthropic API or Bedrock directly. `docs/research/09-agents-llm.md` estimates $0.45–0.76 a job, or $45–76 for 100 development runs.
 
 ## Video plan

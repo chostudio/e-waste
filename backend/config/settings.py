@@ -70,7 +70,8 @@ CELERY_TASK_ALWAYS_EAGER = os.environ.get("CELERY_TASK_ALWAYS_EAGER") == "1"
 DEFAULT_STANDINS = "researcher,safety,ideator"
 STAGE_STANDINS = frozenset(_names(os.environ.get("STAGE_STANDINS", DEFAULT_STANDINS)))
 
-# Model calls (agents/llm/). bedrock or anthropic call the model; replay reads fixtures and calls nothing.
+# Model calls (agents/llm/). bedrock and anthropic call Claude, nova calls Amazon Nova 2 Lite on Bedrock;
+# replay reads fixtures and calls nothing.
 # A job with its replay flag set replays whatever this says.
 LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "replay")
 # Stand-in models on Bedrock, for an account without quota for the 5.5 models: "logical name=Bedrock model id"

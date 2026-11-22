@@ -204,7 +204,9 @@ def run[M: BaseModel](
             replays.append(Replayed(seeded=fixture.get("seeded") is True))
         return output
     if call.provider not in providers.LIVE:
-        raise ImproperlyConfigured(f"LLM_PROVIDER is bedrock, anthropic or replay, not {call.provider!r}")
+        raise ImproperlyConfigured(
+            f"LLM_PROVIDER is bedrock, anthropic, nova or replay, not {call.provider!r}"
+        )
     answer = providers.call_model(call, output_model)
     if recording_enabled():
         response = answer.output.model_dump(mode="json", by_alias=True, exclude_unset=True)

@@ -10,6 +10,8 @@ endpoint serves Haiku 5.5 and Sonnet 5.5 only in us-gov-west-1, and Opus 5.5 in 
 bedrock-runtime serves all three from us-west-2, through an inference profile only (no in-Region id). The
 global profile is used because it costs what Anthropic's own API costs; a geographic one (`us.`) costs 10%
 more (docs/research/09-agents-llm.md).
+
+A third live provider, "nova", calls Amazon Nova through another API; call_model hands it to nova.py.
 """
 
 import base64
@@ -25,13 +27,27 @@ if TYPE_CHECKING:
     from anthropic import Anthropic
     from anthropic.lib.bedrock import AnthropicBedrock
 
-LIVE = ("bedrock", "anthropic")
+LIVE = ("bedrock", "anthropic", "nova")
+# The one Amazon model the nova provider calls, whatever Claude model a prompt names (nova.py says why).
+NOVA_2_LITE = "global.amazon.nova-2-lite-v1:0"
 # Logical model name -> the model id each provider knows it by. The fixture key holds the logical name.
 # On Bedrock the id is a global inference profile (see the module's docstring).
 MODEL_IDS = {
-    "opus-5.5": {"anthropic": "claude-opus-5-5", "bedrock": "global.anthropic.claude-opus-5-5"},
-    "sonnet-5.5": {"anthropic": "claude-sonnet-5-5", "bedrock": "global.anthropic.claude-sonnet-5-5"},
-    "haiku-5.5": {"anthropic": "claude-haiku-5-5", "bedrock": "global.anthropic.claude-haiku-5-5"},
+    "opus-5.5": {
+        "anthropic": "claude-opus-5-5",
+        "bedrock": "global.anthropic.claude-opus-5-5",
+        "nova": NOVA_2_LITE,
+    },
+    "sonnet-5.5": {
+        "anthropic": "claude-sonnet-5-5",
+        "bedrock": "global.anthropic.claude-sonnet-5-5",
+        "nova": NOVA_2_LITE,
+    },
+    "haiku-5.5": {
+        "anthropic": "claude-haiku-5-5",
+        "bedrock": "global.anthropic.claude-haiku-5-5",
+        "nova": NOVA_2_LITE,
+    },
 }
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 REPAIR = (
@@ -118,6 +134,10 @@ def make_client(call: Call) -> "Anthropic | AnthropicBedrock":
 
 def call_model[M: BaseModel](call: Call, output_model: type[M]) -> Answer[M]:
     """One structured call, and one repair retry with the validation error appended (requirement 2)."""
+    if call.provider == "nova":
+        from . import nova
+
+        return nova.call_model(call, output_model)
     client = make_client(call)
     params = api_params(call, output_model)
     response = client.messages.parse(**params)

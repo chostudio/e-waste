@@ -82,7 +82,7 @@ A stage that calls a model also has:
 
 | Variable | Meaning |
 |---|---|
-| `LLM_PROVIDER` | `replay` (the default), `bedrock` (`AnthropicBedrock` on the `bedrock-runtime` endpoint with `global.` model ids; AWS credential chain, or a Bedrock API key in `AWS_BEARER_TOKEN_BEDROCK`) or `anthropic` (first-party API key) |
+| `LLM_PROVIDER` | `replay` (the default), `nova` (Amazon Nova 2 Lite through Bedrock's Converse API, `agents/llm/nova.py`; whatever Claude model a prompt names, the call goes to `global.amazon.nova-2-lite-v1:0`), `bedrock` (Claude: `AnthropicBedrock` on the `bedrock-runtime` endpoint with `global.` model ids) or `anthropic` (Claude, first-party API key). `nova` and `bedrock` take the AWS credential chain or a Bedrock API key in `AWS_BEARER_TOKEN_BEDROCK`. No provider has been called through the backend yet |
 | `BEDROCK_MODEL_IDS` | Stand-in models on Bedrock, for an account without quota for the 5.5 models: `name=id` pairs with commas between them, for example `sonnet-5.5=global.anthropic.claude-sonnet-4-6,opus-5.5=global.anthropic.claude-opus-4-6-v1`. Empty (the default): no stand-in. The fixture key does not change; a fixture recorded through a stand-in names the model that answered in `model_id`. No stand-in has been called yet |
 | `BEDROCK_STANDIN_API_VERSION` | The `anthropic_version` a stand-in call carries. Bedrock takes the SDK's default (`2026-10-21`) only for Claude 4.7 and later, so the two stand-ins above need `bedrock-2023-05-31` |
 | `LLM_RECORD` | `1`: let `manage.py record_stage` write a fixture after a successful live call. Recording is a deliberate human step; a job never records |
