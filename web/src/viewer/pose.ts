@@ -14,7 +14,7 @@ import { add, axisAngle, IDENTITY, multiply, type Quat, rotate, scale, sub, ZERO
 /** Offset per unit of the explode slider, along each part's explode_vector (schema: vector x 80 mm x slider). */
 export const EXPLODE_MM = 80;
 /** Opacity of a part an earlier step already dealt with. */
-export const GHOST_OPACITY = 0.3;
+export const GHOST_OPACITY = 0.12;
 
 /** A rigid motion in manifest space: a home point p goes to rotate(q, p) + t. */
 export interface Rigid {
@@ -203,7 +203,8 @@ export function explodeOffset(model: Model, id: string, slider: number): Vec3 {
 
 /**
  * Parts shown at GHOST_OPACITY while step `index` plays (-1: the overview, nothing ghosted).
- * Teardown: every part an earlier teardown step moved or faded, with what moves along with it.
+ * Teardown: every part an earlier teardown step moved or faded, with what moves along with it, and every part
+ * that only build steps use (the extras on the bench).
  * Build: every part no build step touches (the rest of the drive, the tools).
  * The current step's target and what moves with it are never ghosted.
  */
@@ -217,6 +218,15 @@ export function ghostedParts(model: Model, index: number): Set<string> {
       if (!model.parts.has(earlier.anim.target)) continue;
       for (const id of subtree(model, earlier.anim.target)) ghosts.add(id);
     }
+    // What only the build uses waits on the bench: see-through, so the device is what the eye lands on.
+    const touched = (phase: Phase) =>
+      new Set(
+        model.steps
+          .filter((each) => each.phase === phase && model.parts.has(each.anim.target))
+          .flatMap((each) => subtree(model, each.anim.target)),
+      );
+    const inTeardown = touched("teardown");
+    for (const id of touched("build")) if (!inTeardown.has(id)) ghosts.add(id);
   } else {
     const inBuild = new Set<string>();
     for (const buildStep of model.steps) {

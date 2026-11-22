@@ -104,17 +104,26 @@ def check_envelope(parts: list[dict], boxes: dict[str, Box], envelope: tuple[flo
 
 
 def explode_vectors(parts: list[dict], steps: list[dict]) -> dict[str, Vec]:
-    """Each part's unit vector of its first teardown translate; zero for bench items and parts never moved."""
+    """Each part's explode vector: the direction of its first teardown translate, with a length that falls
+    evenly with its place in the teardown order, from 1 for the first part out to 1/n for the last of n.
+
+    Parts that leave the same way would otherwise rise together and keep covering each other (the lid over the
+    platter). A part taken out earlier lies further out, so it travels further. Bench items and parts that no
+    teardown step translates get a zero vector.
+    """
+    device = {part["id"] for part in parts if not is_bench_item(part)}
     first: dict[str, Vec] = {}
     for step in steps:
         anim = step["anim"]
-        if step["phase"] == "teardown" and anim["type"] == "translate":
+        if step["phase"] == "teardown" and anim["type"] == "translate" and anim["target"] in device:
             first.setdefault(anim["target"], anim["vector_mm"])
-    vectors = {}
-    for part in parts:
-        vector = [0.0, 0.0, 0.0] if is_bench_item(part) else first.get(part["id"], [0.0, 0.0, 0.0])
-        length = math.sqrt(sum(v * v for v in vector))
-        vectors[part["id"]] = _rounded(v / length for v in vector) if length else [0.0, 0.0, 0.0]
+    # In the order the steps first move each part; a translate of no length moves nothing.
+    lengths = {part_id: math.sqrt(sum(v * v for v in vector)) for part_id, vector in first.items()}
+    order = [part_id for part_id in first if lengths[part_id]]
+    vectors = {part["id"]: [0.0, 0.0, 0.0] for part in parts}
+    for place, part_id in enumerate(order):
+        share = (len(order) - place) / len(order)
+        vectors[part_id] = _rounded(v / lengths[part_id] * share for v in first[part_id])
     return vectors
 
 

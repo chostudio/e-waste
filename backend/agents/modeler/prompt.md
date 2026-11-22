@@ -1,5 +1,5 @@
 ---
-version: 1
+version: 2
 model: sonnet-5.5
 effort: high
 thinking: adaptive
@@ -11,7 +11,7 @@ You receive the product with its dimensions, the device's parts, the manual's st
 
 Parts
 - Add the parts the list names: one for each PartsList part the steps use, one for each inventory item the steps animate, and one for each tool. A part's id is its id in the PartsList, the steps or the tool list, unchanged: it becomes the 3D node's name, and the app finds the part by it.
-- You may add PartsList parts that no step uses as static context parts, so the device looks whole, such as the base casting. Add nothing else, and no id twice.
+- You may add static context parts that no step moves, so the device looks whole and a first-time user can find their way on it: PartsList parts that no step uses, such as the base casting, and plain details of the casing under ids of your own, such as its side walls, the screw heads of a cover and its label. When the dimension table has a details section, take their sizes from it. Give a detail the part it travels with as its parent. Add nothing else, and no id twice.
 - Draw every device part and inventory item as a shape with dims: box or plate (x, y, z), cylinder or disc (diameter and thickness, solid), or ring (diameter, inner_diameter and thickness). A cylinder, disc or ring stands on its own Z axis, and its thickness runs along that axis.
 - A tool is shape "cached_asset" with asset_ref equal to its id, and no dims.
 - When the dimension table lists a part, use the table's shape, if it gives one, and copy its x, y, z, diameter, inner_diameter and thickness into dims unchanged. An inventory item may be listed under build_extras, by its id with or without the inv_ prefix. Size any other part from the product's specs, its name and the parts around it.

@@ -82,6 +82,18 @@ So code that Claude Code writes earns nothing on the Kiro criterion, and the wri
 
 The Kiro column is small in code, so it fits few credits, and it is what the video and the write-up show: a spec, its properties, a counterexample, a rejected idea. Each item replaces one stand-in or checks one stand-in's output, so the demo job keeps reaching `ready` while it lands.
 
+### Call of 21 November: what both members settled
+
+Jakhangir showed Chris the staging demo. What came out of the call:
+
+- **One product.** The video and the judges' demo show one device, the hard drive.
+- **Client.** The web client stays until the submission. Nobody asked to switch to React Native; both use React.
+- **Kiro.** Chris proposed, and Jakhangir agreed, to get the working version done first and then have Kiro build the modules again. `docs/kiro-inputs/REBUILD.md` has the recipe, the order and what the write-up may claim. The three parts in the Kiro column above still come first, because they were never built.
+- **AWS.** Chris gives access to his AWS account and sets a spending cap before any server runs. Whether the account's credits pay for Claude on Bedrock is not known yet; `docs/deployment.md` ("Credits: check before you spend") says how to check, and his fallback is Amazon's own models on Bedrock. The checklist row "One Haiku call on Bedrock" now means a call from that account.
+- **The 3D manual.** Chris's remarks on the demo were: one step showed a blank rectangle, the exploded view pulled the parts too far, the moving part was hard to spot, and no step showed which tool to use. They were worked in the same night (`web/` and `blender/`; the demo model was baked again).
+- **Footage.** Film the drive in person. A video of the same drive that is already online may be used only with its owner's permission, and the rules forbid third-party trademarks in the video either way.
+- **Devpost.** The team link did not open for Chris; Jakhangir sends it again.
+
 ## Kiro credits
 
 From https://kiroween.devpost.com/details/credit-info (read 2026-11-20):
@@ -113,6 +125,8 @@ Chris's Bedrock access comes later, so Jakhangir tests from his own new AWS acco
 - Promotional credits do not apply to AWS Marketplace charges: "Unless authorized by us, Promotional Credit will not be applied to any fees or charges for … AWS Marketplace" (https://aws.amazon.com/awscredits/).
 - Whether Claude on Bedrock is billed as an AWS Marketplace charge is not stated on those pages. Our own research points that way: the first call to each Claude model needs the `aws-marketplace:Subscribe` permission (`docs/research/09-agents-llm.md`). So expect the credits not to cover it, and let the one Haiku test call settle it: `scripts/gates/bedrock_test_call.py`.
 - A Free plan account is suspended after 6 months or when the credits run out; it then has 90 days to upgrade to a Paid plan before deletion (https://aws.amazon.com/free/faqs/).
+
+Before the test call, `scripts/gates/aws_check.py` prints what the credentials on the machine may do: who they are, which Claude models Bedrock lists in the region, whether the bucket answers. It only reads and costs nothing, and each refusal is printed with AWS's error code, so a missing permission can be named to the account's owner.
 
 If the credits do not cover Claude, use option (b) of D6: pay for the Anthropic API or Bedrock directly. `docs/research/09-agents-llm.md` estimates $0.45–0.76 a job, or $45–76 for 100 development runs.
 

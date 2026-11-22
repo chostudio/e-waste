@@ -20,3 +20,8 @@ export function directionToScene(v: Vec3): Vec3 {
 export function quatToScene(q: Quat): Quat {
   return [q[0], q[2], -q[1], q[3]];
 }
+
+/** A point in scene space (m, Y up) as manifest space (mm, Z up): the way back from toScene. */
+export function fromScene(v: Vec3): Vec3 {
+  return [v[0] / METRES_PER_MM, -v[2] / METRES_PER_MM, v[1] / METRES_PER_MM];
+}

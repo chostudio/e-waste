@@ -3,14 +3,14 @@
   "units": "mm",
   "note": "Default dimensions for the parametric HDD in the bpy worker. The demo plan schemas/examples/hdd_demo/scene_plan.json takes every size from this file. Every size key in 'parts' and 'build_extras' (x, y, z, diameter, inner_diameter, thickness) is a ScenePlan dims key, so the Modeler copies those values unchanged; the other keys (casting_height, count, washer_thickness, shaft_thread, max_dial_thickness) are information only. The plan follows the ScenePlan coordinate convention: the drive's bottom face (the controller board) sits on z = 0 and the drive is centred on X and Y; tools and build extras rest on the bench, on z = 0, outside the drive's footprint. Each build_extras key is the demo inventory id without its 'inv_' prefix. Values marked 'measure' have no public source: measure the demo drive once and replace them. Sources and caveats: docs/research/12-reuse-3d-assets.md.",
   "scene_note": "The demo plan assumes four rules that the contracts do not state yet. (1) Every ScenePlan position and rotation is in world coordinates at rest, child parts included, and a child follows its parent's step anims and explode offset. head_flex_block has parent head_arm so that it follows the arm out of the drive, but its position is not relative to the arm. Its only vector_mm is along Z and head_arm turns only about Z, so world axes and the arm's axes move it the same way. (2) Shape 'ring' reads inner_diameter; 'disc' and 'cylinder' are solid. platter_1 is a ring because the spindle hub fills its centre hole. (3) No bench plane is drawn at z = 0, so underside work goes below it: teardown_10 lowers the board out of the drive's bottom, build_06 puts the battery on the back of the face-up clock, and the cameras iso_back_pcb, build_iso_back_inv_clock_movement and build_iso_back_inv_aa_battery look up from below, as the user sees the part after turning the drive or clock over. (4) inv_fender_washers is drawn as one ring for the washer, platter, washer sandwich, so from build_03 on it overlaps platter_1 where the washers clamp the platter (radius 12.5 to 20 mm around the shaft). An overlap check must allow that one pair. Each build step moves its extra from the bench in one straight line, so on the way the washers pass through the movement and the platter, the hands through the washers and the platter, and the battery through the movement. Only a lift-then-place anim, which the step_graph contract does not have yet, would avoid that.",
-  "explode_note": "Explode vectors in schemas/examples/hdd_demo/model_manifest.json follow the worker's rule in .kiro/steering/blender.md ('Export') and docs/kiro-inputs/bpy-worker.md, requirement 4: tools, build extras (inv_ ids) and static context parts that no step moves (base, spindle_motor) get [0, 0, 0], and every other part gets the unit vector of the vector_mm of the first teardown step that translates it. So lid, head_dock, vcm_top_plate, head_flex_block, platter_clamp, platter_1 and vcm_magnet_bottom get [0, 0, 1], pcb gets [0, 0, -1], and head_arm gets [25, 20, 30] normalised to four places, [0.5698, 0.4558, 0.6838]. The viewer offsets each part by its vector times one slider value (80 mm at full explode in spikes/viewer), and the exploded GLB and USDZ show the slider at full. Because every vector has length 1, parts that leave in the same direction move the same distance: the seven parts that lift along +Z rise together and keep their rest spacing, so in the exploded pose the lid still covers the platter. The stack separates only from base and spindle_motor, which stay, and from head_arm, pcb and head_flex_block, which move another way. head_flex_block follows head_arm's offset (scene_note, rule 1), and its own [0, 0, 1] lifts it a further 80 mm, clear above the arm, at full explode. Separating the stacked parts would need a vector whose length grows with the teardown distance, and that needs blender.md, bpy-worker.md and docs/architecture.md to change first. The model_manifest schema still describes the vector as 'unit-ish' and derived from access_path; docs/architecture.md ('Still open') asks the schema owners to update that.",
+  "explode_note": "Explode vectors in schemas/examples/hdd_demo/model_manifest.json follow the worker's rule (blender/scene_rules.py, docs/kiro-inputs/bpy-worker.md requirement 4): tools, build extras (inv_ ids) and parts that no teardown step translates (base, its walls, spindle_motor, the lid's screws and label) get [0, 0, 0]. Every other part gets the direction of the vector_mm of the first teardown step that translates it, with a length that falls evenly with its place in the teardown order: 1 for the first part out (the lid) and 1/9 for the last of the nine (pcb). The viewer offsets each part by its vector times 80 mm times the slider, and the exploded GLB and USDZ show the slider at 1, so the lid rises 80 mm, the head parking ramp about 71 mm, and so on down to the platter: parts that leave the same way no longer rise together, and the lid no longer covers the platter in the exploded pose. A child adds its parent's offset to its own: head_flex_block follows head_arm and rises further by its own vector, and the lid's screws and label ride with the lid.",
   "parts": {
     "base": {
       "x": 147.0,
       "y": 101.6,
       "z": 3.0,
       "casting_height": 23.0,
-      "basis": "footprint from SFF-8301. Drawn as the casting's floor, 3 mm thick (measure), above the controller board: v1 primitives have no open-top tray, and a solid box as tall as the casting would hide every part inside it. The side walls, about 23 mm tall from the board to the lid, are left out for now"
+      "basis": "footprint from SFF-8301. Drawn as the casting's floor, 3 mm thick (measure), above the controller board: v1 primitives have no open-top tray, and a solid box as tall as the casting would hide every part inside it. The side walls are four thin boxes of their own (details.base_wall), with base as their parent"
     },
     "lid": {
       "x": 147.0,
@@ -113,6 +113,29 @@
       "diameter": 14.5,
       "thickness": 50.5,
       "basis": "standard AA cell size; no source in docs/research: measure one. 'thickness' is the cell's length, because a ScenePlan cylinder runs its thickness along its axis. On the clock it lies against the movement's back face, 12 mm off the shaft"
+    }
+  },
+  "details": {
+    "note": "Static details that are not PartsList parts. They make the drive read as a closed box with a lid and show where the screws are. The Modeler may add them with ids of its own; the demo plan uses base_wall_front, base_wall_back, base_wall_left, base_wall_right, lid_screw_1 to lid_screw_6, lid_screw_hidden and lid_label. Sizes: measure.",
+    "base_wall": {
+      "height": 20.0,
+      "thickness": 2.0,
+      "parent": "base",
+      "basis": "from the top of the casting floor (z = 4.6) to the underside of the lid (z = 24.6); the two short walls are 1.5 mm thick so the magnet plates still fit"
+    },
+    "lid_screw": {
+      "diameter": 5.0,
+      "thickness": 1.0,
+      "count": 7,
+      "parent": "lid",
+      "basis": "six Torx T8 heads around the edge and one under the label (lid_screw_hidden), drawn slightly proud of the label so a first-time user sees where to look"
+    },
+    "lid_label": {
+      "x": 80.0,
+      "y": 60.0,
+      "z": 0.3,
+      "parent": "lid",
+      "basis": "measure"
     }
   },
   "envelope": {

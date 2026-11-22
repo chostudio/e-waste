@@ -2,7 +2,7 @@
 // each in its own wrapper group that carries the explode offset. The GLB's node tree (such as head_flex_block
 // under head_arm) becomes the `parents` map; the pose model then moves children with their parents, so the
 // flattened objects stay simple to place.
-import { Group, type Material, type Mesh, type Object3D, Quaternion, Vector3 } from "three";
+import { Color, Group, type Material, type Mesh, type Object3D, Quaternion, Vector3 } from "three";
 import type { ModelManifest, Vec3 } from "../api/contracts";
 import type { SceneHome, SceneTransform } from "./clip";
 import { nearestPartAncestor } from "./parents";
@@ -137,4 +137,22 @@ export function setPartOpacity(part: RigPart, opacity: number, fading = false): 
 export function disposeRig(rig: Rig): void {
   // Geometry belongs to the loader's cache; only the per-part material copies are ours.
   for (const part of rig.parts.values()) for (const material of part.materials) material.dispose();
+}
+
+const GLOW = new Color("#ff9f1a");
+const GLOW_STRENGTH = 0.3;
+type Lit = Material & { emissive?: Color; emissiveIntensity?: number };
+const unlit = new WeakMap<Material, { colour: Color; strength: number }>();
+
+/** Tint the part the current step is about, so it stands out from parts of the same metal around it. */
+export function setPartGlow(part: RigPart, on: boolean): void {
+  for (const material of part.materials as Lit[]) {
+    if (!material.emissive) continue;
+    if (!unlit.has(material)) {
+      unlit.set(material, { colour: material.emissive.clone(), strength: material.emissiveIntensity ?? 1 });
+    }
+    const rest = unlit.get(material)!;
+    material.emissive.copy(on ? GLOW : rest.colour);
+    material.emissiveIntensity = on ? GLOW_STRENGTH : rest.strength;
+  }
 }

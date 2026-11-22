@@ -11,6 +11,7 @@ import { phaseOf } from "../viewer/pose";
 import { ManualViewer } from "../viewer/Viewer";
 import { AttributionCard } from "./AttributionCard";
 import { DeleteJobButton } from "./common";
+import { toolLine } from "./steps";
 
 // Ascending, as react-modal-sheet 5 wants: closed, a peek with the step header, about half, full.
 const SNAP_POINTS = [0, 200, 0.6, 1];
@@ -214,6 +215,8 @@ export function ManualScreen({
                     : `${steps.length} steps`}
                 </span>
                 <strong>{title}</strong>
+                {/* Visible with the panel down, so nobody has to pull it up to learn which tool the step takes. */}
+                {currentText && <span className="step-tool">{toolLine(currentText)}</span>}
               </div>
               <button
                 className="primary"

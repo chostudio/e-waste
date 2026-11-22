@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { ModelManifest } from "../api/contracts";
+import type { ModelManifest, Vec3 } from "../api/contracts";
 import { demoManifest, glbParents } from "../test/fixtures";
 import { quatToScene, toScene } from "./coords";
-import { buildStepClip, type SceneHome } from "./clip";
+import { buildStepClip, type SceneHome, TOOL_TIME_S } from "./clip";
 import { add, axisAngle, IDENTITY } from "./math";
 import { bboxCentre, buildModel, type Model } from "./pose";
 
@@ -36,8 +36,11 @@ describe("step clips", () => {
   it("translate: a position track from the pose before to the pose after", () => {
     const clip = clipFor(model, "teardown_02");
     expect(clip.duration).toBe(2);
-    expect(clip.tracks.map((t) => t.name)).toEqual(["lid.position"]);
-    const track = clip.tracks[0]!;
+    // The lid, and what rides on it: its label and seven screw heads.
+    const names = clip.tracks.map((t) => t.name);
+    expect(names).toHaveLength(9);
+    expect(names).toEqual(expect.arrayContaining(["lid.position", "lid_label.position", "lid_screw_hidden.position"]));
+    const track = clip.tracks.find((t) => t.name === "lid.position")!;
     const lid = bboxCentre(manifest.parts.find((p) => p.id === "lid")!);
     expectClose(first(track.values, 3), toScene(lid));
     expectClose(last(track.values, 3), toScene(add(lid, [0, 0, 100])));
@@ -90,6 +93,58 @@ describe("step clips", () => {
     const end = last(track.values, 4);
     // q and -q are the same rotation.
     expect(Math.abs(end[3]!)).toBeCloseTo(1, 6);
+  });
+
+  it("a tool with a place to work goes there, works and comes back before the part moves", () => {
+    const index = manifest.steps.findIndex((s) => s.id === "teardown_02");
+    const homes = homesOf(manifest);
+    const work = { position: [0.02, 0.2, -0.01] as Vec3, quaternion: axisAngle([1, 0, 0], Math.PI / 2) };
+    const clip = buildStepClip({
+      model,
+      index,
+      homes,
+      nodeName: (id) => id,
+      meshNames: (id) => [`${id}_mesh`],
+      tool: { partId: "torx_screwdriver", anim: "screwdriver_spin", axisLocal: [0, 1, 0], work },
+    });
+    expect(clip.duration).toBeCloseTo(TOOL_TIME_S + 2);
+
+    const at = (track: { times: ArrayLike<number>; values: ArrayLike<number> }, time: number, size: number) => {
+      const times = Array.from(track.times);
+      const nearest = times.reduce((best, each, i) => (Math.abs(each - time) < Math.abs(times[best]! - time) ? i : best), 0);
+      return Array.from(track.values).slice(nearest * size, nearest * size + size);
+    };
+    const travel = clip.tracks.find((t) => t.name === "torx_screwdriver.position")!;
+    const rest = homes.torx_screwdriver!.position;
+    expectClose(first(travel.values, 3), rest);
+    expectClose(at(travel, TOOL_TIME_S / 2, 3), work.position);
+    expectClose(last(travel.values, 3), rest);
+    expect(travel.times[travel.times.length - 1]).toBeCloseTo(TOOL_TIME_S);
+    const turn = clip.tracks.find((t) => t.name === "torx_screwdriver.quaternion")!;
+    expectClose(first(turn.values, 4), IDENTITY);
+    expectClose(last(turn.values, 4), IDENTITY);
+
+    // The lid waits for the tool, then lifts by the step's own 100 mm.
+    const lid = clip.tracks.find((t) => t.name === "lid.position")!;
+    const lidHome = toScene(bboxCentre(manifest.parts.find((p) => p.id === "lid")!));
+    expectClose(at(lid, TOOL_TIME_S, 3), lidHome);
+    expectClose(last(lid.values, 3), toScene(add(bboxCentre(manifest.parts.find((p) => p.id === "lid")!), [0, 0, 100])));
+  });
+
+  it("a tool that is the step's own target, or is not in the scene, gets no track", () => {
+    const index = manifest.steps.findIndex((s) => s.id === "teardown_02");
+    const work = { position: [0, 0, 0] as Vec3, quaternion: IDENTITY };
+    const play = (partId: string) =>
+      buildStepClip({
+        model,
+        index,
+        homes: homesOf(manifest),
+        nodeName: (id) => id,
+        meshNames: (id) => [`${id}_mesh`],
+        tool: { partId, anim: "screwdriver_spin", axisLocal: [0, 1, 0], work },
+      });
+    expect(play("lid").duration).toBe(2);
+    expect(play("no_such_tool").duration).toBe(2);
   });
 
   for (const type of ["fade_out", "fade_in"] as const) {

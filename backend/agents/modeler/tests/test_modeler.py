@@ -197,7 +197,17 @@ def test_a_part_a_step_lists_must_be_in_the_plan__modeler_1():
 
 
 def test_static_context_parts_are_optional__modeler_1():
-    assert problems(without(without(chain(), "base"), "spindle_motor")) == []
+    artifacts = chain()
+    plan = artifacts["scene_plan"]
+    moved = {step["anim"]["target"] for step in artifacts["step_graph"]["steps"]}
+    context = {"base", "spindle_motor"} | {
+        each["id"] for each in plan["parts"] if each.get("parent") and each["id"] not in moved
+    }
+    # The casting floor, the motor, and the details that hang on a part: walls, screw heads, the label.
+    assert {"base_wall_front", "lid_screw_1", "lid_label"} <= context
+    for part_id in context:
+        without(artifacts, part_id)
+    assert problems(artifacts) == []
 
 
 def test_each_mapped_tool_is_in_the_plan_and_no_other__modeler_1():
