@@ -4,8 +4,10 @@ Standard library only: the app image holds neither the podman binary nor a Podma
 judges' VM gives the modeling worker just the socket (deploy/vm/quadlet/worker-modeling.container).
 
 Not run against Podman yet: the tests answer these calls from a fake server on a unix socket, so they prove
-what is sent and how each answer is read, not that Podman accepts it. The paths and the body follow the libpod
-API (`/libpod/containers/create` takes a SpecGenerator) as its reference describes it for Podman 4 and 5.
+what is sent and how each answer is read, not that Podman accepts it. The paths, the request body (a
+SpecGenerator) and the answers were read, on 2026-11-22, from Podman's published API description and from its
+v5.4 source: create answers 201 with `{"Id": ...}`, start 204, wait 200 with the exit code as text, and
+remove 200 or 204, or 404 for a container that is not there.
 """
 
 import http.client
@@ -17,7 +19,7 @@ from django.conf import settings
 
 from .errors import NoRunner, WorkerFailed
 
-# Podman serves every libpod version from 4.0.0 up to its own under the same paths.
+# Podman 5.4 takes libpod paths of every version from 4.0.0 up to its own (version/version.go, MinimalAPI).
 API = "/v4.0.0/libpod"
 # create, start and remove answer at once; only `wait` lasts as long as the run.
 CALL_SECONDS = 30
@@ -82,7 +84,10 @@ def create(spec: dict[str, Any]) -> str:
     status, body = _call("POST", "/containers/create", spec)
     if status != 201:
         raise _refusal("create", status, body)
-    return json.loads(body)["Id"]
+    try:
+        return str(json.loads(body)["Id"])
+    except (ValueError, KeyError, TypeError):
+        raise _refusal("read the id of", status, body) from None
 
 
 def start(container: str) -> None:

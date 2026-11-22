@@ -28,7 +28,8 @@ from .errors import NoRunner, WorkerFailed, overran
 
 logger = logging.getLogger(__name__)
 
-# Where the Quadlet unit mounts the shared volume, in the modeling worker and in the Blender container alike.
+# Where the Quadlet unit mounts the shared volume in the modeling worker. The runner mounts it at the same
+# path in the Blender container.
 PODMAN_WORK_DIR = "/work/models"
 # Podman's own limit on the container, a little past the stage's: it only acts when this process died before
 # it could remove the container.

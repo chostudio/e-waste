@@ -20,7 +20,7 @@ uv run --no-project --python 3.13 --with bpy==5.2.3 python worker.py -- <in_dir>
 
 The `bpy` wheel is a 384 MB download the first time. In the image the same script runs under `blender -b` (`deploy/containers/blender-entrypoint.sh`).
 
-`<in_dir>` holds `scene_plan.json`, `step_graph.json`, `verified_product.json` and, optionally, `dimensions.json`. `<out_dir>` gets `model.glb`, `model_exploded.glb`, `model_exploded.usdz`, `thumbnail.png` and `manifest.json`. The manifest's four `*_key` values are those file names; whoever stores the files elsewhere rewrites the keys.
+`<in_dir>` holds `scene_plan.json`, `step_graph.json`, `verified_product.json` and, optionally, `dimensions.json`. `<out_dir>` gets `model.glb`, `model_exploded.glb`, `model_exploded.usdz`, `thumbnail.png` and `manifest.json`. The manifest's four `*_key` values are those file names; whoever stores the files elsewhere rewrites the keys (the backend's bpy worker stage does, to `jobs/<job id>/model/<file name>`).
 
 A plan that cannot be built ends with exit code 1 and `<out_dir>/error.json`: `{"error": "...", "part": "<part id>"}`.
 
@@ -33,7 +33,11 @@ A plan that cannot be built ends with exit code 1 and `<out_dir>/error.json`: `{
 ## Not done
 
 - glTF-Validator and glTF Transform compression (`.kiro/steering/blender.md`, "Post-process").
-- The backend side: starting this worker from the modeling queue (`BLENDER_RUNNER=podman`) and moving files to S3. The `bpy_worker` stage is still a stand-in that serves `fixtures/demo/model/`.
+- The backend side is built since 2026-11-22 (`backend/agents/bpy_worker/`; `backend/README.md`, "The bpy worker stage"): the stage fills `<in_dir>`, starts this worker, stores the files under `jobs/<job id>/model/` in S3 and rewrites the manifest's keys. What it has and has not run:
+  - `BLENDER_RUNNER=local` ran this worker through the bpy wheel (the third command above) in two backend tests on macOS arm64: the demo plan, and a plan with the lid moved out of the envelope, whose `error.json` the stage read. The same runner with a `blender -b` install has never run.
+  - `BLENDER_RUNNER=podman`, the judges' VM, has never run against Podman: its tests check the API calls it sends to a fake socket.
+  - `BLENDER_RUNNER=openshift-job` is not built; the stage refuses it.
+  - The demo job still gets the files baked in `fixtures/demo/model/` and runs no Blender.
 - Requirement 9 asks for under 60 seconds on 2 vCPU; it was timed on a 4-core VPS only.
 
 ## Checks on 2026-11-20

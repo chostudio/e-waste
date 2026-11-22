@@ -1,6 +1,6 @@
 # Backend
 
-Django API and Celery pipeline. As of 2026-11-20 it holds the job state machine, the HTTP API, the stage runner, the model-call layer with record and replay, uploads through presigned S3 URLs with housekeeping, and the real stages. The recorded demo-drive job runs from `POST /api/jobs/demo` to `ready`; the stages that are still stand-ins are listed under "Not built yet". No model has been called over the network: every model stage replays a seeded fixture, which is a hand-written answer.
+Django API and Celery pipeline. As of 2026-11-20 it holds the job state machine, the HTTP API, the stage runner, the model-call layer with record and replay, uploads through presigned S3 URLs with housekeeping, and the real stages; since 2026-11-22 the bpy worker stage is one of them. The recorded demo-drive job runs from `POST /api/jobs/demo` to `ready`; the stages that are still stand-ins are listed under "Not built yet". No model has been called over the network: every model stage replays a seeded fixture, which is a hand-written answer.
 
 Built with Claude Code, not in Kiro (`docs/submission/README.md`, "Who builds with what").
 
@@ -23,7 +23,7 @@ CELERY_TASK_ALWAYS_EAGER=1 uv run python manage.py runserver 127.0.0.1:8080
 
 With no `DATABASE_URL` the database is `backend/dev.sqlite3`. `compose.yaml` runs the same code on Postgres and Redis with three workers.
 
-Uploads, `DELETE` and the media stage need an S3 endpoint with the bucket in `S3_BUCKET` already created: `podman compose up s3` gives SeaweedFS on `127.0.0.1:8333`. The media stage needs `ffmpeg` on `PATH`, or its path in `FFMPEG_BIN`. Without S3, the demo job still runs (it stores nothing yet), but deleting it answers 503.
+Uploads, `DELETE`, the media stage and the bpy worker stage of a job that is not the demo need an S3 endpoint with the bucket in `S3_BUCKET` already created: `podman compose up s3` gives SeaweedFS on `127.0.0.1:8333`. The media stage needs `ffmpeg` on `PATH`, or its path in `FFMPEG_BIN`. Without S3 and without Blender, the demo job still runs to `ready` (it stores nothing, and its model is the baked one), but deleting it answers 503.
 
 The housekeeping tasks run on their own queue, `housekeeping`, under Celery beat: one process for the whole deployment, which is the `worker-housekeeping` service (compose, the Quadlet unit, the OpenShift Deployment). Beat is not on the default worker.
 
@@ -31,7 +31,7 @@ The housekeeping tasks run on their own queue, `housekeeping`, under Celery beat
 uv run celery -A config worker -Q housekeeping -c 1 -B --schedule /tmp/celerybeat-schedule
 ```
 
-`ensure_bucket` makes the bucket if it is missing and sets its CORS rule, so the browser may `PUT` the video with a `Content-Type` header from the site's origin: `podman compose run --rm api python manage.py ensure_bucket`. See `UPLOAD_CORS_ORIGINS` below.
+`ensure_bucket` makes the bucket if it is missing and sets its CORS rule, so that from the site's origin the browser may `PUT` the video with a `Content-Type` header and the 3D viewer may `GET` a stored model: `podman compose run --rm api python manage.py ensure_bucket`. See `UPLOAD_CORS_ORIGINS` below. A bucket whose rule was set before 2026-11-22 allows only the `PUT`: run the command again.
 
 ## Layout
 
@@ -49,11 +49,13 @@ uv run celery -A config worker -Q housekeeping -c 1 -B --schedule /tmp/celerybea
 | `agents/teardown/` | the Teardown, in the same four files |
 | `agents/manual/`, `agents/modeler/` | the Manual and the Modeler, laid out like the Detector |
 | `agents/tools/records.py`, `agents/tools/ifixit.py` | tool records for replay, and the iFixit client's replay side |
-| `jobs/storage.py` | S3 over boto3: the job prefix `jobs/<id>/`, the presigned upload URL, prefix deletion |
+| `jobs/storage.py` | S3 over boto3: the job prefix `jobs/<id>/`, the presigned upload URL, the presigned download URL of a model file, prefix deletion |
 | `jobs/housekeeping.py` | deleting a job with its objects, the expiry sweep, the stuck-job watchdog |
 | `jobs/throttles.py` | the per-IP rate limits on job creation |
 | `agents/media/` | the media stage: `run.py`, the pure rules (`selection.py`, `geometry.py`, `index.py`), ffmpeg and OpenCV (`video.py`), RapidOCR (`ocr.py`) |
 | `agents/tools/template_match.py` | the category-template matcher (longest alias wins) |
+| `agents/bpy_worker/` | the bpy worker stage: `run.py` (the demo's baked model, the worker's input folder, storing its files), `runners.py` (the `local` and `podman` runners behind `BLENDER_RUNNER`), `podman.py` (the four Podman REST calls), `errors.py` |
+| `agents/tools/model_files.py` | where a job's model files are stored (`jobs/<id>/model/`) and their content types, for the stage and the API |
 
 ## Adding a real stage
 
@@ -122,7 +124,7 @@ Paths have no trailing slash. Bodies and answers are JSON. The job id is a rando
 | `POST /api/jobs/{id}/confirm` | body: `{"candidate_index": 0, "template_category": "hdd_35"}`. Accepted at `awaiting_product_confirm` |
 | `POST /api/jobs/{id}/choose` | body: `{"idea_id": "idea_2", "user_notes": "..."}`. Accepted at `awaiting_build_choice` |
 | `POST /api/jobs/{id}/zip` | body: `{"zip": "97331"}`, five digits as a string, or `""` to clear. Accepted at any state; the status document then carries `zip` |
-| `GET /api/demo/model/{name}` | one file of the baked demo model in `fixtures/demo/model/` |
+| `GET /api/demo/model/{name}` | one file of the baked demo model in `fixtures/demo/model/`. A model of any other job is not served by the API: the status document's `files` holds presigned S3 URLs (below) |
 
 A pause endpoint answers with the status document after its state transition. It answers 409 outside its pause, 400 for a body it cannot accept, and 404 for an unknown job. `/ideate`, `/photo` and `/zip` are not built.
 
@@ -154,6 +156,25 @@ The 30-second limit needs the file itself, so `/uploaded` does not check it: the
 
 OCR is RapidOCR 3 on onnxruntime, with the models its wheel ships; it downloads nothing. Text boxes merge into one label region when they overlap, touch or are closer than half a line height.
 
+### The bpy worker stage
+
+`agents/bpy_worker/run.py` turns a ScenePlan into the model files and a ModelManifest by running `blender/worker.py` (`docs/kiro-inputs/bpy-worker.md`, "Runner contract"; `blender/README.md`). The stage itself imports no Blender. Built on 2026-11-22.
+
+- **The demo job** (`replay`) runs nothing and stores nothing, whatever `BLENDER_RUNNER` says. It gets the manifest baked beside the files in `fixtures/demo/model/`, and `GET /api/demo/model/<name>` serves them (modeler requirement 5). So the demo reaches `ready` with no S3 and no Blender, as on the staging copy (`scripts/staging.sh`).
+- **Any other job** needs a runner. The stage writes `scene_plan.json`, `step_graph.json`, `verified_product.json` and, when the PartsList's category template names a dimension table, `dimensions.json` into `<work>/in`. The table is found by the Modeler's own `dimension_table`, which is why the stage reads the PartsList too. The runner then starts `worker.py -- <work>/in <work>/out` and gets at most `BLENDER_TIMEOUT_SECONDS`.
+- **On success** the stage checks the worker's `manifest.json` against its schema and uploads each file a `*_key` names to `jobs/<id>/model/<name>` with its content type (`model/gltf-binary`, `model/vnd.usdz+zip`, `image/png`). The exploded pair and the thumbnail are absent when the plan's `export` flags turn them off; their keys stay null. The manifest it returns names the object keys, and deleting the job removes the files with the rest of its prefix. A key that is not a plain file of the output folder is refused, and then nothing is uploaded.
+- **On failure** the job ends as `failed`. A non-zero exit with an `error.json` gives "The 3D model could not be built: (the worker's text) (part (id))", and the exception carries the part id (`WorkerFailed.part`) for the Modeler's revision, which is not built. With no `error.json` the message gives the exit code; the command's last output goes to the worker's log, not to the user.
+- The work folder, `blender-<job id>-*` under `BLENDER_WORK_DIR`, is removed in every outcome.
+
+| `BLENDER_RUNNER` | What it does | What has run |
+|---|---|---|
+| `none` (the default) | No runner. A job that is not the demo fails with "No Blender runner is configured (BLENDER_RUNNER is none), so this job cannot get a 3D model." | tests |
+| `local` | `BLENDER_COMMAND` with the two folders appended, as a subprocess in a process group of its own. At the time limit the whole group is killed. For a checkout: the app image holds neither `blender/` nor Blender. | The stage's tests run a fake worker script in its place. With the real `blender/worker.py`: two tests, on 2026-11-22, macOS arm64, through the bpy wheel (`uv run --no-project --python 3.13 --with bpy==5.2.3 python blender/worker.py --`); they are skipped where uv's cache has no bpy. The default command, `blender -b ...`, has never run: no Blender install was at hand. |
+| `podman` | One container from `BLENDER_IMAGE`, made through the Podman socket in `CONTAINER_HOST` with four REST calls (create, start, wait, remove) from the standard library, because the app image has no podman binary. The container mounts the `BLENDER_WORK_VOLUME` volume at `BLENDER_WORK_DIR`, the path the modeling worker has it at, gets the two folders as its arguments, has no network, runs as the worker's uid and gid, and is removed afterwards, also after the time limit. | **Never against Podman.** Podman was not installed where this was built. The tests answer the four calls from a fake server on a unix socket, so they prove what is sent and how each answer is read, not that Podman accepts it. |
+| `openshift-job` | Not built: the stage refuses it with "The openshift-job Blender runner is not built." `deploy/openshift/base/workers.yaml` sets this value, so there only the demo job gets a model. | |
+
+The viewer loads the GLB with `fetch()` from the bucket's origin, so the bucket's CORS rule must allow `GET` from the site: `ensure_bucket` sets it. In every test S3 is moto; the stage has not stored a model in SeaweedFS or Amazon S3. No job other than the demo reaches this stage through the app yet, because `researcher`, `safety` and `ideator` are stand-ins that refuse it; the tests start from a job at `modeling` that holds the demo's artifacts.
+
 ### Housekeeping
 
 Celery beat (`CELERY_BEAT_SCHEDULE` in `config/settings.py`) runs two tasks on the `housekeeping` queue (`CELERY_TASK_ROUTES`), which has one small consumer of its own, so neither waits behind a media or model stage. Every task has a time limit under the watchdog's: `CELERY_TASK_TIME_LIMIT` is `STUCK_JOB_MINUTES - 1` minutes (840 s) and the soft limit 60 s earlier; a stage that hits the soft limit fails its job with "The stage ran out of time." A worker prefetches one task at a time (`CELERY_WORKER_PREFETCH_MULTIPLIER = 1`).
@@ -166,12 +187,12 @@ Celery beat (`CELERY_BEAT_SCHEDULE` in `config/settings.py`) runs two tasks on t
 | Variable | Default | Meaning |
 |---|---|---|
 | `S3_ENDPOINT_URL` | unset: Amazon S3 | the API's S3 endpoint (`http://s3:8333` in compose) |
-| `S3_PUBLIC_ENDPOINT_URL` | `S3_ENDPOINT_URL` | the endpoint the browser reaches for the presigned PUT (`http://127.0.0.1:8333` for compose) |
+| `S3_PUBLIC_ENDPOINT_URL` | `S3_ENDPOINT_URL` | the endpoint the browser reaches, for the presigned PUT of the video and the presigned GETs of a stored model (`http://127.0.0.1:8333` for compose) |
 | `S3_BUCKET`, `AWS_REGION` | `e-waste-dev`, `us-west-2` | |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | unset: boto3's chain | the instance role on the VM |
 | `UPLOAD_URL_SECONDS` | `600` | how long the upload URL is valid |
 | `UPLOAD_MAX_BYTES` | `300000000` | the largest video `/uploaded` accepts, and the most the media stage downloads |
-| `UPLOAD_CORS_ORIGINS` | `https://<SITE_HOST>` when `SITE_HOST` is set, else `http://localhost:5173,http://127.0.0.1:5173` | comma-separated origins that `ensure_bucket` allows to `PUT` with a `Content-Type` header. `.env.example` sets `SITE_HOST=localhost`, so local development sets this to the http origin |
+| `UPLOAD_CORS_ORIGINS` | `https://<SITE_HOST>` when `SITE_HOST` is set, else `http://localhost:5173,http://127.0.0.1:5173` | comma-separated origins that `ensure_bucket` allows to `PUT` with a `Content-Type` header (the upload) and to `GET` (the viewer loading a stored model). `.env.example` sets `SITE_HOST=localhost`, so local development sets this to the http origin |
 | `MAX_INVENTORY_VERSIONS` | `20` | `user_inventory` versions a job takes; the next `/inventory` answers 409 |
 | `FFMPEG_BIN` | `ffmpeg` | the media stage's ffmpeg |
 | `STUCK_JOB_MINUTES` | `15` | the watchdog's limit for a running stage, from its start |
@@ -179,6 +200,22 @@ Celery beat (`CELERY_BEAT_SCHEDULE` in `config/settings.py`) runs two tasks on t
 | `SWEEP_MINUTE` | `17` | the minute of each hour at which the sweep runs |
 | `DEMO_JOB_RATE`, `UPLOAD_JOB_RATE` | `20/hour`, `10/hour` | job creations per client IP |
 | `NUM_PROXIES` | `1` | proxies in front of Django that append to `X-Forwarded-For`; the client is that many entries from the end. `0` means no proxy: the header is ignored and the peer address (`REMOTE_ADDR`) counts, which is DRF's own rule. `scripts/staging.sh` sets `0`, so every staging visitor, behind `vite preview`, shares one address |
+
+Settings of the bpy worker stage (2026-11-22):
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `STAGE_STANDINS` | `researcher,safety,ideator` | the stages that are stand-ins; `bpy_worker` left the default list |
+| `BLENDER_RUNNER` | `none` | `none`, `local` or `podman` (the table under "The bpy worker stage"); `openshift-job` is refused as not built |
+| `BLENDER_COMMAND` | `blender -b --factory-startup --python-exit-code 1 --python <DATA_ROOT>/blender/worker.py --` | the `local` runner's command, split like a shell line; the stage appends `<in_dir> <out_dir>`. The bpy wheel's form also works: `uv run --no-project --python 3.13 --with bpy==5.2.3 python <path to worker.py> --` |
+| `BLENDER_TIMEOUT_SECONDS` | `600` | the longest one worker run may take, as the OpenShift Job's `activeDeadlineSeconds`. Keep it under the stage's soft time limit (780 s with the default `STUCK_JOB_MINUTES`), which also covers the uploads |
+| `BLENDER_WORK_DIR` | unset: the system's temporary folder for `local`, `/work/models` for `podman` | where the stage makes each run's folder. For `podman` it is the path at which the modeling worker has the shared volume, and it must exist |
+| `BLENDER_IMAGE` | unset | `podman`: the Blender image. It must already be on the host (`ewaste-blender-pull.timer`); the runner pulls nothing |
+| `BLENDER_WORK_VOLUME` | unset | `podman`: the named volume the Blender container shares with the modeling worker |
+| `CONTAINER_HOST` | `unix:///run/podman/podman.sock` | `podman`: the Podman socket; only a `unix://` path is taken |
+| `MODEL_URL_SECONDS` | `3600` | how long a presigned URL of a stored model file is valid |
+
+`deploy/vm/quadlet/worker-modeling.container` sets `BLENDER_RUNNER=podman`, `BLENDER_IMAGE`, `BLENDER_WORK_VOLUME=models` and `CONTAINER_HOST`, and mounts the volume at `/work/models`; `compose.yaml` sets `BLENDER_RUNNER=none`.
 
 The rate limits count in Redis when `REDIS_URL` is set (the `throttle` cache), so every gunicorn worker shares one count. Only job creation is limited: polling, pause posts and `DELETE` never are, and the VM's daily check makes one demo job a day from its own address, which no other client can spend.
 
@@ -209,18 +246,21 @@ The rate limits count in Redis when `REDIS_URL` is set (the `throttle` cache), s
 }
 ```
 
-- `stages` always lists all nine stages in pipeline order. `status` is `pending`, `running`, `done` or `failed`. `standin: true` means the stage stored a hand-written recorded output instead of running.
+- `stages` always lists all nine stages in pipeline order. `status` is `pending`, `running`, `done` or `failed`. `standin: true` means the stage stored a hand-written recorded output instead of running. `bpy_worker` no longer carries it: on a demo job the real stage hands out the model that the worker baked from the demo plan, which is why its `files` point at `/api/demo/model/`.
 - `artifacts` holds the latest version of each kind the job has. Each `payload` matches its schema in `schemas/`.
 - `template_matches` appears only at `awaiting_product_confirm`. `match` is `unique`, `tie` or `none`; `options` is a list of `{"category", "label"}` to pick from, empty for a unique match.
 - `error` appears only when `status` is `failed`.
 - `recorded_inputs` appears only on a demo job: the pause inputs to post, in order. A demo job refuses any other body with a 400.
 - `fixtures` appears only on a demo job: `{"replayed": 1, "seeded": 1}`. `replayed` counts the model answers the job's stages have replayed so far; `seeded` counts those that are seeded fixtures, hand-written examples rather than model answers. Each stage stores its own counts on its entry in `Job.stages` (`fixtures: {"replayed": n, "seeded": m}`) when it finishes, as `llm.run` reported them, and the status document sums the entries; it never recomputes a request, so a later prompt or fixture change cannot turn a replayed seeded answer into a "model" one. The video and the write-up must not present a seeded answer as the model's.
-- `files` appears on a demo job once it has a `model_manifest`: it maps each `*_key` value of the manifest to the URL to fetch it from.
+- `files` appears once the job has a `model_manifest`: it maps each `*_key` value the manifest sets to the URL to fetch that file from. A key that is null in the manifest has no entry.
+  - On a demo job the keys are file names and the URLs are relative: `"model.glb": "/api/demo/model/model.glb"`.
+  - On any other job the keys are object keys and the URLs are absolute, presigned S3 GET URLs: `"jobs/<id>/model/model.glb": "https://<bucket host>/jobs/<id>/model/model.glb?X-Amz-..."`. They are signed for `S3_PUBLIC_ENDPOINT_URL`, valid for `MODEL_URL_SECONDS`, and new in every status document, so a client that kept one past its lifetime fetches the document again. Each file comes back with the content type it was stored with. Only a file name directly under the job's own `jobs/<id>/model/` is signed. When the URLs cannot be signed (no credentials at that moment), the document goes out without `files`.
 
 ## Not built yet
 
-- Four stages are stand-ins: `researcher`, `safety`, `ideator`, `bpy_worker`. A job that is not the demo passes `media` and then fails at `detector`: in replay mode no fixture exists for its request, and no live provider is set up.
-- From `manual`: requirement 7 and the check of invariant 5 (`agents/manual/checks.py`, built separately). From `modeler`: requirement 4, the revision after the worker's report.
+- Three stages are stand-ins: `researcher`, `safety`, `ideator`. A job that is not the demo passes `media` and then fails at `detector`: in replay mode no fixture exists for its request, and no live provider is set up.
+- From `bpy-worker`'s runner contract: the `openshift-job` runner (the stage refuses that value). The `podman` runner is written and has never run against Podman, and the `local` runner's default `blender -b` command has never run; "The bpy worker stage" says what did. No job has gone from an uploaded video to its own model: the stages before this one stop it.
+- From `manual`: requirement 7 and the check of invariant 5 (`agents/manual/checks.py`, built separately). From `modeler`: requirement 4, the revision after the worker's report; the bpy worker stage raises the report (`WorkerFailed.part`), and nothing reads it yet.
 - From `llm-replay`: prompt caching (3), the usage table (7), vcrpy tests of the provider adapters (10), and the tool records of `search`, `fetch_page`, `fetch_image`, `reverse_image` and the FCC and UPC lookups. The live iFixit client.
 - From `detector`: the rerun on a Researcher mismatch (6), and a check that every frame the answer cites was sent (the seeded demo answer cites frames the empty demo request does not hold).
 - From `teardown`: the Redis cache (2), the "none of these" path past its salvage rule (10), variant rules (11), the photo request (6), source priorities 3 and 4, and the live iFixit client with its guide search. The demo's guide records leave out the revision ids, every step and line id, the caution flags, and S2's steps and tools, which the repository does not hold, so in the demo the stage cannot check a line id or a step of S2.
@@ -235,5 +275,11 @@ The rate limits count in Redis when `REDIS_URL` is set (the `throttle` cache), s
 - Beat needs exactly one process per deployment: the `worker-housekeeping` service. A second one would run every housekeeping task twice.
 - The rate limit sees the real client only behind exactly `NUM_PROXIES` proxies that append to `X-Forwarded-For`. On the VM that is Caddy (`NUM_PROXIES=1`). On OpenShift the router sits in front of Caddy, so `NUM_PROXIES=1` counts every visitor as the router. It needs Caddy `trusted_proxies` naming the router and `NUM_PROXIES=2`. Caddy is not changed, and this setup is untested.
 - The presigned PUT has no size limit: the full fix is a presigned POST policy with a `content-length-range` condition, which would also change the client. Until then an unconfirmed upload can occupy up to the store's single-PUT limit (5 GB on S3) until the sweep removes it, 24 hours after `POST /api/jobs`. After `/uploaded`, the media stage reads only the checked object (`If-Match` on its ETag) and no more than `UPLOAD_MAX_BYTES` of it.
-- `ALLOWED_HOSTS` defaults to `*`; set `DJANGO_ALLOWED_HOSTS` once the API builds any absolute URL.
+- `ALLOWED_HOSTS` defaults to `*`; set `DJANGO_ALLOWED_HOSTS` once the API builds any absolute URL from the request. (The presigned URLs are built from the S3 settings, not from the Host header.)
+- The bpy worker stage, not reviewed yet (2026-11-22):
+  - A worker process that is killed outright (the hard time limit, an out-of-memory kill) cannot clean up: its `blender-<job id>-*` folder stays under `BLENDER_WORK_DIR`, and with `podman` its container runs on until the limit the runner asks Podman to keep, 60 seconds past `BLENDER_TIMEOUT_SECONDS`. The next run of the same job removes the container; nothing removes the folder.
+  - The Blender container gets no CPU or memory limit; the OpenShift Job template has both.
+  - When an upload fails half-way, the files stored so far stay under `jobs/<id>/model/` until the job is deleted.
+  - A model URL signed with temporary credentials (the VM's instance role) ends when those credentials do, which can be sooner than `MODEL_URL_SECONDS`. The client keeps the URLs of the document it loaded and does not ask for new ones.
+  - Whether AR Quick Look and Scene Viewer open a presigned URL (a query string after `.usdz` or `.glb`) has not been tried on a phone.
 - Mutation tests (`DATA_ROOT=<repo root> uv run --with mutmut mutmut run`, 2026-11-20, before the review fixes): 507 mutants, 496 killed, 11 survived. The survivors change error or log wording, or drop arguments that `Artifact.save` passes through. Not run on the second pass.

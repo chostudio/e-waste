@@ -46,6 +46,8 @@ class FakePodman:
         self.containers: dict[str, dict[str, Any]] = {}
         self.image_missing = False
         self.hangs = False
+        # What to answer instead of the usual, by call: "create", "start", "wait" or "remove".
+        self.instead: dict[str, tuple[int, Any]] = {}
         self.closing = threading.Event()
         podman = self
 
@@ -81,12 +83,15 @@ class FakePodman:
     def answer(self, method: str, path: str, body: Any) -> tuple[int, Any]:
         self.calls.append((method, path, body))
         target, _, action = path.removeprefix(API + "/").partition("/")
-        if method == "DELETE":
+        action = "remove" if method == "DELETE" else action.partition("?")[0] or target
+        if action in self.instead:
+            return self.instead[action]
+        if action == "remove":
             name = target.removesuffix("?force=true")
             if self.containers.pop(name, None) is None:
                 return 404, {"cause": "no such container", "message": f"no container {name}", "response": 404}
             return 200, [{"Id": name}]
-        if target == "create":
+        if action == "create":
             if self.image_missing:
                 message = f"{body['image']}: image not known"
                 return 404, {"cause": "image not known", "message": message, "response": 404}
@@ -94,7 +99,7 @@ class FakePodman:
             return 201, {"Id": CONTAINER, "Warnings": []}
         if action == "start":
             return 204, b""
-        assert action == "wait?condition=exited", path
+        assert path.endswith("/wait?condition=exited"), path
         if self.hangs:
             self.closing.wait(30)
             return 200, b"137\n"
@@ -200,6 +205,62 @@ def test_an_image_that_is_not_on_the_host_fails_with_podmans_reason__runner_cont
         f"Podman could not create the Blender container (HTTP 404): {IMAGE}: image not known"
     )
     assert [call[:2] for call in podman.calls][-1] == ("POST", f"{API}/create")
+
+
+REFUSED = {"cause": "oci runtime error", "message": "crun: executable file not found", "response": 500}
+
+
+@pytest.mark.parametrize(
+    ("call", "answer", "message"),
+    [
+        ("start", (500, REFUSED), "start the Blender container (HTTP 500): crun: executable file not found"),
+        (
+            "wait",
+            (500, REFUSED),
+            "wait for the Blender container (HTTP 500): crun: executable file not found",
+        ),
+        ("wait", (200, b"exited\n"), "read the exit code of the Blender container (HTTP 200): exited"),
+        ("create", (201, b"{}"), "read the id of the Blender container (HTTP 201): {}"),
+        (
+            "remove",
+            (500, b"database is locked"),
+            "remove the Blender container (HTTP 500): database is locked",
+        ),
+    ],
+)
+def test_an_answer_podman_should_not_give_fails_the_stage_with_what_it_said__runner_contract(
+    podman: FakePodman, call, answer, message
+):
+    podman.instead[call] = answer
+    job = own_job()
+    with pytest.raises(WorkerFailed) as raised:
+        run(job, demo_inputs())
+    assert str(raised.value) == "Podman could not " + message
+    assert keys_under(storage.job_prefix(job.id)) == []
+    if call in ("start", "wait"):
+        assert podman.calls[-1] == ("DELETE", f"{API}/{CONTAINER}?force=true", None)
+
+
+def test_the_exit_code_is_read_as_text_or_as_a_json_string__runner_contract(podman: FakePodman):
+    podman.instead["wait"] = (200, b'"3"\n')
+    with pytest.raises(WorkerFailed, match="stopped with exit code 3 and left no error report"):
+        run(own_job(), demo_inputs())
+
+
+def test_a_model_is_kept_when_only_removing_its_container_fails__runner_contract(podman: FakePodman, caplog):
+    job = own_job()
+    real = podman.answer
+
+    def answer(method: str, path: str, body: Any) -> tuple[int, Any]:
+        if (method, path) == ("DELETE", f"{API}/{CONTAINER}?force=true"):
+            podman.calls.append((method, path, body))
+            return 500, b"database is locked"
+        return real(method, path, body)
+
+    podman.answer = answer  # type: ignore[method-assign]
+    manifest = run(job, demo_inputs())["model_manifest"]
+    assert manifest["glb_key"] == f"jobs/{job.id}/model/model.glb"
+    assert f"the Blender container {CONTAINER} could not be removed" in caplog.text
 
 
 def test_a_socket_that_is_not_there_fails_in_plain_words__runner_contract(podman: FakePodman, settings):
