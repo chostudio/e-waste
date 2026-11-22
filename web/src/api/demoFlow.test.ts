@@ -46,7 +46,8 @@ describe.skipIf(!base)("demo drive against the API at API_BASE", () => {
     expect(posted).toEqual(["/inventory", "/confirm", "/choose"]);
     expect(screens.filter((screen) => screen !== "progress")).toEqual(["confirm", "ideas", "manual"]);
     expect(job.stages).toHaveLength(9);
-    expect(job.stages.every((stage) => stage.status === "done" && stage.standin === true)).toBe(true);
+    // Which stages are stand-ins is the server's to say and changes as stages are built; done is what counts.
+    expect(job.stages.every((stage) => stage.status === "done")).toBe(true);
 
     const manifest = job.artifacts.model_manifest!.payload;
     const graph = job.artifacts.step_graph!.payload;

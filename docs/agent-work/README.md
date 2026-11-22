@@ -158,3 +158,15 @@ Not included in the token counts above.
 
   These numbers are the totals each subagent reported; the orchestrating session and the three fix agents that followed are not in them. The reviewers found two serious defects (guide text quoted in an error message; an uploaded video that could be swapped after its size check), which were fixed before the code was pushed. No model stage has made a live call: every model answer in the demo is a seeded fixture, a hand-written example.
 
+- **2026-11-21 and 22, the night after the call with Chris.** One Claude Code session (Fable 5.2), with the owner asleep for most of it.
+
+  | Who | Model | Did | Subagent tokens |
+  |---|---|---|---|
+  | The session itself | Fable 5.2 | The 3D manual after Chris's remarks (`web/src/viewer/`), the demo scene's walls, screws and label, the explode rule, `blender/prepare_asset.py`, the start screen's picture, the notes of the call and `docs/kiro-inputs/REBUILD.md` | not counted |
+  | Builder, in its own git worktree | Fable 5.2 | The bpy worker stage: `backend/agents/bpy_worker/` with the `local` and `podman` runners, files in S3, `files` in the status document | 637,516 |
+  | Reviewer of the builder's branch | Fable 5.2 | Read-only: 10 findings, none critical or high; the builder fixed 8, test first, and 2 are listed as known gaps | 280,407 |
+  | Reviewer of the viewer and scene changes | Fable 5.2 | Read-only: 12 findings, 2 of them medium; 11 fixed by the session, 1 left and written down | 262,615 |
+  | Higgsfield agent | Fable 5.2 | Through the Higgsfield connector: two tool models and three pictures for 4.5 credits, and notes on how to use the service | 281,033 |
+  | Page reader | Fable 5.2 | Read Higgsfield's Terms of Use for what may be done with a generated asset; the session checked the quotes on the page itself | 100,088 |
+
+  Checks: every suite after each merge, 57 bake tests with Blender 5.2.3 on the VPS, and screenshots of every step of the manual from a headless Chrome at a phone's size, looked at one by one. One thing went wrong on the way: the builder ran mutation tests on the laptop, where mutmut's forked children crash on macOS; the run was stopped and its numbers thrown away, and the one valid run (on Linux, before the review fixes) left 75 of 543 mutants alive, which nobody has looked at. Nothing here called a model of the product: the demo still replays seeded, hand-written answers. None of it counts as Kiro use.

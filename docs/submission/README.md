@@ -55,7 +55,7 @@ Agreed by both members on 2026-11-20. The first goal is a repo that runs end to 
 | Nov 20–21 | Done on Nov 20: `orchestrator` with every stage a stand-in, so the demo job reaches `ready` (`backend/README.md`). Open: the gates, Kiro set up | `web-client` spec; viewer on `fixtures/demo/model/` |
 | Nov 22–23 | In Kiro: the ideator validator, the safety rule table, the manual order check (second messages are in `docs/kiro-inputs/`). `bpy-worker` is done | Polling, confirm, ideas and choice screens against the demo job (a first version exists in `web/`) |
 | Nov 24–25 | Done early, on Nov 20, with Claude Code: `detector`, `teardown`, `manual`, `modeler` on seeded fixtures. Open: live model access, then recording the demo run | Phone test in Safari and on Android; AR |
-| Nov 26–27 | Second pass is built (job deletion, video deletion, `media`, upload). Open: the Blender runner, the whole stack in containers, judges' VM; **feature freeze** | Consent, upload and the blocked card exist in `web/`; deployed with the API |
+| Nov 26–27 | Second pass is built (job deletion, video deletion, `media`, upload). The Blender runner is built since Nov 22 (never run against Podman). Open: the whole stack in containers, judges' VM; **feature freeze** | Consent, upload and the blocked card exist in `web/`; deployed with the API |
 
 **Cut line.** On the night of 27 November, anything that does not run end to end is dropped, and the video is filmed on the one drive.
 

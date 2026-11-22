@@ -86,7 +86,10 @@ export interface StatusDocument {
   error?: string;
   /** Only on a demo job: the pause inputs to post, in order. */
   recorded_inputs?: RecordedInput[];
-  /** Only on a demo job with a model manifest: manifest *_key value -> URL. */
+  /**
+   * On a job with a model manifest: manifest *_key value -> URL. The demo's files come from the API itself; a
+   * stored model's are presigned storage URLs, which stop working after about an hour.
+   */
   files?: Record<string, string>;
 }
 
