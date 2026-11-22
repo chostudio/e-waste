@@ -25,7 +25,7 @@ import {
   subtree,
 } from "./pose";
 import { buildRig, disposeRig, placePart, type Rig, setPartGlow, setPartOpacity } from "./rig";
-import { FLIPFLOPS, fallbackPixelRatio, maxPixelRatio } from "./quality";
+import { initialQuality, nextQuality, type Report } from "./quality";
 import { tipSign, toolAxis, toolPartFor, toolWork } from "./tools";
 
 /** The longest frame the step player advances by: after an idle spell the first frame's delta is huge. */
@@ -239,26 +239,21 @@ function StepPlayer({ manifest, glbUrl, stepIndex, playToken, explode, toolTexts
 
 export function ManualViewer(props: ViewerProps) {
   const deviceRatio = typeof window === "undefined" ? 1 : window.devicePixelRatio;
-  const maxDpr = maxPixelRatio(deviceRatio);
-  const [dpr, setDpr] = useState(maxDpr);
+  const [quality, setQuality] = useState(() => initialQuality(deviceRatio));
+  const report = (what: Report) => setQuality((now) => nextQuality(now, what, deviceRatio));
   // Where the camera is before the model has loaded; the step player frames the view once it has.
   const overview = useMemo(() => presetToScene(overviewCamera(props.manifest.parts)), [props.manifest]);
   return (
     <ViewerErrorBoundary>
       <Canvas
         frameloop="demand"
-        dpr={dpr}
+        dpr={quality.ratio}
         camera={{ fov: FOV_DEG, near: 0.005, far: 50, position: overview.position }}
         onCreated={addRoomEnvironment}
       >
-        {/* After FLIPFLOPS swings the monitor stops and onFallback settles the ratio, so a phone near the
-            thresholds does not switch between 1 and 2 forever. */}
-        <PerformanceMonitor
-          flipflops={FLIPFLOPS}
-          onDecline={() => setDpr(1)}
-          onIncline={() => setDpr(maxDpr)}
-          onFallback={() => setDpr(fallbackPixelRatio(deviceRatio))}
-        />
+        {/* The monitor only reports; nextQuality decides. The monitor's own flipflops counter counts every
+            report, also a row of good ones, and would settle a fast phone below its full ratio. */}
+        <PerformanceMonitor onDecline={() => report("down")} onIncline={() => report("up")} />
         <color attach="background" args={["#14161a"]} />
         <ambientLight intensity={0.35} />
         <directionalLight position={[0.3, 0.5, 0.2]} intensity={1.5} />
