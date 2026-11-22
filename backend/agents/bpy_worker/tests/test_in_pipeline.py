@@ -52,7 +52,8 @@ def test_a_job_of_the_users_own_gets_its_model_and_deleting_the_job_removes_it__
     assert fake.left_behind() == []
 
 
-def test_with_no_runner_the_job_fails_and_its_error_says_why__runner_contract():
+def test_with_no_runner_the_job_fails_and_its_error_says_why__runner_contract(settings):
+    settings.BLENDER_RUNNER = "none"
     job = modeling_job()
     pipeline.run_stage(str(job.id), "bpy_worker")
     job.refresh_from_db()

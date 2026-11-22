@@ -66,8 +66,8 @@ def test_a_replay_job_gets_the_baked_manifest_and_nothing_runs__modeler_5(runner
 # Which runner
 
 
-def test_the_default_is_no_runner_and_the_stage_says_so__runner_contract(settings):
-    assert settings.BLENDER_RUNNER == "none"
+def test_with_no_runner_the_stage_says_so__runner_contract(settings):
+    settings.BLENDER_RUNNER = "none"  # the default, which the settings test below checks
     job = own_job()
     with pytest.raises(NoRunner, match="No Blender runner is configured") as raised:
         run(job, demo_inputs())

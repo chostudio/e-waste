@@ -132,7 +132,8 @@ def test_the_demo_job_reaches_ready_with_no_storage_and_no_blender__modeler_5(ap
     def refuse(*args: Any, **kwargs: Any) -> Any:
         raise AssertionError("the demo job reached for storage or started a process")
 
-    assert "bpy_worker" not in settings.STAGE_STANDINS and settings.BLENDER_RUNNER == "none"
+    assert "bpy_worker" not in settings.STAGE_STANDINS  # the real stage runs, not a stand-in
+    settings.BLENDER_RUNNER = "none"
     monkeypatch.setattr(storage, "client", refuse)
     monkeypatch.setattr(subprocess, "Popen", refuse)
     doc = api.post("/api/jobs/demo", {}, format="json").json()
