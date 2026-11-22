@@ -73,8 +73,9 @@ export function fitBalls(
 ): number {
   const halfV = ((fovDeg / 2) * Math.PI) / 180;
   const halfH = Math.atan(Math.tan(halfV) * aspect);
-  // The screen's own right and up, with the device's Z as "up" unless the camera looks straight along it.
-  const worldUp: Vec3 = Math.abs(direction[2]) > 0.999 ? [0, 1, 0] : [0, 0, 1];
+  // The screen's own right and up. The device's Z is "up" on screen as long as the view has any tilt at all,
+  // as the camera controls have it; only a view exactly along Z needs another axis.
+  const worldUp: Vec3 = Math.hypot(direction[0], direction[1]) > 1e-9 ? [0, 0, 1] : [0, 1, 0];
   const right = normalize(cross(worldUp, direction));
   const up = cross(direction, right);
   let distance = 0;

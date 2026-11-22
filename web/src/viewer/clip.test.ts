@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { ModelManifest, Vec3 } from "../api/contracts";
 import { demoManifest, glbParents } from "../test/fixtures";
 import { quatToScene, toScene } from "./coords";
-import { buildStepClip, type SceneHome, TOOL_TIME_S } from "./clip";
-import { add, axisAngle, IDENTITY } from "./math";
+import { buildStepClip, type SceneHome, TOOL_TIME_S, TOOL_TRAVEL, toolAway } from "./clip";
+import { add, axisAngle, IDENTITY, type Quat, rotate } from "./math";
 import { bboxCentre, buildModel, type Model } from "./pose";
 
 const manifest = demoManifest();
@@ -129,6 +129,45 @@ describe("step clips", () => {
     const lidHome = toScene(bboxCentre(manifest.parts.find((p) => p.id === "lid")!));
     expectClose(at(lid, TOOL_TIME_S, 3), lidHome);
     expectClose(last(lid.values, 3), toScene(add(bboxCentre(manifest.parts.find((p) => p.id === "lid")!), [0, 0, 100])));
+  });
+
+  it("a rocking tool keeps its tip on the spot", () => {
+    const index = manifest.steps.findIndex((s) => s.id === "teardown_01");
+    const tip: Vec3 = [0, 0, 0.06];
+    const work = { position: [0.05, 0.05, 0] as Vec3, quaternion: axisAngle([0, 0, 1], -0.4), tip };
+    const clip = buildStepClip({
+      model,
+      index,
+      homes: homesOf(manifest),
+      nodeName: (id) => id,
+      meshNames: (id) => [`${id}_mesh`],
+      tool: { partId: "spudger", anim: "spudger_pry", axisLocal: [1, 0, 0], work },
+    });
+    const travel = clip.tracks.find((t) => t.name === "spudger.position")!;
+    const turn = clip.tracks.find((t) => t.name === "spudger.quaternion")!;
+    const spot = add(rotate(work.quaternion, tip), work.position);
+    let rocked = 0;
+    travel.times.forEach((time, i) => {
+      if (toolAway(time, TOOL_TIME_S) < 1) return;
+      const position = Array.from(travel.values).slice(i * 3, i * 3 + 3) as Vec3;
+      const quaternion = Array.from(turn.values).slice(i * 4, i * 4 + 4) as Quat;
+      expectClose(add(rotate(quaternion, tip), position), spot);
+      rocked = Math.max(rocked, Math.abs(quaternion[3] - work.quaternion[3]));
+    });
+    // It does rock: without that the test would pass for a tool that only stands there.
+    expect(rocked).toBeGreaterThan(1e-3);
+  });
+
+  it("a tool is away from its rest place by a share that rises to 1, holds and falls back", () => {
+    expect(toolAway(0, 2)).toBe(0);
+    expect(toolAway(2, 2)).toBe(0);
+    expect(toolAway(1, 2)).toBe(1);
+    expect(toolAway(2 * TOOL_TRAVEL, 2)).toBeCloseTo(1);
+    expect(toolAway(TOOL_TRAVEL, 2)).toBeCloseTo(0.5);
+    expect(toolAway(2 - TOOL_TRAVEL, 2)).toBeCloseTo(0.5);
+    // Past the tool's time, and for a step with no tool time at all, it is at rest.
+    expect(toolAway(5, 2)).toBe(0);
+    expect(toolAway(1, 0)).toBe(0);
   });
 
   it("a tool that is the step's own target, or is not in the scene, gets no track", () => {

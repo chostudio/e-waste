@@ -110,20 +110,41 @@ def explode_vectors(parts: list[dict], steps: list[dict]) -> dict[str, Vec]:
     Parts that leave the same way would otherwise rise together and keep covering each other (the lid over the
     platter). A part taken out earlier lies further out, so it travels further. Bench items and parts that no
     teardown step translates get a zero vector.
+
+    That length is where the part ends up. The viewer and the exploded files add a parent's offset to its
+    child's, so a child's own vector is what is left after its parent's travel: parent plus child gives the
+    child's place in the order.
     """
     device = {part["id"] for part in parts if not is_bench_item(part)}
+    parents = {part["id"]: part.get("parent") for part in parts}
+    # The first teardown translate that moves each part, in the order of the steps; one of no length moves
+    # nothing, so a later step may still be the part's first.
     first: dict[str, Vec] = {}
     for step in steps:
         anim = step["anim"]
-        if step["phase"] == "teardown" and anim["type"] == "translate" and anim["target"] in device:
-            first.setdefault(anim["target"], anim["vector_mm"])
-    # In the order the steps first move each part; a translate of no length moves nothing.
-    lengths = {part_id: math.sqrt(sum(v * v for v in vector)) for part_id, vector in first.items()}
-    order = [part_id for part_id in first if lengths[part_id]]
+        if step["phase"] != "teardown" or anim["type"] != "translate" or anim["target"] not in device:
+            continue
+        if anim["target"] not in first and any(anim["vector_mm"]):
+            first[anim["target"]] = anim["vector_mm"]
+    travel: dict[str, Vec] = {}
+    for place, (part_id, vector) in enumerate(first.items()):
+        length = math.sqrt(sum(v * v for v in vector))
+        share = (len(first) - place) / len(first)
+        travel[part_id] = [v / length * share for v in vector]
+
+    def carried(part_id: str) -> Vec:
+        """How far the part's nearest moved ancestor takes it along."""
+        seen, current = set(), parents.get(part_id)
+        while current and current not in seen:
+            if current in travel:
+                return travel[current]
+            seen.add(current)
+            current = parents.get(current)
+        return [0.0, 0.0, 0.0]
+
     vectors = {part["id"]: [0.0, 0.0, 0.0] for part in parts}
-    for place, part_id in enumerate(order):
-        share = (len(order) - place) / len(order)
-        vectors[part_id] = _rounded(v / lengths[part_id] * share for v in first[part_id])
+    for part_id, total in travel.items():
+        vectors[part_id] = _rounded(own - ride for own, ride in zip(total, carried(part_id), strict=True))
     return vectors
 
 

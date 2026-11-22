@@ -116,7 +116,7 @@
       "id": "head_flex_block",
       "node_name": "head_flex_block",
       "bbox_mm": { "min": [54.0, 25.0, 4.6], "max": [66.0, 35.0, 8.6] },
-      "explode_vector": [0.0, 0.0, 0.6667]
+      "explode_vector": [-0.1899, -0.1519, 0.4387]
     },
     {
       "id": "platter_clamp",

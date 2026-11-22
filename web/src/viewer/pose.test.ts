@@ -182,7 +182,16 @@ describe("explode", () => {
 
   it("moves a part that comes out earlier further than one that comes out later", () => {
     const rise = (id: string) => explodeOffset(model, id, 1)[2];
-    const order = ["lid", "head_dock", "vcm_top_plate", "platter_clamp", "platter_1", "vcm_magnet_bottom"];
+    // In teardown order, the parts that lift straight up; the block is a child of the arm, which leaves later.
+    const order = [
+      "lid",
+      "head_dock",
+      "vcm_top_plate",
+      "head_flex_block",
+      "platter_clamp",
+      "platter_1",
+      "vcm_magnet_bottom",
+    ];
     const heights = order.map(rise);
     expect([...heights].sort((a, b) => b - a)).toEqual(heights);
     expect(new Set(heights).size).toBe(order.length);
@@ -191,8 +200,12 @@ describe("explode", () => {
   it("adds a parent's offset to its child's", () => {
     const arm = manifest.parts.find((p) => p.id === "head_arm")!.explode_vector;
     const own = manifest.parts.find((p) => p.id === "head_flex_block")!.explode_vector;
-    expect(own[2]).toBeGreaterThan(0);
-    expectVec(explodeOffset(model, "head_flex_block", 1), [arm[0] * 80, arm[1] * 80, (own[2] + arm[2]) * 80]);
+    const total = explodeOffset(model, "head_flex_block", 1);
+    expectVec(total, [(own[0] + arm[0]) * 80, (own[1] + arm[1]) * 80, (own[2] + arm[2]) * 80]);
+    // The worker took the arm's share out of the block's own vector: the block's step lifts it straight up, so
+    // it ends straight above its rest place, although the arm carries it sideways.
+    expect(Math.hypot(total[0], total[1])).toBeLessThan(0.05);
+    expect(total[2]).toBeGreaterThan(0);
     // The lid's screws and label have no vector of their own and ride with the lid.
     expectVec(explodeOffset(model, "lid_screw_1", 1), explodeOffset(model, "lid", 1));
   });
@@ -224,6 +237,19 @@ describe("ghosting", () => {
     expect(ghosts.has("head_arm")).toBe(false);
     expect(ghosts.has("head_flex_block")).toBe(false);
     expect(ghostedParts(model, index("teardown_09")).has("head_flex_block")).toBe(true);
+  });
+
+  it("keeps a device part solid during the teardown when only a build step names it", () => {
+    const steps: ModelManifest["steps"] = [
+      { id: "teardown_01", camera: "close_lid", anim: { target: "lid", type: "translate", vector_mm: [0, 0, 100] } },
+      { id: "build_01", camera: "close_lid", anim: { target: "base", type: "none" } },
+      { id: "build_02", camera: "close_lid", anim: { target: "inv_aa_battery", type: "none" } },
+    ];
+    const ghosts = ghostedParts(buildModel({ ...manifest, steps }, glbParents()), 0);
+    // The base is still in the device; only the battery waits on the bench.
+    expect(ghosts.has("base")).toBe(false);
+    expect(ghosts.has("base_wall_front")).toBe(false);
+    expect([...ghosts]).toEqual(["inv_aa_battery"]);
   });
 
   it("in the build, ghosts everything no build step uses", () => {

@@ -5,12 +5,12 @@
 import { CameraControls, type CameraControlsImpl, Outlines, PerformanceMonitor, useGLTF } from "@react-three/drei";
 import { Canvas, createPortal, type RootState, useFrame, useThree } from "@react-three/fiber";
 import { Component, Fragment, type ReactNode, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { type AnimationAction, type AnimationClip, AnimationMixer, LoopOnce, PMREMGenerator } from "three";
+import { type AnimationAction, type AnimationClip, AnimationMixer, LoopOnce, PMREMGenerator, Vector3 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { ModelManifest, Vec3 } from "../api/contracts";
 import { enclose, FOV_DEG, frame, overviewCamera, partSphere, presetToScene, type Sphere } from "./camera";
-import { buildStepClip, sceneTransform, type ToolPlay } from "./clip";
-import { fromScene, toScene } from "./coords";
+import { buildStepClip, sceneTransform, TOOL_TIME_S, type ToolPlay, toolAway } from "./clip";
+import { fromScene, METRES_PER_MM, toScene } from "./coords";
 import { add, scale } from "./math";
 import {
   buildModel,
@@ -26,7 +26,7 @@ import {
 } from "./pose";
 import { buildRig, disposeRig, placePart, type Rig, setPartGlow, setPartOpacity } from "./rig";
 import { initialQuality, nextQuality, type Report } from "./quality";
-import { tipSign, toolAxis, toolPartFor, toolWork } from "./tools";
+import { planWork, toolAxis, toolPartFor } from "./tools";
 
 /** The longest frame the step player advances by: after an idle spell the first frame's delta is huge. */
 const MAX_FRAME_S = 1 / 20;
@@ -69,13 +69,18 @@ class ViewerErrorBoundary extends Component<{ children: ReactNode }, { failed: b
 
 interface ToolUse {
   play: ToolPlay;
-  /** The tool where it works, as a ball in manifest space, for the camera; null when it plays at rest. */
+  /** The part the tool works on. */
+  target: string;
+  /**
+   * The tool where it works, as a ball in manifest space, for the camera; null when it plays at rest. Like the
+   * work place itself it leaves the explode slider out: the tool's wrapper carries the part's offset.
+   */
   ball: Sphere | null;
 }
 
 /**
  * The tool of a step and where it works: on the face the part is reached from, which is its underside when the
- * step takes the part out downwards. The work place ignores the explode slider.
+ * step takes the part out downwards (tools.ts, planWork).
  */
 function planTool(
   manifest: ModelManifest,
@@ -93,19 +98,13 @@ function planTool(
   const play: ToolPlay = { partId: toolPart.id, anim: toolAnim, axisLocal: toolAxis(toolPart.extents, toolAnim) };
   const target = manifest.parts.find((part) => part.id === step.anim.target);
   const positions = toolPart.meshes[0]?.geometry.getAttribute("position")?.array;
-  if (!target || !positions || !model.parts.has(target.id)) return { play, ball: null };
+  if (!target || !positions || !model.parts.has(target.id)) return { play, target: step.anim.target, ball: null };
 
-  // The tool's tip is at one end of its longest side.
-  const long = toolAxis(toolPart.extents, "screwdriver_spin");
-  const axis = long.indexOf(1) as 0 | 1 | 2;
-  const tipLocal = scale(long, tipSign(positions, axis));
-  const length = toolPart.extents[axis]!;
-  const downwards = step.anim.type === "translate" && (step.anim.vector_mm?.[2] ?? 0) < 0;
-  const side = downwards ? -1 : 1;
   const half = (target.bbox_mm.max[2]! - target.bbox_mm.min[2]!) / 2;
-  const spot = add(centreOf(model, poseAfter(model, stepIndex), target.id), [0, 0, side * half]);
-  const work = toolWork(toolAnim, toScene(spot), tipLocal, length, side);
-  return { play: { ...play, work }, ball: { centre: fromScene(work.position), radius: length / 2 / 0.001 } };
+  const centre = centreOf(model, poseAfter(model, stepIndex), target.id);
+  const { length, ...work } = planWork(toolAnim, step.anim, centre, half, { extents: toolPart.extents, positions });
+  const ball = { centre: fromScene(work.position), radius: length / 2 / METRES_PER_MM };
+  return { play: { ...play, work }, target: target.id, ball };
 }
 
 function StepPlayer({ manifest, glbUrl, stepIndex, playToken, explode, toolTexts, onLoaded }: ViewerProps) {
@@ -124,6 +123,21 @@ function StepPlayer({ manifest, glbUrl, stepIndex, playToken, explode, toolTexts
   const action = useRef<AnimationAction | null>(null);
   const clip = useRef<AnimationClip | null>(null);
   const placed = useRef(false);
+  /** The step and play the camera last framed, to tell a new step from a move of the slider. */
+  const framed = useRef<string | null>(null);
+  /** The slider's value for code that runs per frame. */
+  const exploded = useRef(explode);
+  exploded.current = explode;
+
+  // While a tool is at the part, its wrapper carries the part's explode offset, by the share the tool is away
+  // from its rest place: the part is drawn at that offset, and the tool must meet it there, not at the
+  // unexploded place. `time` is how far the step's clip has played.
+  const carryTool = (time: number) => {
+    const used = tool?.play.work ? rig.parts.get(tool.play.partId) : undefined;
+    if (!tool || !used) return;
+    const carried = scale(explodeOffset(model, tool.target, exploded.current), toolAway(time, TOOL_TIME_S));
+    used.wrapper.position.set(...toScene(add(explodeOffset(model, used.id, exploded.current), carried)));
+  };
 
   useEffect(() => {
     onLoaded?.(rig.missing);
@@ -155,6 +169,8 @@ function StepPlayer({ manifest, glbUrl, stepIndex, playToken, explode, toolTexts
       placePart(part, sceneTransform(part.home, pose.rigid[id] ?? IDENTITY_RIGID));
       setPartOpacity(part, displayOpacity(pose.opacity[id] ?? 1, ghosts.has(id)));
       setPartGlow(part, lit.has(id));
+      // Also the tool of a step that was cut short: it goes back to its own offset.
+      part.wrapper.position.set(...toScene(explodeOffset(model, id, exploded.current)));
     }
 
     if (step) {
@@ -192,7 +208,7 @@ function StepPlayer({ manifest, glbUrl, stepIndex, playToken, explode, toolTexts
     let balls: Sphere[];
     if (step && model.parts.has(step.anim.target)) {
       const poses = [poseAfter(model, stepIndex), poseAfter(model, stepIndex + 1)];
-      balls = tool?.ball ? [tool.ball] : [];
+      balls = tool?.ball ? [{ centre: add(tool.ball.centre, offset(tool.target)), radius: tool.ball.radius }] : [];
       for (const id of subtree(model, step.anim.target)) {
         const part = manifest.parts.find((each) => each.id === id);
         if (!part) continue;
@@ -202,24 +218,40 @@ function StepPlayer({ manifest, glbUrl, stepIndex, playToken, explode, toolTexts
     } else {
       balls = manifest.parts.map((part) => partSphere(part, offset(part.id)));
     }
-    const view = presetToScene(frame(balls, sceneRadius, aspect, step ? manifest.cameras[step.camera] : undefined));
+    // A new step, or the same one played again, looks from its preset's side. A move of the slider or a turn
+    // of the phone only refits the distance: the side the user has turned the view to stays.
+    const key = `${stepIndex}:${playToken}`;
+    const sameStep = framed.current === key;
+    let side = step ? manifest.cameras[step.camera] : undefined;
+    if (sameStep) {
+      const from = controls.getPosition(new Vector3());
+      const to = controls.getTarget(new Vector3());
+      side = { position: fromScene([from.x, from.y, from.z]), target: fromScene([to.x, to.y, to.z]) };
+    }
+    const view = presetToScene(frame(balls, sceneRadius, aspect, side));
     // Jump on the first placement, glide after that.
     void controls.setLookAt(...view.position, ...view.target, placed.current);
     placed.current = true;
-    clock.getDelta();
+    framed.current = key;
+    // Not on a move of the slider: resetting the clock on every tick would starve a clip that is playing.
+    if (!sameStep) clock.getDelta();
     invalidate();
   }, [controls, manifest, model, tool, sceneRadius, aspect, stepIndex, playToken, explode, clock, invalidate]);
 
   // Explode slider: each part's wrapper moves by its explode offset (a child's adds its parent's).
   useEffect(() => {
     for (const [id, part] of rig.parts) part.wrapper.position.set(...toScene(explodeOffset(model, id, explode)));
+    carryTool(action.current?.time ?? 0);
     invalidate();
-  }, [rig, model, explode, invalidate]);
+    // carryTool reads the same rig, model and tool as this effect, and the slider through a ref.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rig, model, tool, explode, invalidate]);
 
   useFrame((_, delta) => {
     const running = action.current;
     if (!running) return;
     mixer.update(Math.min(delta, MAX_FRAME_S));
+    carryTool(running.time);
     if (running.isRunning()) invalidate();
     else action.current = null;
   });

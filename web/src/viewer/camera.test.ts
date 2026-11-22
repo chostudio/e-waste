@@ -27,7 +27,8 @@ const halfNarrow = (aspect: number) => (aspect >= 1 ? halfV : halfH(aspect));
  */
 function room(ball: Sphere, position: Vec3, target: Vec3, aspect: number): number {
   const forward = normalize(sub(target, position));
-  const worldUp: Vec3 = Math.abs(forward[2]) > 0.999 ? [0, 1, 0] : [0, 0, 1];
+  // As the camera controls do: the device's Z is "up" on screen unless the view runs exactly along it.
+  const worldUp: Vec3 = Math.hypot(forward[0], forward[1]) > 1e-9 ? [0, 0, 1] : [0, 1, 0];
   const right = normalize(cross(forward, worldUp));
   const up = cross(right, forward);
   const from = sub(ball.centre, position);
@@ -67,7 +68,8 @@ describe("framing", () => {
       partSphere(part("inv_aa_battery")),
     ];
     const target = enclose(balls).centre;
-    const sides: Vec3[] = [[0.8, -1, 0.9], [0, 0, 1], [-150, 190, -140], [1, 0, 0], [0, -20, 230]];
+    // The last two are nearly straight down, where the screen's "up" still comes from the small tilt.
+    const sides: Vec3[] = [[0.8, -1, 0.9], [0, 0, 1], [-150, 190, -140], [1, 0, 0], [0, -20, 230], [5, 0, 230]];
     for (const side of sides.map(normalize)) {
       for (const aspect of [0.46, 1, 1.78]) {
         const distance = fitBalls(balls, target, side, aspect);

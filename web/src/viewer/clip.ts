@@ -7,7 +7,7 @@
 import { AnimationClip, type KeyframeTrack, NumberKeyframeTrack, QuaternionKeyframeTrack, VectorKeyframeTrack } from "three";
 import type { Vec3 } from "../api/contracts";
 import { quatToScene, toScene } from "./coords";
-import { add, axisAngle, lerp, multiply, type Quat, rotate, slerp } from "./math";
+import { add, axisAngle, lerp, multiply, type Quat, rotate, slerp, sub, ZERO } from "./math";
 import { applyStep, easeInOut, type Model, poseAfter, type Rigid, subtree } from "./pose";
 import { type ToolAnim, toolAngle } from "./tools";
 
@@ -36,14 +36,28 @@ export interface ToolPlay {
   anim: ToolAnim;
   /** Unit axis in the tool's own frame (see toolAxis). */
   axisLocal: Vec3;
-  /** Where the tool works on the part (see toolWork). Without it the tool plays where it rests. */
-  work?: SceneTransform;
+  /**
+   * Where the tool works on the part (see toolWork). Without it the tool plays where it rests. `tip` is the
+   * tool's tip in its own frame: a tool that rocks turns about it, so the tip stays where it was put.
+   */
+  work?: SceneTransform & { tip?: Vec3 };
 }
 
 /** How long a tool takes to reach the part, work on it and return, before the part itself moves. */
 export const TOOL_TIME_S = 2.2;
 /** The share of that time the tool spends on the way there, and again on the way back. */
 export const TOOL_TRAVEL = 0.22;
+
+/**
+ * How far a tool is from its rest place `time` seconds into a step whose tool takes `lead` seconds: 0 at rest,
+ * 1 at the part, eased on the way there and back. 0 once the tool's time is over, and for a step without any.
+ */
+export function toolAway(time: number, lead: number): number {
+  if (lead <= 0 || time <= 0 || time >= lead) return 0;
+  const share = time / lead;
+  const raw = Math.min(share, 1 - share) / TOOL_TRAVEL;
+  return raw >= 1 ? 1 : easeInOut(raw);
+}
 
 export interface ClipInput {
   model: Model;
@@ -106,16 +120,21 @@ export function buildStepClip(input: ClipInput): AnimationClip {
       // Go to the part, work there, come back: the tool is at rest again before the part moves.
       const toolFrames = Math.max(4, Math.ceil(lead * rate));
       const toolTimes = Array.from({ length: toolFrames + 1 }, (_, i) => (lead * i) / toolFrames);
+      const tip = work.tip ?? ZERO;
+      const tipAtWork = rotate(work.quaternion, tip);
       const placed = toolTimes.map((time): SceneTransform => {
-        const share = time / lead;
-        const away = Math.min(share, 1 - share) / TOOL_TRAVEL; // 0 at rest, 1 and more at the part
+        const away = toolAway(time, lead);
         if (away < 1) {
-          const k = easeInOut(away);
-          return { position: lerp(rest.position, work.position, k), quaternion: slerp(rest.quaternion, work.quaternion, k) };
+          return {
+            position: lerp(rest.position, work.position, away),
+            quaternion: slerp(rest.quaternion, work.quaternion, away),
+          };
         }
-        const done = (share - TOOL_TRAVEL) / (1 - 2 * TOOL_TRAVEL);
-        const turn = axisAngle(tool.axisLocal, toolAngle(tool.anim, done));
-        return { position: work.position, quaternion: multiply(work.quaternion, turn) };
+        const done = (time / lead - TOOL_TRAVEL) / (1 - 2 * TOOL_TRAVEL);
+        const quaternion = multiply(work.quaternion, axisAngle(tool.axisLocal, toolAngle(tool.anim, done)));
+        // The turn is about the tip, not about the middle of the tool: a spudger's tip stays under the edge
+        // it pries, and a screwdriver, which spins about the line through its tip, does not move at all.
+        return { position: add(work.position, sub(tipAtWork, rotate(quaternion, tip))), quaternion };
       });
       tracks.push(new VectorKeyframeTrack(`${name}.position`, toolTimes, placed.flatMap((p) => p.position)));
       tracks.push(new QuaternionKeyframeTrack(`${name}.quaternion`, toolTimes, placed.flatMap((p) => p.quaternion)));
