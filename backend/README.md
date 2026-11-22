@@ -82,7 +82,7 @@ A stage that calls a model also has:
 
 | Variable | Meaning |
 |---|---|
-| `LLM_PROVIDER` | `replay` (the default), `bedrock` (`AnthropicBedrockMantle`, AWS credential chain) or `anthropic` (first-party API key) |
+| `LLM_PROVIDER` | `replay` (the default), `bedrock` (`AnthropicBedrock` on the `bedrock-runtime` endpoint with `global.` model ids; AWS credential chain, or a Bedrock API key in `AWS_BEARER_TOKEN_BEDROCK`) or `anthropic` (first-party API key) |
 | `LLM_RECORD` | `1`: let `manage.py record_stage` write a fixture after a successful live call. Recording is a deliberate human step; a job never records |
 | `AWS_REGION` | the Bedrock client's region |
 

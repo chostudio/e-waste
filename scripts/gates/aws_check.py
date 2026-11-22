@@ -22,7 +22,11 @@ from botocore.exceptions import BotoCoreError, ClientError
 REGION = os.environ.get("AWS_REGION", "us-west-2")
 BUCKET = os.environ.get("S3_BUCKET", "")
 # What the backend's logical model names map to on Bedrock (backend/agents/llm/providers.py).
-WANTED = ("anthropic.claude-opus-5-5", "anthropic.claude-sonnet-5-5", "anthropic.claude-haiku-5-5")
+WANTED = (
+    "anthropic.claude-opus-5-5",
+    "anthropic.claude-sonnet-5-5",
+    "anthropic.claude-haiku-5-5",
+)
 
 
 def attempt(label: str, call) -> dict | None:
@@ -44,6 +48,10 @@ def main() -> int:
     session = boto3.session.Session(region_name=REGION)
     if session.get_credentials() is None:
         print("No AWS credentials were found in the environment, in ~/.aws or in an SSO session.")
+        if os.environ.get("AWS_BEARER_TOKEN_BEDROCK"):
+            print(
+                "A Bedrock API key is set. It cannot answer these checks; run bedrock_test_call.py instead."
+            )
         return 2
 
     identity = attempt("sts:GetCallerIdentity", session.client("sts").get_caller_identity)
@@ -65,7 +73,10 @@ def main() -> int:
 
     s3 = session.client("s3")
     if BUCKET:
-        attempt(f"s3:ListBucket on {BUCKET}", lambda: s3.list_objects_v2(Bucket=BUCKET, MaxKeys=1))
+        attempt(
+            f"s3:ListBucket on {BUCKET}",
+            lambda: s3.list_objects_v2(Bucket=BUCKET, MaxKeys=1),
+        )
         attempt(f"s3:GetBucketCors on {BUCKET}", lambda: s3.get_bucket_cors(Bucket=BUCKET))
     else:
         print("SKIPPED the bucket checks: set S3_BUCKET to the bucket's name")

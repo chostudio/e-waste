@@ -101,7 +101,9 @@ def test_an_unknown_provider_is_refused__llm_replay_1(fixtures, settings):
 @pytest.mark.parametrize(
     ("provider", "client_class", "model_id"),
     [
-        ("bedrock", "AnthropicBedrockMantle", "anthropic.claude-sonnet-5-5"),
+        # The bedrock-runtime client and a global inference profile: the Mantle endpoint serves neither
+        # Haiku 5.5 nor Sonnet 5.5 in a commercial US Region, and bedrock-runtime has no in-Region id.
+        ("bedrock", "AnthropicBedrock", "global.anthropic.claude-sonnet-5-5"),
         ("anthropic", "Anthropic", "claude-sonnet-5-5"),
     ],
 )

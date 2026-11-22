@@ -96,8 +96,8 @@ def test_the_canonical_request_is_the_same_for_every_provider__llm_replay_4(call
     # The live requests differ only in the provider's own model id.
     bedrock = api_params(replace(call, provider="bedrock"), DetectionResult)
     first_party = api_params(replace(call, provider="anthropic"), DetectionResult)
-    assert bedrock.pop("model").startswith("anthropic.")
-    assert not first_party.pop("model").startswith("anthropic.")
+    assert bedrock.pop("model").startswith("global.anthropic.")
+    assert first_party.pop("model").startswith("claude-")
     assert bedrock == first_party
 
 

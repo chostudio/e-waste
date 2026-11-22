@@ -128,6 +128,8 @@ Chris's Bedrock access comes later, so Jakhangir tests from his own new AWS acco
 
 Before the test call, `scripts/gates/aws_check.py` prints what the credentials on the machine may do: who they are, which Claude models Bedrock lists in the region, whether the bucket answers. It only reads and costs nothing, and each refusal is printed with AWS's error code, so a missing permission can be named to the account's owner.
 
+**On 2026-11-22** Jakhangir signed in to Chris's account, so the test call moves there. It cannot be made yet. Anthropic's use case form has not been sent for the account, and the account's token quota for the three 5.5 models is 0 (`docs/deployment.md`, "Before the first Claude call on Bedrock"). Both are for Chris, who owns the account. The same look at the console and at AWS's model cards showed that the backend pointed at an endpoint (Mantle) that does not serve these models from `us-west-2`; it now calls `bedrock-runtime` with `global.` model ids.
+
 If the credits do not cover Claude, use option (b) of D6: pay for the Anthropic API or Bedrock directly. `docs/research/09-agents-llm.md` estimates $0.45–0.76 a job, or $45–76 for 100 development runs.
 
 ## Video plan
