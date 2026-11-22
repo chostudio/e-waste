@@ -1,0 +1,109 @@
+"""The four calls of Podman's REST API that the podman runner makes, over the unix socket in CONTAINER_HOST.
+
+Standard library only: the app image holds neither the podman binary nor a Podman client package, and the
+judges' VM gives the modeling worker just the socket (deploy/vm/quadlet/worker-modeling.container).
+
+Not run against Podman yet: the tests answer these calls from a fake server on a unix socket, so they prove
+what is sent and how each answer is read, not that Podman accepts it. The paths and the body follow the libpod
+API (`/libpod/containers/create` takes a SpecGenerator) as its reference describes it for Podman 4 and 5.
+"""
+
+import http.client
+import json
+import socket
+from typing import Any
+
+from django.conf import settings
+
+from .errors import NoRunner, WorkerFailed
+
+# Podman serves every libpod version from 4.0.0 up to its own under the same paths.
+API = "/v4.0.0/libpod"
+# create, start and remove answer at once; only `wait` lasts as long as the run.
+CALL_SECONDS = 30
+
+
+class _UnixConnection(http.client.HTTPConnection):
+    """HTTP over a unix socket, which http.client does not offer by itself."""
+
+    def __init__(self, path: str, timeout: float) -> None:
+        super().__init__("podman", timeout=timeout)
+        self.path = path
+
+    def connect(self) -> None:
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.settimeout(self.timeout)
+        self.sock.connect(self.path)
+
+
+def socket_path() -> str:
+    host = settings.CONTAINER_HOST
+    if not host.startswith("unix:///"):
+        raise NoRunner(f"CONTAINER_HOST is {host!r}; the podman runner needs a unix:// socket path.")
+    return host.removeprefix("unix://")
+
+
+def _call(
+    method: str,
+    path: str,
+    body: Any = None,
+    *,
+    timeout: float = CALL_SECONDS,
+    late: WorkerFailed | None = None,
+) -> tuple[int, bytes]:
+    """One request; (status, body). `late` is what to raise when no answer comes within `timeout`."""
+    connection = _UnixConnection(socket_path(), timeout)
+    try:
+        if body is None:
+            connection.request(method, API + path)
+        else:
+            connection.request(method, API + path, json.dumps(body), {"Content-Type": "application/json"})
+        answer = connection.getresponse()
+        return answer.status, answer.read()
+    except TimeoutError:
+        raise late or WorkerFailed("Podman did not answer in time, so Blender was not run.") from None
+    except (OSError, http.client.HTTPException) as error:
+        # Job.error is shown to the user: the socket path and the system's own text stay in the log.
+        raise WorkerFailed("Podman could not be reached, so Blender was not run.") from error
+    finally:
+        connection.close()
+
+
+def _refusal(action: str, status: int, body: bytes) -> WorkerFailed:
+    try:
+        said = str(json.loads(body)["message"])
+    except (ValueError, KeyError, TypeError):
+        said = body.decode(errors="replace").strip()[:200]
+    return WorkerFailed(f"Podman could not {action} the Blender container (HTTP {status}): {said}")
+
+
+def create(spec: dict[str, Any]) -> str:
+    """Create a container from a SpecGenerator and return its id."""
+    status, body = _call("POST", "/containers/create", spec)
+    if status != 201:
+        raise _refusal("create", status, body)
+    return json.loads(body)["Id"]
+
+
+def start(container: str) -> None:
+    status, body = _call("POST", f"/containers/{container}/start")
+    if status != 204:
+        raise _refusal("start", status, body)
+
+
+def wait(container: str, seconds: int, late: WorkerFailed) -> int:
+    """The container's exit code; `late` is raised when it has not exited after `seconds`."""
+    status, body = _call("POST", f"/containers/{container}/wait?condition=exited", timeout=seconds, late=late)
+    if status != 200:
+        raise _refusal("wait for", status, body)
+    try:
+        return int(body.decode().strip().strip('"'))
+    except ValueError:
+        raise _refusal("read the exit code of", status, body) from None
+
+
+def remove(container: str) -> None:
+    """Remove a container by id or name, killing it when it still runs. One that is not there is fine."""
+    status, body = _call("DELETE", f"/containers/{container}?force=true")
+    if status not in (200, 204, 404):
+        raise _refusal("remove", status, body)

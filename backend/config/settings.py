@@ -4,6 +4,7 @@ With no environment at all the project still starts: SQLite in this folder and n
 """
 
 import os
+import shlex
 from pathlib import Path
 
 import dj_database_url
@@ -66,7 +67,7 @@ CELERY_TASK_ALWAYS_EAGER = os.environ.get("CELERY_TASK_ALWAYS_EAGER") == "1"
 # Stages that have no implementation yet. A stand-in stores the stage's recorded output for the demo-drive job
 # and fails any other job (docs/kiro-inputs/SLICE.md, S1). Removing a name switches that stage to
 # agents/<name>/run.py.
-DEFAULT_STANDINS = "researcher,safety,ideator,bpy_worker"
+DEFAULT_STANDINS = "researcher,safety,ideator"
 STAGE_STANDINS = frozenset(_names(os.environ.get("STAGE_STANDINS", DEFAULT_STANDINS)))
 
 # Model calls (agents/llm/). bedrock or anthropic call the model; replay reads fixtures and calls nothing.
@@ -104,6 +105,38 @@ SITE_HOST = os.environ.get("SITE_HOST", "")
 UPLOAD_CORS_ORIGINS = _names(os.environ.get("UPLOAD_CORS_ORIGINS", "")) or (
     [f"https://{SITE_HOST}"] if SITE_HOST else ["http://localhost:5173", "http://127.0.0.1:5173"]
 )
+# How long a presigned URL of a stored model file stays valid (the status document's `files`). The client
+# gets fresh ones with every status document. One signed with temporary credentials, such as the VM's instance
+# role, also ends when those credentials do.
+MODEL_URL_SECONDS = int(os.environ.get("MODEL_URL_SECONDS", "3600"))
+
+# --- The bpy worker stage (agents/bpy_worker/; docs/kiro-inputs/bpy-worker.md, "Runner contract") ---
+
+# How a job that is not the demo gets its 3D model. The demo job never needs a runner: it replays the model
+# baked in fixtures/demo/model/.
+#   none           no runner; the stage fails such a job and says so
+#   local          BLENDER_COMMAND as a subprocess of the worker: a checkout with Blender or the bpy wheel
+#   podman         one container from BLENDER_IMAGE through the Podman socket (the judges' VM)
+#   openshift-job  not built; the stage refuses it
+BLENDER_RUNNER = os.environ.get("BLENDER_RUNNER") or "none"
+# The `local` runner's command; the stage appends `<in_dir> <out_dir>`. blender/README.md has the other form,
+# for the bpy wheel: uv run --no-project --python 3.13 --with bpy==5.2.3 python <path to worker.py> --
+BLENDER_COMMAND = os.environ.get("BLENDER_COMMAND") or (
+    "blender -b --factory-startup --python-exit-code 1 --python "
+    f"{shlex.quote(str(DATA_ROOT / 'blender' / 'worker.py'))} --"
+)
+# The longest one worker run may take, as the OpenShift Job's activeDeadlineSeconds. It must stay under
+# CELERY_TASK_SOFT_TIME_LIMIT (780 s by default), which also covers the uploads after the run.
+BLENDER_TIMEOUT_SECONDS = int(os.environ.get("BLENDER_TIMEOUT_SECONDS", "600"))
+# Where the stage makes each run's folder. Unset: the system's temporary folder for `local`, and /work/models
+# for `podman`, where the Quadlet unit mounts the volume below.
+BLENDER_WORK_DIR = os.environ.get("BLENDER_WORK_DIR", "")
+# The `podman` runner: the Blender image, the named volume it shares with the modeling worker (mounted at the
+# same path on both sides), and the Podman socket. deploy/vm/quadlet/worker-modeling.container sets all three.
+BLENDER_IMAGE = os.environ.get("BLENDER_IMAGE", "")
+BLENDER_WORK_VOLUME = os.environ.get("BLENDER_WORK_VOLUME", "")
+CONTAINER_HOST = os.environ.get("CONTAINER_HOST") or "unix:///run/podman/podman.sock"
+
 # POST /inventory stores a new version each time; a job takes at most this many.
 MAX_INVENTORY_VERSIONS = int(os.environ.get("MAX_INVENTORY_VERSIONS", "20"))
 

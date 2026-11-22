@@ -69,7 +69,8 @@ STAGES: dict[str, Stage] = {
         Stage(
             "bpy_worker",
             State.MODELING,
-            (K.SCENE_PLAN, K.STEP_GRAPH, K.VERIFIED_PRODUCT),
+            # The PartsList names the category template, and through it the dimension table the worker gets.
+            (K.SCENE_PLAN, K.STEP_GRAPH, K.VERIFIED_PRODUCT, K.PARTS_LIST),
             (K.MODEL_MANIFEST,),
             queue="modeling",
         ),

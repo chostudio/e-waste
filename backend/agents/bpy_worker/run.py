@@ -1,0 +1,113 @@
+"""The bpy worker stage: a ScenePlan in, the model files in storage and a ModelManifest out.
+
+docs/kiro-inputs/bpy-worker.md ("Runner contract") and blender/README.md. The stage itself never imports
+Blender: it fills an input folder, has a runner (runners.py) start `blender/worker.py` on it, and stores what
+the worker wrote.
+
+- A replay job (the demo) runs nothing and stores nothing: it gets the manifest baked beside the files in
+  fixtures/demo/model/, which `GET /api/demo/model/<name>` serves (modeler requirement 5: the demo never
+  waits on generation).
+- Any other job needs a runner (BLENDER_RUNNER). Its files go under `jobs/<job id>/model/`, so deleting the
+  job removes them, and the manifest's `*_key` values become those keys; the status document signs a URL
+  for each.
+
+The dimension table is the one the Modeler read, found the same way (agents/modeler/run.py): the worker checks
+the plan against the envelope the plan was written for.
+"""
+
+import json
+import logging
+import shutil
+import tempfile
+from pathlib import Path
+from typing import Any
+
+from django.conf import settings
+
+from agents.modeler.run import dimension_table
+from agents.tools.model_files import CONTENT_TYPES, FOLDER, key_fields
+from jobs import demo, storage
+from jobs.models import Job, Kind
+from jobs.validation import validate
+
+from . import runners
+from .errors import WorkerFailed
+
+logger = logging.getLogger(__name__)
+
+# The worker's input files (blender/README.md), by the artifact each one is.
+INPUT_FILES = {
+    Kind.SCENE_PLAN: "scene_plan.json",
+    Kind.STEP_GRAPH: "step_graph.json",
+    Kind.VERIFIED_PRODUCT: "verified_product.json",
+}
+
+
+def run(job: Job, inputs: dict[str, Any]) -> dict[str, Any]:
+    if job.replay:
+        return {Kind.MODEL_MANIFEST: demo.recorded_output(Kind.MODEL_MANIFEST)}
+    runner = runners.pick()
+    _, dimensions = dimension_table(inputs[Kind.PARTS_LIST])
+    work = Path(tempfile.mkdtemp(prefix=f"blender-{job.id}-", dir=runner.work_root))
+    try:
+        in_dir, out_dir = work / "in", work / "out"
+        in_dir.mkdir()
+        out_dir.mkdir()
+        write_inputs(in_dir, inputs, dimensions)
+        code = runner.start(in_dir, out_dir, f"ewaste-blender-{job.id}", settings.BLENDER_TIMEOUT_SECONDS)
+        if code != 0:
+            raise failure(code, out_dir)
+        manifest = store(storage.job_prefix(job.id) + FOLDER, out_dir)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    return {Kind.MODEL_MANIFEST: manifest}
+
+
+def write_inputs(in_dir: Path, inputs: dict[str, Any], dimensions: dict[str, Any] | None) -> None:
+    """The three artifacts under the names the worker reads, and the dimension table when there is one."""
+    for kind, name in INPUT_FILES.items():
+        (in_dir / name).write_text(json.dumps(inputs[kind]), encoding="utf-8")
+    if dimensions is not None:
+        (in_dir / "dimensions.json").write_text(json.dumps(dimensions), encoding="utf-8")
+
+
+def failure(code: int, out_dir: Path) -> WorkerFailed:
+    """What a non-zero exit means: the worker's own report when it left one, else the exit code."""
+    try:
+        report = json.loads((out_dir / "error.json").read_text(encoding="utf-8"))
+        text, part = str(report["error"]), report.get("part")
+    except (OSError, ValueError, KeyError, TypeError):
+        return WorkerFailed(f"The Blender worker stopped with exit code {code} and left no error report.")
+    if not isinstance(part, str):
+        return WorkerFailed(f"The 3D model could not be built: {text}")
+    return WorkerFailed(f"The 3D model could not be built: {text} (part {part})", part)
+
+
+def store(folder: str, out_dir: Path) -> dict[str, Any]:
+    """Upload the files the worker's manifest names to `folder`, and return the manifest naming their keys.
+
+    Nothing is uploaded unless the manifest is a valid ModelManifest and every file it names is a file of
+    `out_dir` itself. A failed upload is told in plain words: botocore's own text names the endpoint URL.
+    """
+    try:
+        manifest = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise WorkerFailed("The Blender worker finished without a readable manifest.") from error
+    validate(Kind.MODEL_MANIFEST, manifest)
+    fields = key_fields(manifest)
+    for field in fields:
+        name = manifest[field]
+        if Path(name).name != name or not (out_dir / name).is_file() or (out_dir / name).is_symlink():
+            raise WorkerFailed(
+                f"The Blender worker's manifest names a file it did not write: {field} = {name!r}"
+            )
+    try:
+        for field in fields:
+            path = out_dir / manifest[field]
+            content_type = CONTENT_TYPES.get(path.suffix, "application/octet-stream")
+            storage.put(folder + path.name, path.read_bytes(), content_type)
+            manifest[field] = folder + path.name
+    except storage.ERRORS as error:
+        logger.exception("the model files could not be stored under %s", folder)
+        raise storage.StorageError("The 3D model files could not be stored. Try again.") from error
+    return manifest
