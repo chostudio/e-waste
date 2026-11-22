@@ -100,6 +100,8 @@ function ProductCard({ product }: { product: VerifiedProduct }) {
   );
 }
 
+const INVENTORY_ID = "confirm-inventory";
+
 export function ConfirmScreen({
   job,
   onSend,
@@ -153,6 +155,7 @@ export function ConfirmScreen({
 
       {verified && <ProductCard product={verified} />}
 
+      <div id={INVENTORY_ID} />
       <Card title="Your inventory (optional)">
         <p className="fine">
           Extras and tools you have let the build ideas use more than the device's own parts. Skipping this starts you
@@ -185,8 +188,13 @@ export function ConfirmScreen({
             {busy ? "Sending..." : "Yes, this is my device"}
           </button>
         ) : (
-          <button className="primary big" disabled>
-            {next?.endpoint === "/inventory" ? "Send the inventory first" : "Yes, this is my device"}
+          // The demo sends its recorded inventory first, and that card is two screens down: take the user there.
+          <button
+            className="primary big"
+            disabled={next?.endpoint !== "/inventory"}
+            onClick={() => document.getElementById(INVENTORY_ID)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+          >
+            {next?.endpoint === "/inventory" ? "Next: send the inventory" : "Yes, this is my device"}
           </button>
         )}
       </div>
