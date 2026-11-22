@@ -129,6 +129,87 @@ def test_LLM_PROVIDER_picks_the_client_and_its_model_id__llm_replay_1(
     assert client.calls[0]["model"] == model_id
 
 
+STAND_INS = "sonnet-5.5=global.anthropic.claude-sonnet-4-6, opus-5.5=global.anthropic.claude-opus-4-6-v1"
+
+
+def test_BEDROCK_MODEL_IDS_swaps_the_bedrock_model_and_keeps_the_fixture_key(fixtures, settings, monkeypatch):
+    client = FakeClient(Detection.model_validate(EXAMPLE))
+    live(monkeypatch, settings, client, provider="bedrock")
+    key = llm.fixture_key("detector", BLOCKS, Detection)
+    settings.BEDROCK_MODEL_IDS = STAND_INS
+    settings.BEDROCK_STANDIN_API_VERSION = "bedrock-2023-05-31"
+    llm.run("detector", BLOCKS, Detection)
+    assert client.calls[0]["model"] == "global.anthropic.claude-sonnet-4-6"
+    assert client.calls[0]["extra_body"] == {"anthropic_version": "bedrock-2023-05-31"}
+    assert llm.fixture_key("detector", BLOCKS, Detection) == key
+
+
+@pytest.mark.parametrize(
+    ("provider", "stand_ins", "model_id"),
+    [
+        # Another provider ignores the Bedrock stand-ins.
+        ("anthropic", STAND_INS, "claude-sonnet-5-5"),
+        # A model with no stand-in keeps its own id, and the SDK's own API version with it.
+        ("bedrock", "opus-5.5=global.anthropic.claude-opus-4-6-v1", "global.anthropic.claude-sonnet-5-5"),
+    ],
+)
+def test_a_stand_in_and_its_api_version_reach_only_the_bedrock_model_they_name(
+    fixtures, settings, monkeypatch, provider, stand_ins, model_id
+):
+    client = FakeClient(Detection.model_validate(EXAMPLE))
+    live(monkeypatch, settings, client, provider=provider)
+    settings.BEDROCK_MODEL_IDS = stand_ins
+    settings.BEDROCK_STANDIN_API_VERSION = "bedrock-2023-05-31"
+    llm.run("detector", BLOCKS, Detection)
+    assert client.calls[0]["model"] == model_id
+    assert "extra_body" not in client.calls[0]
+
+
+@pytest.mark.parametrize("value", ["sonnet-5.5", "sonnet-5.5=", "=global.x", "sonnet-9=global.x"])
+def test_a_BEDROCK_MODEL_IDS_that_cannot_be_read_is_a_configuration_error(
+    fixtures, settings, monkeypatch, value
+):
+    live(monkeypatch, settings, FakeClient(Detection.model_validate(EXAMPLE)), provider="bedrock")
+    settings.BEDROCK_MODEL_IDS = value
+    with pytest.raises(ImproperlyConfigured, match="BEDROCK_MODEL_IDS"):
+        llm.run("detector", BLOCKS, Detection)
+
+
+def test_the_sdk_puts_the_stand_in_and_its_api_version_in_the_bedrock_request(fixtures, settings):
+    """The real SDK client against a transport that answers locally: what a stand-in call sends to Bedrock."""
+    import httpx2
+    from anthropic import DefaultHttpxClient
+    from anthropic.lib.bedrock import AnthropicBedrock
+
+    sent = {}
+
+    def answer(request):
+        sent["path"], sent["body"] = request.url.path, json.loads(request.content)
+        message = {
+            "id": "msg_1",
+            "type": "message",
+            "role": "assistant",
+            "model": "claude-sonnet-4-6",
+            "content": [{"type": "text", "text": EXAMPLE_JSON}],
+            "stop_reason": "end_turn",
+            "stop_sequence": None,
+            "usage": {"input_tokens": 1, "output_tokens": 1},
+        }
+        return httpx2.Response(200, json=message)
+
+    settings.LLM_PROVIDER = "bedrock"
+    settings.BEDROCK_MODEL_IDS = STAND_INS
+    settings.BEDROCK_STANDIN_API_VERSION = "bedrock-2023-05-31"
+    call = llm.make_call("detector", BLOCKS, Detection)
+    transport = DefaultHttpxClient(transport=httpx2.MockTransport(answer))
+    client = AnthropicBedrock(aws_region="us-west-2", api_key="not-a-key", http_client=transport)
+    client.messages.parse(**providers.api_params(call, Detection))
+    assert sent["path"] == "/model/global.anthropic.claude-sonnet-4-6/invoke"
+    assert sent["body"]["anthropic_version"] == "bedrock-2023-05-31"
+    assert sent["body"]["thinking"] == {"type": "adaptive"}
+    assert sent["body"]["output_config"]["effort"] == "medium"
+
+
 def test_importing_the_model_layer_loads_no_sdk__llm_replay_1():
     """The SDK, and with it any network client, loads only when a live call is made."""
     code = (

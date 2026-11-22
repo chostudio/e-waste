@@ -80,6 +80,10 @@ class Call:
     provider: str = "replay"
     region: str = ""
     requested_at: datetime | None = None
+    # Not keyed either: a stand-in for the prompt's model on this provider, and the API version sent with it
+    # (settings.BEDROCK_MODEL_IDS). Empty: the model the prompt names, at the SDK's own API version.
+    model_id: str = ""
+    api_version: str = ""
 
 
 def canonical_request(call: Call) -> dict[str, Any]:

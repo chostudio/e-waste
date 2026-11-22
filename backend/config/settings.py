@@ -73,6 +73,13 @@ STAGE_STANDINS = frozenset(_names(os.environ.get("STAGE_STANDINS", DEFAULT_STAND
 # Model calls (agents/llm/). bedrock or anthropic call the model; replay reads fixtures and calls nothing.
 # A job with its replay flag set replays whatever this says.
 LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "replay")
+# Stand-in models on Bedrock, for an account without quota for the 5.5 models: "logical name=Bedrock model id"
+# pairs with commas between them, such as "sonnet-5.5=global.anthropic.claude-sonnet-4-6". Empty: no stand-in.
+# A fixture recorded through a stand-in names the model that answered in its `model_id`.
+BEDROCK_MODEL_IDS = os.environ.get("BEDROCK_MODEL_IDS", "")
+# The `anthropic_version` a stand-in call carries. Bedrock takes the SDK's own default (2026-10-21) only for
+# Claude 4.7 and later models, so a stand-in older than that needs "bedrock-2023-05-31".
+BEDROCK_STANDIN_API_VERSION = os.environ.get("BEDROCK_STANDIN_API_VERSION", "")
 # 1: let `manage.py record_stage` store its successful live calls as fixtures. A job never records.
 LLM_RECORD = os.environ.get("LLM_RECORD") == "1"
 # Replay fixtures (fixtures/<stage>/), tool records (fixtures/tools/<tool>/) and the demo's recorded media.

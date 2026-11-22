@@ -87,7 +87,7 @@ def api_params(call: Call, output_model: type[BaseModel]) -> dict[str, Any]:
     prompt = call.prompt
     json_schema = {"type": "json_schema", "schema": transform_schema(output_model)}
     params: dict[str, Any] = {
-        "model": MODEL_IDS[prompt.model][call.provider],
+        "model": call.model_id or MODEL_IDS[prompt.model][call.provider],
         "max_tokens": prompt.max_tokens,
         "system": prompt.system,
         "messages": [{"role": "user", "content": api_content(call.blocks)}],
@@ -97,6 +97,10 @@ def api_params(call: Call, output_model: type[BaseModel]) -> dict[str, Any]:
     # No tool_choice: it stays on auto, because Opus 5.5 rejects a forced tool choice (requirement 2).
     if call.tools:
         params["tools"] = [dict(tool) for tool in call.tools]
+    if call.api_version:
+        # The SDK's Bedrock client fills in `anthropic_version` only when the body has none, and extra_body is
+        # merged into the body last, so this value is the one Bedrock reads.
+        params["extra_body"] = {"anthropic_version": call.api_version}
     return params
 
 

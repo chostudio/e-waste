@@ -80,15 +80,36 @@ def load_prompt(stage: str) -> Prompt:
     return prompt
 
 
+def bedrock_stand_ins() -> dict[str, str]:
+    """settings.BEDROCK_MODEL_IDS as {logical model name: Bedrock model id}."""
+    stand_ins: dict[str, str] = {}
+    for pair in settings.BEDROCK_MODEL_IDS.split(","):
+        name, equals, model_id = (part.strip() for part in pair.partition("="))
+        if not pair.strip():
+            continue
+        if not (equals and model_id) or name not in providers.MODEL_IDS:
+            known = ", ".join(providers.MODEL_IDS)
+            raise ImproperlyConfigured(
+                f"BEDROCK_MODEL_IDS holds name=id pairs with a name from {known}; it has {pair.strip()!r}"
+            )
+        stand_ins[name] = model_id
+    return stand_ins
+
+
 def make_call(stage: str, inputs: Iterable[Block], output_model: type[BaseModel]) -> Call:
+    prompt = load_prompt(stage)
+    provider = settings.LLM_PROVIDER
+    model_id = bedrock_stand_ins().get(prompt.model, "") if provider == "bedrock" else ""
     return Call(
         stage=stage,
-        prompt=load_prompt(stage),
+        prompt=prompt,
         blocks=tuple(inputs),
         output_schema=output_model.model_json_schema(),
-        provider=settings.LLM_PROVIDER,
+        provider=provider,
         region=settings.AWS_REGION,
         requested_at=datetime.now(UTC),
+        model_id=model_id,
+        api_version=settings.BEDROCK_STANDIN_API_VERSION if model_id else "",
     )
 
 
