@@ -44,7 +44,9 @@ class _UnixConnection(http.client.HTTPConnection):
 def socket_path() -> str:
     host = settings.CONTAINER_HOST
     if not host.startswith("unix:///"):
-        raise NoRunner(f"CONTAINER_HOST is {host!r}; the podman runner needs a unix:// socket path.")
+        # The setting is named in the error; its value, a host of this deployment, only in the log.
+        logger.error("CONTAINER_HOST is %r, and the podman runner needs a unix:// socket path", host)
+        raise NoRunner("CONTAINER_HOST must be a unix:// socket path for the podman runner.")
     return host.removeprefix("unix://")
 
 

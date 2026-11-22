@@ -81,10 +81,13 @@ def test_the_openshift_job_runner_is_refused_as_not_built__runner_contract(setti
         run(own_job(), demo_inputs())
 
 
-def test_an_unknown_runner_is_refused_with_the_names_that_exist__runner_contract(settings):
+def test_an_unknown_runner_is_refused_with_the_names_that_exist__runner_contract(settings, caplog):
     settings.BLENDER_RUNNER = "docker"
-    with pytest.raises(NoRunner, match="'docker'.*none, local or podman"):
+    with pytest.raises(NoRunner) as raised:
         run(own_job(), demo_inputs())
+    # The setting is named; what the operator wrote into it goes to the log, not to the user.
+    assert str(raised.value) == "BLENDER_RUNNER names no runner: it must be none, local or podman."
+    assert "'docker'" in caplog.text
 
 
 # What the worker is given
@@ -292,13 +295,14 @@ def test_a_worker_that_overruns_is_stopped_with_everything_it_started__runner_co
     assert not alive(worker) and not alive(child)
 
 
-def test_a_command_that_is_not_installed_fails_in_plain_words__runner_contract(fake: Fake, settings):
+def test_a_command_that_is_not_installed_fails_and_names_only_its_setting__runner_contract(
+    fake: Fake, settings, caplog
+):
     settings.BLENDER_COMMAND = "/no/such/blender -b --python worker.py --"
     with pytest.raises(WorkerFailed) as raised:
         run(own_job(), demo_inputs())
-    assert str(raised.value) == (
-        "The Blender command could not be started (/no/such/blender): No such file or directory."
-    )
+    assert str(raised.value) == "The Blender command (BLENDER_COMMAND) could not be started."
+    assert "/no/such/blender" in caplog.text and "No such file or directory" in caplog.text
     assert fake.left_behind() == []
 
 
@@ -309,10 +313,14 @@ def test_a_command_that_cannot_be_split_into_words_is_a_setting_to_fix__runner_c
     assert fake.left_behind() == []
 
 
-def test_a_work_folder_that_does_not_exist_is_a_setting_to_fix__runner_contract(fake: Fake, settings):
+def test_a_work_folder_that_does_not_exist_is_a_setting_to_fix__runner_contract(fake: Fake, settings, caplog):
     settings.BLENDER_WORK_DIR = "/no/such/folder"
-    with pytest.raises(NoRunner, match="BLENDER_WORK_DIR is '/no/such/folder', which is not a folder"):
+    with pytest.raises(NoRunner) as raised:
         run(own_job(), demo_inputs())
+    assert str(raised.value) == (
+        "The work folder (BLENDER_WORK_DIR, or the system's temporary folder) is not a folder."
+    )
+    assert "/no/such/folder" in caplog.text
 
 
 @pytest.mark.parametrize(

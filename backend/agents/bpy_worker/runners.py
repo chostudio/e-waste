@@ -17,6 +17,7 @@ import signal
 import subprocess
 import tempfile
 from collections.abc import Callable
+from contextlib import ExitStack
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
@@ -60,10 +61,15 @@ def pick() -> Runner:
         )
     if name == "openshift-job":
         raise NoRunner("The openshift-job Blender runner is not built. BLENDER_RUNNER takes local or podman.")
+    # From here on an error names the setting to fix and never its value: the error becomes Job.error, which
+    # the user reads, and a path, a host or a volume name of this server is the operator's to see, in the log.
     if name == "local":
         root = Path(settings.BLENDER_WORK_DIR or tempfile.gettempdir())
         if not root.is_dir():
-            raise NoRunner(f"BLENDER_WORK_DIR is {str(root)!r}, which is not a folder.")
+            logger.error("the local runner's work folder %r is not a folder", str(root))
+            raise NoRunner(
+                "The work folder (BLENDER_WORK_DIR, or the system's temporary folder) is not a folder."
+            )
         try:
             command = shlex.split(settings.BLENDER_COMMAND)
         except ValueError as error:
@@ -72,7 +78,8 @@ def pick() -> Runner:
     if name == "podman":
         root = _podman_work_root()
         return Runner(partial(in_podman, root), root)
-    raise NoRunner(f"BLENDER_RUNNER is {name!r}; it must be none, local or podman.")
+    logger.error("BLENDER_RUNNER is %r, which names no runner", name)
+    raise NoRunner("BLENDER_RUNNER names no runner: it must be none, local or podman.")
 
 
 def worker_environment() -> dict[str, str]:
@@ -92,9 +99,10 @@ def worker_environment() -> dict[str, str]:
 def local(command: list[str], in_dir: Path, out_dir: Path, name: str, timeout: int) -> int:
     """Run `command` (BLENDER_COMMAND) with the two folders appended, in a process group of its own."""
     command = [*command, str(in_dir), str(out_dir)]
-    # Blender prints a lot; a file takes it all without a pipe to drain, and is gone when it is closed.
-    with tempfile.TemporaryFile() as log:
+    with ExitStack() as stack:
         try:
+            # Blender prints a lot; a file takes it all with no pipe to drain, and is gone when it is closed.
+            log = stack.enter_context(tempfile.TemporaryFile())
             process = subprocess.Popen(
                 command,
                 stdin=subprocess.DEVNULL,
@@ -104,9 +112,9 @@ def local(command: list[str], in_dir: Path, out_dir: Path, name: str, timeout: i
                 start_new_session=True,
             )
         except OSError as error:
-            raise WorkerFailed(
-                f"The Blender command could not be started ({command[0]}): {error.strerror}."
-            ) from error
+            # The system's text names the executable, or the temporary folders it tried: for the log only.
+            logger.error("%s: the Blender command %r could not be started: %s", name, command[0], error)
+            raise WorkerFailed("The Blender command (BLENDER_COMMAND) could not be started.") from error
         try:
             code = process.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
@@ -139,9 +147,14 @@ def _podman_work_root() -> Path:
     podman.socket_path()
     root = Path(settings.BLENDER_WORK_DIR or PODMAN_WORK_DIR)
     if not root.is_dir():
+        logger.error(
+            "the podman runner's work folder %r does not exist; the volume %r must be mounted there",
+            str(root),
+            settings.BLENDER_WORK_VOLUME,
+        )
         raise NoRunner(
-            f"BLENDER_RUNNER is podman, and its work folder {root} does not exist: the "
-            f"{settings.BLENDER_WORK_VOLUME} volume must be mounted there."
+            "BLENDER_RUNNER is podman, and its work folder (BLENDER_WORK_DIR) does not exist: the volume "
+            "named by BLENDER_WORK_VOLUME must be mounted there."
         )
     return root
 

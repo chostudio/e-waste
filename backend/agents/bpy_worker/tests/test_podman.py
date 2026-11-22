@@ -268,18 +268,30 @@ def test_a_socket_that_is_not_there_fails_in_plain_words__runner_contract(podman
 @pytest.mark.parametrize(
     ("setting", "value", "message"),
     [
-        ("BLENDER_IMAGE", "", "BLENDER_IMAGE must be set"),
-        ("BLENDER_WORK_VOLUME", "", "BLENDER_WORK_VOLUME must be set"),
-        ("CONTAINER_HOST", "tcp://127.0.0.1:8080", "needs a unix:// socket path"),
-        ("BLENDER_WORK_DIR", "/no/such/folder", "/no/such/folder does not exist: the models volume"),
+        ("BLENDER_IMAGE", "", "BLENDER_RUNNER is podman, and BLENDER_IMAGE must be set for it."),
+        ("BLENDER_WORK_VOLUME", "", "BLENDER_RUNNER is podman, and BLENDER_WORK_VOLUME must be set for it."),
+        (
+            "CONTAINER_HOST",
+            "tcp://10.1.2.3:8080",
+            "CONTAINER_HOST must be a unix:// socket path for the podman runner.",
+        ),
+        (
+            "BLENDER_WORK_DIR",
+            "/no/such/folder",
+            "BLENDER_RUNNER is podman, and its work folder (BLENDER_WORK_DIR) does not exist: the volume "
+            "named by BLENDER_WORK_VOLUME must be mounted there.",
+        ),
     ],
 )
 def test_a_podman_runner_that_is_half_configured_is_refused_before_anything_runs__runner_contract(
-    podman: FakePodman, settings, setting, value, message
+    podman: FakePodman, settings, caplog, setting, value, message
 ):
+    """Each error names the setting to fix; what the operator wrote into it goes to the log only."""
     setattr(settings, setting, value)
-    with pytest.raises(NoRunner, match=message):
+    with pytest.raises(NoRunner) as raised:
         run(own_job(), demo_inputs())
+    assert str(raised.value) == message
+    assert not value or value in caplog.text
     assert podman.calls == []
 
 
