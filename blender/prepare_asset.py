@@ -20,6 +20,7 @@ It is not part of the worker and is never run for a job.
 """
 
 import argparse
+import math
 import sys
 from pathlib import Path
 
@@ -67,18 +68,28 @@ def one_mesh() -> bpy.types.Object:
         bpy.ops.object.join()
     joined = bpy.context.view_layer.objects.active
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    if len(joined.material_slots) > 1:
+        # Each material becomes its own glTF primitive, and the viewer measures a tool by its first one.
+        raise SystemExit(
+            f"the model has {len(joined.material_slots)} materials; bake it to one before preparing it"
+        )
     return joined
 
 
 def tip_sign(obj: bpy.types.Object, axis: int) -> int:
-    """1 or -1: the end of `axis` where the model is thinner, measured over the last sixth at each end."""
+    """1 or -1: the end of `axis` where the model is thinner, measured over the last sixth at each end.
+
+    The measure is the one the viewer uses to find a tool's tip (web/src/viewer/tools.ts, tipSign): the
+    furthest a point of that end lies from the model's long axis. Keep the two the same, or a tool is laid
+    down by one end here and stood up on the other there.
+    """
     low, high = bounds(obj)
     middle = (low + high) / 2
     end = (high[axis] - low[axis]) / END_SHARE
     others = [i for i in range(3) if i != axis]
     reach = [0.0, 0.0]
     for vertex in obj.data.vertices:
-        width = max(abs(vertex.co[i] - middle[i]) for i in others)
+        width = math.hypot(*(vertex.co[i] - middle[i] for i in others))
         if vertex.co[axis] <= low[axis] + end:
             reach[0] = max(reach[0], width)
         if vertex.co[axis] >= high[axis] - end:
@@ -100,7 +111,7 @@ def orient(obj: bpy.types.Object, along: int, tip: int) -> None:
         size = high - low
         across = next(i for i in range(3) if i not in (along, AXES["z"]))
         if size[AXES["z"]] > size[across]:
-            apply(obj, Matrix.Rotation(1.5707963267948966, 4, unit[along]))
+            apply(obj, Matrix.Rotation(math.pi / 2, 4, unit[along]))
 
 
 def resize(obj: bpy.types.Object, along: int, length_m: float, thin: float) -> None:

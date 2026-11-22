@@ -64,6 +64,9 @@ export function bboxCentre(part: ManifestPart): Vec3 {
   return [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2];
 }
 
+/** An item of the user's inventory: it rests on the bench until a build step uses it. */
+export const isInventory = (partId: string): boolean => partId.startsWith("inv_");
+
 export function phaseOf(stepId: string): Phase {
   return stepId.startsWith("build_") ? "build" : "teardown";
 }
@@ -226,7 +229,8 @@ export function ghostedParts(model: Model, index: number): Set<string> {
           .flatMap((each) => subtree(model, each.anim.target)),
       );
     const inTeardown = touched("teardown");
-    for (const id of touched("build")) if (!inTeardown.has(id)) ghosts.add(id);
+    // Only what the user brings (inv_ ids): a device part that a build step reuses is still in the device.
+    for (const id of touched("build")) if (isInventory(id) && !inTeardown.has(id)) ghosts.add(id);
   } else {
     const inBuild = new Set<string>();
     for (const buildStep of model.steps) {

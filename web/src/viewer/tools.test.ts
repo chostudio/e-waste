@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { demoManifest, stepGraph } from "../test/fixtures";
-import type { Vec3 } from "../api/contracts";
+import type { Anim, Vec3 } from "../api/contracts";
 import { add, type Quat, rotate } from "./math";
-import { TOOL_GAP, tipSign, toolAngle, toolAxis, toolPartFor, toolWork } from "./tools";
+import { planWork, TOOL_GAP, tipSign, toolAngle, toolAxis, toolPartFor, toolWork, workSide } from "./tools";
 
 describe("tool table", () => {
   const parts = new Set(demoManifest().parts.map((part) => part.id));
@@ -89,5 +89,49 @@ describe("a tool at work", () => {
     tipOf(work, 0.06).forEach((value, i) => expect(value).toBeCloseTo(spot[i]!));
     expect(work.position[1]).toBeGreaterThan(spot[1]);
     expect(work.position[0]).toBeLessThan(spot[0]);
+  });
+
+  it("says where the tool's tip is in the tool's own frame, so a rocking tool can keep it still", () => {
+    const work = toolWork("spudger_pry", [0, 0.0264, 0], [0, 0, -1], 0.12);
+    expect(work.tip).toEqual([0, 0, -0.06]);
+    add(rotate(work.quaternion, work.tip), work.position).forEach((value, i) =>
+      expect(value).toBeCloseTo([0, 0.0264, 0][i]!),
+    );
+  });
+
+  // The screwdriver above as the rig sees it: 160 mm along its own Y, 20 mm thick.
+  const shape = { extents: [0.02, 0.16, 0.02] as Vec3, positions: screwdriver };
+  const liftOut: Anim = { target: "lid", type: "translate", vector_mm: [0, 0, 100], tool_anim: "screwdriver_spin" };
+  const dropOut: Anim = { target: "pcb", type: "translate", vector_mm: [0, 0, -30], tool_anim: "screwdriver_spin" };
+
+  it("plans the work on the top face of a part that lifts out", () => {
+    // A lid centred 25.35 mm up and 1.5 mm thick: its top face is at 26.1 mm.
+    const work = planWork("screwdriver_spin", liftOut, [10, -20, 25.35], 0.75, shape);
+    const tip = add(rotate(work.quaternion, work.tip), work.position);
+    expect(tip[0]).toBeCloseTo(0.01);
+    expect(tip[1]).toBeCloseTo(0.0261 + TOOL_GAP);
+    expect(tip[2]).toBeCloseTo(0.02);
+    expect(work.position[1]).toBeCloseTo(0.0261 + TOOL_GAP + 0.08);
+    expect(work.length).toBeCloseTo(0.16);
+    expect(workSide(liftOut)).toBe(1);
+  });
+
+  it("plans the work on the underside of a part that leaves downwards", () => {
+    // A board 1.6 mm thick lying on z = 0.
+    const work = planWork("screwdriver_spin", dropOut, [10, 0, 0.8], 0.8, shape);
+    const tip = add(rotate(work.quaternion, work.tip), work.position);
+    expect(tip[1]).toBeCloseTo(-TOOL_GAP);
+    expect(work.position[1]).toBeCloseTo(-TOOL_GAP - 0.08);
+    expect(workSide(dropOut)).toBe(-1);
+    // A sideways move, a turn and a step that moves nothing are reached from above.
+    expect(workSide({ target: "arm", type: "translate", vector_mm: [30, 0, 0] })).toBe(1);
+    expect(workSide({ target: "arm", type: "rotate", axis: [0, 0, 1], angle_deg: 20 })).toBe(1);
+    expect(workSide({ target: "lid", type: "none" })).toBe(1);
+  });
+
+  it("reaches the demo's board from below and its lid from above", () => {
+    const steps = Object.fromEntries(stepGraph().steps.map((step) => [step.id, step.anim]));
+    expect(workSide(steps.teardown_10!)).toBe(-1);
+    expect(workSide(steps.teardown_02!)).toBe(1);
   });
 });

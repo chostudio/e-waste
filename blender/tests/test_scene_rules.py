@@ -247,6 +247,29 @@ def test_a_teardown_translate_of_no_length_counts_as_no_move__bpy_worker_4():
     steps = [step("t1", "teardown", "lid", (0, 0, 0)), step("t2", "teardown", "clamp", (0, 0, 5))]
     vectors = explode_vectors([part("lid"), part("clamp")], steps)
     assert vectors == {"lid": [0.0, 0.0, 0.0], "clamp": [0.0, 0.0, 1.0]}
+    # A later step that does move the part gives it its place in the order: the clamp left first.
+    steps.append(step("t3", "teardown", "lid", (0, 0, 100)))
+    vectors = explode_vectors([part("lid"), part("clamp")], steps)
+    assert vectors == {"lid": [0.0, 0.0, 0.5], "clamp": [0.0, 0.0, 1.0]}
+
+
+def test_a_child_ends_at_its_own_place_in_the_order_whatever_its_parent_does__bpy_worker_4():
+    """The viewer and the exploded files add a parent's offset to its child's. So a child's own vector is
+    what is left after its parent's travel; else a child taken out late would pass parts taken out earlier."""
+    parts = [part("lid"), part("arm"), part("block", parent="arm"), part("label", parent="lid")]
+    steps = [
+        step("t1", "teardown", "lid", (0, 0, 100)),
+        step("t2", "teardown", "block", (0, 0, 10)),
+        step("t3", "teardown", "arm", (30, 0, 0)),
+    ]
+    vectors = explode_vectors(parts, steps)
+    assert vectors["lid"] == pytest.approx([0, 0, 1.0], abs=1e-4)
+    assert vectors["arm"] == pytest.approx([1 / 3, 0, 0], abs=1e-4)
+    # The block's place in the order is second of three, straight up; its parent takes it a third sideways.
+    travelled = [own + parent for own, parent in zip(vectors["block"], vectors["arm"], strict=True)]
+    assert travelled == pytest.approx([0, 0, 2 / 3], abs=1e-4)
+    # A detail that no step moves has no vector of its own and rides with its parent.
+    assert vectors["label"] == [0.0, 0.0, 0.0]
 
 
 @given(move=moves)

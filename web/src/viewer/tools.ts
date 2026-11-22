@@ -4,6 +4,7 @@
 //   spudger_pry      + any tool text                          -> spudger
 // A step whose tool maps to no part in the scene plays no tool animation.
 import type { Anim, Vec3 } from "../api/contracts";
+import { toScene } from "./coords";
 import { add, fromTo, type Quat, scale } from "./math";
 
 export type ToolAnim = "screwdriver_spin" | "spudger_pry";
@@ -78,6 +79,8 @@ export const PRY_LEAN_DEG = 25;
 export interface ToolWork {
   position: Vec3;
   quaternion: Quat;
+  /** The tool's tip in the tool's own frame, from its origin: what stays on the spot while the tool rocks. */
+  tip: Vec3;
 }
 
 /**
@@ -93,5 +96,44 @@ export function toolWork(toolAnim: ToolAnim, spot: Vec3, tipLocal: Vec3, length:
   const spins = toolAnim === "screwdriver_spin";
   const tipWorld: Vec3 = spins ? [0, -side, 0] : [Math.cos(lean), -side * Math.sin(lean), 0];
   const tip: Vec3 = spins ? add(spot, [0, side * TOOL_GAP, 0]) : spot;
-  return { position: add(tip, scale(tipWorld, -length / 2)), quaternion: fromTo(tipLocal, tipWorld) };
+  return {
+    position: add(tip, scale(tipWorld, -length / 2)),
+    quaternion: fromTo(tipLocal, tipWorld),
+    tip: scale(tipLocal, length / 2),
+  };
+}
+
+/** The side a step's part is reached from: its underside (-1) when the step takes it out downwards, else 1. */
+export function workSide(anim: Anim): 1 | -1 {
+  return anim.type === "translate" && (anim.vector_mm?.[2] ?? 0) < 0 ? -1 : 1;
+}
+
+/** A tool as the loaded model gives it: its size along its own axes (metres) and its mesh's x, y, z list. */
+export interface ToolShape {
+  extents: Vec3;
+  positions: ArrayLike<number>;
+}
+
+/**
+ * The work of a step's tool on the step's part. `centre` is the part's middle before the step and `halfHeight`
+ * half its height, both in manifest space (mm, Z up). The tool's tip is the thin end of its longest side.
+ *
+ * Not handled: a build step that uses a tool. It is planned like a teardown step, at the part's place before
+ * the step and before the part moves, which is the wrong way round for a part that is being fastened. No
+ * example manual has such a step yet.
+ */
+export function planWork(
+  toolAnim: ToolAnim,
+  anim: Anim,
+  centre: Vec3,
+  halfHeight: number,
+  shape: ToolShape,
+): ToolWork & { length: number } {
+  const long = toolAxis(shape.extents, "screwdriver_spin");
+  const axis = long.indexOf(1) as 0 | 1 | 2;
+  const tipLocal = scale(long, tipSign(shape.positions, axis));
+  const length = shape.extents[axis]!;
+  const side = workSide(anim);
+  const spot = toScene(add(centre, [0, 0, side * halfHeight]));
+  return { ...toolWork(toolAnim, spot, tipLocal, length, side), length };
 }
