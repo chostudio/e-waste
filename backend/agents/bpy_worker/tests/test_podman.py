@@ -22,6 +22,7 @@ from typing import Any
 
 import pytest
 
+from agents.bpy_worker import podman as podman_api
 from agents.bpy_worker import runners
 from agents.bpy_worker.errors import NoRunner, WorkerFailed
 from agents.bpy_worker.run import run
@@ -46,6 +47,8 @@ class FakePodman:
         self.containers: dict[str, dict[str, Any]] = {}
         self.image_missing = False
         self.hangs = False
+        # Seconds between making a container and answering the create call.
+        self.create_takes = 0.0
         # What to answer instead of the usual, by call: "create", "start", "wait" or "remove".
         self.instead: dict[str, tuple[int, Any]] = {}
         self.closing = threading.Event()
@@ -72,6 +75,9 @@ class FakePodman:
         class Server(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
             daemon_threads = True
 
+            def handle_error(self, request: Any, client_address: Any) -> None:
+                pass  # a caller that gave up and hung up; the tests look at what the runner did next
+
         self.server = Server(self.path, Handler)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
 
@@ -87,15 +93,22 @@ class FakePodman:
         if action in self.instead:
             return self.instead[action]
         if action == "remove":
-            name = target.removesuffix("?force=true")
-            if self.containers.pop(name, None) is None:
-                return 404, {"cause": "no such container", "message": f"no container {name}", "response": 404}
-            return 200, [{"Id": name}]
+            # By id or by name, as Podman takes either.
+            wanted = target.removesuffix("?force=true")
+            found = [key for key, spec in self.containers.items() if wanted in (key, spec.get("name"))]
+            if not found:
+                message = f"no container {wanted}"
+                return 404, {"cause": "no such container", "message": message, "response": 404}
+            for key in found:
+                del self.containers[key]
+            return 200, [{"Id": wanted}]
         if action == "create":
             if self.image_missing:
                 message = f"{body['image']}: image not known"
                 return 404, {"cause": "image not known", "message": message, "response": 404}
             self.containers[CONTAINER] = body
+            # The container exists from here on, whether or not the caller still waits for the answer.
+            self.closing.wait(self.create_takes)
             return 201, {"Id": CONTAINER, "Warnings": []}
         if action == "start":
             return 204, b""
@@ -130,6 +143,11 @@ def own_job() -> Job:
     return Job.objects.create()
 
 
+def removal_of(job: Job) -> tuple[str, str, None]:
+    """The call that removes the job's container, by the name the runner gave it."""
+    return "DELETE", f"{API}/ewaste-blender-{job.id}?force=true", None
+
+
 def test_one_container_runs_the_worker_on_the_shared_volume_and_is_removed__runner_contract(
     podman: FakePodman, tmp_path
 ):
@@ -154,8 +172,10 @@ def test_one_container_runs_the_worker_on_the_shared_volume_and_is_removed__runn
         ),
         ("POST", f"{API}/{CONTAINER}/start", None),
         ("POST", f"{API}/{CONTAINER}/wait?condition=exited", None),
-        ("DELETE", f"{API}/{CONTAINER}?force=true", None),
+        # By name again, not by the id: see the test of a create that answers too late.
+        ("DELETE", f"{API}/{name}?force=true", None),
     ]
+    assert podman.containers == {}
     # Both folders lie in the volume, so the container sees them at the same paths.
     assert Path(in_dir).parent == Path(out_dir).parent
     assert Path(in_dir).parent.parent == tmp_path / "models"
@@ -179,7 +199,7 @@ def test_a_plan_the_worker_refuses_in_its_container_fails_with_the_part__bpy_wor
     with pytest.raises(WorkerFailed, match=r"past the envelope on z \(part lid\)") as raised:
         run(job, demo_inputs())
     assert raised.value.part == "lid"
-    assert podman.calls[-1] == ("DELETE", f"{API}/{CONTAINER}?force=true", None)
+    assert podman.calls[-1] == removal_of(job)
     assert keys_under(storage.job_prefix(job.id)) == []
     assert list((tmp_path / "models").iterdir()) == []
 
@@ -189,12 +209,28 @@ def test_a_container_that_overruns_is_removed_and_the_job_told__runner_contract(
 ):
     settings.BLENDER_TIMEOUT_SECONDS = 2
     podman.hangs = True
+    job = own_job()
     with pytest.raises(WorkerFailed, match="did not finish in 2 seconds"):
-        run(own_job(), demo_inputs())
+        run(job, demo_inputs())
     # force=true is what stops a container that still runs.
-    assert podman.calls[-1] == ("DELETE", f"{API}/{CONTAINER}?force=true", None)
+    assert podman.calls[-1] == removal_of(job)
     assert podman.containers == {}
     assert list((tmp_path / "models").iterdir()) == []
+
+
+def test_a_create_that_answers_too_late_still_has_its_container_removed__runner_contract(
+    podman: FakePodman, monkeypatch
+):
+    """Podman made the container, but this side gave up waiting for the answer: there is no id to remove
+    it by, only the name the runner gave it."""
+    monkeypatch.setattr(podman_api, "CALL_SECONDS", 1)
+    podman.create_takes = 4
+    job = own_job()
+    with pytest.raises(WorkerFailed) as raised:
+        run(job, demo_inputs())
+    assert str(raised.value) == "Podman did not answer in time, so Blender was not run."
+    assert podman.calls[-1] == removal_of(job)
+    assert podman.containers == {}
 
 
 def test_an_image_that_is_not_on_the_host_fails_the_job_and_podmans_reason_is_logged__runner_contract(
@@ -206,7 +242,8 @@ def test_an_image_that_is_not_on_the_host_fails_the_job_and_podmans_reason_is_lo
         run(own_job(), demo_inputs())
     assert str(raised.value) == "Podman could not create the Blender container (HTTP 404)."
     assert f"{IMAGE}: image not known" in caplog.text
-    assert [call[:2] for call in podman.calls][-1] == ("POST", f"{API}/create")
+    # Nothing was started; the removal by name still follows, and finds nothing.
+    assert [method for method, _, _ in podman.calls] == ["DELETE", "POST", "DELETE"]
 
 
 REFUSED = {"cause": "oci runtime error", "message": "crun: executable file not found", "response": 500}
@@ -233,7 +270,7 @@ def test_an_answer_podman_should_not_give_fails_the_stage_and_its_text_is_logged
     assert logged in caplog.text
     assert keys_under(storage.job_prefix(job.id)) == []
     if call in ("start", "wait"):
-        assert podman.calls[-1] == ("DELETE", f"{API}/{CONTAINER}?force=true", None)
+        assert podman.calls[-1] == removal_of(job)
 
 
 def test_the_exit_code_is_read_as_text_or_as_a_json_string__runner_contract(podman: FakePodman):
@@ -247,7 +284,8 @@ def test_a_model_is_kept_when_only_removing_its_container_fails__runner_contract
     real = podman.answer
 
     def answer(method: str, path: str, body: Any) -> tuple[int, Any]:
-        if (method, path) == ("DELETE", f"{API}/{CONTAINER}?force=true"):
+        # The removal after the run, not the one before it that clears a leftover.
+        if method == "DELETE" and podman.containers:
             podman.calls.append((method, path, body))
             return 500, b"database is locked"
         return real(method, path, body)
@@ -255,7 +293,8 @@ def test_a_model_is_kept_when_only_removing_its_container_fails__runner_contract
     podman.answer = answer  # type: ignore[method-assign]
     manifest = run(job, demo_inputs())["model_manifest"]
     assert manifest["glb_key"] == f"jobs/{job.id}/model/model.glb"
-    assert f"the Blender container {CONTAINER} could not be removed" in caplog.text
+    assert podman.calls[-1] == removal_of(job)
+    assert f"ewaste-blender-{job.id}: the Blender container could not be removed" in caplog.text
 
 
 def test_a_socket_that_is_not_there_fails_in_plain_words__runner_contract(podman: FakePodman, settings):

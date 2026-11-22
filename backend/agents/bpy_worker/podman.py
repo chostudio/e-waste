@@ -55,11 +55,12 @@ def _call(
     path: str,
     body: Any = None,
     *,
-    timeout: float = CALL_SECONDS,
+    timeout: float | None = None,
     late: WorkerFailed | None = None,
 ) -> tuple[int, bytes]:
-    """One request; (status, body). `late` is what to raise when no answer comes within `timeout`."""
-    connection = _UnixConnection(socket_path(), timeout)
+    """One request; (status, body). `late` is what to raise when no answer comes within `timeout`, which
+    is CALL_SECONDS unless the call says otherwise."""
+    connection = _UnixConnection(socket_path(), CALL_SECONDS if timeout is None else timeout)
     try:
         if body is None:
             connection.request(method, API + path)

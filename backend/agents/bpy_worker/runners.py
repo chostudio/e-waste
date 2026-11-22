@@ -177,12 +177,14 @@ def in_podman(root: Path, in_dir: Path, out_dir: Path, name: str, timeout: int) 
         "timeout": timeout + PODMAN_BACKSTOP_SECONDS,
     }
     podman.remove(name)  # what a run of this job that was killed half-way left under the name
-    container = podman.create(spec)
     try:
+        container = podman.create(spec)
         podman.start(container)
         return podman.wait(container, timeout, overran(timeout))
     finally:
+        # By name, not by the id: when the answer to `create` never arrived, Podman may have made the
+        # container all the same, and the name is all this side knows of it.
         try:
-            podman.remove(container)
+            podman.remove(name)
         except WorkerFailed:
-            logger.warning("%s: the Blender container %s could not be removed", name, container)
+            logger.warning("%s: the Blender container could not be removed", name)
