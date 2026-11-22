@@ -90,6 +90,15 @@ def upload_url(key: str, seconds: int) -> str:
     )
 
 
+def download_url(key: str, seconds: int) -> str:
+    """A presigned URL that serves the object `key` to a GET for `seconds`, with the content type it was
+    stored with. Like the upload URL it is signed for the endpoint the browser reaches, and making it calls
+    no server."""
+    return client(public=True).generate_presigned_url(
+        "get_object", Params={"Bucket": settings.S3_BUCKET, "Key": key}, ExpiresIn=seconds
+    )
+
+
 def _missing(error: ClientError) -> bool:
     return error.response.get("Error", {}).get("Code") in {"404", "NoSuchKey", "NotFound"}
 

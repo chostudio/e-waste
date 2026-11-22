@@ -1,10 +1,11 @@
 """`manage.py ensure_bucket`: create the bucket in S3_BUCKET when the object store does not have it yet, and
-give it the CORS rule the browser's upload needs.
+give it the CORS rule the browser's upload and the 3D viewer need.
 
-Run it once per environment, next to `migrate`. The dev object store (SeaweedFS in compose.yaml) starts
-empty, and an upload to a bucket that does not exist fails. On Amazon S3 the bucket normally exists already,
-and the command then only sets the CORS rule: without it the browser blocks the presigned PUT, which goes
-from the site's origin to the bucket's.
+Run it once per environment, next to `migrate`, and again after a release that changes the rule. The dev
+object store (SeaweedFS in compose.yaml) starts empty, and an upload to a bucket that does not exist fails.
+On Amazon S3 the bucket normally exists already, and the command then only sets the CORS rule: without it the
+browser blocks the presigned PUT of the video and the viewer's GET of a stored model, which both go from the
+site's origin to the bucket's.
 """
 
 from botocore.exceptions import BotoCoreError, ClientError
@@ -15,7 +16,9 @@ from jobs import storage
 
 
 class Command(BaseCommand):
-    help = "Create the bucket named by S3_BUCKET unless it exists, and set its CORS rule for uploads."
+    help = (
+        "Create the bucket named by S3_BUCKET unless it exists, and set its CORS rule (uploads, 3D viewer)."
+    )
 
     def handle(self, *args, **options) -> None:
         client = storage.client()
@@ -42,15 +45,25 @@ class Command(BaseCommand):
         self.stdout.write(f"bucket {settings.S3_BUCKET} created")
 
     def set_cors(self, client) -> None:
-        """PUT with a Content-Type header from the upload origins. A store that refuses is a warning only."""
+        """GET, and PUT with a Content-Type header, from the upload origins. A store that refuses is a
+        warning only.
+
+        PUT is the video upload. GET is the viewer loading a stored model's GLB with fetch() from its
+        presigned URL (the status document's `files`); the thumbnail image and the AR links need no CORS.
+        """
         origins = settings.UPLOAD_CORS_ORIGINS
-        rule = {"AllowedMethods": ["PUT"], "AllowedHeaders": ["Content-Type"], "AllowedOrigins": origins}
+        rule = {
+            "AllowedMethods": ["GET", "PUT"],
+            "AllowedHeaders": ["Content-Type"],
+            "AllowedOrigins": origins,
+        }
         try:
             client.put_bucket_cors(Bucket=settings.S3_BUCKET, CORSConfiguration={"CORSRules": [rule]})
         except (ClientError, BotoCoreError) as error:
             self.stderr.write(
-                f"warning: the object store refused the CORS rule ({error}). Browser uploads from "
-                f"{', '.join(origins)} stay blocked until the bucket's CORS allows PUT with Content-Type."
+                f"warning: the object store refused the CORS rule ({error}). Browser uploads and the 3D "
+                f"viewer's downloads from {', '.join(origins)} stay blocked until the bucket's CORS allows "
+                "GET, and PUT with Content-Type."
             )
             return
-        self.stdout.write(f"CORS: PUT with Content-Type from {', '.join(origins)}")
+        self.stdout.write(f"CORS: GET, and PUT with Content-Type, from {', '.join(origins)}")

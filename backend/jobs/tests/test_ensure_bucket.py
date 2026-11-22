@@ -38,9 +38,18 @@ def test_the_bucket_allows_a_browser_put_with_a_content_type_from_the_upload_ori
     settings.UPLOAD_CORS_ORIGINS = ["https://app.example.org"]
     run()
     (rule,) = cors_rules()
-    assert rule["AllowedMethods"] == ["PUT"]
+    assert "PUT" in rule["AllowedMethods"]
     assert rule["AllowedHeaders"] == ["Content-Type"]
     assert rule["AllowedOrigins"] == ["https://app.example.org"]
+
+
+def test_the_bucket_lets_the_viewer_fetch_a_model_file_from_the_same_origins(empty_store, settings):
+    """The viewer loads the GLB with fetch(), from the site's origin to the bucket's: a GET under CORS."""
+    settings.UPLOAD_CORS_ORIGINS = ["https://app.example.org"]
+    out, _ = run_all()
+    (rule,) = cors_rules()
+    assert rule["AllowedMethods"] == ["GET", "PUT"]
+    assert out.splitlines()[-1] == "CORS: GET, and PUT with Content-Type, from https://app.example.org"
 
 
 def test_an_existing_bucket_gets_the_cors_rule_too(empty_store, settings):

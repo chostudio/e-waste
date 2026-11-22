@@ -15,6 +15,8 @@ from rest_framework.decorators import api_view, throttle_classes
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from agents.tools import model_files
+
 from . import demo, housekeeping, storage
 from .models import Job, Kind, State
 from .pipeline import STAGES
@@ -27,13 +29,27 @@ STORAGE_DOWN = "File storage is not reachable right now. Try again in a minute."
 # ASCII digits only: `\d` would also take the digits of other scripts.
 ZIP_CODE = re.compile(r"([0-9]{5})?")
 
-MODEL_CONTENT_TYPES = {
-    ".glb": "model/gltf-binary",
-    ".usdz": "model/vnd.usdz+zip",  # AR Quick Look needs this exact type
-    ".png": "image/png",
-    ".json": "application/json",
-}
 RECORDED_PATH = "The demo follows a recorded path: post the next entry of recorded_inputs unchanged."
+
+
+def file_urls(job: Job, manifest: dict[str, Any]) -> dict[str, str] | None:
+    """Where the client fetches each file the job's ModelManifest names, as {key: URL}.
+
+    The demo's files ship with the app. Any other model was stored by the bpy worker stage, and each file gets
+    a presigned GET URL, made new with every status document. Only a plain file name in the job's own model
+    folder is signed: a manifest is data, and no key in it may open another object of the bucket. None means
+    the URLs could not be signed (no credentials at this moment); the document then goes out without them.
+    """
+    keys = [manifest[field] for field in model_files.key_fields(manifest)]
+    if job.replay:
+        return {key: f"/api/demo/model/{key}" for key in keys}
+    folder = storage.job_prefix(job.id) + model_files.FOLDER
+    own = [key for key in keys if key.startswith(folder) and "/" not in key.removeprefix(folder)]
+    try:
+        return {key: storage.download_url(key, settings.MODEL_URL_SECONDS) for key in own}
+    except storage.ERRORS:
+        logger.exception("job %s: could not sign the URLs of its model files", job.id)
+        return None
 
 
 class BadInput(ValueError):
@@ -68,11 +84,10 @@ def status_body(job: Job) -> dict[str, Any]:
         body["recorded_inputs"] = demo.recorded_inputs()
         # So that nobody presents a seeded fixture, a hand-written answer, as the model's (SLICE.md, S2).
         body["fixtures"] = demo.fixture_counts(job)
-        manifest = latest.get(Kind.MODEL_MANIFEST)
-        if manifest:
-            # Where the client fetches each file the manifest names. The demo's files ship with the app.
-            keys = [value for key, value in manifest.payload.items() if key.endswith("_key")]
-            body["files"] = {key: f"/api/demo/model/{key}" for key in keys}
+    manifest = latest.get(Kind.MODEL_MANIFEST)
+    files = file_urls(job, manifest.payload) if manifest else None
+    if files is not None:
+        body["files"] = files
     return body
 
 
@@ -290,4 +305,4 @@ def demo_model_file(request: Request, name: str) -> FileResponse:
     # `name` is one path segment, and must be a file that is really in the folder: no traversal.
     if name not in {entry.name for entry in demo.model_dir().iterdir() if entry.is_file()}:
         raise Http404
-    return FileResponse(path.open("rb"), content_type=MODEL_CONTENT_TYPES.get(path.suffix))
+    return FileResponse(path.open("rb"), content_type=model_files.CONTENT_TYPES.get(path.suffix))
