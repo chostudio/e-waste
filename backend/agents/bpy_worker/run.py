@@ -48,12 +48,9 @@ def run(job: Job, inputs: dict[str, Any]) -> dict[str, Any]:
         return {Kind.MODEL_MANIFEST: demo.recorded_output(Kind.MODEL_MANIFEST)}
     runner = runners.pick()
     _, dimensions = dimension_table(inputs[Kind.PARTS_LIST])
-    work = Path(tempfile.mkdtemp(prefix=f"blender-{job.id}-", dir=runner.work_root))
+    work = work_folder(runner.work_root, job, inputs, dimensions)
     try:
         in_dir, out_dir = work / "in", work / "out"
-        in_dir.mkdir()
-        out_dir.mkdir()
-        write_inputs(in_dir, inputs, dimensions)
         code = runner.start(in_dir, out_dir, f"ewaste-blender-{job.id}", settings.BLENDER_TIMEOUT_SECONDS)
         if code != 0:
             raise failure(code, out_dir)
@@ -61,6 +58,26 @@ def run(job: Job, inputs: dict[str, Any]) -> dict[str, Any]:
     finally:
         shutil.rmtree(work, ignore_errors=True)
     return {Kind.MODEL_MANIFEST: manifest}
+
+
+def work_folder(root: Path, job: Job, inputs: dict[str, Any], dimensions: dict[str, Any] | None) -> Path:
+    """A new folder for one run: `in/` with the worker's inputs and an empty `out/`.
+
+    A fault of the file system (no space, no permission) is told in a fixed sentence: its own text holds an
+    absolute path of this server, and the error becomes Job.error. The text goes to the log.
+    """
+    work = None
+    try:
+        work = Path(tempfile.mkdtemp(prefix=f"blender-{job.id}-", dir=root))
+        (work / "in").mkdir()
+        (work / "out").mkdir()
+        write_inputs(work / "in", inputs, dimensions)
+    except OSError as error:
+        logger.exception("job %s: the worker's folders could not be made or filled", job.id)
+        if work is not None:
+            shutil.rmtree(work, ignore_errors=True)
+        raise WorkerFailed("The Blender worker's work folder could not be prepared.") from error
+    return work
 
 
 def write_inputs(in_dir: Path, inputs: dict[str, Any], dimensions: dict[str, Any] | None) -> None:
@@ -107,8 +124,9 @@ def store(folder: str, out_dir: Path) -> dict[str, Any]:
         for field in fields:
             path = out_dir / manifest[field]
             content_type = CONTENT_TYPES.get(path.suffix, "application/octet-stream")
+            body = read_output(path)
             tried.append(folder + path.name)
-            storage.put(folder + path.name, path.read_bytes(), content_type)
+            storage.put(folder + path.name, body, content_type)
             manifest[field] = folder + path.name
     except BaseException as error:
         # No manifest will name these files, so they go again: after a failed PUT, and after the soft time
@@ -119,6 +137,15 @@ def store(folder: str, out_dir: Path) -> dict[str, Any]:
             raise storage.StorageError("The 3D model files could not be stored. Try again.") from error
         raise
     return manifest
+
+
+def read_output(path: Path) -> bytes:
+    """One file the worker wrote. A read that fails is told without the path the system's text holds."""
+    try:
+        return path.read_bytes()
+    except OSError as error:
+        logger.exception("the worker's output file %s could not be read", path.name)
+        raise WorkerFailed("A file the Blender worker wrote could not be read.") from error
 
 
 def take_back(keys: list[str]) -> None:
