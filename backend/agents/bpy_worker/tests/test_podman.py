@@ -197,13 +197,15 @@ def test_a_container_that_overruns_is_removed_and_the_job_told__runner_contract(
     assert list((tmp_path / "models").iterdir()) == []
 
 
-def test_an_image_that_is_not_on_the_host_fails_with_podmans_reason__runner_contract(podman: FakePodman):
+def test_an_image_that_is_not_on_the_host_fails_the_job_and_podmans_reason_is_logged__runner_contract(
+    podman: FakePodman, caplog
+):
+    """Podman's own text names the image, a registry and more: it goes to the log, not to Job.error."""
     podman.image_missing = True
     with pytest.raises(WorkerFailed) as raised:
         run(own_job(), demo_inputs())
-    assert str(raised.value) == (
-        f"Podman could not create the Blender container (HTTP 404): {IMAGE}: image not known"
-    )
+    assert str(raised.value) == "Podman could not create the Blender container (HTTP 404)."
+    assert f"{IMAGE}: image not known" in caplog.text
     assert [call[:2] for call in podman.calls][-1] == ("POST", f"{API}/create")
 
 
@@ -211,31 +213,24 @@ REFUSED = {"cause": "oci runtime error", "message": "crun: executable file not f
 
 
 @pytest.mark.parametrize(
-    ("call", "answer", "message"),
+    ("call", "answer", "message", "logged"),
     [
-        ("start", (500, REFUSED), "start the Blender container (HTTP 500): crun: executable file not found"),
-        (
-            "wait",
-            (500, REFUSED),
-            "wait for the Blender container (HTTP 500): crun: executable file not found",
-        ),
-        ("wait", (200, b"exited\n"), "read the exit code of the Blender container (HTTP 200): exited"),
-        ("create", (201, b"{}"), "read the id of the Blender container (HTTP 201): {}"),
-        (
-            "remove",
-            (500, b"database is locked"),
-            "remove the Blender container (HTTP 500): database is locked",
-        ),
+        ("start", (500, REFUSED), "start the Blender container (HTTP 500).", "crun: executable file not"),
+        ("wait", (500, REFUSED), "wait for the Blender container (HTTP 500).", "crun: executable file not"),
+        ("wait", (200, b"exited\n"), "read the exit code of the Blender container (HTTP 200).", "exited"),
+        ("create", (201, b"{}"), "read the id of the Blender container (HTTP 201).", "{}"),
+        ("remove", (500, b"database is locked"), "remove the Blender container (HTTP 500).", "database is"),
     ],
 )
-def test_an_answer_podman_should_not_give_fails_the_stage_with_what_it_said__runner_contract(
-    podman: FakePodman, call, answer, message
+def test_an_answer_podman_should_not_give_fails_the_stage_and_its_text_is_logged__runner_contract(
+    podman: FakePodman, caplog, call, answer, message, logged
 ):
     podman.instead[call] = answer
     job = own_job()
     with pytest.raises(WorkerFailed) as raised:
         run(job, demo_inputs())
     assert str(raised.value) == "Podman could not " + message
+    assert logged in caplog.text
     assert keys_under(storage.job_prefix(job.id)) == []
     if call in ("start", "wait"):
         assert podman.calls[-1] == ("DELETE", f"{API}/{CONTAINER}?force=true", None)

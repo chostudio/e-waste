@@ -12,12 +12,15 @@ remove 200 or 204, or 404 for a container that is not there.
 
 import http.client
 import json
+import logging
 import socket
 from typing import Any
 
 from django.conf import settings
 
 from .errors import NoRunner, WorkerFailed
+
+logger = logging.getLogger(__name__)
 
 # Podman 5.4 takes libpod paths of every version from 4.0.0 up to its own (version/version.go, MinimalAPI).
 API = "/v4.0.0/libpod"
@@ -72,11 +75,17 @@ def _call(
 
 
 def _refusal(action: str, status: int, body: bytes) -> WorkerFailed:
+    """The error for an answer that is not the one the call expects.
+
+    Job.error is shown to the user, and Podman's own text names the image, its registry, paths of the host:
+    the error says which call failed and with which HTTP status, and Podman's text goes to the log.
+    """
     try:
         said = str(json.loads(body)["message"])
     except (ValueError, KeyError, TypeError):
-        said = body.decode(errors="replace").strip()[:200]
-    return WorkerFailed(f"Podman could not {action} the Blender container (HTTP {status}): {said}")
+        said = body.decode(errors="replace").strip()
+    logger.error("Podman could not %s the Blender container (HTTP %s): %s", action, status, said[:2000])
+    return WorkerFailed(f"Podman could not {action} the Blender container (HTTP {status}).")
 
 
 def create(spec: dict[str, Any]) -> str:
