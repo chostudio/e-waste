@@ -1,4 +1,5 @@
 import { reopenLabel, type SavedJob } from "../api/saved";
+import hero from "../assets/hero.jpg";
 
 export function StartScreen({
   onStart,
@@ -22,6 +23,11 @@ export function StartScreen({
   const blocked = busy || saved !== null;
   return (
     <main className="page start">
+      <figure className="hero">
+        <img src={hero} alt="A dead hard drive on a workbench, with a small screwdriver beside it" width={960} height={956} />
+        {/* The picture is generated, and the app never passes a generated thing off as real. */}
+        <figcaption>Illustration made with an AI image model</figcaption>
+      </figure>
       <h1>Give a dead gadget a second life</h1>
       <p className="lead">
         Film a broken device. The app works out what it is, how to take it apart safely, and what you can build from its

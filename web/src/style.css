@@ -118,6 +118,34 @@ button.quiet {
   font-size: 1.05rem;
 }
 
+.hero {
+  position: relative;
+  margin: 0 0 16px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.hero img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: center 62%;
+}
+
+.hero figcaption {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 55%);
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
 .fine {
   color: var(--muted);
   font-size: 0.875rem;
