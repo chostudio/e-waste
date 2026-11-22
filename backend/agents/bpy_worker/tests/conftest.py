@@ -1,8 +1,10 @@
 """Fixtures of the bpy worker stage tests: a mocked bucket, no network, a fake worker in place of Blender."""
 
 import json
+import os
 import shlex
 import sys
+import time
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -61,6 +63,23 @@ class Fake:
     def left_behind(self) -> list[str]:
         """What is still in the folder the stage makes its work folders in."""
         return sorted(path.name for path in self.work_root.iterdir())
+
+    def still_running(self, seconds: float = 10) -> list[int]:
+        """Which of the processes a `sleep` run started (the worker and its child) are alive after a kill
+        had `seconds` to arrive. A killed child of a dead parent takes a moment to disappear."""
+        pids = self.record()["pids"]
+        deadline = time.monotonic() + seconds
+        while any(map(alive, pids)) and time.monotonic() < deadline:
+            time.sleep(0.05)
+        return [pid for pid in pids if alive(pid)]
+
+
+def alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
 
 
 def fake_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:

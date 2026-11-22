@@ -13,6 +13,7 @@ what the plan's `export` flags turn off, as the real worker does. BLENDER_FAKE_M
   bad_manifest  a manifest that breaks its schema
   stray_key     a manifest whose glb_key points outside <out_dir>
   missing_file  a manifest that names a file that was not written
+  symlink       model.glb is a link to a file outside <out_dir>
 
 When BLENDER_FAKE_RECORD is set, it first writes there what it was given: its arguments, its input files, the
 names of its environment variables and, in `sleep` mode, the two process ids. It imports nothing of the
@@ -76,6 +77,9 @@ def main(argv: list[str]) -> int:
         manifest["glb_key"] = "../in/scene_plan.json"
     if mode == "missing_file":
         (out_dir / manifest["glb_key"]).unlink()
+    if mode == "symlink":
+        (out_dir / manifest["glb_key"]).unlink()
+        (out_dir / manifest["glb_key"]).symlink_to(in_dir / "scene_plan.json")
     if mode != "no_manifest":
         (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     return 0

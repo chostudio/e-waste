@@ -16,6 +16,7 @@ from typing import Any
 
 import pytest
 from botocore.exceptions import EndpointConnectionError
+from celery.exceptions import SoftTimeLimitExceeded
 from django.conf import settings as django_settings
 
 from agents.bpy_worker.run import run
@@ -273,14 +274,6 @@ def test_a_worker_that_dies_with_no_report_fails_with_its_exit_code__runner_cont
     assert raised.value.part is None
 
 
-def alive(pid: int) -> bool:
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    return True
-
-
 def test_a_worker_that_overruns_is_stopped_with_everything_it_started__runner_contract(fake: Fake, settings):
     settings.BLENDER_TIMEOUT_SECONDS = 2
     fake.mode("sleep")
@@ -288,11 +281,36 @@ def test_a_worker_that_overruns_is_stopped_with_everything_it_started__runner_co
     with pytest.raises(WorkerFailed, match="did not finish in 2 seconds"):
         run(own_job(), demo_inputs())
     assert time.monotonic() - started < 30
-    worker, child = fake.record()["pids"]
-    deadline = time.monotonic() + 10
-    while (alive(worker) or alive(child)) and time.monotonic() < deadline:
-        time.sleep(0.05)
-    assert not alive(worker) and not alive(child)
+    assert fake.still_running() == []
+
+
+def test_the_soft_time_limit_during_the_run_stops_the_worker_and_removes_its_folder__orchestrator_9(
+    fake: Fake, monkeypatch
+):
+    """Celery raises the limit as an exception inside whatever the task is doing: here, the wait."""
+    fake.mode("sleep")
+    real, waits = subprocess.Popen.wait, []
+
+    def wait(self: subprocess.Popen, timeout: float | None = None) -> int:
+        waits.append(timeout)
+        if len(waits) > 1:
+            return real(self, timeout)
+        # The limit lands once the worker is up and has said which processes it is.
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline:
+            try:
+                fake.record()
+                break
+            except (OSError, ValueError):
+                time.sleep(0.05)
+        raise SoftTimeLimitExceeded()
+
+    monkeypatch.setattr(subprocess.Popen, "wait", wait)
+    with pytest.raises(SoftTimeLimitExceeded):
+        run(own_job(), demo_inputs())
+    assert waits[0] == 60  # the runner's own wait, with the stage's time limit
+    assert fake.still_running() == []
+    assert fake.left_behind() == []
 
 
 def test_a_command_that_is_not_installed_fails_and_names_only_its_setting__runner_contract(
@@ -329,6 +347,8 @@ def test_a_work_folder_that_does_not_exist_is_a_setting_to_fix__runner_contract(
         ("no_manifest", "finished without a readable manifest"),
         ("stray_key", r"names a file it did not write: glb_key = '\.\./in/scene_plan\.json'"),
         ("missing_file", "names a file it did not write: glb_key = 'model.glb'"),
+        # A link would have the stage read, and store, whatever file of the server it points at.
+        ("symlink", "names a file it did not write: glb_key = 'model.glb'"),
     ],
 )
 def test_a_run_whose_files_do_not_add_up_stores_nothing__runner_contract(fake: Fake, mode, message):
