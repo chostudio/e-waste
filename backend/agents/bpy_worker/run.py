@@ -130,15 +130,16 @@ def store(folder: str, out_dir: Path) -> dict[str, Any]:
     try:
         manifest = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
+        logger.exception("the worker's manifest.json could not be read")
         raise WorkerFailed("The Blender worker finished without a readable manifest.") from error
     validate(Kind.MODEL_MANIFEST, manifest)
     fields = key_fields(manifest)
     for field in fields:
         name = manifest[field]
         if Path(name).name != name or not (out_dir / name).is_file() or (out_dir / name).is_symlink():
-            raise WorkerFailed(
-                f"The Blender worker's manifest names a file it did not write: {field} = {name!r}"
-            )
+            # The name is the worker's text, and may be a path: the user is told the field, the log the name.
+            logger.error("the worker's manifest names a file it did not write: %s = %r", field, name)
+            raise WorkerFailed(f"The Blender worker's manifest names a file it did not write ({field}).")
     tried: list[str] = []
     try:
         for field in fields:

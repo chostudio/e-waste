@@ -342,20 +342,29 @@ def test_a_work_folder_that_does_not_exist_is_a_setting_to_fix__runner_contract(
 
 
 @pytest.mark.parametrize(
-    ("mode", "message"),
+    ("mode", "message", "logged"),
     [
-        ("no_manifest", "finished without a readable manifest"),
-        ("stray_key", r"names a file it did not write: glb_key = '\.\./in/scene_plan\.json'"),
-        ("missing_file", "names a file it did not write: glb_key = 'model.glb'"),
+        ("no_manifest", "The Blender worker finished without a readable manifest.", "manifest.json"),
+        # The name comes from the worker's file, so the user is told the field and the log the name.
+        ("stray_key", "The Blender worker's manifest names a file it did not write (glb_key).", "../in/sc"),
+        (
+            "missing_file",
+            "The Blender worker's manifest names a file it did not write (glb_key).",
+            "model.glb",
+        ),
         # A link would have the stage read, and store, whatever file of the server it points at.
-        ("symlink", "names a file it did not write: glb_key = 'model.glb'"),
+        ("symlink", "The Blender worker's manifest names a file it did not write (glb_key).", "model.glb"),
     ],
 )
-def test_a_run_whose_files_do_not_add_up_stores_nothing__runner_contract(fake: Fake, mode, message):
+def test_a_run_whose_files_do_not_add_up_stores_nothing__runner_contract(
+    fake: Fake, caplog, mode, message, logged
+):
     fake.mode(mode)
     job = own_job()
-    with pytest.raises(WorkerFailed, match=message):
+    with pytest.raises(WorkerFailed) as raised:
         run(job, demo_inputs())
+    assert str(raised.value) == message
+    assert logged in caplog.text
     assert stored(job) == []
 
 
