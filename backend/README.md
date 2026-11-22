@@ -13,6 +13,12 @@ uv run pytest -q                  # no services needed: S3 is mocked (moto), ffm
 uv run ruff check . && uv run ruff format --check . && uv run pyright
 ```
 
+Two of the tests run the real Blender worker (`agents/bpy_worker/tests/test_real_worker.py`). They are skipped unless uv can start a Python 3.13 with the `bpy` wheel without the network, which it can once the wheel is in its cache. This fills it (245 to 403 MB of download, about 0.8 GB on disk):
+
+```bash
+uv run --no-project --python 3.13 --with bpy==5.2.3 python -c "import bpy"
+```
+
 A local API with no Postgres, Redis or worker: every chain runs inside the request.
 
 ```bash
@@ -169,7 +175,7 @@ OCR is RapidOCR 3 on onnxruntime, with the models its wheel ships; it downloads 
 | `BLENDER_RUNNER` | What it does | What has run |
 |---|---|---|
 | `none` (the default) | No runner. A job that is not the demo fails with "No Blender runner is configured (BLENDER_RUNNER is none), so this job cannot get a 3D model." | tests |
-| `local` | `BLENDER_COMMAND` with the two folders appended, as a subprocess in a process group of its own. At the time limit the whole group is killed. For a checkout: the app image holds neither `blender/` nor Blender. | The stage's tests run a fake worker script in its place. With the real `blender/worker.py`: two tests, on 2026-11-22, macOS arm64, through the bpy wheel (`uv run --no-project --python 3.13 --with bpy==5.2.3 python blender/worker.py --`); they are skipped where uv's cache has no bpy. The default command, `blender -b ...`, has never run: no Blender install was at hand. |
+| `local` | `BLENDER_COMMAND` with the two folders appended, as a subprocess in a process group of its own. At the time limit the whole group is killed. The subprocess gets the worker's environment without the variables whose names hold `KEY`, `SECRET`, `TOKEN`, `PASSWORD`, `DATABASE_URL` or `REDIS_URL`, so no S3 credentials. For a checkout: the app image holds neither `blender/` nor Blender. | The stage's tests run a fake worker script in its place. With the real `blender/worker.py`: two tests, on 2026-11-22, macOS arm64, through the bpy wheel (`uv run --no-project --python 3.13 --with bpy==5.2.3 python blender/worker.py --`); they are skipped where uv's cache has no bpy. The default command, `blender -b ...`, has never run: no Blender install was at hand. |
 | `podman` | One container from `BLENDER_IMAGE`, made through the Podman socket in `CONTAINER_HOST` with four REST calls (create, start, wait, remove) from the standard library, because the app image has no podman binary. The container mounts the `BLENDER_WORK_VOLUME` volume at `BLENDER_WORK_DIR`, the path the modeling worker has it at, gets the two folders as its arguments, has no network, runs as the worker's uid and gid, and is removed afterwards, also after the time limit. | **Never against Podman.** Podman was not installed where this was built. The tests answer the four calls from a fake server on a unix socket, so they prove what is sent and how each answer is read, not that Podman accepts it. |
 | `openshift-job` | Not built: the stage refuses it with "The openshift-job Blender runner is not built." `deploy/openshift/base/workers.yaml` sets this value, so there only the demo job gets a model. | |
 

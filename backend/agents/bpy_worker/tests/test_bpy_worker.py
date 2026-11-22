@@ -115,6 +115,29 @@ def test_a_parts_list_with_no_template_gives_the_worker_no_dimension_table__bpy_
     assert sorted(fake.record()["inputs"]) == ["scene_plan.json", "step_graph.json", "verified_product.json"]
 
 
+SECRETS = (
+    "AWS_ACCESS_KEY_ID",
+    "AWS_SECRET_ACCESS_KEY",
+    "AWS_SESSION_TOKEN",
+    "DJANGO_SECRET_KEY",
+    "DATABASE_URL",
+    "REDIS_URL",
+    "POSTGRES_PASSWORD",
+    "TAVILY_API_KEY",
+)
+
+
+def test_the_worker_process_gets_none_of_the_backends_secrets__runner_contract(fake: Fake, monkeypatch):
+    """The spec input: the worker never holds S3 credentials. A subprocess would inherit them all."""
+    for name in SECRETS:
+        monkeypatch.setenv(name, "a-secret-value")
+    monkeypatch.setenv("WORKER_ASSETS", "/somewhere/assets")
+    run(own_job(), demo_inputs())
+    given = set(fake.record()["env"])
+    assert given & set(SECRETS) == set()
+    assert {"PATH", "WORKER_ASSETS", "FAKE_WORKER_MODEL", "FAKE_WORKER_RECORD"} <= given
+
+
 def test_the_default_command_is_the_specs_blender_line__runner_contract(monkeypatch):
     import importlib
 

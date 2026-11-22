@@ -13,8 +13,9 @@ what the plan's `export` flags turn off, as the real worker does. FAKE_WORKER_MO
   stray_key     a manifest whose glb_key points outside <out_dir>
   missing_file  a manifest that names a file that was not written
 
-When FAKE_WORKER_RECORD is set, it first writes there what it was given: its arguments, its input files and,
-in `sleep` mode, the two process ids. It imports nothing of the project: it runs as a plain script.
+When FAKE_WORKER_RECORD is set, it first writes there what it was given: its arguments, its input files, the
+names of its environment variables and, in `sleep` mode, the two process ids. It imports nothing of the
+project: it runs as a plain script.
 """
 
 import json
@@ -34,6 +35,7 @@ def main(argv: list[str]) -> int:
     record: dict = {
         "argv": argv,
         "inputs": {path.name: json.loads(path.read_text()) for path in sorted(in_dir.iterdir())},
+        "env": sorted(os.environ),
     }
     child = None
     if mode == "sleep":

@@ -35,6 +35,8 @@ PODMAN_WORK_DIR = "/work/models"
 # it could remove the container.
 PODMAN_BACKSTOP_SECONDS = 60
 LOG_TAIL_BYTES = 4000
+# The `local` runner's subprocess gets no environment variable whose name holds one of these.
+SECRET_WORDS = ("KEY", "SECRET", "TOKEN", "PASSWORD", "DATABASE_URL", "REDIS_URL")
 
 # (in_dir, out_dir, a name for the run, the time limit in seconds) -> the worker's exit code
 Start = Callable[[Path, Path, str, int], int]
@@ -71,6 +73,19 @@ def pick() -> Runner:
     raise NoRunner(f"BLENDER_RUNNER is {name!r}; it must be none, local or podman.")
 
 
+def worker_environment() -> dict[str, str]:
+    """This process's environment without the variables whose names say they hold a secret.
+
+    The worker never holds S3 credentials (bpy-worker spec input), and a subprocess would inherit them with
+    the database URL and every API key. The worker needs none of it: it reads and writes two folders.
+    """
+    return {
+        name: value
+        for name, value in os.environ.items()
+        if not any(word in name.upper() for word in SECRET_WORDS)
+    }
+
+
 def local(command: list[str], in_dir: Path, out_dir: Path, name: str, timeout: int) -> int:
     """Run `command` (BLENDER_COMMAND) with the two folders appended, in a process group of its own."""
     command = [*command, str(in_dir), str(out_dir)]
@@ -82,6 +97,7 @@ def local(command: list[str], in_dir: Path, out_dir: Path, name: str, timeout: i
                 stdin=subprocess.DEVNULL,
                 stdout=log,
                 stderr=subprocess.STDOUT,
+                env=worker_environment(),
                 start_new_session=True,
             )
         except OSError as error:
