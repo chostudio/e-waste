@@ -126,6 +126,8 @@ Chris's Bedrock access comes later, so Jakhangir tests from his own new AWS acco
 - Whether Claude on Bedrock is billed as an AWS Marketplace charge is not stated on those pages. Our own research points that way: the first call to each Claude model needs the `aws-marketplace:Subscribe` permission (`docs/research/09-agents-llm.md`). So expect the credits not to cover it, and let the one Haiku test call settle it: `scripts/gates/bedrock_test_call.py`.
 - A Free plan account is suspended after 6 months or when the credits run out; it then has 90 days to upgrade to a Paid plan before deletion (https://aws.amazon.com/free/faqs/).
 
+Before the test call, `scripts/gates/aws_check.py` prints what the credentials on the machine may do: who they are, which Claude models Bedrock lists in the region, whether the bucket answers. It only reads and costs nothing, and each refusal is printed with AWS's error code, so a missing permission can be named to the account's owner.
+
 If the credits do not cover Claude, use option (b) of D6: pay for the Anthropic API or Bedrock directly. `docs/research/09-agents-llm.md` estimates $0.45–0.76 a job, or $45–76 for 100 development runs.
 
 ## Video plan
