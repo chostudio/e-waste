@@ -1,8 +1,9 @@
 """Amazon Nova on Bedrock, through the Converse API (LLM_PROVIDER=nova).
 
 Why it exists: on 2026-11-22 the team's AWS account could call no Claude model on Bedrock (docs/deployment.md,
-"Before the first Claude call on Bedrock"), and Nova 2 Lite answered in the Bedrock playground. No call has
-been made through this module yet.
+"Before the first Claude call on Bedrock"), and Nova 2 Lite answered in the Bedrock playground. The first
+calls through this module were made on 2026-11-28: the demo requests of the teardown, manual and modeler
+stages (docs/research/nova-run-2026-11-28/).
 
 What AWS's pages say, and what this module does about it (the Nova 2 Lite model card and the Nova 2 developer
 guide, "Using tools" and "Extended thinking", read 2026-11-22):
@@ -14,11 +15,15 @@ guide, "Using tools" and "Extended thinking", read 2026-11-22):
   the guide says the output can then pass 65,000 tokens. Every call here keeps its token ceiling, so "medium"
   is the highest level asked for (REASONING). Reasoning tokens are billed as output tokens.
 - The guide advises tool schemas no deeper than two levels "for best performance". The pipeline's schemas are
-  deeper, and nobody has measured what that costs in answer quality.
+  deeper. On the first run they came back well formed but for one nested object, which arrived as a string in
+  every Modeler answer; `unwrapped` reads it. The guide does not say whether reasoning goes with a forced
+  tool choice; it does.
 
 boto3 is imported inside make_client, so tests and replay jobs load no network client.
 """
 
+import json
+import re
 from typing import Any
 
 from pydantic import BaseModel, ValidationError
@@ -36,6 +41,11 @@ REASONING = {"low": "low", "medium": "medium", "high": "medium", "xhigh": "mediu
 READ_TIMEOUT_SECONDS = 900
 MAX_ATTEMPTS = 2
 DECLINED = ("content_filtered", "guardrail_intervened")
+# For `unwrapped`: the JSON types a string may hold, and Python's three literals where they stand outside a
+# JSON string (the pattern matches a whole string first, so text inside quotes is left alone).
+_CONTAINERS: dict[str, type] = {"object": dict, "array": list}
+_LITERALS = re.compile(r'"(?:\\.|[^"\\])*"|\b(?:True|False|None)\b')
+_JSON_WORDS = {"True": "true", "False": "false", "None": "null"}
 
 
 def converse_content(blocks: tuple[Block, ...]) -> list[dict[str, Any]]:
@@ -133,7 +143,44 @@ def validated[M: BaseModel](call: Call, response: dict[str, Any], output_model: 
     answers = [tool_call["input"] for tool_call in tool_calls if tool_call["name"] == ANSWER_TOOL]
     if len(answers) != 1:
         raise LLMError(f"stage {call.stage}: the response holds no answer ({len(answers)} answer tool calls)")
-    return output_model.model_validate(answers[0])
+    return output_model.model_validate(unwrapped(answers[0], inlined(dict(call.output_schema))))
+
+
+def _held(text: str) -> Any:
+    """What `text` holds when it is JSON, also JSON with Python's True, False and None in it; else `text`."""
+    for candidate in (text, _LITERALS.sub(lambda found: _JSON_WORDS.get(found[0], found[0]), text)):
+        try:
+            return json.loads(candidate)
+        except ValueError:
+            continue
+    return text
+
+
+def unwrapped(value: Any, schema: dict[str, Any]) -> Any:
+    """`value` with every object or list that arrived as a string read back into what the string holds.
+
+    On the first live Modeler calls (2026-11-28) Nova 2 Lite sent the nested `export` object as the string
+    '{"glb": True, "thumbnail": true, "usdz_exploded": true}', in the answer and again in the repair retry;
+    the rest of both answers was well formed. Only a value that the schema calls an object or an array is
+    read this way, so a text field keeps its text, and a string that holds something else stays a string
+    for the validation that follows to refuse.
+    """
+    wanted = next(
+        (branch for branch in (schema, *schema.get("anyOf", [])) if branch.get("type") in _CONTAINERS), None
+    )
+    if wanted is None:
+        return value
+    if isinstance(value, str):
+        held = _held(value)
+        if not isinstance(held, _CONTAINERS[wanted["type"]]):
+            return value
+        value = held
+    known, items = wanted.get("properties", {}), wanted.get("items")
+    if isinstance(value, dict) and wanted["type"] == "object":
+        return {key: unwrapped(item, known[key]) if key in known else item for key, item in value.items()}
+    if isinstance(value, list) and wanted["type"] == "array" and isinstance(items, dict):
+        return [unwrapped(item, items) for item in value]
+    return value
 
 
 def call_model[M: BaseModel](call: Call, output_model: type[M]) -> Answer[M]:

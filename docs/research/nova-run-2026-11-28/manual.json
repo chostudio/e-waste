@@ -1,0 +1,824 @@
+{
+  "key": "31144e50ef61be7f7cfc8700fda623fefe88a657cb82659e70c4db112c4e181a",
+  "model_id": "global.amazon.nova-2-lite-v1:0",
+  "prompt_version": 1,
+  "recorded_at": "2026-11-28T20:14:09.128256+00:00",
+  "request": {
+    "effort": "high",
+    "max_tokens": 32000,
+    "messages": [
+      {
+        "content": [
+          {
+            "text": "PartsList:\n{\n  \"device\": {\n    \"brand\": \"Western Digital\",\n    \"model\": \"WD5000AAKX\",\n    \"source_match\": \"family\"\n  },\n  \"fasteners\": [\n    {\n      \"count\": 7,\n      \"for\": \"lid\",\n      \"notes\": \"6 perimeter + 1 under label\",\n      \"source\": \"S1#step4,S2#step1-2\",\n      \"type\": \"Torx T8\"\n    },\n    {\n      \"count\": 4,\n      \"for\": \"pcb\",\n      \"source\": \"S1#step2\",\n      \"type\": \"Torx, size unverified\"\n    },\n    {\n      \"count\": 2,\n      \"for\": \"vcm_top_plate\",\n      \"source\": \"S1#step7\",\n      \"type\": \"Torx, size unverified\"\n    },\n    {\n      \"count\": 2,\n      \"for\": \"head_flex_block\",\n      \"source\": \"S1#step9\",\n      \"type\": \"Torx, size unverified\"\n    },\n    {\n      \"count\": 3,\n      \"for\": \"platter_clamp\",\n      \"source\": \"S1#step10\",\n      \"type\": \"Torx, size unverified\"\n    }\n  ],\n  \"hazards\": [\n    {\n      \"kind\": \"pinch\",\n      \"part\": \"vcm_magnet_bottom\",\n      \"severity\": \"medium\",\n      \"source\": \"T1\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"access_path\": [],\n      \"id\": \"pcb\",\n      \"name\": \"Controller PCB\",\n      \"qty\": 1,\n      \"reusable_as\": [\n        \"decor\"\n      ],\n      \"salvage_value\": \"low\",\n      \"source\": \"S1#step2\"\n    },\n    {\n      \"access_path\": [],\n      \"id\": \"lid\",\n      \"name\": \"Top cover\",\n      \"qty\": 1,\n      \"reusable_as\": [\n        \"clock backplate\"\n      ],\n      \"salvage_value\": \"medium\",\n      \"source\": \"S1#step4\"\n    },\n    {\n      \"access_path\": [\n        \"lid\"\n      ],\n      \"id\": \"head_dock\",\n      \"name\": \"Head parking ramp\",\n      \"qty\": 1,\n      \"reusable_as\": [],\n      \"salvage_value\": \"low\",\n      \"source\": \"S1#step6\"\n    },\n    {\n      \"access_path\": [\n        \"lid\"\n      ],\n      \"basis\": \"inference\",\n      \"id\": \"vcm_top_plate\",\n      \"name\": \"Upper magnet plate (guide: bridge)\",\n      \"qty\": 1,\n      \"reusable_as\": [\n        \"fridge magnet\"\n      ],\n      \"salvage_value\": \"high\",\n      \"source\": \"S1#step7\"\n    },\n    {\n      \"access_path\": [\n        \"lid\",\n        \"vcm_top_plate\"\n      ],\n      \"id\": \"head_flex_block\",\n      \"name\": \"Head contact block\",\n      \"qty\": 1,\n      \"reusable_as\": [],\n      \"salvage_value\": \"low\",\n      \"source\": \"S1#step9\"\n    },\n    {\n      \"access_path\": [\n        \"lid\",\n        \"head_dock\"\n      ],\n      \"id\": \"platter_clamp\",\n      \"name\": \"Platter clamp (guide: collar)\",\n      \"qty\": 1,\n      \"reusable_as\": [\n        \"bezel\"\n      ],\n      \"salvage_value\": \"medium\",\n      \"source\": \"S1#step10\"\n    },\n    {\n      \"access_path\": [\n        \"lid\",\n        \"head_dock\",\n        \"platter_clamp\"\n      ],\n      \"basis\": \"inference\",\n      \"id\": \"platter_1\",\n      \"name\": \"Platter\",\n      \"notes\": \"Platter count for this model is unverified.\",\n      \"qty\": 1,\n      \"reusable_as\": [\n        \"clock face\",\n        \"mirror\"\n      ],\n      \"salvage_value\": \"high\",\n      \"source\": \"S1#step11\"\n    },\n    {\n      \"access_path\": [\n        \"lid\",\n        \"head_dock\",\n        \"vcm_top_plate\",\n        \"head_flex_block\",\n        \"platter_clamp\",\n        \"platter_1\"\n      ],\n      \"id\": \"head_arm\",\n      \"name\": \"Actuator arm and heads\",\n      \"notes\": \"The head contact block comes out with it, still tied to it by the ribbon cable.\",\n      \"qty\": 1,\n      \"reusable_as\": [\n        \"display piece\"\n      ],\n      \"salvage_value\": \"medium\",\n      \"source\": \"S1#step12\"\n    },\n    {\n      \"access_path\": [\n        \"lid\",\n        \"head_dock\",\n        \"vcm_top_plate\",\n        \"head_flex_block\",\n        \"platter_clamp\",\n        \"platter_1\",\n        \"head_arm\"\n      ],\n      \"id\": \"vcm_magnet_bottom\",\n      \"name\": \"Lower voice-coil magnet\",\n      \"qty\": 1,\n      \"reusable_as\": [\n        \"fridge magnet\"\n      ],\n      \"salvage_value\": \"high\",\n      \"source\": \"S1#step14\"\n    },\n    {\n      \"access_path\": [\n        \"lid\",\n        \"head_dock\",\n        \"platter_clamp\",\n        \"platter_1\"\n      ],\n      \"basis\": \"template\",\n      \"id\": \"spindle_motor\",\n      \"name\": \"Spindle motor (BLDC)\",\n      \"qty\": 1,\n      \"reusable_as\": [\n        \"turntable, needs driver\"\n      ],\n      \"salvage_value\": \"medium\",\n      \"source\": \"T1\"\n    },\n    {\n      \"access_path\": [\n        \"pcb\",\n        \"lid\",\n        \"head_dock\",\n        \"vcm_top_plate\",\n        \"head_flex_block\",\n        \"platter_clamp\",\n        \"platter_1\",\n        \"head_arm\",\n        \"vcm_magnet_bottom\"\n      ],\n      \"basis\": \"template\",\n      \"id\": \"base\",\n      \"name\": \"Base casting\",\n      \"notes\": \"What is left once everything else is out; the spindle motor usually stays pressed into it.\",\n      \"qty\": 1,\n      \"reusable_as\": [\n        \"paperweight\",\n        \"desk clock stand\"\n      ],\n      \"salvage_value\": \"low\",\n      \"source\": \"T1\"\n    }\n  ],\n  \"sources\": [\n    {\n      \"authors\": [\n        \"Wieli\"\n      ],\n      \"community\": true,\n      \"guideid\": 159818,\n      \"id\": \"S1\",\n      \"kind\": \"ifixit_guide\",\n      \"license\": \"CC BY-NC-SA 3.0\",\n      \"url\": \"https://www.ifixit.com/Teardown/WD+Blue+Hard+Drive+Teardown/159818\"\n    },\n    {\n      \"authors\": [\n        \"gamer_Kat\"\n      ],\n      \"community\": true,\n      \"guideid\": 168938,\n      \"id\": \"S2\",\n      \"kind\": \"ifixit_guide\",\n      \"license\": \"CC BY-NC-SA 3.0\",\n      \"url\": \"https://www.ifixit.com/Guide/How+To+Open+A+Desktop+Hard+Drive/168938\"\n    },\n    {\n      \"id\": \"S3\",\n      \"kind\": \"web\",\n      \"url\": \"https://makezine.com/article/science/energy/salvage-neodymium-magnets-old-hard-drive/\"\n    },\n    {\n      \"id\": \"T1\",\n      \"kind\": \"template\",\n      \"ref\": \"templates/categories/hdd_35.json\"\n    }\n  ],\n  \"tools_required\": [\n    \"Torx T8\",\n    \"Torx T6\",\n    \"Torx T4\",\n    \"spudger\"\n  ]\n}",
+            "type": "text"
+          },
+          {
+            "text": "SafetyReport:\n{\n  \"findings\": [\n    {\n      \"hazard_class\": \"data_bearing_media\",\n      \"origin\": \"rule\",\n      \"outcome\": \"note\",\n      \"required_step\": \"If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable.\",\n      \"rule_id\": \"data_bearing_media\",\n      \"target\": \"device\"\n    },\n    {\n      \"hazard_class\": \"data_bearing_media\",\n      \"origin\": \"rule\",\n      \"outcome\": \"note\",\n      \"required_step\": \"Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart.\",\n      \"rule_id\": \"data_bearing_media\",\n      \"target\": \"platter_1\"\n    },\n    {\n      \"hazard_class\": \"magnets_sharp_glass\",\n      \"origin\": \"rule\",\n      \"outcome\": \"note\",\n      \"required_step\": \"Keep your fingers out of the gap as the magnet comes free, because it snaps onto nearby steel hard enough to pinch.\",\n      \"rule_id\": \"magnets_sharp_glass\",\n      \"target\": \"vcm_top_plate\"\n    },\n    {\n      \"hazard_class\": \"loose_magnets\",\n      \"origin\": \"rule\",\n      \"outcome\": \"warn\",\n      \"required_step\": \"Keep the salvaged magnets away from children, and 15 cm (6 in) from medical implants.\",\n      \"rule_id\": \"loose_magnets\",\n      \"target\": \"vcm_top_plate\"\n    },\n    {\n      \"hazard_class\": \"magnets_sharp_glass\",\n      \"origin\": \"rule\",\n      \"outcome\": \"note\",\n      \"required_step\": \"Keep your fingers out of the gap as the magnet comes free, because it snaps onto nearby steel hard enough to pinch.\",\n      \"rule_id\": \"magnets_sharp_glass\",\n      \"target\": \"vcm_magnet_bottom\"\n    },\n    {\n      \"hazard_class\": \"loose_magnets\",\n      \"origin\": \"rule\",\n      \"outcome\": \"warn\",\n      \"required_step\": \"Keep the salvaged magnets away from children, and 15 cm (6 in) from medical implants.\",\n      \"rule_id\": \"loose_magnets\",\n      \"target\": \"vcm_magnet_bottom\"\n    },\n    {\n      \"hazard_class\": \"magnets_sharp_glass\",\n      \"origin\": \"rule\",\n      \"outcome\": \"note\",\n      \"required_step\": \"Hold the arm by its thick body, not by the thin head tips, which have sharp edges.\",\n      \"rule_id\": \"magnets_sharp_glass\",\n      \"target\": \"head_arm\"\n    }\n  ],\n  \"forbidden_parts\": [],\n  \"job_outcome\": \"proceed\"\n}",
+            "type": "text"
+          },
+          {
+            "text": "ChosenBuild:\n{\n  \"chosen_in_round\": 2,\n  \"idea\": {\n    \"difficulty\": 2,\n    \"extras\": [\n      {\n        \"est_cost_usd\": 8,\n        \"inventory_id\": \"inv_clock_movement\",\n        \"name\": \"Quartz clock movement kit\",\n        \"qty\": 1\n      },\n      {\n        \"est_cost_usd\": 1,\n        \"inventory_id\": \"inv_fender_washers\",\n        \"name\": \"M8 fender washer, 40 mm\",\n        \"qty\": 2\n      },\n      {\n        \"est_cost_usd\": 0.5,\n        \"inventory_id\": \"inv_aa_battery\",\n        \"name\": \"AA battery\",\n        \"qty\": 1\n      }\n    ],\n    \"idea_id\": \"idea_2\",\n    \"parts_used\": [\n      \"platter_1\",\n      \"inv_clock_movement\",\n      \"inv_clock_hands\",\n      \"inv_fender_washers\",\n      \"inv_aa_battery\"\n    ],\n    \"pitch\": \"Fit your clock kit through the platter's centre hole, centred by two fender washers: a mirror-finish wall clock, no drilling.\",\n    \"safety_notes\": [\n      \"If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable.\",\n      \"Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart.\"\n    ],\n    \"tier\": 1,\n    \"time_minutes\": 30,\n    \"title\": \"Platter wall clock\",\n    \"tools\": []\n  },\n  \"user_notes\": \"I've got a clock kit and two big washers, no drill.\"\n}",
+            "type": "text"
+          },
+          {
+            "text": "UserInventory:\n{\n  \"constraints\": [\n    \"no drill\"\n  ],\n  \"extras\": [\n    {\n      \"id\": \"inv_clock_movement\",\n      \"name\": \"Quartz clock movement (from the clock kit)\",\n      \"qty\": 1,\n      \"spec\": \"Shaft thread M8; max dial thickness 6 mm; body 56 x 56 x 16 mm; comes with a hex nut and a hanger; runs on one AA battery (inv_aa_battery).\"\n    },\n    {\n      \"id\": \"inv_clock_hands\",\n      \"name\": \"Clock hands (from the same kit)\",\n      \"qty\": 1,\n      \"spec\": \"One set: hour, minute and second hand. They push onto the movement's shaft by hand, so no tool is needed.\"\n    },\n    {\n      \"id\": \"inv_fender_washers\",\n      \"name\": \"Large fender washers\",\n      \"qty\": 2,\n      \"spec\": \"Steel, M8: 8.4 mm hole, 40 mm outside diameter, 1.5 mm thick.\"\n    },\n    {\n      \"id\": \"inv_aa_battery\",\n      \"name\": \"AA alkaline battery, new\",\n      \"qty\": 1,\n      \"spec\": \"1.5 V AA cell, bought new; never a cell salvaged from a device.\"\n    }\n  ],\n  \"tools\": [\n    \"Torx T8\",\n    \"small Torx set\",\n    \"spudger\"\n  ]\n}",
+            "type": "text"
+          },
+          {
+            "text": "Salvage plan, worked out by code from the artifacts above:\n- Parts the build uses. Free each one, or use it in place and list it in the build steps: platter_1\n- Other parts to take out, because a cited source shows how: pcb, lid, head_dock, vcm_top_plate, head_flex_block, platter_clamp, head_arm, vcm_magnet_bottom\n- Parts that may come out only because they are on the access path of a part above: none\n- Parts that stay in the device: spindle_motor, base\n- Forbidden parts, never used in a build step: none\n- block_part targets, never opened or moved: none\n- Parts behind a block_part target, left in place: none",
+            "type": "text"
+          }
+        ],
+        "role": "user"
+      }
+    ],
+    "model": "opus-5.5",
+    "output_schema": {
+      "$defs": {
+        "Action": {
+          "enum": [
+            "peel",
+            "unscrew",
+            "pry",
+            "disconnect",
+            "lift",
+            "remove",
+            "wipe",
+            "insert",
+            "place",
+            "fasten",
+            "press",
+            "set"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "Angle": {
+          "enum": [
+            "iso_front",
+            "iso_back",
+            "top",
+            "front",
+            "side",
+            "close"
+          ],
+          "title": "Angle",
+          "type": "string"
+        },
+        "Anim1": {
+          "additionalProperties": false,
+          "properties": {
+            "angle_deg": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Angle Deg"
+            },
+            "axis": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Vec3"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "duration_s": {
+              "anyOf": [
+                {
+                  "maximum": 6.0,
+                  "minimum": 0.2,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": 2,
+              "title": "Duration S"
+            },
+            "target": {
+              "description": "Part id or inventory id that moves.",
+              "title": "Target",
+              "type": "string"
+            },
+            "tool_anim": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ToolAnim"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "type": {
+              "$ref": "#/$defs/Type"
+            },
+            "vector_mm": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Vec3"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "translate: offset in millimetres, scene axes Z-up."
+            }
+          },
+          "required": [
+            "target",
+            "type"
+          ],
+          "title": "Anim1",
+          "type": "object"
+        },
+        "Camera": {
+          "additionalProperties": false,
+          "properties": {
+            "angle": {
+              "$ref": "#/$defs/Angle"
+            },
+            "focus": {
+              "title": "Focus",
+              "type": "string"
+            }
+          },
+          "required": [
+            "focus",
+            "angle"
+          ],
+          "title": "Camera",
+          "type": "object"
+        },
+        "Phase": {
+          "enum": [
+            "teardown",
+            "build"
+          ],
+          "title": "Phase",
+          "type": "string"
+        },
+        "Step": {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "$ref": "#/$defs/Action"
+            },
+            "anim": {
+              "$ref": "#/$defs/Anim1"
+            },
+            "camera": {
+              "$ref": "#/$defs/Camera"
+            },
+            "depends_on": {
+              "items": {
+                "$ref": "#/$defs/StepId"
+              },
+              "title": "Depends On",
+              "type": "array"
+            },
+            "fasteners": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Fasteners"
+            },
+            "id": {
+              "$ref": "#/$defs/StepId"
+            },
+            "instruction": {
+              "title": "Instruction",
+              "type": "string"
+            },
+            "n": {
+              "minimum": 1,
+              "title": "N",
+              "type": "integer"
+            },
+            "parts": {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Parts",
+              "type": "array"
+            },
+            "phase": {
+              "$ref": "#/$defs/Phase"
+            },
+            "source": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Source"
+            },
+            "title": {
+              "maxLength": 60,
+              "title": "Title",
+              "type": "string"
+            },
+            "tool": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Tool"
+            },
+            "warnings": {
+              "description": "Must include every SafetyReport.required_step that applies to the parts in this step.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Warnings",
+              "type": "array"
+            }
+          },
+          "required": [
+            "id",
+            "n",
+            "phase",
+            "title",
+            "action",
+            "parts",
+            "instruction",
+            "warnings",
+            "depends_on",
+            "anim",
+            "camera"
+          ],
+          "title": "Step",
+          "type": "object"
+        },
+        "StepId": {
+          "pattern": "^(teardown|build)_[0-9]{2}$",
+          "title": "StepId",
+          "type": "string"
+        },
+        "ToolAnim": {
+          "enum": [
+            "screwdriver_spin",
+            "spudger_pry",
+            "none"
+          ],
+          "title": "ToolAnim",
+          "type": "string"
+        },
+        "Type": {
+          "enum": [
+            "translate",
+            "rotate",
+            "fade_out",
+            "fade_in",
+            "none"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "Vec3": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Vec3",
+          "type": "array"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/Step"
+          },
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "steps"
+      ],
+      "title": "Manual",
+      "type": "object"
+    },
+    "prompt_version": 1,
+    "stage": "manual",
+    "system": "You write the step-by-step manual for one salvage project: first the teardown of a dead device, then the build the user chose. The reader is a first-time maker with basic hand tools. The app shows each step as a card beside a 3D model of the device and plays the step's animation on that model.\n\nYou receive five things:\n- PartsList: the device's parts. A part's access_path lists every part that must come off before it. Its source points into sources, for example \"S1#step11\". A source whose kind is \"template\" is our generic category template; any other source is a cited one, such as an iFixit guide.\n- SafetyReport: hazard findings. Each has a target (a part id, or \"device\" for the whole device), an outcome and a required_step sentence. forbidden_parts never go into the build.\n- ChosenBuild: the build the user picked. idea.parts_used lists the salvaged parts and the inventory items (ids that start with inv_) it needs.\n- UserInventory: what the user has. extras[].spec holds the sizes of each item; tools lists their tools.\n- A salvage plan that code worked out from these. Follow it.\n\nAnswer with one StepGraph: every teardown step first, then every build step.\n\nTeardown\n- Take out the parts the build uses, and the other parts the plan says to take out. A part that the plan says may come out only because it is in the way comes out only when you must remove it to reach one of those. Every other part stays in the device.\n- A part comes out in a teardown step whose anim targets it with type translate, or with fade_out when it leaves the scene, such as a plug you cut off and put aside.\n- Walk the access paths: the step that takes out a part comes after the steps that take out every part on its access_path, and its depends_on names those steps.\n- Never open, move or take apart a block_part target. Route around it, and leave the parts behind it in place.\n- A part the build uses may stay assembled with the parts around it, such as a fan's impeller in its frame. Then do not take it out; list it in the build steps that use it, and say there that it stays in place.\n- When a cited source shows how to do a step, follow it and set source to its pointer, such as \"S1#step11\". Write every instruction in your own words; never copy a guide's text.\n\nBuild\n- Use only the parts in idea.parts_used, and never a forbidden part.\n- Read every size from UserInventory.extras[].spec, such as a shaft's thread or a washer's hole. Never assume a size. When a step needs a size that no spec gives, tell the user to measure it.\n\nSafety warnings\n- Copy each required_step sentence word for word into the warnings of the first step that touches the finding's target, meaning the first step whose parts list that part.\n- When the finding's outcome is warn or note, repeat the sentence on every later step that touches the part.\n- A finding whose target is \"device\" goes on the first step, and on every other step that starts on the closed device (a step with no depends_on).\n- Add a warning of your own where a step has a hazard the report does not name. Write each warning as one imperative sentence.\n\nEach step\n- id: teardown_01, teardown_02 and so on, then build_01, build_02 and so on. n counts 1, 2, 3 across both phases, in order.\n- title: an imperative under 60 characters, such as \"Lift out the platter by its edges\".\n- action: the one verb that fits best.\n- parts: the ids of the parts and inventory items the step touches, the moving one first.\n- tool: the tool, named as in UserInventory.tools or PartsList.tools_required, or null.\n- fasteners: how many screws the step undoes or drives in, when it does.\n- instruction: two to five short sentences in plain words: where to look, what to do, how it should feel, and what to avoid. Name the tool and the number of screws.\n- depends_on: the ids of the steps that must be done first.\n\nanim: what moves in the 3D model\n- target: the step's part that moves.\n- translate: vector_mm is the move in millimetres along the scene axes, with Z up and the device lying on its bottom face. In a teardown step it points along the part's removal direction and carries the part clear of the device, usually 40 to 100 mm. In a build step it carries the part from where it lies to where it goes.\n- rotate: axis is a unit vector and angle_deg the turn, for a part that turns in place.\n- fade_out and fade_in: a part that leaves the scene or enters it.\n- none: nothing moves, as in a step that finds a hidden screw, or one that undoes screws before the part lifts out in the next step.\n- tool_anim: screwdriver_spin when a screwdriver turns screws, spudger_pry when a spudger or a plastic pick pries, none otherwise.\n- duration_s: 1 to 3 seconds.\n\ncamera\n- focus: the step's part to look at, usually the anim target.\n- angle: close for small parts and screws, top to look down on a flat part, iso_front for a part that lifts out, iso_back for the underside, front or side for a part seen edge-on.",
+    "thinking": "adaptive",
+    "tools": []
+  },
+  "response": {
+    "steps": [
+      {
+        "action": "remove",
+        "anim": {
+          "duration_s": 2.0,
+          "target": "pcb",
+          "tool_anim": "screwdriver_spin",
+          "type": "translate",
+          "vector_mm": [
+            0.0,
+            0.0,
+            80.0
+          ]
+        },
+        "camera": {
+          "angle": "top",
+          "focus": "pcb"
+        },
+        "depends_on": [],
+        "fasteners": 4,
+        "id": "teardown_01",
+        "instruction": "Locate the four Torx screws on the drive’s bottom side. Using a small Torx screwdriver, unscrew them clockwise to remove. After all screws are out, gently disconnect the ribbon cable attached to the PCB. Then lift the PCB straight up off the base and set it aside.",
+        "n": 1,
+        "parts": [
+          "pcb"
+        ],
+        "phase": "teardown",
+        "source": "S1#step2",
+        "title": "Unscrew and lift out the controller PCB",
+        "tool": "small Torx set",
+        "warnings": [
+          "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable."
+        ]
+      },
+      {
+        "action": "remove",
+        "anim": {
+          "duration_s": 2.0,
+          "target": "lid",
+          "tool_anim": "screwdriver_spin",
+          "type": "translate",
+          "vector_mm": [
+            0.0,
+            0.0,
+            80.0
+          ]
+        },
+        "camera": {
+          "angle": "iso_front",
+          "focus": "lid"
+        },
+        "depends_on": [
+          "teardown_01"
+        ],
+        "fasteners": 7,
+        "id": "teardown_02",
+        "instruction": "Find the seven Torx T8 screws around the perimeter of the drive’s top cover and one under the label. Using a Torx T8 screwdriver, unscrew all eight screws clockwise. After removing them, gently pry the cover up and lift it off the drive, taking care not to snap any clips.",
+        "n": 2,
+        "parts": [
+          "lid"
+        ],
+        "phase": "teardown",
+        "source": "S1#step4",
+        "title": "Lift off the top cover",
+        "tool": "Torx T8",
+        "warnings": []
+      },
+      {
+        "action": "remove",
+        "anim": {
+          "duration_s": 2.0,
+          "target": "head_dock",
+          "tool_anim": "spudger_pry",
+          "type": "translate",
+          "vector_mm": [
+            0.0,
+            0.0,
+            80.0
+          ]
+        },
+        "camera": {
+          "angle": "iso_front",
+          "focus": "head_dock"
+        },
+        "depends_on": [
+          "teardown_02"
+        ],
+        "fasteners": null,
+        "id": "teardown_03",
+        "instruction": "With the cover removed, locate the head parking ramp near the spindle. Using a plastic spudger, gently pry it up from one side until it lifts free. Keep the prying pressure light to avoid breaking the plastic.",
+        "n": 3,
+        "parts": [
+          "head_dock"
+        ],
+        "phase": "teardown",
+        "source": "S1#step6",
+        "title": "Pry out the head parking ramp",
+        "tool": "spudger",
+        "warnings": []
+      },
+      {
+        "action": "remove",
+        "anim": {
+          "duration_s": 2.0,
+          "target": "vcm_top_plate",
+          "type": "translate",
+          "vector_mm": [
+            0.0,
+            0.0,
+            80.0
+          ]
+        },
+        "camera": {
+          "angle": "close",
+          "focus": "vcm_top_plate"
+        },
+        "depends_on": [
+          "teardown_02"
+        ],
+        "fasteners": null,
+        "id": "teardown_04",
+        "instruction": "The upper magnet plate sits on top of the head stack. Keep your fingers out of the gap as you carefully lift the plate straight up; it snaps onto steel and can pinch. Once lifted, set it aside.",
+        "n": 4,
+        "parts": [
+          "vcm_top_plate"
+        ],
+        "phase": "teardown",
+        "source": "S1#step7",
+        "title": "Lift off the upper magnet plate",
+        "tool": null,
+        "warnings": [
+          "Keep your fingers out of the gap as the magnet comes free, because it snaps onto nearby steel hard enough to pinch.",
+          "Keep the salvaged magnets away from children, and 15 cm (6 in) from medical implants."
+        ]
+      },
+      {
+        "action": "remove",
+        "anim": {
+          "duration_s": 2.0,
+          "target": "head_flex_block",
+          "type": "translate",
+          "vector_mm": [
+            0.0,
+            0.0,
+            80.0
+          ]
+        },
+        "camera": {
+          "angle": "close",
+          "focus": "head_flex_block"
+        },
+        "depends_on": [
+          "teardown_02",
+          "teardown_04"
+        ],
+        "fasteners": null,
+        "id": "teardown_05",
+        "instruction": "After the upper magnet plate is removed, the head contact block sits directly on the head stack. Gently lift it straight up and set it aside; it is attached by a thin ribbon cable that will stay connected to the arm.",
+        "n": 5,
+        "parts": [
+          "head_flex_block"
+        ],
+        "phase": "teardown",
+        "source": "S1#step9",
+        "title": "Lift out the head contact block",
+        "tool": null,
+        "warnings": []
+      },
+      {
+        "action": "remove",
+        "anim": {
+          "duration_s": 2.0,
+          "target": "platter_clamp",
+          "tool_anim": "screwdriver_spin",
+          "type": "translate",
+          "vector_mm": [
+            0.0,
+            0.0,
+            80.0
+          ]
+        },
+        "camera": {
+          "angle": "top",
+          "focus": "platter_clamp"
+        },
+        "depends_on": [
+          "teardown_02",
+          "teardown_03"
+        ],
+        "fasteners": 3,
+        "id": "teardown_06",
+        "instruction": "Locate the three Torx screws securing the platter clamp (collar) around the spindle. Using a small Torx screwdriver, unscrew them clockwise to remove. After the screws are out, slide the clamp off the spindle and set it aside.",
+        "n": 6,
+        "parts": [
+          "platter_clamp"
+        ],
+        "phase": "teardown",
+        "source": "S1#step10",
+        "title": "Unscrew and lift the platter clamp",
+        "tool": "small Torx set",
+        "warnings": []
+      },
+      {
+        "action": "remove",
+        "anim": {
+          "duration_s": 2.0,
+          "target": "platter_1",
+          "type": "translate",
+          "vector_mm": [
+            0.0,
+            0.0,
+            80.0
+          ]
+        },
+        "camera": {
+          "angle": "iso_front",
+          "focus": "platter_1"
+        },
+        "depends_on": [
+          "teardown_02",
+          "teardown_03",
+          "teardown_06"
+        ],
+        "fasteners": null,
+        "id": "teardown_07",
+        "instruction": "With the clamp removed, the platter sits on the spindle bearings. Gently slide it straight off the spindle, keeping the motion slow to avoid damaging the bearings. Set the platter aside, taking care not to scratch the surface.",
+        "n": 7,
+        "parts": [
+          "platter_1"
+        ],
+        "phase": "teardown",
+        "source": "S1#step11",
+        "title": "Slide out the platter",
+        "tool": null,
+        "warnings": [
+          "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart."
+        ]
+      },
+      {
+        "action": "remove",
+        "anim": {
+          "duration_s": 2.0,
+          "target": "head_arm",
+          "type": "translate",
+          "vector_mm": [
+            0.0,
+            0.0,
+            80.0
+          ]
+        },
+        "camera": {
+          "angle": "close",
+          "focus": "head_arm"
+        },
+        "depends_on": [
+          "teardown_02",
+          "teardown_03",
+          "teardown_04",
+          "teardown_05",
+          "teardown_06",
+          "teardown_07"
+        ],
+        "fasteners": null,
+        "id": "teardown_08",
+        "instruction": "The actuator arm is now free after the platter is removed. Hold the arm by its thick body, not by the thin head tips, which have sharp edges. Lift the arm straight up and set it aside, keeping the attached ribbon cable intact.",
+        "n": 8,
+        "parts": [
+          "head_arm"
+        ],
+        "phase": "teardown",
+        "source": "S1#step12",
+        "title": "Lift off the actuator arm and heads",
+        "tool": null,
+        "warnings": [
+          "Hold the arm by its thick body, not by the thin head tips, which have sharp edges."
+        ]
+      },
+      {
+        "action": "remove",
+        "anim": {
+          "duration_s": 2.0,
+          "target": "vcm_magnet_bottom",
+          "type": "translate",
+          "vector_mm": [
+            0.0,
+            0.0,
+            80.0
+          ]
+        },
+        "camera": {
+          "angle": "close",
+          "focus": "vcm_magnet_bottom"
+        },
+        "depends_on": [
+          "teardown_02",
+          "teardown_03",
+          "teardown_04",
+          "teardown_05",
+          "teardown_06",
+          "teardown_07",
+          "teardown_08"
+        ],
+        "fasteners": null,
+        "id": "teardown_09",
+        "instruction": "After the arm is removed, the lower voice-coil magnet sits directly on the base. Keep your fingers out of the gap as you lift it; it snaps onto steel and can pinch. Lift it straight up and set it aside.",
+        "n": 9,
+        "parts": [
+          "vcm_magnet_bottom"
+        ],
+        "phase": "teardown",
+        "source": "S1#step14",
+        "title": "Lift the lower voice-coil magnet",
+        "tool": null,
+        "warnings": [
+          "Keep your fingers out of the gap as the magnet comes free, because it snaps onto nearby steel hard enough to pinch.",
+          "Keep the salvaged magnets away from children, and 15 cm (6 in) from medical implants.",
+          "Be careful of the pinch point as the magnet comes free; it can snap onto steel and pinch fingers."
+        ]
+      },
+      {
+        "action": "place",
+        "anim": {
+          "duration_s": 2.0,
+          "target": "platter_1",
+          "type": "none"
+        },
+        "camera": {
+          "angle": "top",
+          "focus": "platter_1"
+        },
+        "depends_on": [
+          "teardown_09"
+        ],
+        "fasteners": null,
+        "id": "build_01",
+        "instruction": "Lay the platter flat on a clean, soft surface with its back side up. Make sure the surface is stable and the platter does not slip.",
+        "n": 10,
+        "parts": [
+          "platter_1"
+        ],
+        "phase": "build",
+        "source": null,
+        "title": "Place the platter on a flat workspace",
+        "tool": null,
+        "warnings": [
+          "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart."
+        ]
+      },
+      {
+        "action": "place",
+        "anim": {
+          "duration_s": 2.0,
+          "target": "inv_fender_washers",
+          "type": "fade_in"
+        },
+        "camera": {
+          "angle": "top",
+          "focus": "platter_1"
+        },
+        "depends_on": [
+          "build_01"
+        ],
+        "fasteners": null,
+        "id": "build_02",
+        "instruction": "Take the two M8 fender washers (40 mm outside diameter, 8.4 mm hole). Place them on the back side of the platter, centered over the centre hole. If needed, measure the platter hole and washer diameters to ensure even spacing; the washers should sit flat and symmetric.",
+        "n": 11,
+        "parts": [
+          "inv_fender_washers",
+          "platter_1"
+        ],
+        "phase": "build",
+        "source": null,
+        "title": "Center the fender washers on the platter",
+        "tool": null,
+        "warnings": [
+          "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart."
+        ]
+      },
+      {
+        "action": "insert",
+        "anim": {
+          "duration_s": 2.0,
+          "target": "inv_clock_movement",
+          "type": "translate",
+          "vector_mm": [
+            0.0,
+            0.0,
+            -40.0
+          ]
+        },
+        "camera": {
+          "angle": "iso_front",
+          "focus": "inv_clock_movement"
+        },
+        "depends_on": [
+          "build_02"
+        ],
+        "fasteners": null,
+        "id": "build_03",
+        "instruction": "Hold the quartz clock movement so its shaft (M8 thread) faces the platter’s centre hole. Align the movement over the two washers and gently press it through the hole until it rests on the washers. The front of the movement should face up; ensure the body sits flush and the shaft protrudes through to the front side.",
+        "n": 12,
+        "parts": [
+          "inv_clock_movement",
+          "platter_1",
+          "inv_fender_washers"
+        ],
+        "phase": "build",
+        "source": null,
+        "title": "Insert the clock movement through the platter",
+        "tool": null,
+        "warnings": [
+          "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart."
+        ]
+      },
+      {
+        "action": "press",
+        "anim": {
+          "duration_s": 2.0,
+          "target": "inv_clock_hands",
+          "type": "fade_in"
+        },
+        "camera": {
+          "angle": "front",
+          "focus": "inv_clock_movement"
+        },
+        "depends_on": [
+          "build_03"
+        ],
+        "fasteners": null,
+        "id": "build_04",
+        "instruction": "From the front side of the movement (the side the hands will be visible), push the hour, minute, and second hands onto the movement’s shaft. The hands should slide straight onto the shaft without force; ensure they are oriented correctly (hour hand shortest, minute medium, second longest).",
+        "n": 13,
+        "parts": [
+          "inv_clock_hands",
+          "inv_clock_movement"
+        ],
+        "phase": "build",
+        "source": null,
+        "title": "Attach the clock hands",
+        "tool": null,
+        "warnings": []
+      },
+      {
+        "action": "insert",
+        "anim": {
+          "duration_s": 2.0,
+          "target": "inv_aa_battery",
+          "type": "translate",
+          "vector_mm": [
+            0.0,
+            0.0,
+            -20.0
+          ]
+        },
+        "camera": {
+          "angle": "side",
+          "focus": "inv_clock_movement"
+        },
+        "depends_on": [
+          "build_04"
+        ],
+        "fasteners": null,
+        "id": "build_05",
+        "instruction": "Insert a fresh AA battery into the back of the clock movement (the side opposite the hands). The movement will start ticking once the battery makes contact. Make sure the battery orientation matches the movement’s polarity markings.",
+        "n": 14,
+        "parts": [
+          "inv_aa_battery",
+          "inv_clock_movement"
+        ],
+        "phase": "build",
+        "source": null,
+        "title": "Insert the AA battery",
+        "tool": null,
+        "warnings": []
+      }
+    ]
+  },
+  "stage": "manual",
+  "usage": {
+    "input_tokens": 6212,
+    "output_tokens": 31514
+  }
+}

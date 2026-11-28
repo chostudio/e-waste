@@ -2,8 +2,8 @@
 
 llm-replay requirements 1, 2 and 9. Nothing here runs in replay mode. The SDK is imported inside make_client,
 so tests and replay jobs never load a network client. Neither provider has been called over the network yet:
-there is no model access. Bedrock's data retention is not set here, because the Messages API of the SDK
-(anthropic 2.12) has no request field for it.
+the team's AWS account cannot call a Claude model (docs/deployment.md). Bedrock's data retention is not set
+here, because the Messages API of the SDK (anthropic 2.12) has no request field for it.
 
 Why bedrock-runtime and not Mantle (AWS's model cards for the three 5.5 models, read 2026-11-22): the Mantle
 endpoint serves Haiku 5.5 and Sonnet 5.5 only in us-gov-west-1, and Opus 5.5 in us-east-1 but not us-west-2.
@@ -11,7 +11,8 @@ bedrock-runtime serves all three from us-west-2, through an inference profile on
 global profile is used because it costs what Anthropic's own API costs; a geographic one (`us.`) costs 10%
 more (docs/research/09-agents-llm.md).
 
-A third live provider, "nova", calls Amazon Nova through another API; call_model hands it to nova.py.
+A third live provider, "nova", calls Amazon Nova through another API; call_model hands it to nova.py. It is
+the one provider that has answered (2026-11-28).
 """
 
 import base64

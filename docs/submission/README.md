@@ -132,6 +132,8 @@ Before the test call, `scripts/gates/aws_check.py` prints what the credentials o
 
 **Later that day** Chris chose Amazon Nova for now: it answers on the account today, and an Amazon model suits an Amazon hackathon. Claude stays for a stage that needs more thinking. The backend has a Nova provider (`LLM_PROVIDER=nova`) since then; `scripts/gates/nova_test_call.py` is its one-call check. Say in the write-up which stages ran on which model: a recorded fixture names it in `model_id`.
 
+**On 2026-11-28** the first model calls went through, on Nova 2 Lite: the demo requests of `teardown`, `manual` and `modeler`, one stage at a time, for $0.22 in all. All three answers passed the stages' rules, and reading them found wrong facts that the rules do not check. The answers are in `docs/research/nova-run-2026-11-28/`; the demo still replays the hand-written examples. What the write-up may say: these three stages ran on Amazon Nova 2 Lite through Bedrock and their answers are in the repository. What it may not say: that the demo shows a model's answers, or that the Detector or a whole job ran on a model.
+
 If the credits do not cover Claude, use option (b) of D6: pay for the Anthropic API or Bedrock directly. `docs/research/09-agents-llm.md` estimates $0.45–0.76 a job, or $45–76 for 100 development runs.
 
 ## Video plan

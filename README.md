@@ -149,10 +149,11 @@ The video and the app's demo-drive job both run on replay fixtures written in ou
 
 ## Status
 
-As of 22 November 2026. The feature freeze is 27 November.
+As of 28 November 2026. Features froze on 27 November.
 
 - **What runs.** The recorded demo job goes from the start screen to the 3D manual: start it, confirm the product, choose the wall clock, and step through 10 teardown steps and 6 build steps on the drive's model. It runs in replay mode with no model access, no storage and no Blender. Code: `backend/` (Django API and Celery pipeline), `blender/` (the worker that turns a ScenePlan into GLB and USDZ files), `web/` (the phone client).
-- **No model has been called over the network.** Every model answer in the demo is a seeded fixture: a hand-written example stored under the request it answers. The status document of a job counts them (`fixtures: {replayed, seeded}`), and no text or screen calls them a model's answers. Live calls wait for access to an AWS account.
+- **The demo's answers are hand-written.** Every model answer in the demo is a seeded fixture: a hand-written example stored under the request it answers. The status document of a job counts them (`fixtures: {replayed, seeded}`), and no text or screen calls them a model's answers.
+- **One live model run is on record.** On 28 November the demo requests of three stages (`teardown`, `manual`, `modeler`) were sent once to Amazon Nova 2 Lite on Bedrock, and its answers passed each stage's rules. They are kept in `docs/research/nova-run-2026-11-28/`, with what the run showed, and the demo does not replay them. The Detector has not been called (no video is filmed), no job has called a model, and no Claude model has been called.
 - **Real code and stand-ins.** Of the nine pipeline stages, six are code that runs: `media`, `detector`, `teardown`, `manual`, `modeler` and `bpy_worker`. Three are stand-ins that serve a recorded output for the demo job and fail any other job: `researcher`, `safety` and `ideator`.
 - **Who built it.** Claude Code built everything that runs today, and none of that counts as Kiro use (`docs/submission/README.md`, "Who builds with what"). Next in Kiro: the Ideator's validator, the safety rule table and the manual's order check, then the modules listed in `docs/kiro-inputs/REBUILD.md`, built again from their specs.
 - **The demo model.** 29 parts, baked with Blender 5.2.3. The two tools are AI-generated models and the start screen's picture is an AI-generated illustration; both say so where they appear, and `assets/ASSETS.md` says what that means for the licence.

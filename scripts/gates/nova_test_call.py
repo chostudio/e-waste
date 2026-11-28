@@ -4,6 +4,9 @@ It sends what backend/agents/llm/nova.py sends: reasoning switched on, one tool 
 the tool choice forced to that tool. AWS's guide does not say whether reasoning and a forced tool choice go
 together, so this call is how we find out before a stage runs. It is not product code.
 
+Result on 2026-11-28: stop reason tool_use, one answer ({'word': 'ok', 'letters': 2}), a reasoning block
+present, 1,000 input and 149 output tokens. So they do go together.
+
 Run, with AWS credentials in the usual chain, or with a Bedrock API key in AWS_BEARER_TOKEN_BEDROCK (the
 Bedrock console makes a short-term one that lasts as long as the console session, 12 hours at most):
 

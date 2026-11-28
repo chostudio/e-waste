@@ -150,6 +150,56 @@ def test_a_second_answer_that_does_not_validate_is_an_error(fixtures, settings, 
     assert len(client.calls) == 2
 
 
+def test_a_list_that_arrives_as_a_string_is_read_and_costs_no_retry(fixtures, settings, monkeypatch):
+    # What the first live Modeler call did (2026-11-28): a nested value came as a string, with Python's True.
+    wrapped = EXAMPLE | {
+        "candidates": json.dumps(EXAMPLE["candidates"]),
+        "identifiers": json.dumps(EXAMPLE["identifiers"]).replace("true", "True"),
+    }
+    client = FakeBedrock(answer(wrapped))
+    live(monkeypatch, settings, client)
+    assert llm.run("detector", BLOCKS, Detection) == Detection.model_validate(EXAMPLE)
+    assert len(client.calls) == 1
+
+
+def test_only_what_the_schema_calls_an_object_or_a_list_is_read_from_a_string():
+    schema = {
+        "type": "object",
+        "properties": {
+            "note": {"type": "string"},
+            "export": {"type": "object", "properties": {"glb": {"type": "boolean"}}},
+            "tags": {"anyOf": [{"type": "array", "items": {"type": "string"}}, {"type": "null"}]},
+            "parts": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {"dims": {"type": "object"}, "id": {"type": "string"}},
+                },
+            },
+            "later": {"type": "object"},
+            "count": {"type": "array"},
+        },
+    }
+    value = {
+        "note": '{"glb": True}',
+        "export": '{"glb": True, "thumbnail": true, "usdz": None}',
+        "tags": '["None", "a \\"True\\" tag"]',
+        "parts": [{"id": "[1]", "dims": '{"x": 1.5}'}],
+        "later": "soon",
+        "count": '{"a": 1}',
+        "unknown": "[1]",
+    }
+    assert nova.unwrapped(value, schema) == {
+        "note": '{"glb": True}',
+        "export": {"glb": True, "thumbnail": True, "usdz": None},
+        "tags": ["None", 'a "True" tag'],
+        "parts": [{"id": "[1]", "dims": {"x": 1.5}}],
+        "later": "soon",
+        "count": '{"a": 1}',
+        "unknown": "[1]",
+    }
+
+
 @pytest.mark.parametrize(
     ("response", "message"),
     [
