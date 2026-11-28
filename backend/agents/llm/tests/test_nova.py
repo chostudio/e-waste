@@ -200,6 +200,30 @@ def test_only_what_the_schema_calls_an_object_or_a_list_is_read_from_a_string():
     }
 
 
+def test_a_value_of_another_type_than_the_schema_names_is_left_for_validation_to_judge():
+    # A mutation run (2026-11-28) showed that nothing tested these: null for an optional object or list is
+    # the common case, and reading it as a container would crash before validation could answer.
+    part = {"type": "object", "properties": {"id": {"type": "string"}}}
+    schema = {
+        "type": "object",
+        "properties": {
+            "export": {"anyOf": [part, {"type": "null"}]},
+            "parts": {"anyOf": [{"type": "array", "items": part}, {"type": "null"}]},
+            "list_for_an_object": part,
+            "object_for_a_list": {"type": "array", "items": part},
+            "number_for_a_list": {"type": "array", "items": part},
+        },
+    }
+    value = {
+        "export": None,
+        "parts": None,
+        "list_for_an_object": [{"id": "a"}],
+        "object_for_a_list": {"id": "a"},
+        "number_for_a_list": 3,
+    }
+    assert nova.unwrapped(value, schema) == value
+
+
 @pytest.mark.parametrize(
     ("response", "message"),
     [
