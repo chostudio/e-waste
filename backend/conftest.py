@@ -1,6 +1,13 @@
 """Test setup shared by every backend test."""
 
-import pytest
+import os
+
+# On macOS a forked child that asks the system for proxy settings (urllib's _scproxy, which requests calls
+# before every HTTP request) is killed with SIGSEGV: 28 "Python quit unexpectedly" dialogs on 2026-11-22
+# under mutmut. With NO_PROXY set to "*" urllib answers from the environment and never asks macOS.
+os.environ["NO_PROXY"] = os.environ["no_proxy"] = "*"
+
+import pytest  # noqa: E402
 from hypothesis import settings as hypothesis_settings
 
 from config.celery import app
