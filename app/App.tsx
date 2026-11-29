@@ -1,7 +1,7 @@
 import Slider from '@react-native-community/slider';
 import * as Haptics from 'expo-haptics';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { productName, steps } from './src/data/demo';
@@ -9,6 +9,7 @@ import { WIDE_BREAKPOINT, colors, radius, shadow } from './src/theme';
 import { Pill } from './src/ui/Pill';
 import { StepDetail } from './src/ui/StepDetail';
 import { StepList } from './src/ui/StepList';
+import { type Units, formatLength } from './src/viewer/rulers';
 import { type Dimensions, ViewerCanvas } from './src/viewer/ViewerCanvas';
 
 export default function App() {
@@ -21,6 +22,11 @@ export default function App() {
   const [explode, setExplode] = useState(0);
   const [guides, setGuides] = useState(true);
   const [rulers, setRulers] = useState(false);
+  const [units, setUnits] = useState<Units>('metric');
+  const [viewOpen, setViewOpen] = useState(false); // phone: view options row under the title
+  const [explodeShown, setExplodeShown] = useState(false); // phone: slider appears while zooming
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sliding = useRef(false);
   const [dims, setDims] = useState<Dimensions | null>(null);
   const [listOpen, setListOpen] = useState(false); // mobile: step list replaces the detail card
 
@@ -29,6 +35,18 @@ export default function App() {
     setListOpen(false);
     if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
   }, []);
+
+  const scheduleHide = useCallback(() => {
+    if (hideTimer.current) clearTimeout(hideTimer.current);
+    hideTimer.current = setTimeout(() => {
+      if (sliding.current) scheduleHide();
+      else setExplodeShown(false);
+    }, 2500);
+  }, []);
+  const onZoom = useCallback(() => {
+    setExplodeShown(true);
+    scheduleHide();
+  }, [scheduleHide]);
 
   useEffect(() => {
     if (Platform.OS !== 'web') return;
@@ -40,8 +58,25 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [current, select]);
 
+  const viewOptions = (
+    <>
+      <Pill label="Guides" active={guides} onPress={() => setGuides((v) => !v)} />
+      <Pill label="Rulers" active={rulers} onPress={() => setRulers((v) => !v)} />
+      {rulers && (
+        <Pill
+          label={units === 'metric' ? 'Units: mm' : 'Units: in'}
+          onPress={() => setUnits((u) => (u === 'metric' ? 'imperial' : 'metric'))}
+        />
+      )}
+      <Pill label="Reset view" onPress={() => setResetKey((k) => k + 1)} />
+    </>
+  );
+
+  const cardRadius = wide ? radius.lg : 12;
+  const showExplode = wide || explodeShown;
+
   const viewer = (
-    <View style={styles.viewerCard}>
+    <View style={[styles.viewerCard, { borderRadius: cardRadius }]}>
       <ViewerCanvas
         stepIndex={current}
         replayKey={replayKey}
@@ -49,33 +84,48 @@ export default function App() {
         explode={explode}
         guides={guides}
         rulers={rulers}
+        units={units}
+        onZoom={onZoom}
         onDimensions={setDims}
       />
-      <View style={styles.toolbar} pointerEvents="box-none">
-        <Pill label="Guides" active={guides} onPress={() => setGuides((v) => !v)} />
-        <Pill label="Rulers" active={rulers} onPress={() => setRulers((v) => !v)} />
-        <Pill label="Reset view" onPress={() => setResetKey((k) => k + 1)} />
-      </View>
-      {rulers && dims && (
+      {wide ? (
+        <View style={styles.toolbar} pointerEvents="box-none">
+          {viewOptions}
+        </View>
+      ) : (
+        <View style={styles.replay} pointerEvents="box-none">
+          <Pill label="Replay" onPress={() => setReplayKey((k) => k + 1)} />
+        </View>
+      )}
+      {wide && rulers && dims && (
         <View style={styles.legend} pointerEvents="none">
           <Text style={styles.legendText}>
-            W {dims.widthMm} · D {dims.depthMm} · H {dims.heightMm} mm
+            W {formatLength(dims.widthMm, units)} · D {formatLength(dims.depthMm, units)} · H {formatLength(dims.heightMm, units)}
           </Text>
         </View>
       )}
-      <View style={styles.explode}>
-        <Text style={styles.explodeLabel}>Explode</Text>
-        <Slider
-          style={{ flex: 1, height: 28 }}
-          minimumValue={0}
-          maximumValue={1}
-          value={explode}
-          onValueChange={setExplode}
-          minimumTrackTintColor={colors.accent}
-          maximumTrackTintColor={colors.border}
-          thumbTintColor={colors.accent}
-        />
-      </View>
+      {showExplode && (
+        <View style={styles.explode}>
+          <Text style={styles.explodeLabel}>Explode</Text>
+          <Slider
+            style={{ flex: 1, height: 28 }}
+            minimumValue={0}
+            maximumValue={1}
+            value={explode}
+            onValueChange={setExplode}
+            onSlidingStart={() => {
+              sliding.current = true;
+            }}
+            onSlidingComplete={() => {
+              sliding.current = false;
+              if (!wide) scheduleHide();
+            }}
+            minimumTrackTintColor={colors.accent}
+            maximumTrackTintColor={colors.border}
+            thumbTintColor={colors.accent}
+          />
+        </View>
+      )}
     </View>
   );
 
@@ -84,7 +134,19 @@ export default function App() {
       current={current}
       onPrev={() => select(current - 1)}
       onNext={() => select(current + 1)}
-      onReplay={() => setReplayKey((k) => k + 1)}
+      middle={
+        wide
+          ? { label: 'Replay', onPress: () => setReplayKey((k) => k + 1) }
+          : { label: listOpen ? 'Close steps' : 'All steps', onPress: () => setListOpen((v) => !v) }
+      }
+      compact={!wide}
+      listSlot={
+        !wide && listOpen ? (
+          <View style={{ height: Math.min(380, height * 0.45) }}>
+            <StepList current={current} onSelect={select} compact />
+          </View>
+        ) : undefined
+      }
       maxHeight={wide ? undefined : Math.max(140, height * 0.3)}
     />
   );
@@ -110,26 +172,17 @@ export default function App() {
         ) : (
           <View style={styles.narrow}>
             <View style={styles.narrowHeader}>
-              <Text style={styles.brand}>e-waste</Text>
-              <Text style={styles.subtitle} numberOfLines={1}>
-                {productName}
-              </Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.brand}>e-waste</Text>
+                <Text style={styles.subtitle} numberOfLines={1}>
+                  {productName}
+                </Text>
+              </View>
+              <Pill label="View" active={viewOpen} onPress={() => setViewOpen((v) => !v)} />
             </View>
+            {viewOpen && <View style={styles.viewRow}>{viewOptions}</View>}
             <View style={{ flex: 1 }}>{viewer}</View>
-            <View style={[styles.card, styles.sheet]}>
-              {listOpen ? (
-                <View style={{ height: Math.min(420, height * 0.5) }}>
-                  <StepList current={current} onSelect={select} />
-                </View>
-              ) : (
-                detail
-              )}
-              <Pill
-                label={listOpen ? 'Close steps' : `All steps (${steps.length})`}
-                onPress={() => setListOpen((v) => !v)}
-                style={{ alignSelf: 'center', marginTop: 10 }}
-              />
-            </View>
+            <View style={[styles.card, styles.sheet]}>{detail}</View>
           </View>
         )}
       </SafeAreaView>
@@ -147,8 +200,10 @@ const styles = StyleSheet.create({
   brand: { fontSize: 22, fontWeight: '800', color: colors.text, letterSpacing: -0.3 },
   subtitle: { fontSize: 14, color: colors.textMuted, marginTop: 2 },
   narrow: { flex: 1, padding: 12, gap: 12 },
-  narrowHeader: { paddingHorizontal: 8, paddingTop: 4 },
-  sheet: { padding: 16 },
+  narrowHeader: { paddingHorizontal: 8, paddingTop: 4, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  viewRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 4 },
+  replay: { position: 'absolute', top: 12, right: 12 },
+  sheet: { padding: 16, borderRadius: 12 },
   viewerCard: { flex: 1, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.viewer, ...shadow },
   toolbar: { position: 'absolute', top: 14, left: 14, right: 14, flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   legend: {

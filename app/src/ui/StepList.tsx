@@ -8,7 +8,7 @@ const PHASES: { key: 'teardown' | 'build'; label: string }[] = [
   { key: 'build', label: 'Build the clock' },
 ];
 
-export function StepList({ current, onSelect }: { current: number; onSelect: (i: number) => void }) {
+export function StepList({ current, onSelect, compact }: { current: number; onSelect: (i: number) => void; compact?: boolean }) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const scroll = useRef<any>(null);
   const groupY = useRef<Record<string, number>>({});
@@ -33,7 +33,7 @@ export function StepList({ current, onSelect }: { current: number; onSelect: (i:
                 accessibilityState={{ selected: i === current }}
                 onLayout={(e) => (rowY.current[i] = e.nativeEvent.layout.y)}
                 onPress={() => onSelect(i)}
-                style={({ pressed }) => [styles.row, i === current && styles.rowActive, pressed && { opacity: 0.8 }]}>
+                style={({ pressed }) => [styles.row, compact && { borderRadius: 8 }, i === current && styles.rowActive, pressed && { opacity: 0.8 }]}>
                 <View style={[styles.badge, i === current && styles.badgeActive]}>
                   <Text style={[styles.badgeText, i === current && styles.badgeTextActive]}>{s.n}</Text>
                 </View>

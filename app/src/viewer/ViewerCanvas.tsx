@@ -1,6 +1,6 @@
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { PanResponder, Platform, StyleSheet, View } from 'react-native';
+import { PanResponder, Platform, StyleSheet, Text, View } from 'react-native';
 import * as THREE from 'three';
 import { steps } from '../data/demo';
 import { colors } from '../theme';
@@ -8,6 +8,7 @@ import { CameraRig } from './CameraRig';
 import { Guides } from './Guides';
 import { DEFAULT_ORBIT, type Orbit, clampOrbit, orbitFromLookAt } from './math';
 import { ModelScene, type Playback } from './ModelScene';
+import { type Anchor, type Units, buildRulers } from './rulers';
 
 export interface Dimensions {
   widthMm: number;
@@ -22,18 +23,54 @@ interface Props {
   explode: number;
   guides: boolean;
   rulers: boolean;
+  units: Units;
+  onZoom?: () => void; // fires on every zoom gesture (pinch or wheel)
   onDimensions?: (d: Dimensions) => void;
+}
+
+interface ScreenLabel {
+  key: string;
+  text: string;
+  x: number;
+  y: number;
+  strong?: boolean;
+}
+
+/** Projects the ruler label anchors to screen pixels (about 20 times a second) so React Native text can sit on the 3D ruler. */
+function LabelProjector({ anchors, onLabels }: { anchors: Anchor[]; onLabels: (l: ScreenLabel[]) => void }) {
+  const camera = useThree((s) => s.camera);
+  const size = useThree((s) => s.size);
+  const acc = useRef(0);
+  const v = useRef(new THREE.Vector3());
+  useFrame((_, dt) => {
+    acc.current += dt;
+    if (acc.current < 0.05) return;
+    acc.current = 0;
+    const out: ScreenLabel[] = [];
+    for (const a of anchors) {
+      v.current.copy(a.pos).project(camera);
+      if (v.current.z > 1) continue; // behind the camera
+      out.push({ key: a.key, text: a.text, strong: a.strong, x: Math.round(Math.min(size.width - 36, Math.max(36, (v.current.x * 0.5 + 0.5) * size.width))), y: Math.round(Math.min(size.height - 12, Math.max(12, (-v.current.y * 0.5 + 0.5) * size.height))) });
+    }
+    onLabels(out);
+  });
+  return null;
 }
 
 const touchDistance = (touches: { pageX: number; pageY: number }[]) =>
   Math.hypot(touches[0].pageX - touches[1].pageX, touches[0].pageY - touches[1].pageY);
 
-export function ViewerCanvas({ stepIndex, replayKey, resetKey, explode, guides, rulers, onDimensions }: Props) {
+export function ViewerCanvas({ stepIndex, replayKey, resetKey, explode, guides, rulers, units, onZoom, onDimensions }: Props) {
   const goal = useRef<Orbit>({ ...DEFAULT_ORBIT, target: DEFAULT_ORBIT.target.clone() });
   const playback = useRef<Playback>({ step: stepIndex, startedAt: Number.NaN, explode });
   const [box, setBox] = useState<THREE.Box3 | null>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const host = useRef<any>(null);
+  const [labels, setLabels] = useState<ScreenLabel[]>([]);
+  const ruler = useMemo(() => (rulers && box ? buildRulers(box, units) : null), [rulers, box, units]);
+  useEffect(() => {
+    if (!ruler) setLabels([]);
+  }, [ruler]);
 
   // Step changes snap the playback to that step and fly the camera to its preset.
   useEffect(() => {
@@ -65,7 +102,8 @@ export function ViewerCanvas({ stepIndex, replayKey, resetKey, explode, guides, 
 
   const zoomBy = useCallback((factor: number) => {
     goal.current = clampOrbit({ ...goal.current, radius: goal.current.radius * factor });
-  }, []);
+    onZoom?.();
+  }, [onZoom]);
 
   // One finger / mouse drag orbits, two fingers pinch to zoom, wheel zooms on the web.
   const pan = useMemo(() => {
@@ -120,12 +158,25 @@ export function ViewerCanvas({ stepIndex, replayKey, resetKey, explode, guides, 
           <Suspense fallback={null}>
             <ModelScene playback={playback} onBounds={handleBounds} />
           </Suspense>
-          <Guides box={box} grid={guides} rulers={rulers} />
+          <Guides box={box} grid={guides} rulerGeos={ruler?.geos ?? null} />
+          {ruler && <LabelProjector anchors={ruler.anchors} onLabels={setLabels} />}
           <CameraRig goal={goal} />
         </Canvas>
+      </View>
+      <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        {labels.map((l) => (
+          <View key={l.key} style={[styles.label, { left: l.x - 40, top: l.y - 9 }]}>
+            <Text style={[styles.labelText, l.strong && styles.labelStrong]}>{l.text}</Text>
+          </View>
+        ))}
       </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({ fill: { flex: 1, backgroundColor: colors.viewer } });
+const styles = StyleSheet.create({
+  fill: { flex: 1, backgroundColor: colors.viewer },
+  label: { position: 'absolute', width: 80, alignItems: 'center' },
+  labelText: { fontSize: 11, fontWeight: '600', color: '#E6EAF2', textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 3 },
+  labelStrong: { fontSize: 12, fontWeight: '800', color: '#FFFFFF' },
+});

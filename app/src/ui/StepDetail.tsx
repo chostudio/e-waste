@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { steps } from '../data/demo';
 import { colors, radius } from '../theme';
@@ -5,11 +6,13 @@ import { Pill, Tag } from './Pill';
 
 const pretty = (id: string) => id.replace(/^inv_/, '').replace(/_/g, ' ');
 
-export function StepDetail({ current, onPrev, onNext, onReplay, maxHeight }: {
+export function StepDetail({ current, onPrev, onNext, middle, compact, listSlot, maxHeight }: {
   current: number;
   onPrev: () => void;
   onNext: () => void;
-  onReplay: () => void;
+  middle: { label: string; onPress: () => void }; // desktop: Replay; phone: All steps
+  compact?: boolean; // phone: squarer boxes
+  listSlot?: ReactNode; // phone: replaces the step text while the full list is open
   maxHeight?: number;
 }) {
   const s = steps[current];
@@ -18,6 +21,9 @@ export function StepDetail({ current, onPrev, onNext, onReplay, maxHeight }: {
       <View style={styles.progress}>
         <View style={[styles.progressFill, { width: `${((current + 1) / steps.length) * 100}%` }]} />
       </View>
+      {listSlot ? (
+        listSlot
+      ) : (
       <ScrollView style={maxHeight ? { maxHeight } : undefined} showsVerticalScrollIndicator={false}>
         <Text style={styles.kicker}>
           {s.phase === 'teardown' ? 'Take apart' : 'Build'} · Step {s.n} of {steps.length}
@@ -33,14 +39,15 @@ export function StepDetail({ current, onPrev, onNext, onReplay, maxHeight }: {
           ))}
         </View>
         {s.warnings.map((w) => (
-          <View key={w} style={styles.warn}>
+          <View key={w} style={[styles.warn, compact && { borderRadius: 8 }]}>
             <Text style={styles.warnText}>{w}</Text>
           </View>
         ))}
       </ScrollView>
+      )}
       <View style={styles.nav}>
         <Pill label="Back" onPress={onPrev} style={current === 0 ? styles.disabled : undefined} />
-        <Pill label="Replay" onPress={onReplay} />
+        <Pill label={middle.label} onPress={middle.onPress} />
         <Pill label={current === steps.length - 1 ? 'Done' : 'Next step'} tone="accent" onPress={onNext} style={{ flex: 1 }} />
       </View>
     </View>
