@@ -2,11 +2,11 @@ import Slider from '@react-native-community/slider';
 import * as Haptics from 'expo-haptics';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { productName, steps } from './src/data/demo';
 import { WIDE_BREAKPOINT, colors, radius, shadow } from './src/theme';
-import { Pill } from './src/ui/Pill';
+import { MenuButton, Pill } from './src/ui/Pill';
 import { StepDetail } from './src/ui/StepDetail';
 import { StepList } from './src/ui/StepList';
 import { type Units, formatLength } from './src/viewer/rulers';
@@ -58,17 +58,19 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [current, select]);
 
-  const viewOptions = (
+  const onOff = (label: string, on: boolean) => `${label}: ${on ? 'on' : 'off'}`;
+  const viewOptions = (style?: object) => (
     <>
-      <Pill label="Guides" active={guides} onPress={() => setGuides((v) => !v)} />
-      <Pill label="Rulers" active={rulers} onPress={() => setRulers((v) => !v)} />
+      <Pill label={onOff('Guides', guides)} active={guides} onPress={() => setGuides((v) => !v)} style={style} />
+      <Pill label={onOff('Rulers', rulers)} active={rulers} onPress={() => setRulers((v) => !v)} style={style} />
       {rulers && (
         <Pill
-          label={units === 'metric' ? 'Units: mm' : 'Units: in'}
+          label={`Units: ${units === 'metric' ? 'mm' : 'in'}  \u21C4`}
           onPress={() => setUnits((u) => (u === 'metric' ? 'imperial' : 'metric'))}
+          style={style}
         />
       )}
-      <Pill label="Reset view" onPress={() => setResetKey((k) => k + 1)} />
+      <Pill label="Reset view" onPress={() => setResetKey((k) => k + 1)} style={style} />
     </>
   );
 
@@ -90,7 +92,7 @@ export default function App() {
       />
       {wide ? (
         <View style={styles.toolbar} pointerEvents="box-none">
-          {viewOptions}
+          {viewOptions()}
         </View>
       ) : (
         <View style={styles.replay} pointerEvents="box-none">
@@ -178,11 +180,16 @@ export default function App() {
                   {productName}
                 </Text>
               </View>
-              <Pill label="View" active={viewOpen} onPress={() => setViewOpen((v) => !v)} />
+              <MenuButton active={viewOpen} onPress={() => setViewOpen((v) => !v)} />
             </View>
-            {viewOpen && <View style={styles.viewRow}>{viewOptions}</View>}
             <View style={{ flex: 1 }}>{viewer}</View>
             <View style={[styles.card, styles.sheet]}>{detail}</View>
+            {viewOpen && (
+              <>
+                <Pressable accessibilityLabel="Close menu" style={styles.backdrop} onPress={() => setViewOpen(false)} />
+                <View style={styles.popover}>{viewOptions({ alignSelf: 'stretch' })}</View>
+              </>
+            )}
           </View>
         )}
       </SafeAreaView>
@@ -201,7 +208,18 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 14, color: colors.textMuted, marginTop: 2 },
   narrow: { flex: 1, padding: 12, gap: 12 },
   narrowHeader: { paddingHorizontal: 8, paddingTop: 4, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  viewRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 4 },
+  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
+  popover: {
+    position: 'absolute',
+    top: 68,
+    right: 12,
+    width: 220,
+    padding: 10,
+    gap: 8,
+    borderRadius: 12,
+    backgroundColor: colors.surface,
+    ...shadow,
+  },
   replay: { position: 'absolute', top: 12, right: 12 },
   sheet: { padding: 16, borderRadius: 12 },
   viewerCard: { flex: 1, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.viewer, ...shadow },

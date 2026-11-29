@@ -46,9 +46,9 @@ export function StepDetail({ current, onPrev, onNext, middle, compact, listSlot,
       </ScrollView>
       )}
       <View style={styles.nav}>
-        <Pill label="Back" onPress={onPrev} style={current === 0 ? styles.disabled : undefined} />
-        <Pill label={middle.label} onPress={middle.onPress} />
-        <Pill label={current === steps.length - 1 ? 'Done' : 'Next step'} tone="accent" onPress={onNext} style={{ flex: 1 }} />
+        <Pill label="Back" onPress={onPrev} style={[styles.navBtn, current === 0 && styles.disabled]} />
+        <Pill label={middle.label} onPress={middle.onPress} style={styles.navBtn} />
+        <Pill label={current === steps.length - 1 ? 'Done' : 'Next step'} tone="accent" onPress={onNext} style={styles.navBtn} />
       </View>
     </View>
   );
@@ -65,5 +65,6 @@ const styles = StyleSheet.create({
   warn: { backgroundColor: colors.warnBg, borderRadius: radius.md, padding: 12, marginTop: 12 },
   warnText: { fontSize: 13, lineHeight: 19, color: colors.warnText },
   nav: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  navBtn: { flex: 1 },
   disabled: { opacity: 0.4 },
 });
