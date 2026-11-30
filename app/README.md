@@ -25,7 +25,24 @@ npm run android
 
 ## Data
 
-`src/data/stepGraph.json` and `src/data/manifest.json` are the HDD demo's `StepGraph` and `ModelManifest` (see `schemas/`). `assets/models/hdd.glb` is the spike model, which has 9 of the manifest's 17 parts: steps whose part is missing from the GLB (the head dock, the clock-kit parts) show their text but animate nothing until the bpy worker's full model replaces it.
+`src/data/stepGraph.json` and `src/data/manifest.json` are the HDD demo's `StepGraph` and `ModelManifest` (see `schemas/`). `assets/models/hdd.glb` is the bpy worker's baked model of the demo, all 29 parts of the manifest.
+
+The three files are copies, and a backend test (`backend/jobs/tests/test_demo_chain.py`) fails when one drifts:
+
+| File here | Copied from |
+|---|---|
+| `assets/models/hdd.glb` | `fixtures/demo/model/model.glb` |
+| `src/data/manifest.json` | `fixtures/demo/model/manifest.json` |
+| `src/data/stepGraph.json` | `schemas/examples/hdd_demo/step_graph.json` |
+
+After a new bake, copy them again.
+
+What the viewer does with the baked model (`src/viewer/ModelScene.tsx`):
+
+- It keeps the model's scene graph. The model parents 13 parts to others (the lid's screws and label to the lid, the four walls to the base, the head contact block to the head arm), so a child moves and fades with its parent.
+- The two tool models (`torx_screwdriver`, `spudger`) stay hidden: this viewer plays no tool animation. They are AI-generated and sit outside the repository's open-source licence (`assets/ASSETS.md`).
+- The clock-kit parts (ids that start with `inv_`) lie beside the drive from the start. During the teardown they are drawn faintly, as the web client draws them.
+- The rulers and the size readout measure the drive alone, without the tools and the kit.
 
 ## Layout
 

@@ -38,6 +38,22 @@ def artifacts(django_db_setup, django_db_blocker):
     return final["artifacts"]
 
 
+# The Expo app builds without the backend, so it bundles its own copies of the demo's model and data.
+APP_COPIES = {
+    "app/assets/models/hdd.glb": "fixtures/demo/model/model.glb",
+    "app/src/data/manifest.json": "fixtures/demo/model/manifest.json",
+    "app/src/data/stepGraph.json": "schemas/examples/hdd_demo/step_graph.json",
+}
+
+
+@pytest.mark.parametrize(("copy", "source"), sorted(APP_COPIES.items()))
+def test_the_expo_apps_copy_equals_the_demo_file(copy, source):
+    if not (settings.DATA_ROOT / "app").is_dir():
+        pytest.skip("this checkout has no app/ folder")
+    same = (settings.DATA_ROOT / copy).read_bytes() == (settings.DATA_ROOT / source).read_bytes()
+    assert same, f"{copy} is no longer a copy of {source}: copy it again (app/README.md, Data)"
+
+
 @pytest.mark.parametrize("kind", SAME_AS_EXAMPLE)
 def test_the_demo_artifact_equals_its_example(artifacts, kind):
     assert artifacts[kind]["payload"] == json.loads((EXAMPLES / f"{kind}.json").read_text())
