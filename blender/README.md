@@ -7,6 +7,8 @@
 | `worker.py` | the Blender part: shapes, materials, parenting, export, thumbnail |
 | `scene_rules.py` | everything decided from numbers, with no Blender: ids, the envelope, explode vectors, camera presets, the manifest |
 | `tests/test_scene_rules.py` | tests of those rules; they run anywhere |
+| `fit.py` | how well a plan's parts fit, in millimetres, from the plan alone: how far a part reaches outside the device, how deep two parts cut into each other. `python fit.py <scene_plan.json> <width> <depth> <height>` prints the table |
+| `tests/test_fit.py` | tests of the fit numbers, and that every example plan stays within 0.5 mm of overhang and 0.1 mm of clash |
 | `tests/test_bake.py` | bakes real files; skipped unless Blender's Python module `bpy` is installed |
 | `prepare_asset.py` | run by hand in Blender, once per tool model: makes a model from outside fit the worker and the viewer (`assets/ASSETS.md`). Not part of the worker, and it has no tests |
 
