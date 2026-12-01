@@ -1,11 +1,75 @@
-// Pieces several screens share: the stage list, source lists, the inventory card, the demo note, the delete
-// button.
+// Pieces several screens share: the screen header with its trail, the stage list, source lists, the inventory
+// card, the demo note, the delete button.
 import type { ReactNode } from "react";
 import type { SourceRef, UserInventory } from "../api/contracts";
 import { deleteOffer } from "../api/deletion";
 import type { Screen } from "../api/polling";
 import { KIND_TEXT, safeUrl, sourceLabel } from "../api/sources";
 import { STAGE_LABELS, type StageStatus, type StatusDocument } from "../api/status";
+import { TRAIL, type TrailStep } from "./trail";
+
+/** Marks a screen of the demo job: what it shows was recorded, and no model is answering now. */
+export function RecordedBadge() {
+  return (
+    <span className="badge" title="A recorded run, not a live model answer">
+      Recorded demo
+    </span>
+  );
+}
+
+function Trail({ at }: { at: TrailStep }) {
+  return (
+    <ol className="trail" aria-label="Where you are">
+      {TRAIL.map((label, index) => (
+        <li
+          key={label}
+          className={index < at ? "trail-done" : index === at ? "trail-now" : undefined}
+          aria-current={index === at ? "step" : undefined}
+        >
+          <span className="trail-number">{index + 1}</span> {label}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** The top of every screen: the trail on a job's screens, a short label, the title and one lead sentence. */
+export function ScreenHeader({
+  title,
+  lead,
+  at,
+  eyebrow,
+  recorded,
+  live,
+}: {
+  title: string;
+  lead?: ReactNode;
+  /** The trail step, on a job's screens. */
+  at?: TrailStep | null;
+  eyebrow?: string;
+  /** The demo job: show the "Recorded demo" badge. */
+  recorded?: boolean;
+  /** The lead changes while the screen is open, so screen readers announce it. */
+  live?: boolean;
+}) {
+  return (
+    <header className="screen-head">
+      {at !== undefined && at !== null && <Trail at={at} />}
+      {(eyebrow || recorded) && (
+        <p className="screen-meta">
+          {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+          {recorded && <RecordedBadge />}
+        </p>
+      )}
+      <h1>{title}</h1>
+      {lead && (
+        <p className="lead" aria-live={live ? "polite" : undefined}>
+          {lead}
+        </p>
+      )}
+    </header>
+  );
+}
 
 const STAGE_STATUS_TEXT: Record<StageStatus["status"], string> = {
   pending: "Waiting",
@@ -24,7 +88,7 @@ export function StageList({ stages }: { stages: StageStatus[] }) {
             <span className="stage-dot" aria-hidden="true" />
             <span className="stage-name">{STAGE_LABELS[stage.name] ?? stage.name}</span>
             {stage.standin && (
-              <span className="badge badge-recorded" title="Recorded example, not a model answer">
+              <span className="badge" title="Recorded example, not a model answer">
                 Recorded example
               </span>
             )}
@@ -33,9 +97,9 @@ export function StageList({ stages }: { stages: StageStatus[] }) {
         ))}
       </ol>
       {anyStandin && (
-        <p className="fine">
-          <span className="badge badge-recorded">Recorded example</span> This stage is not built yet. It stored a
-          hand-written example that ships with the app, so its output is not a model's answer.
+        <p className="fine stage-key">
+          <span className="badge">Recorded example</span> This stage is not built yet. It stored a hand-written
+          example that ships with the app, so its output is not a model's answer.
         </p>
       )}
     </div>
@@ -119,8 +183,9 @@ export function InventoryView({ inventory }: { inventory: UserInventory }) {
 
 export function DemoNote() {
   return (
-    <p className="demo-note">
-      Demo drive: this job follows a recorded path, so each answer is filled in for you. Tap the button to send it.
+    <p className="note">
+      <strong>Recorded demo.</strong> This job replays a recorded run: nothing on this screen is a live model
+      answer. Your answers are filled in for you, so tap the button to send each one.
     </p>
   );
 }
@@ -152,8 +217,8 @@ export function DeleteJobButton({
 
 export function Card({ title, children, className }: { title?: string; children: ReactNode; className?: string }) {
   return (
-    <section className={`card ${className ?? ""}`}>
-      {title && <h3>{title}</h3>}
+    <section className={className ? `card ${className}` : "card"}>
+      {title && <h2>{title}</h2>}
       {children}
     </section>
   );

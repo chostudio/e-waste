@@ -1,7 +1,8 @@
 import { failureNote } from "../api/failure";
 import { backLabel } from "../api/saved";
 import { STATUS_LABELS, type StatusDocument } from "../api/status";
-import { DeleteJobButton, StageList } from "./common";
+import { DeleteJobButton, ScreenHeader, StageList } from "./common";
+import { trailStep } from "./trail";
 
 export interface JobActions {
   onDelete: () => void;
@@ -28,10 +29,13 @@ export function ProgressScreen({ job, onDelete, onRecordAgain, busy }: { job: St
   const interrupted = !job.replay && job.status === "uploaded";
   return (
     <main className="page">
-      <h1>Working on your device</h1>
-      <p className="lead" aria-live="polite">
-        {interrupted ? "The video upload did not finish." : (STATUS_LABELS[job.status] ?? job.status)}
-      </p>
+      <ScreenHeader
+        at={trailStep(job.status)}
+        recorded={job.replay}
+        title="Working on your device"
+        lead={interrupted ? "The video upload did not finish." : (STATUS_LABELS[job.status] ?? job.status)}
+        live
+      />
       <section className="card">
         <StageList stages={job.stages} />
       </section>
@@ -52,9 +56,9 @@ export function FailedScreen({ job, onDelete, onRecordAgain, onLeave, busy }: { 
   const note = failureNote(job.error);
   return (
     <main className="page">
-      <h1>This job failed</h1>
+      <ScreenHeader recorded={job.replay} title="This job failed" />
       <section className="card problem-card">
-        <h3>What went wrong</h3>
+        <h2>What went wrong</h2>
         {note && <p>{note}</p>}
         <p className="error-text">{job.error ?? "The server stored no error message."}</p>
       </section>
