@@ -1,0 +1,140 @@
+import { lazy, Suspense, useEffect, useState } from "react";
+import { screenFor } from "./api/polling";
+import { useJob } from "./api/useJob";
+import { BlockedScreen } from "./screens/BlockedScreen";
+import { CaptureScreen } from "./screens/CaptureScreen";
+import { ConfirmScreen } from "./screens/ConfirmScreen";
+import { ConsentScreen } from "./screens/ConsentScreen";
+import { IdeasScreen } from "./screens/IdeasScreen";
+import { FailedScreen, ProgressScreen } from "./screens/ProgressScreen";
+import { StartScreen } from "./screens/StartScreen";
+import { UploadScreen } from "./screens/UploadScreen";
+import { useUpload } from "./upload/useUpload";
+
+// three.js, drei and the sheet load only when the manual opens, so the first screens stay light on a phone.
+const ManualScreen = lazy(() => import("./screens/ManualScreen").then((module) => ({ default: module.ManualScreen })));
+
+/** Where the "film your own device" path is before an upload begins. */
+type OwnStep = "start" | "consent" | "capture";
+
+export default function App() {
+  const { job, problem, busy, restoring, startDemo, follow, send, remove, leave, exit, saved, reopen, discardSaved } =
+    useJob();
+  const upload = useUpload(follow);
+  const [own, setOwn] = useState<OwnStep>("start");
+  // The banner the user closed; a new or returning problem shows it again.
+  const [dismissed, setDismissed] = useState<string | null>(null);
+  useEffect(() => {
+    if (!problem) setDismissed(null);
+  }, [problem]);
+
+  if (restoring) return <main className="page"><p className="lead">Loading your job...</p></main>;
+
+  if (!job) {
+    if (upload.phase) {
+      const discardThen = (next: OwnStep) => () =>
+        void upload.discard().then((gone) => {
+          if (gone) setOwn(next);
+        });
+      return (
+        <UploadScreen
+          phase={upload.phase}
+          busy={upload.busy}
+          problem={upload.problem}
+          onRetry={upload.retry}
+          onDiscard={discardThen("start")}
+          onChooseAnother={discardThen("capture")}
+        />
+      );
+    }
+    if (own === "consent") return <ConsentScreen onAgree={() => setOwn("capture")} onBack={() => setOwn("start")} />;
+    if (own === "capture") {
+      return (
+        <CaptureScreen
+          onPicked={(file) => {
+            setOwn("start");
+            upload.start(file);
+          }}
+          onBack={() => setOwn("start")}
+        />
+      );
+    }
+    return (
+      <StartScreen
+        onStart={() => void startDemo()}
+        onOwn={() => setOwn("consent")}
+        busy={busy}
+        problem={problem}
+        saved={saved}
+        onReopen={() => void reopen()}
+        onDiscardSaved={() => void discardSaved()}
+      />
+    );
+  }
+
+  const onSend = (input: Parameters<typeof send>[0]) => void send(input);
+  const onDelete = () => void remove();
+  // Every recording starts at the consent screen (web-client requirement 1).
+  const onRecordAgain = () =>
+    void remove().then((gone) => {
+      if (gone) setOwn("consent");
+    });
+  const onLeave = () => void leave();
+  const banner =
+    problem && problem !== dismissed ? (
+      <div className="problem banner" role="alert">
+        <span>{problem}</span>
+        <button className="quiet" onClick={() => setDismissed(problem)} aria-label="Dismiss this message">
+          Close
+        </button>
+      </div>
+    ) : null;
+
+  switch (screenFor(job.status)) {
+    case "manual":
+      return (
+        <>
+          {/* On the manual the banner sits under the top bar, so it never covers Exit. */}
+          {banner && <div className="banner-manual">{banner}</div>}
+          <Suspense fallback={<main className="page"><p className="lead">Loading the 3D manual...</p></main>}>
+            <ManualScreen job={job} onLeave={exit} onDelete={onDelete} busy={busy} />
+          </Suspense>
+        </>
+      );
+    case "confirm":
+      return (
+        <>
+          {banner}
+          <ConfirmScreen job={job} onSend={onSend} onDelete={onDelete} busy={busy} />
+        </>
+      );
+    case "ideas":
+      return (
+        <>
+          {banner}
+          <IdeasScreen job={job} onSend={onSend} onDelete={onDelete} busy={busy} />
+        </>
+      );
+    case "blocked":
+      return (
+        <>
+          {banner}
+          <BlockedScreen job={job} onLeave={onLeave} onDelete={onDelete} busy={busy} />
+        </>
+      );
+    case "failed":
+      return (
+        <>
+          {banner}
+          <FailedScreen job={job} onDelete={onDelete} onRecordAgain={onRecordAgain} onLeave={onLeave} busy={busy} />
+        </>
+      );
+    default:
+      return (
+        <>
+          {banner}
+          <ProgressScreen job={job} onDelete={onDelete} onRecordAgain={onRecordAgain} onLeave={onLeave} busy={busy} />
+        </>
+      );
+  }
+}

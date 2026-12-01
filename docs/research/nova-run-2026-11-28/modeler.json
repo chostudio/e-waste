@@ -1,0 +1,666 @@
+{
+  "key": "b7d5520ac4c4552a8e220b9a8b8796ec64c85fb181a6e748bf0bde68ab6d65dc",
+  "model_id": "global.amazon.nova-2-lite-v1:0",
+  "prompt_version": 2,
+  "recorded_at": "2026-11-28T20:22:04.884993+00:00",
+  "request": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "messages": [
+      {
+        "content": [
+          {
+            "text": "VerifiedProduct.product:\n{\n  \"brand\": \"Western Digital\",\n  \"category\": \"3.5in SATA hard drive\",\n  \"dimensions_mm\": {\n    \"d\": 26.1,\n    \"h\": 101.6,\n    \"w\": 147\n  },\n  \"model\": \"WD5000AAKX\",\n  \"radio_device\": false,\n  \"specs\": {\n    \"form_factor\": \"3.5-inch: 147 mm long, 101.6 mm wide, 26.1 mm thick\",\n    \"interface\": \"SATA\",\n    \"weight\": \"0.69 kg\"\n  }\n}",
+            "type": "text"
+          },
+          {
+            "text": "PartsList.parts:\n[\n  {\n    \"access_path\": [],\n    \"id\": \"pcb\",\n    \"name\": \"Controller PCB\",\n    \"qty\": 1\n  },\n  {\n    \"access_path\": [],\n    \"id\": \"lid\",\n    \"name\": \"Top cover\",\n    \"qty\": 1\n  },\n  {\n    \"access_path\": [\n      \"lid\"\n    ],\n    \"id\": \"head_dock\",\n    \"name\": \"Head parking ramp\",\n    \"qty\": 1\n  },\n  {\n    \"access_path\": [\n      \"lid\"\n    ],\n    \"id\": \"vcm_top_plate\",\n    \"name\": \"Upper magnet plate (guide: bridge)\",\n    \"qty\": 1\n  },\n  {\n    \"access_path\": [\n      \"lid\",\n      \"vcm_top_plate\"\n    ],\n    \"id\": \"head_flex_block\",\n    \"name\": \"Head contact block\",\n    \"qty\": 1\n  },\n  {\n    \"access_path\": [\n      \"lid\",\n      \"head_dock\"\n    ],\n    \"id\": \"platter_clamp\",\n    \"name\": \"Platter clamp (guide: collar)\",\n    \"qty\": 1\n  },\n  {\n    \"access_path\": [\n      \"lid\",\n      \"head_dock\",\n      \"platter_clamp\"\n    ],\n    \"id\": \"platter_1\",\n    \"name\": \"Platter\",\n    \"notes\": \"Platter count for this model is unverified.\",\n    \"qty\": 1\n  },\n  {\n    \"access_path\": [\n      \"lid\",\n      \"head_dock\",\n      \"vcm_top_plate\",\n      \"head_flex_block\",\n      \"platter_clamp\",\n      \"platter_1\"\n    ],\n    \"id\": \"head_arm\",\n    \"name\": \"Actuator arm and heads\",\n    \"notes\": \"The head contact block comes out with it, still tied to it by the ribbon cable.\",\n    \"qty\": 1\n  },\n  {\n    \"access_path\": [\n      \"lid\",\n      \"head_dock\",\n      \"vcm_top_plate\",\n      \"head_flex_block\",\n      \"platter_clamp\",\n      \"platter_1\",\n      \"head_arm\"\n    ],\n    \"id\": \"vcm_magnet_bottom\",\n    \"name\": \"Lower voice-coil magnet\",\n    \"qty\": 1\n  },\n  {\n    \"access_path\": [\n      \"lid\",\n      \"head_dock\",\n      \"platter_clamp\",\n      \"platter_1\"\n    ],\n    \"id\": \"spindle_motor\",\n    \"name\": \"Spindle motor (BLDC)\",\n    \"qty\": 1\n  },\n  {\n    \"access_path\": [\n      \"pcb\",\n      \"lid\",\n      \"head_dock\",\n      \"vcm_top_plate\",\n      \"head_flex_block\",\n      \"platter_clamp\",\n      \"platter_1\",\n      \"head_arm\",\n      \"vcm_magnet_bottom\"\n    ],\n    \"id\": \"base\",\n    \"name\": \"Base casting\",\n    \"notes\": \"What is left once everything else is out; the spindle motor usually stays pressed into it.\",\n    \"qty\": 1\n  }\n]",
+            "type": "text"
+          },
+          {
+            "text": "StepGraph.steps, without their instructions and warnings:\n[\n  {\n    \"anim\": {\n      \"duration_s\": 1.5,\n      \"target\": \"lid\",\n      \"tool_anim\": \"spudger_pry\",\n      \"type\": \"none\"\n    },\n    \"camera\": {\n      \"angle\": \"close\",\n      \"focus\": \"lid\"\n    },\n    \"id\": \"teardown_01\",\n    \"parts\": [\n      \"lid\"\n    ],\n    \"phase\": \"teardown\",\n    \"title\": \"Find the hidden lid screw under the label\",\n    \"tool\": \"spudger\"\n  },\n  {\n    \"anim\": {\n      \"duration_s\": 2,\n      \"target\": \"lid\",\n      \"tool_anim\": \"screwdriver_spin\",\n      \"type\": \"translate\",\n      \"vector_mm\": [\n        0,\n        0,\n        100\n      ]\n    },\n    \"camera\": {\n      \"angle\": \"iso_front\",\n      \"focus\": \"lid\"\n    },\n    \"id\": \"teardown_02\",\n    \"parts\": [\n      \"lid\"\n    ],\n    \"phase\": \"teardown\",\n    \"title\": \"Undo the seven lid screws and lift off the lid\",\n    \"tool\": \"Torx T8\"\n  },\n  {\n    \"anim\": {\n      \"duration_s\": 1.5,\n      \"target\": \"head_dock\",\n      \"tool_anim\": \"none\",\n      \"type\": \"translate\",\n      \"vector_mm\": [\n        0,\n        0,\n        40\n      ]\n    },\n    \"camera\": {\n      \"angle\": \"close\",\n      \"focus\": \"head_dock\"\n    },\n    \"id\": \"teardown_03\",\n    \"parts\": [\n      \"head_dock\"\n    ],\n    \"phase\": \"teardown\",\n    \"title\": \"Lift out the head parking ramp\",\n    \"tool\": \"small Torx set\"\n  },\n  {\n    \"anim\": {\n      \"duration_s\": 1.5,\n      \"target\": \"vcm_top_plate\",\n      \"tool_anim\": \"screwdriver_spin\",\n      \"type\": \"translate\",\n      \"vector_mm\": [\n        0,\n        0,\n        45\n      ]\n    },\n    \"camera\": {\n      \"angle\": \"close\",\n      \"focus\": \"vcm_top_plate\"\n    },\n    \"id\": \"teardown_04\",\n    \"parts\": [\n      \"vcm_top_plate\"\n    ],\n    \"phase\": \"teardown\",\n    \"title\": \"Remove the upper magnet plate\",\n    \"tool\": \"small Torx set\"\n  },\n  {\n    \"anim\": {\n      \"duration_s\": 1.5,\n      \"target\": \"head_flex_block\",\n      \"tool_anim\": \"screwdriver_spin\",\n      \"type\": \"translate\",\n      \"vector_mm\": [\n        0,\n        0,\n        2.5\n      ]\n    },\n    \"camera\": {\n      \"angle\": \"close\",\n      \"focus\": \"head_flex_block\"\n    },\n    \"id\": \"teardown_05\",\n    \"parts\": [\n      \"head_flex_block\"\n    ],\n    \"phase\": \"teardown\",\n    \"title\": \"Unscrew the head contact block\",\n    \"tool\": \"small Torx set\"\n  },\n  {\n    \"anim\": {\n      \"duration_s\": 2,\n      \"target\": \"platter_clamp\",\n      \"tool_anim\": \"screwdriver_spin\",\n      \"type\": \"translate\",\n      \"vector_mm\": [\n        0,\n        0,\n        90\n      ]\n    },\n    \"camera\": {\n      \"angle\": \"top\",\n      \"focus\": \"platter_clamp\"\n    },\n    \"id\": \"teardown_06\",\n    \"parts\": [\n      \"platter_clamp\"\n    ],\n    \"phase\": \"teardown\",\n    \"title\": \"Unscrew the platter clamp\",\n    \"tool\": \"small Torx set\"\n  },\n  {\n    \"anim\": {\n      \"duration_s\": 2,\n      \"target\": \"platter_1\",\n      \"tool_anim\": \"none\",\n      \"type\": \"translate\",\n      \"vector_mm\": [\n        0,\n        0,\n        60\n      ]\n    },\n    \"camera\": {\n      \"angle\": \"iso_front\",\n      \"focus\": \"platter_1\"\n    },\n    \"id\": \"teardown_07\",\n    \"parts\": [\n      \"platter_1\"\n    ],\n    \"phase\": \"teardown\",\n    \"title\": \"Lift out the platter by its edges\",\n    \"tool\": \"spudger\"\n  },\n  {\n    \"anim\": {\n      \"duration_s\": 2,\n      \"target\": \"head_arm\",\n      \"tool_anim\": \"none\",\n      \"type\": \"translate\",\n      \"vector_mm\": [\n        25,\n        20,\n        30\n      ]\n    },\n    \"camera\": {\n      \"angle\": \"iso_front\",\n      \"focus\": \"head_arm\"\n    },\n    \"id\": \"teardown_08\",\n    \"parts\": [\n      \"head_arm\"\n    ],\n    \"phase\": \"teardown\",\n    \"title\": \"Lift out the head arm\",\n    \"tool\": \"small Torx set\"\n  },\n  {\n    \"anim\": {\n      \"duration_s\": 1.5,\n      \"target\": \"vcm_magnet_bottom\",\n      \"tool_anim\": \"spudger_pry\",\n      \"type\": \"translate\",\n      \"vector_mm\": [\n        0,\n        0,\n        40\n      ]\n    },\n    \"camera\": {\n      \"angle\": \"close\",\n      \"focus\": \"vcm_magnet_bottom\"\n    },\n    \"id\": \"teardown_09\",\n    \"parts\": [\n      \"vcm_magnet_bottom\"\n    ],\n    \"phase\": \"teardown\",\n    \"title\": \"Pry up the lower magnet\",\n    \"tool\": \"spudger\"\n  },\n  {\n    \"anim\": {\n      \"duration_s\": 1.5,\n      \"target\": \"pcb\",\n      \"tool_anim\": \"screwdriver_spin\",\n      \"type\": \"translate\",\n      \"vector_mm\": [\n        0,\n        0,\n        -40\n      ]\n    },\n    \"camera\": {\n      \"angle\": \"iso_back\",\n      \"focus\": \"pcb\"\n    },\n    \"id\": \"teardown_10\",\n    \"parts\": [\n      \"pcb\"\n    ],\n    \"phase\": \"teardown\",\n    \"title\": \"Remove the controller board\",\n    \"tool\": \"small Torx set\"\n  },\n  {\n    \"anim\": {\n      \"duration_s\": 2,\n      \"target\": \"platter_1\",\n      \"type\": \"translate\",\n      \"vector_mm\": [\n        0,\n        -150,\n        -57.83\n      ]\n    },\n    \"camera\": {\n      \"angle\": \"iso_front\",\n      \"focus\": \"platter_1\"\n    },\n    \"id\": \"build_01\",\n    \"parts\": [\n      \"platter_1\"\n    ],\n    \"phase\": \"build\",\n    \"title\": \"Wipe the platter clean\",\n    \"tool\": null\n  },\n  {\n    \"anim\": {\n      \"duration_s\": 1.5,\n      \"target\": \"inv_clock_movement\",\n      \"type\": \"translate\",\n      \"vector_mm\": [\n        -95,\n        -20,\n        0\n      ]\n    },\n    \"camera\": {\n      \"angle\": \"iso_back\",\n      \"focus\": \"inv_clock_movement\"\n    },\n    \"id\": \"build_02\",\n    \"parts\": [\n      \"inv_clock_movement\",\n      \"platter_1\"\n    ],\n    \"phase\": \"build\",\n    \"title\": \"Test-fit the movement's shaft in the centre hole\",\n    \"tool\": null\n  },\n  {\n    \"anim\": {\n      \"duration_s\": 1.5,\n      \"target\": \"inv_fender_washers\",\n      \"type\": \"translate\",\n      \"vector_mm\": [\n        -95,\n        55,\n        16\n      ]\n    },\n    \"camera\": {\n      \"angle\": \"front\",\n      \"focus\": \"inv_fender_washers\"\n    },\n    \"id\": \"build_03\",\n    \"parts\": [\n      \"inv_fender_washers\",\n      \"platter_1\",\n      \"inv_clock_movement\"\n    ],\n    \"phase\": \"build\",\n    \"title\": \"Sandwich the platter between the two washers\",\n    \"tool\": null\n  },\n  {\n    \"anim\": {\n      \"angle_deg\": 20,\n      \"axis\": [\n        0,\n        0,\n        1\n      ],\n      \"duration_s\": 1.5,\n      \"target\": \"inv_clock_movement\",\n      \"type\": \"rotate\"\n    },\n    \"camera\": {\n      \"angle\": \"close\",\n      \"focus\": \"inv_fender_washers\"\n    },\n    \"id\": \"build_04\",\n    \"parts\": [\n      \"inv_clock_movement\",\n      \"inv_fender_washers\",\n      \"platter_1\"\n    ],\n    \"phase\": \"build\",\n    \"title\": \"Centre the platter and fit the hex nut\",\n    \"tool\": null\n  },\n  {\n    \"anim\": {\n      \"duration_s\": 1.5,\n      \"target\": \"inv_clock_hands\",\n      \"type\": \"translate\",\n      \"vector_mm\": [\n        -150,\n        0,\n        21\n      ]\n    },\n    \"camera\": {\n      \"angle\": \"top\",\n      \"focus\": \"inv_clock_hands\"\n    },\n    \"id\": \"build_05\",\n    \"parts\": [\n      \"inv_clock_hands\",\n      \"inv_clock_movement\"\n    ],\n    \"phase\": \"build\",\n    \"title\": \"Press on the hands at 12 o'clock\",\n    \"tool\": null\n  },\n  {\n    \"anim\": {\n      \"duration_s\": 1.5,\n      \"target\": \"inv_aa_battery\",\n      \"type\": \"translate\",\n      \"vector_mm\": [\n        -138,\n        55,\n        -14.5\n      ]\n    },\n    \"camera\": {\n      \"angle\": \"iso_back\",\n      \"focus\": \"inv_aa_battery\"\n    },\n    \"id\": \"build_06\",\n    \"parts\": [\n      \"inv_aa_battery\",\n      \"inv_clock_movement\",\n      \"platter_1\"\n    ],\n    \"phase\": \"build\",\n    \"title\": \"Add a battery, set the time and hang it\",\n    \"tool\": null\n  }\n]",
+            "type": "text"
+          },
+          {
+            "text": "Dimension table templates/dimensions/hdd_35.json:\n{\n  \"build_extras\": {\n    \"aa_battery\": {\n      \"basis\": \"standard AA cell size; no source in docs/research: measure one. 'thickness' is the cell's length, because a ScenePlan cylinder runs its thickness along its axis. On the clock it lies against the movement's back face, 12 mm off the shaft\",\n      \"diameter\": 14.5,\n      \"thickness\": 50.5\n    },\n    \"clock_hands\": {\n      \"basis\": \"one box stands for all three hands. A typical kit's hands are 36, 51 and 55 mm long (hour, minute, second; docs/research/12-reuse-3d-assets.md, ref 17), and the box takes the longest, 55 mm. The source does not say how a hand is measured. The box assumes 55 mm overall with an 8 mm tail behind the shaft, so on the clock its centre sits 19.5 mm from the shaft toward 12 o'clock and its tip 47 mm out, just inside the 47.5 mm platter radius (inference). If the lengths run from the shaft to the tip instead, the minute hand reaches about 3.5 mm and the second hand about 7.5 mm past a 95 mm platter's edge, so the Ideator or Manual should accept the overhang or suggest shorter hands. Width and thickness: measure\",\n      \"x\": 4,\n      \"y\": 55,\n      \"z\": 2\n    },\n    \"clock_movement\": {\n      \"basis\": \"typical kit; read the user's kit spec when given\",\n      \"max_dial_thickness\": 6,\n      \"shaft_thread\": \"M8\",\n      \"x\": 56,\n      \"y\": 56,\n      \"z\": 16\n    },\n    \"fender_washers\": {\n      \"basis\": \"the demo inventory's spec for inv_fender_washers (M8, 40 mm outside, each 1.5 mm thick, washer_thickness); read the user's spec when given. 'thickness' is what the scene draws: the pair as one ring, washer (1.5) plus platter (1.27) plus washer (1.5), so once the platter sits between them it shows as one washer on each face (scene_note, rule 4)\",\n      \"count\": 2,\n      \"diameter\": 40,\n      \"inner_diameter\": 8.4,\n      \"thickness\": 4.27,\n      \"washer_thickness\": 1.5\n    }\n  },\n  \"category\": \"3.5in hard drive\",\n  \"details\": {\n    \"base_wall\": {\n      \"basis\": \"from the top of the casting floor (z = 4.6) to the underside of the lid (z = 24.6); the two short walls are 1.5 mm thick so the magnet plates still fit\",\n      \"height\": 20,\n      \"parent\": \"base\",\n      \"thickness\": 2\n    },\n    \"lid_label\": {\n      \"basis\": \"measure\",\n      \"parent\": \"lid\",\n      \"x\": 80,\n      \"y\": 60,\n      \"z\": 0.3\n    },\n    \"lid_screw\": {\n      \"basis\": \"six Torx T8 heads around the edge and one under the label (lid_screw_hidden), drawn slightly proud of the label so a first-time user sees where to look\",\n      \"count\": 7,\n      \"diameter\": 5,\n      \"parent\": \"lid\",\n      \"thickness\": 1\n    },\n    \"note\": \"Static details that are not PartsList parts. They make the drive read as a closed box with a lid and show where the screws are. The Modeler may add them with ids of its own; the demo plan uses base_wall_front, base_wall_back, base_wall_left, base_wall_right, lid_screw_1 to lid_screw_6, lid_screw_hidden and lid_label. Sizes: measure.\"\n  },\n  \"envelope\": {\n    \"basis\": \"SFF-8301 3.5-inch form factor (docs/research/12-reuse-3d-assets.md); fallback when VerifiedProduct has no dimensions_mm\",\n    \"x\": 147,\n    \"y\": 101.6,\n    \"z\": 26.1\n  },\n  \"explode_note\": \"Explode vectors in schemas/examples/hdd_demo/model_manifest.json follow the worker's rule (blender/scene_rules.py, docs/kiro-inputs/bpy-worker.md requirement 4): tools, build extras (inv_ ids) and parts that no teardown step translates (base, its walls, spindle_motor, the lid's screws and label) get [0, 0, 0]. Every other part gets the direction of the vector_mm of the first teardown step that translates it, with a length that falls evenly with its place in the teardown order: 1 for the first part out (the lid) and 1/9 for the last of the nine (pcb). The viewer offsets each part by its vector times 80 mm times the slider, and the exploded GLB and USDZ show the slider at 1, so the lid rises 80 mm, the head parking ramp about 71 mm, and so on down to the platter: parts that leave the same way no longer rise together, and the lid no longer covers the platter in the exploded pose. A child adds its parent's offset to its own, so its own vector holds only what is left after its parent's travel: head_flex_block ends straight above its rest place, at the height its place in the order gives it, although head_arm carries it sideways; the lid's screws and label, which no step moves, ride with the lid.\",\n  \"holes\": {\n    \"basis\": \"SFF-8301 table 4-1 and WD white paper; which A-number marks which feature is inferred\",\n    \"bottom_edge_inset\": 3.18,\n    \"bottom_lateral_pitch\": 95.25,\n    \"bottom_lengthwise_pitch_required\": 41.28,\n    \"side_height\": 6.35,\n    \"side_offset\": 28.5,\n    \"side_pitch\": 101.6,\n    \"thread\": \"6-32 UNC-2B\"\n  },\n  \"note\": \"Default dimensions for the parametric HDD in the bpy worker. The demo plan schemas/examples/hdd_demo/scene_plan.json takes every size from this file. Every size key in 'parts' and 'build_extras' (x, y, z, diameter, inner_diameter, thickness) is a ScenePlan dims key, so the Modeler copies those values unchanged; the other keys (casting_height, count, washer_thickness, shaft_thread, max_dial_thickness) are information only. The plan follows the ScenePlan coordinate convention: the drive's bottom face (the controller board) sits on z = 0 and the drive is centred on X and Y; tools and build extras rest on the bench, on z = 0, outside the drive's footprint. Each build_extras key is the demo inventory id without its 'inv_' prefix. Values marked 'measure' have no public source: measure the demo drive once and replace them. Sources and caveats: docs/research/12-reuse-3d-assets.md.\",\n  \"parts\": {\n    \"base\": {\n      \"basis\": \"footprint from SFF-8301. Drawn as the casting's floor, 3 mm thick (measure), above the controller board: v1 primitives have no open-top tray, and a solid box as tall as the casting would hide every part inside it. The side walls are four thin boxes of their own (details.base_wall), with base as their parent\",\n      \"casting_height\": 23,\n      \"x\": 147,\n      \"y\": 101.6,\n      \"z\": 3\n    },\n    \"head_arm\": {\n      \"basis\": \"measure\",\n      \"x\": 60,\n      \"y\": 12,\n      \"z\": 3\n    },\n    \"head_dock\": {\n      \"basis\": \"measure. The head parking ramp, drawn as a small block at the platter's outer edge, beside the head tips\",\n      \"x\": 10,\n      \"y\": 6,\n      \"z\": 5\n    },\n    \"head_flex_block\": {\n      \"basis\": \"measure. The head contact block, drawn standing on the casting floor next to the arm's pivot\",\n      \"x\": 12,\n      \"y\": 10,\n      \"z\": 4\n    },\n    \"lid\": {\n      \"basis\": \"envelope from SFF-8301; thickness: measure\",\n      \"x\": 147,\n      \"y\": 101.6,\n      \"z\": 1.5\n    },\n    \"pcb\": {\n      \"basis\": \"measure\",\n      \"x\": 100,\n      \"y\": 70,\n      \"z\": 1.6\n    },\n    \"platter_1\": {\n      \"basis\": \"the 95 mm diameter and 25 mm hole come from one unsourced hobby page (unverified). A substrate patent puts the largest 3.5-inch substrate at about 97 mm across and the usual aluminium one at 1.27 mm thick (docs/research/12-reuse-3d-assets.md, refs 13 and 14). Measure\",\n      \"diameter\": 95,\n      \"inner_diameter\": 25,\n      \"thickness\": 1.27\n    },\n    \"platter_clamp\": {\n      \"basis\": \"measure\",\n      \"diameter\": 32,\n      \"inner_diameter\": 25,\n      \"thickness\": 2\n    },\n    \"spindle_motor\": {\n      \"basis\": \"measure. Drawn as one cylinder standing on the casting floor; its top is flush with the platter's top face, so the hub fills the platter's 25 mm hole\",\n      \"diameter\": 25,\n      \"thickness\": 12\n    },\n    \"vcm_magnet_bottom\": {\n      \"basis\": \"measure\",\n      \"x\": 38,\n      \"y\": 28,\n      \"z\": 3\n    },\n    \"vcm_top_plate\": {\n      \"basis\": \"measure\",\n      \"x\": 40,\n      \"y\": 30,\n      \"z\": 3\n    }\n  },\n  \"scene_note\": \"The demo plan assumes four rules that the contracts do not state yet. (1) Every ScenePlan position and rotation is in world coordinates at rest, child parts included, and a child follows its parent's step anims and explode offset. head_flex_block has parent head_arm so that it follows the arm out of the drive, but its position is not relative to the arm. Its only vector_mm is along Z and head_arm turns only about Z, so world axes and the arm's axes move it the same way. (2) Shape 'ring' reads inner_diameter; 'disc' and 'cylinder' are solid. platter_1 is a ring because the spindle hub fills its centre hole. (3) No bench plane is drawn at z = 0, so underside work goes below it: teardown_10 lowers the board out of the drive's bottom, build_06 puts the battery on the back of the face-up clock, and the cameras iso_back_pcb, build_iso_back_inv_clock_movement and build_iso_back_inv_aa_battery look up from below, as the user sees the part after turning the drive or clock over. (4) inv_fender_washers is drawn as one ring for the washer, platter, washer sandwich, so from build_03 on it overlaps platter_1 where the washers clamp the platter (radius 12.5 to 20 mm around the shaft). An overlap check must allow that one pair. Each build step moves its extra from the bench in one straight line, so on the way the washers pass through the movement and the platter, the hands through the washers and the platter, and the battery through the movement. Only a lift-then-place anim, which the step_graph contract does not have yet, would avoid that.\",\n  \"tools\": {\n    \"torx_t6_tip\": 1.75,\n    \"torx_t8_tip\": 2.4\n  },\n  \"units\": \"mm\"\n}",
+            "type": "text"
+          },
+          {
+            "text": "What the plan holds, worked out by code from the inputs above:\n- One part for each PartsList part the steps use, with its PartsList id: pcb, lid, head_dock, vcm_top_plate, head_flex_block, platter_clamp, platter_1, head_arm, vcm_magnet_bottom\n- One part for each inventory item the steps animate, on the bench: inv_clock_movement, inv_fender_washers, inv_clock_hands, inv_aa_battery\n- One cached_asset part for each tool the tool table maps, with its asset_ref as its id: spudger, torx_screwdriver\n- PartsList parts that no step uses, which you may add as static context parts: spindle_motor, base\n- The envelope is 147 x 101.6 x 26.1 mm (w x h x d), from VerifiedProduct.product.dimensions_mm.",
+            "type": "text"
+          }
+        ],
+        "role": "user"
+      }
+    ],
+    "model": "sonnet-5.5",
+    "output_schema": {
+      "$defs": {
+        "Dims": {
+          "additionalProperties": false,
+          "properties": {
+            "diameter": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Diameter"
+            },
+            "inner_diameter": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Inner Diameter"
+            },
+            "thickness": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Thickness"
+            },
+            "x": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "X"
+            },
+            "y": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Y"
+            },
+            "z": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Z"
+            }
+          },
+          "title": "Dims",
+          "type": "object"
+        },
+        "Export": {
+          "additionalProperties": false,
+          "properties": {
+            "glb": {
+              "const": true,
+              "title": "Glb",
+              "type": "boolean"
+            },
+            "thumbnail": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": true,
+              "description": "Cycles CPU render at thumbnail size; EEVEE needs a GPU.",
+              "title": "Thumbnail"
+            },
+            "usdz_exploded": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": true,
+              "title": "Usdz Exploded"
+            }
+          },
+          "required": [
+            "glb"
+          ],
+          "title": "Export",
+          "type": "object"
+        },
+        "Material": {
+          "enum": [
+            "aluminium_brushed",
+            "aluminium_mirror",
+            "steel",
+            "pcb_green",
+            "plastic_black",
+            "plastic_white",
+            "magnet_grey",
+            "brass",
+            "rubber"
+          ],
+          "title": "Material",
+          "type": "string"
+        },
+        "Part": {
+          "additionalProperties": false,
+          "properties": {
+            "asset_ref": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Key in the asset cache when shape=cached_asset, e.g. 'torx_screwdriver'.",
+              "title": "Asset Ref"
+            },
+            "dims": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Dims"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "id": {
+              "description": "Becomes the Blender object name and glTF node name.",
+              "title": "Id",
+              "type": "string"
+            },
+            "material": {
+              "$ref": "#/$defs/Material"
+            },
+            "parent": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Optional part id. position and rotation_deg are world coordinates at rest, children included; a child follows its parent's step anims and explode offset.",
+              "title": "Parent"
+            },
+            "position": {
+              "$ref": "#/$defs/Vec3"
+            },
+            "rotation_deg": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Vec3"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "shape": {
+              "$ref": "#/$defs/Shape",
+              "description": "'ring' reads diameter and inner_diameter; 'disc' and 'cylinder' are solid; 'plate' and 'box' read x, y, z. position is the shape's centre and its origin, which a rotate turns about."
+            }
+          },
+          "required": [
+            "id",
+            "shape",
+            "position",
+            "material"
+          ],
+          "title": "Part",
+          "type": "object"
+        },
+        "Shape": {
+          "enum": [
+            "box",
+            "cylinder",
+            "disc",
+            "ring",
+            "plate",
+            "cached_asset"
+          ],
+          "title": "Shape",
+          "type": "string"
+        },
+        "Vec3": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Vec3",
+          "type": "array"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "export": {
+          "$ref": "#/$defs/Export"
+        },
+        "parts": {
+          "items": {
+            "$ref": "#/$defs/Part"
+          },
+          "minItems": 1,
+          "title": "Parts",
+          "type": "array"
+        },
+        "units": {
+          "const": "mm",
+          "title": "Units",
+          "type": "string"
+        }
+      },
+      "required": [
+        "units",
+        "parts",
+        "export"
+      ],
+      "title": "Plan",
+      "type": "object"
+    },
+    "prompt_version": 2,
+    "stage": "modeler",
+    "system": "You plan the 3D scene of one device for a step-by-step salvage manual. A fixed Blender worker builds your plan from simple shapes, and the app plays each step's animation on it, so the plan holds every part the steps use, each where it rests before the first step. You write no code.\n\nYou receive the product with its dimensions, the device's parts, the manual's steps (their parts, tools, animations and cameras, without the instructions), the dimension table of the device's category when there is one, and a list that code worked out of what the plan holds. Answer with one ScenePlan.\n\nParts\n- Add the parts the list names: one for each PartsList part the steps use, one for each inventory item the steps animate, and one for each tool. A part's id is its id in the PartsList, the steps or the tool list, unchanged: it becomes the 3D node's name, and the app finds the part by it.\n- You may add static context parts that no step moves, so the device looks whole and a first-time user can find their way on it: PartsList parts that no step uses, such as the base casting, and plain details of the casing under ids of your own, such as its side walls, the screw heads of a cover and its label. When the dimension table has a details section, take their sizes from it. Give a detail the part it travels with as its parent. Add nothing else, and no id twice.\n- Draw every device part and inventory item as a shape with dims: box or plate (x, y, z), cylinder or disc (diameter and thickness, solid), or ring (diameter, inner_diameter and thickness). A cylinder, disc or ring stands on its own Z axis, and its thickness runs along that axis.\n- A tool is shape \"cached_asset\" with asset_ref equal to its id, and no dims.\n- When the dimension table lists a part, use the table's shape, if it gives one, and copy its x, y, z, diameter, inner_diameter and thickness into dims unchanged. An inventory item may be listed under build_extras, by its id with or without the inv_ prefix. Size any other part from the product's specs, its name and the parts around it.\n- material: the closest one in the list.\n\nPlacement\n- Units are millimetres, Z up. The device's bottom face sits on z = 0, and the device is centred on X and Y. position is the centre of the shape, in world coordinates.\n- Keep every device part inside the envelope: x from -w/2 to w/2, y from -h/2 to h/2, z from 0 to d. Stack the parts as the access paths say: a part that comes off before another lies above it or outside it.\n- Each teardown step moves its part by anim.vector_mm from where it rests. Place the part so that the move carries it clear of the parts that stay.\n- rotation_deg turns a part about its centre, in degrees about X, then Y, then Z. Leave it out when the part is not turned.\n- parent only groups parts: a child follows its parent's moves. Give a part a parent when it comes out together with that part, such as a cable block that hangs from an arm. position and rotation_deg stay world coordinates even then.\n- Tools and inventory items rest on a bench beside the device, on z = 0 and outside the device's footprint. Place each inventory item so that the moves of its build steps, added up in order, bring it to where it belongs in the finished build.\n\nexport: glb, usdz_exploded and thumbnail are all true.",
+    "thinking": "adaptive",
+    "tools": []
+  },
+  "response": {
+    "export": {
+      "glb": true,
+      "thumbnail": true,
+      "usdz_exploded": true
+    },
+    "parts": [
+      {
+        "dims": {
+          "x": 100.0,
+          "y": 70.0,
+          "z": 1.6
+        },
+        "id": "pcb",
+        "material": "pcb_green",
+        "position": [
+          0.0,
+          0.0,
+          0.8
+        ],
+        "shape": "plate"
+      },
+      {
+        "dims": {
+          "x": 147.0,
+          "y": 101.6,
+          "z": 1.5
+        },
+        "id": "lid",
+        "material": "aluminium_brushed",
+        "position": [
+          0.0,
+          0.0,
+          25.35
+        ],
+        "shape": "plate"
+      },
+      {
+        "dims": {
+          "x": 10.0,
+          "y": 6.0,
+          "z": 5.0
+        },
+        "id": "head_dock",
+        "material": "steel",
+        "position": [
+          0.0,
+          0.0,
+          22.1
+        ],
+        "shape": "box"
+      },
+      {
+        "dims": {
+          "x": 40.0,
+          "y": 30.0,
+          "z": 3.0
+        },
+        "id": "vcm_top_plate",
+        "material": "steel",
+        "position": [
+          0.0,
+          0.0,
+          20.0
+        ],
+        "shape": "plate"
+      },
+      {
+        "dims": {
+          "x": 12.0,
+          "y": 10.0,
+          "z": 4.0
+        },
+        "id": "head_flex_block",
+        "material": "plastic_black",
+        "parent": "head_arm",
+        "position": [
+          0.0,
+          0.0,
+          19.0
+        ],
+        "shape": "box"
+      },
+      {
+        "dims": {
+          "diameter": 32.0,
+          "inner_diameter": 25.0,
+          "thickness": 2.0
+        },
+        "id": "platter_clamp",
+        "material": "steel",
+        "position": [
+          0.0,
+          0.0,
+          12.0
+        ],
+        "shape": "ring"
+      },
+      {
+        "dims": {
+          "diameter": 95.0,
+          "inner_diameter": 25.0,
+          "thickness": 1.27
+        },
+        "id": "platter_1",
+        "material": "aluminium_brushed",
+        "position": [
+          0.0,
+          0.0,
+          17.0
+        ],
+        "shape": "ring"
+      },
+      {
+        "dims": {
+          "x": 60.0,
+          "y": 12.0,
+          "z": 3.0
+        },
+        "id": "head_arm",
+        "material": "aluminium_brushed",
+        "position": [
+          0.0,
+          0.0,
+          18.0
+        ],
+        "shape": "box"
+      },
+      {
+        "dims": {
+          "x": 38.0,
+          "y": 28.0,
+          "z": 3.0
+        },
+        "id": "vcm_magnet_bottom",
+        "material": "magnet_grey",
+        "position": [
+          0.0,
+          0.0,
+          15.0
+        ],
+        "shape": "box"
+      },
+      {
+        "dims": {
+          "diameter": 25.0,
+          "thickness": 12.0
+        },
+        "id": "spindle_motor",
+        "material": "steel",
+        "position": [
+          0.0,
+          0.0,
+          10.6
+        ],
+        "shape": "cylinder"
+      },
+      {
+        "dims": {
+          "x": 147.0,
+          "y": 101.6,
+          "z": 3.0
+        },
+        "id": "base",
+        "material": "steel",
+        "position": [
+          0.0,
+          0.0,
+          3.1
+        ],
+        "shape": "box"
+      },
+      {
+        "dims": {
+          "x": 147.0,
+          "y": 2.0,
+          "z": 20.0
+        },
+        "id": "base_wall_front",
+        "material": "steel",
+        "parent": "base",
+        "position": [
+          0.0,
+          49.8,
+          14.6
+        ],
+        "shape": "box"
+      },
+      {
+        "dims": {
+          "x": 147.0,
+          "y": 2.0,
+          "z": 20.0
+        },
+        "id": "base_wall_back",
+        "material": "steel",
+        "parent": "base",
+        "position": [
+          0.0,
+          -49.8,
+          14.6
+        ],
+        "shape": "box"
+      },
+      {
+        "dims": {
+          "x": 2.0,
+          "y": 101.6,
+          "z": 20.0
+        },
+        "id": "base_wall_left",
+        "material": "steel",
+        "parent": "base",
+        "position": [
+          -72.5,
+          0.0,
+          14.6
+        ],
+        "shape": "box"
+      },
+      {
+        "dims": {
+          "x": 2.0,
+          "y": 101.6,
+          "z": 20.0
+        },
+        "id": "base_wall_right",
+        "material": "steel",
+        "parent": "base",
+        "position": [
+          72.5,
+          0.0,
+          14.6
+        ],
+        "shape": "box"
+      },
+      {
+        "dims": {
+          "x": 80.0,
+          "y": 60.0,
+          "z": 0.3
+        },
+        "id": "lid_label",
+        "material": "plastic_white",
+        "parent": "lid",
+        "position": [
+          0.0,
+          0.0,
+          25.95
+        ],
+        "shape": "plate"
+      },
+      {
+        "dims": {
+          "diameter": 5.0,
+          "thickness": 1.0
+        },
+        "id": "lid_screw_1",
+        "material": "steel",
+        "parent": "lid",
+        "position": [
+          30.0,
+          30.0,
+          25.35
+        ],
+        "shape": "disc"
+      },
+      {
+        "dims": {
+          "x": 56.0,
+          "y": 56.0,
+          "z": 16.0
+        },
+        "id": "inv_clock_movement",
+        "material": "plastic_white",
+        "position": [
+          -60.0,
+          60.0,
+          0.0
+        ],
+        "shape": "box"
+      },
+      {
+        "dims": {
+          "diameter": 40.0,
+          "inner_diameter": 8.4,
+          "thickness": 4.27
+        },
+        "id": "inv_fender_washers",
+        "material": "plastic_black",
+        "position": [
+          -60.0,
+          30.0,
+          0.0
+        ],
+        "shape": "ring"
+      },
+      {
+        "dims": {
+          "x": 4.0,
+          "y": 55.0,
+          "z": 2.0
+        },
+        "id": "inv_clock_hands",
+        "material": "plastic_black",
+        "position": [
+          60.0,
+          60.0,
+          0.0
+        ],
+        "shape": "box"
+      },
+      {
+        "dims": {
+          "diameter": 14.5,
+          "thickness": 50.5
+        },
+        "id": "inv_aa_battery",
+        "material": "rubber",
+        "position": [
+          60.0,
+          30.0,
+          0.0
+        ],
+        "shape": "cylinder"
+      },
+      {
+        "asset_ref": "spudger",
+        "id": "spudger",
+        "material": "steel",
+        "position": [
+          -60.0,
+          -60.0,
+          0.0
+        ],
+        "shape": "cached_asset"
+      },
+      {
+        "asset_ref": "torx_screwdriver",
+        "id": "torx_screwdriver",
+        "material": "steel",
+        "position": [
+          60.0,
+          -60.0,
+          0.0
+        ],
+        "shape": "cached_asset"
+      }
+    ],
+    "units": "mm"
+  },
+  "stage": "modeler",
+  "usage": {
+    "input_tokens": 8494,
+    "output_tokens": 14656
+  }
+}

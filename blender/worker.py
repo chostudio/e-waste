@@ -1,0 +1,427 @@
+"""Headless Blender worker: build a ScenePlan and export what the viewer and AR need.
+
+Run (deploy/containers/blender-entrypoint.sh):
+  blender -b --factory-startup --python-exit-code 1 --python blender/worker.py -- <in_dir> <out_dir>
+or, with the bpy wheel instead of a Blender install:
+  uv run --python 3.13 --with bpy==5.2.3 python blender/worker.py -- <in_dir> <out_dir>
+
+<in_dir> holds scene_plan.json, step_graph.json, verified_product.json and, when the job's category template
+names a dimension table, dimensions.json. <out_dir> gets:
+
+  model.glb            the assembled device, static, one node per part id
+  model_exploded.glb   one static exploded pose (Android Scene Viewer)
+  model_exploded.usdz  the same pose (AR Quick Look)
+  thumbnail.png        320 px, Cycles on CPU
+  manifest.json        the ModelManifest (schemas/model_manifest.schema.json)
+
+On a plan that cannot be built it writes <out_dir>/error.json, prints the same JSON on stderr and exits 1.
+It executes the plan with this fixed code and never runs code from the plan.
+"""
+
+import json
+import math
+import os
+import re
+import sys
+import traceback
+from pathlib import Path
+
+import bpy  # isort: skip  (first: the bpy wheel provides bmesh and mathutils only once bpy is imported)
+import bmesh  # isort: skip
+from mathutils import Euler, Vector  # isort: skip
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # Blender does not add the script's folder itself
+from scene_rules import (
+    CAMERA_OFFSETS_MM,
+    EXPLODE_MM,
+    PlanError,
+    build_manifest,
+    check_envelope,
+    check_parents,
+    check_unique_ids,
+    envelope_of,
+    is_bench_item,
+)
+
+MM = 0.001  # Blender and glTF work in metres; the plan is in millimetres.
+SEGMENTS = 64
+# Edge rounding of the parametric shapes (soften): at most this wide, at most this share of the thinnest
+# side, in this many steps, on edges whose faces meet at more than this angle (radians).
+BEVEL_MM = 0.5
+BEVEL_SHARE = 0.22
+BEVEL_SEGMENTS = 2
+SHARP_ANGLE = 0.6
+POSITION_TOLERANCE_MM = 0.01
+OUTPUTS = (
+    "model.glb",
+    "model_exploded.glb",
+    "model_exploded.usdz",
+    "thumbnail.png",
+    "manifest.json",
+    "error.json",
+)
+ASSET_NAME = re.compile(r"[a-z0-9_]+")  # a file stem in assets/, never a path
+
+# (base colour, metallic, roughness) for each material of the ScenePlan enum. No textures in v1.
+MATERIALS = {
+    "aluminium_brushed": ((0.75, 0.76, 0.78, 1), 1.0, 0.35),
+    "aluminium_mirror": ((0.92, 0.93, 0.95, 1), 1.0, 0.05),
+    "steel": ((0.55, 0.56, 0.58, 1), 1.0, 0.3),
+    "pcb_green": ((0.05, 0.35, 0.12, 1), 0.0, 0.5),
+    "plastic_black": ((0.03, 0.03, 0.03, 1), 0.0, 0.55),
+    "plastic_white": ((0.9, 0.9, 0.88, 1), 0.0, 0.5),
+    "magnet_grey": ((0.35, 0.35, 0.37, 1), 0.8, 0.4),
+    "brass": ((0.78, 0.6, 0.25, 1), 1.0, 0.3),
+    "rubber": ((0.02, 0.02, 0.02, 1), 0.0, 0.9),
+}
+
+
+def log(message: str) -> None:
+    print(f"worker: {message}", file=sys.stderr)
+
+
+def assets_dir() -> Path:
+    """WORKER_ASSETS, else assets/ beside this file (the image), else assets/ at the repo root."""
+    if os.environ.get("WORKER_ASSETS"):
+        return Path(os.environ["WORKER_ASSETS"])
+    here = Path(__file__).resolve().parent
+    return next(
+        (path for path in (here / "assets", here.parent / "assets") if path.is_dir()), here / "assets"
+    )
+
+
+def material(name: str) -> bpy.types.Material:
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    color, metallic, roughness = MATERIALS[name]
+    made = bpy.data.materials.new(name)
+    made.use_nodes = True
+    shader = made.node_tree.nodes["Principled BSDF"]
+    shader.inputs["Base Color"].default_value = color
+    shader.inputs["Metallic"].default_value = metallic
+    shader.inputs["Roughness"].default_value = roughness
+    return made
+
+
+# Shapes. Each is centred on its own origin, which is the part's `position`.
+
+
+def add_box(mesh, dims: dict, at=(0, 0, 0)) -> None:
+    verts = bmesh.ops.create_cube(mesh, size=1.0)["verts"]
+    bmesh.ops.scale(mesh, vec=(dims["x"] * MM, dims["y"] * MM, dims["z"] * MM), verts=verts)
+    bmesh.ops.translate(mesh, vec=Vector(at) * MM, verts=verts)
+
+
+def add_cylinder(mesh, dims: dict, at=(0, 0, 0)) -> None:
+    radius = dims["diameter"] / 2 * MM
+    verts = bmesh.ops.create_cone(
+        mesh,
+        cap_ends=True,
+        cap_tris=False,
+        segments=SEGMENTS,
+        radius1=radius,
+        radius2=radius,
+        depth=dims["thickness"] * MM,
+    )["verts"]
+    bmesh.ops.translate(mesh, vec=Vector(at) * MM, verts=verts)
+
+
+def add_ring(mesh, dims: dict, at=(0, 0, 0)) -> None:
+    outer, inner, half = (
+        dims["diameter"] / 2 * MM,
+        dims["inner_diameter"] / 2 * MM,
+        dims["thickness"] / 2 * MM,
+    )
+    origin = Vector(at) * MM
+    rows = []
+    for i in range(SEGMENTS):
+        c, s = math.cos(2 * math.pi * i / SEGMENTS), math.sin(2 * math.pi * i / SEGMENTS)
+        rows.append(
+            tuple(
+                mesh.verts.new(origin + Vector((radius * c, radius * s, z)))
+                for radius, z in ((outer, half), (outer, -half), (inner, half), (inner, -half))
+            )
+        )
+    for i in range(SEGMENTS):
+        (ot, ob, it, ib), (ot2, ob2, it2, ib2) = rows[i], rows[(i + 1) % SEGMENTS]
+        mesh.faces.new((ob, ob2, ot2, ot))  # outer wall
+        mesh.faces.new((it, it2, ib2, ib))  # inner wall
+        mesh.faces.new((ot, ot2, it2, it))  # top
+        mesh.faces.new((ib, ib2, ob2, ob))  # bottom
+    bmesh.ops.recalc_face_normals(mesh, faces=mesh.faces[:])
+
+
+SHAPES = {"box": add_box, "plate": add_box, "cylinder": add_cylinder, "disc": add_cylinder, "ring": add_ring}
+
+
+def primitive_object(part: dict, pieces: list[dict]) -> bpy.types.Object:
+    """One mesh object from one or more primitives; a piece may sit at an `offset` from the part's origin."""
+    mesh = bmesh.new()
+    try:
+        for piece in pieces:
+            try:
+                SHAPES[piece["shape"]](mesh, piece["dims"], piece.get("offset", (0, 0, 0)))
+            except KeyError as missing:
+                raise PlanError(
+                    f"part {part['id']!r}: shape {piece.get('shape')!r} needs {missing} in its dims",
+                    part["id"],
+                ) from None
+        soften(mesh)
+        data = bpy.data.meshes.new(part["id"] + "_mesh")
+        mesh.to_mesh(data)
+    finally:
+        mesh.free()
+    data.materials.append(material(part["material"]))
+    made = bpy.data.objects.new(part["id"], data)
+    bpy.context.scene.collection.objects.link(made)
+    # Smooth shading alone would bend the light across a box's flat faces. Normals weighted by face area
+    # keep the big faces flat and let only the rounded edges turn; the export applies the modifier.
+    made.modifiers.new("normals", "WEIGHTED_NORMAL").keep_sharp = False
+    return made
+
+
+def soften(mesh: bmesh.types.BMesh) -> None:
+    """Round every sharp edge a little and shade the mesh smooth.
+
+    A shape with razor edges catches no light on them: a metal box then reads as a flat drawing. The rounding
+    is at most BEVEL_MM wide and never more than BEVEL_SHARE of the shape's thinnest side, so a 0.3 mm label
+    keeps its faces, and it cuts inside the shape, so the part's bounding box stays the plan's.
+    """
+    low = [min(vert.co[i] for vert in mesh.verts) for i in range(3)]
+    high = [max(vert.co[i] for vert in mesh.verts) for i in range(3)]
+    thinnest = min(high[i] - low[i] for i in range(3))
+    width = min(BEVEL_MM * MM, thinnest * BEVEL_SHARE)
+    sharp = [
+        edge for edge in mesh.edges if len(edge.link_faces) == 2 and edge.calc_face_angle(0.0) > SHARP_ANGLE
+    ]
+    if sharp and width > 0:
+        bmesh.ops.bevel(
+            mesh,
+            geom=sharp,
+            offset=width,
+            segments=BEVEL_SEGMENTS,
+            profile=0.5,
+            affect="EDGES",
+            clamp_overlap=True,
+        )
+    for face in mesh.faces:
+        face.smooth = True
+
+
+def asset_object(part: dict, path: Path) -> bpy.types.Object:
+    """Import assets/<asset_ref>.glb and join its meshes into one object, so the part stays one node."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(path))
+    names = [obj.name for obj in bpy.data.objects if obj not in before]
+    meshes = [bpy.data.objects[name] for name in names if bpy.data.objects[name].type == "MESH"]
+    if not meshes:
+        raise PlanError(f"part {part['id']!r}: asset {path.name} holds no mesh", part["id"])
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in meshes:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = meshes[0]
+    bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
+    if len(meshes) > 1:
+        bpy.ops.object.join()
+    joined = bpy.context.view_layer.objects.active
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    for name in names:
+        leftover = bpy.data.objects.get(name)
+        if leftover is not None and leftover != joined:
+            bpy.data.objects.remove(leftover, do_unlink=True)
+    for key in list(joined.keys()):
+        del joined[key]  # the model's own custom properties would be exported as extras
+    joined.name = part["id"]
+    return joined
+
+
+def build_part(part: dict, assets: Path, placeholders: dict, attribution: list[dict]) -> bpy.types.Object:
+    if part["shape"] == "cached_asset":
+        ref = part.get("asset_ref")
+        if not isinstance(ref, str) or not ASSET_NAME.fullmatch(ref):
+            raise PlanError(f"part {part['id']!r}: asset_ref {ref!r} is not a plain asset name", part["id"])
+        file = assets / f"{ref}.glb"
+        if file.is_file():
+            credit = assets / f"{ref}.json"
+            if not credit.is_file():
+                raise PlanError(
+                    f"part {part['id']!r}: asset {ref!r} has no credit file {credit.name}", part["id"]
+                )
+            made = asset_object(part, file)
+            entry = json.loads(credit.read_text())
+            if entry not in attribution:
+                attribution.append(entry)
+        elif ref in placeholders:
+            log(f"asset {ref!r} is not in {assets}: part {part['id']!r} is built as a placeholder shape")
+            made = primitive_object(part, placeholders[ref])
+        else:
+            raise PlanError(
+                f"part {part['id']!r}: no asset or placeholder named {ref!r} in {assets}", part["id"]
+            )
+    elif part["shape"] in SHAPES:
+        made = primitive_object(part, [{"shape": part["shape"], "dims": part.get("dims", {})}])
+    else:
+        raise PlanError(f"part {part['id']!r} has the unknown shape {part['shape']!r}", part["id"])
+    if made.name != part["id"]:
+        # Blender cuts a name at 63 bytes and renames a clash; the viewer finds nodes by the exact id.
+        raise PlanError(
+            f"part id {part['id']!r} cannot be a node name: Blender made it {made.name!r}", part["id"]
+        )
+    made.location = Vector(part["position"]) * MM
+    made.rotation_mode = (
+        "XYZ"  # an imported glTF object arrives in quaternion mode, which ignores Euler angles
+    )
+    made.rotation_euler = Euler([math.radians(a) for a in part.get("rotation_deg") or (0, 0, 0)], "XYZ")
+    # Custom properties become glTF `extras`. Only what the ScenePlan carries.
+    made["part_id"], made["shape"], made["material"] = part["id"], part["shape"], part["material"]
+    if part["shape"] == "cached_asset":
+        made["asset_ref"] = part["asset_ref"]
+    return made
+
+
+def box_mm(obj: bpy.types.Object) -> dict:
+    corners = [obj.matrix_world @ Vector(corner) for corner in obj.bound_box]
+    return {
+        "min": [min(corner[i] for corner in corners) / MM for i in range(3)],
+        "max": [max(corner[i] for corner in corners) / MM for i in range(3)],
+    }
+
+
+def export_glb(path: Path) -> None:
+    bpy.ops.export_scene.gltf(
+        filepath=str(path),
+        export_format="GLB",
+        export_extras=True,
+        export_apply=True,
+        export_yup=True,
+        export_animations=False,
+    )
+
+
+def render_thumbnail(path: Path, boxes: dict, device_ids: list[str]) -> None:
+    """A 320 px picture of the assembled device. Cycles on CPU: EEVEE needs a GPU."""
+    scene = bpy.context.scene
+    ids = device_ids or list(boxes)
+    low = [min(boxes[pid]["min"][i] for pid in ids) for i in range(3)]
+    high = [max(boxes[pid]["max"][i] for pid in ids) for i in range(3)]
+    target = Vector([(low[i] + high[i]) / 2 for i in range(3)]) * MM
+    camera = bpy.data.objects.new("thumbnail_camera", bpy.data.cameras.new("thumbnail_camera"))
+    scene.collection.objects.link(camera)
+    camera.location = target + Vector(CAMERA_OFFSETS_MM["iso_front"]) * MM
+    camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
+    camera.data.clip_start, camera.data.clip_end = 0.01, 10.0
+    sun = bpy.data.objects.new("thumbnail_sun", bpy.data.lights.new("thumbnail_sun", "SUN"))
+    sun.data.energy = 3.0
+    sun.rotation_euler = (math.radians(40), math.radians(10), math.radians(30))
+    scene.collection.objects.link(sun)
+    # A bright, even sky: metal parts render black with nothing to reflect.
+    world = bpy.data.worlds.new("thumbnail_world")
+    world.use_nodes = True
+    sky = world.node_tree.nodes["Background"]
+    sky.inputs["Color"].default_value = (0.8, 0.82, 0.86, 1)
+    sky.inputs["Strength"].default_value = 1.0
+    scene.world, scene.camera = world, camera
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = 16
+    scene.render.resolution_x, scene.render.resolution_y = 320, 240
+    scene.render.filepath = str(path)
+    bpy.ops.render.render(write_still=True)
+    bpy.data.objects.remove(camera, do_unlink=True)
+    bpy.data.objects.remove(sun, do_unlink=True)
+
+
+def run(in_dir: Path, out_dir: Path) -> None:
+    plan = json.loads((in_dir / "scene_plan.json").read_text())
+    steps = json.loads((in_dir / "step_graph.json").read_text())["steps"]
+    product = json.loads((in_dir / "verified_product.json").read_text())
+    table = in_dir / "dimensions.json"
+    dimensions = json.loads(table.read_text()) if table.is_file() else None
+    parts, export = plan["parts"], plan.get("export", {})
+
+    check_unique_ids(parts)
+    check_parents(parts)
+
+    assets = assets_dir()
+    placeholder_file = assets / "placeholders.json"
+    placeholders = json.loads(placeholder_file.read_text()) if placeholder_file.is_file() else {}
+    attribution: list[dict] = []
+
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    objects = {part["id"]: build_part(part, assets, placeholders, attribution) for part in parts}
+    bpy.context.view_layer.update()
+    for part in parts:
+        if part.get("parent"):
+            child, parent = objects[part["id"]], objects[part["parent"]]
+            child.parent = parent
+            child.matrix_parent_inverse = (
+                parent.matrix_world.inverted()
+            )  # the child keeps its world transform
+    bpy.context.view_layer.update()
+    for part in parts:
+        world = objects[part["id"]].matrix_world.translation / MM
+        if (world - Vector(part["position"])).length > POSITION_TOLERANCE_MM:
+            raise PlanError(
+                f"part {part['id']!r} ended at {[round(v, 3) for v in world]}, not at its plan position",
+                part["id"],
+            )
+
+    boxes = {part["id"]: box_mm(objects[part["id"]]) for part in parts}
+    envelope = envelope_of(product, dimensions)
+    if envelope:
+        check_envelope(parts, boxes, envelope)
+    else:
+        log("no product.dimensions_mm and no dimensions.json envelope: the envelope check is skipped")
+
+    files = {"glb_key": "model.glb", "exploded_glb_key": None, "usdz_key": None, "thumbnail_key": None}
+    # Fail on a bad step before any file is written.
+    manifest = build_manifest(parts, steps, boxes, files, attribution)
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    export_glb(out_dir / files["glb_key"])
+    if export.get("thumbnail", True):
+        files["thumbnail_key"] = "thumbnail.png"
+        device = [part["id"] for part in parts if not is_bench_item(part)]
+        render_thumbnail(out_dir / files["thumbnail_key"], boxes, device)
+    if export.get("usdz_exploded", True):
+        files["exploded_glb_key"], files["usdz_key"] = "model_exploded.glb", "model_exploded.usdz"
+        # A child rides with its parent, so each object moves by its own vector only.
+        for entry in manifest["parts"]:
+            objects[entry["id"]].location += Vector(entry["explode_vector"]) * EXPLODE_MM * MM
+        bpy.context.view_layer.update()
+        export_glb(out_dir / files["exploded_glb_key"])
+        bpy.ops.wm.usd_export(filepath=str(out_dir / files["usdz_key"]))
+    manifest.update(files)
+    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    log(f"built {len(parts)} parts and {len(steps)} steps into {out_dir}")
+
+
+def main(argv: list[str]) -> int:
+    args = argv[argv.index("--") + 1 :] if "--" in argv else argv[1:]
+    if len(args) != 2:
+        print("usage: worker.py -- <in_dir> <out_dir>", file=sys.stderr)
+        return 2
+    in_dir, out_dir = Path(args[0]), Path(args[1])
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for name in OUTPUTS:
+        (out_dir / name).unlink(missing_ok=True)  # nothing of an earlier run may pass for this one's result
+    try:
+        try:
+            run(in_dir, out_dir)
+        except (KeyError, TypeError, ValueError, OSError) as broken:
+            traceback.print_exc()
+            raise PlanError(
+                f"the inputs cannot be read as a plan: {type(broken).__name__}: {broken}"
+            ) from broken
+    except PlanError as error:
+        for name in OUTPUTS:
+            (out_dir / name).unlink(missing_ok=True)
+        text = json.dumps(error.as_json())
+        (out_dir / "error.json").write_text(text + "\n")
+        print(text, file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

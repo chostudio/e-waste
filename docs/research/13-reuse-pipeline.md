@@ -58,7 +58,7 @@ Round 2, lane 13, researched 2026-11-08. Versions and dates come from libraries.
 
 - `parse()` validates the response and returns the model [76]. Constraints Claude can't take are simplified in the request but still enforced locally [77].
 - The tool runner loops through request, tool call and result [78]. `@beta_tool` builds each schema from the function signature [79], and an exception becomes an error result [80]. That fits the Researcher's `search`, `fetch_page` and `fetch_image`.
-- Use `AnthropicBedrockMantle` for new Bedrock projects [81]. One top-level `cache_control` turns on automatic caching [85].
+- Use `AnthropicBedrockMantle` for new Bedrock projects [81]. (Overtaken on 2026-11-22: Mantle does not serve the 5.5 models from `us-west-2`, so the backend uses `AnthropicBedrock`; see report 09, "Checked 2026-11-22".) One top-level `cache_control` turns on automatic caching [85].
 - The SDK sends requests through httpx2, which respx and pytest-httpx miss by default [82]. VCR.py lists httpx2 as supported [86] (untested). `before_record_request` can rewrite a request before it is stored [87]: replace each base64 image with its SHA-256 and match on that (inference). pytest-recording wraps VCR.py for pytest [90]. Stage fixtures stay our own SHA-256 store (lane 09).
 
 ### 7. Contracts

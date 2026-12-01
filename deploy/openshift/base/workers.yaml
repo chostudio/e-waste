@@ -22,6 +22,28 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  name: worker-housekeeping
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: worker-housekeeping } }
+  template:
+    metadata: { labels: { app: worker-housekeeping } }
+    spec:
+      containers:
+        - name: worker
+          image: quay.io/ORG/e-waste-app
+          imagePullPolicy: Always
+          # The expiry sweep and the stuck-job watchdog, on a queue and a consumer of their own. -B embeds Celery
+          # beat: keep this Deployment at one replica.
+          command: ["celery", "-A", "config", "worker", "-Q", "housekeeping", "-c", "1", "-B", "--schedule", "/tmp/celerybeat-schedule"]
+          envFrom: [{ secretRef: { name: e-waste-env } }]
+          resources:
+            requests: { cpu: 50m, memory: 256Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
   name: worker-research
 spec:
   replicas: 1

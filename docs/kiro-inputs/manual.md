@@ -40,3 +40,41 @@ Build the Manual stage. It reads a `PartsList`, a `ChosenBuild`, a `SafetyReport
 - Build steps never use a forbidden part.
 
 **Demo expectation.** The HDD → platter clock manual has 10 teardown steps and 6 build steps, as in `schemas/examples/hdd_demo/step_graph.json`. Teardown step 1 is the hidden screw under the label. Steps 1, 2, 3, 6 and 7 free the platter. Steps 4, 5, 8, 9 and 10 take out the upper magnet plate, the head contact block, the head arm, the lower magnet and the controller board, each cited to a guide step. The spindle motor and the base casting stay in the drive, because only the category template lists them.
+
+---
+
+## Slice scope: the second message
+
+For the one-device slice (`SLICE.md`), paste this as the next message, after the input above.
+
+```text
+Scope for this spec: the order check only. That is requirement 7, plus the check behind invariant 5 of
+.kiro/steering/contracts.md ("Safety reaches the manual").
+
+The Manual's model call is built separately, in backend/agents/manual/run.py. Build the pure module it
+calls on the model's StepGraph before it returns. Move requirements 1 to 6 to a final section of
+requirements.md headed "## Deferred (after the slice)", as plain bullets that keep their original
+numbers in the text, with no "### Requirement" heading, acceptance criteria, design detail or tasks.
+
+Where the code goes:
+
+- backend/agents/manual/checks.py: a pure module with no Django import, with
+  check_step_graph(step_graph, parts_list, safety_report). It returns a list of problems, empty when
+  the graph passes; each problem names the step and the rule it breaks:
+  (a) depends_on names only steps of the graph and has no cycle;
+  (b) a part comes out in the first teardown step whose anim.target is that part and whose anim.type is
+      translate; that step comes after the steps in which each part of the part's access_path comes out;
+  (c) every SafetyReport finding with a part as its target has its required_step sentence in the
+      warnings of the first step whose "parts" list that part.
+- If backend/agents/manual/run.py exists by then, call the check there and raise with the problems when
+  there are any, so the job fails with a message a person can read. If it does not exist, the module
+  stands alone.
+
+Done when:
+- the three example chains pass with no problems: schemas/examples/hdd_demo, bluetooth_speaker and
+  pc_fan (step_graph.json, parts_list.json, safety_report.json of each folder);
+- these are Hypothesis tests: a graph built in a valid order passes; swapping two steps where one
+  depends on the other is reported and names a step; a cycle in depends_on is reported; removing a
+  required_step sentence from the first step that touches its part is reported;
+- "cd backend && uv run ruff check . && uv run pytest -q" passes.
+```

@@ -157,6 +157,10 @@
           },
           "note": {
             "type": "string"
+          },
+          "required_step": {
+            "type": "string",
+            "description": "The one imperative sentence the Manual shows on the first step that touches the part. The safety gate copies it into the finding's required_step. When absent, the gate uses the row text of the hazard class in the safety policy."
           }
         }
       }

@@ -98,6 +98,75 @@ The harness's own per-agent counters, which leave out cache reads, add up to 23.
 
 The main thread ran on Opus 5.5 for 217 calls, Fable 5.1 for 15 and Opus 5 for 2, after model switches during the session.
 
+## What this would cost on the pay-as-you-go API
+
+The session ran on a subscription, so none of this was billed per token. This is an estimate of what the same usage would cost at the Anthropic API list prices, computed from the token table above on 2026-11-09.
+
+Prices used for Claude Opus 5.5, per million tokens (from the `claude-api` skill's model table and its prompt-caching notes):
+
+| Token type | Price per MTok |
+|---|---:|
+| Input | $4.00 |
+| Cache write, 5-minute TTL (1.25× input) | $5.00 |
+| Cache write, 1-hour TTL (2× input) | $8.00 |
+| Cache read (0.05× input) | $0.20 |
+| Output | $20.00 |
+
+| Who | Input | Cache write | Cache read | Output | Total |
+|---|---:|---:|---:|---:|---:|
+| Main thread | $0.00 | $9.16 – $14.65 | $17.28 | $6.68 | $33 – $39 |
+| Research agents (15) | $0.01 | $25.75 – $41.20 | $68.83 | $37.38 | $132 – $147 |
+| Workflow 1 | $0.01 | $36.50 – $58.40 | $32.21 | $38.48 | $107 – $129 |
+| Workflow 2 | $0.01 | $41.16 – $65.85 | $55.96 | $47.23 | $144 – $169 |
+| **All** | **$0.04** | **$112.56 – $180.09** | **$174.28** | **$129.77** | **$417 – $484** |
+
+In short:
+
+- **About $417 to $484** at list prices, so roughly **$450**.
+- The range exists because the transcripts record cache writes as one number. The low end prices every cache write at the 5-minute rate and the high end at the 1-hour rate. The real figure sits between them.
+- **Output is 27–31% of the cost** (6.5 million tokens), **cache reads 36–42%** (871 million tokens at one twentieth of the input price), and **cache writes 27–37%**. Plain input is negligible.
+- Without caching, the same 871 million cache-read tokens would have cost $3,485 at the $4.00 input price. Caching saved about $3,300.
+
+What the estimate leaves out:
+
+- The 15 main-thread calls that ran on Fable 5.1 are priced at the Opus 5.5 rates. Fable 5.1 lists at $10 / $50 per MTok, so the real total is slightly higher.
+- Web search and web fetch calls made by the research agents may carry their own per-use fees. They are not included.
+- Tokens spent after 11:36 UTC on 2026-11-09 (the final review, commit and this section) are not counted.
+- Prices are the list prices in the skill's cached model table (dated 2026-10-06). Check the current price page before quoting this number outside the team.
+
 ## What this means for the Kiroween write-up
 
-Say plainly that the research, contracts, steering, hooks, example data, spikes and deploy starters were prepared with Claude Code before the build. The product's stages are specified in `docs/kiro-inputs/` and built in Kiro. The Kiro usage log (`docs/kiro/usage-log.md`, written by the `usage-log` hook) records the Kiro part once building starts.
+Say plainly that the research, contracts, steering, hooks, example data, spikes and deploy starters were prepared with Claude Code before the build, and that Claude Code also built part of the product (next section). The parts built in Kiro are specified in `docs/kiro-inputs/`; `docs/submission/README.md` ("Who builds with what") lists which is which. The Kiro usage log (`docs/kiro/usage-log.md`, written by the `usage-log` hook) records the Kiro part once that building starts. The hackathon's credits FAQ says work done through another harness does not count as using Kiro, so nothing in this file counts towards the Kiro criterion.
+
+## Product code built with Claude Code
+
+Not included in the token counts above.
+
+- **2026-11-20, the backend skeleton (`backend/`).** The Django project, the `Job` and `Artifact` models, the django-fsm state machine, one Celery chain per segment, nine stand-in stages, the HTTP API, the demo-drive job and the category-template matcher: slice step 1 of `docs/kiro-inputs/SLICE.md`. One Claude Code session, no subagents. Checks: the pytest suite (three Hypothesis properties among its tests), ruff, pyright, mutation tests, and the VM's own `deploy/vm/ewaste-daily-check` driven against a local server until the demo job reached `ready`.
+- **2026-11-20, the Blender worker (`blender/`).** `worker.py` and `scene_rules.py` from `docs/kiro-inputs/bpy-worker.md`, starting from the second spike. Same session, no subagents. Checks: 30 tests of the rules (Hypothesis properties for the envelope and the explode vectors) and 17 bake tests with Blender 5.2.3 on the VPS; the worker reproduces the steps, cameras, boxes and explode vectors of the hand-written example manifest. One bug the bake tests caught: an imported asset ignored the plan's rotation.
+- **2026-11-20, the big build session.** One Claude Code session orchestrated subagents, each in its own git worktree, and merged their branches. Tests and builds ran on a homelab machine over ssh while the laptop was on battery.
+
+  | Agent | Model | Built | Subagent tokens |
+  |---|---|---|---|
+  | Model layer and Detector | Opus | `backend/agents/llm/`, `agents/detector/`, `seed_fixture` | 470,987 |
+  | Web client | Opus | `web/`: demo flow, progress, pauses, 3D manual, AR links | 354,210 |
+  | Upload, storage, media | Opus | `jobs/storage.py`, `jobs/housekeeping.py`, `agents/media/`, upload API | 402,515 |
+  | Teardown | Opus | `backend/agents/teardown/`, the iFixit record reader | 322,828 |
+  | Manual and Modeler | Opus | `backend/agents/manual/`, `agents/modeler/` | 407,880 |
+  | Client upload path | Opus | consent, capture, upload and delete screens | 235,369 |
+  | Three reviewers | Opus | read-only reviews: model layer and stages; jobs, storage and media; web client. 36 findings | 731,220 |
+
+  These numbers are the totals each subagent reported; the orchestrating session and the three fix agents that followed are not in them. The reviewers found two serious defects (guide text quoted in an error message; an uploaded video that could be swapped after its size check), which were fixed before the code was pushed. No model stage has made a live call: every model answer in the demo is a seeded fixture, a hand-written example.
+
+- **2026-11-21 and 22, the night after the call with Chris.** One Claude Code session (Fable 5.2), with the owner asleep for most of it.
+
+  | Who | Model | Did | Subagent tokens |
+  |---|---|---|---|
+  | The session itself | Fable 5.2 | The 3D manual after Chris's remarks (`web/src/viewer/`), the demo scene's walls, screws and label, the explode rule, `blender/prepare_asset.py`, the start screen's picture, the notes of the call and `docs/kiro-inputs/REBUILD.md` | not counted |
+  | Builder, in its own git worktree | Fable 5.2 | The bpy worker stage: `backend/agents/bpy_worker/` with the `local` and `podman` runners, files in S3, `files` in the status document | 637,516 |
+  | Reviewer of the builder's branch | Fable 5.2 | Read-only: 10 findings, none critical or high; the builder fixed 8, test first, and 2 are listed as known gaps | 280,407 |
+  | Reviewer of the viewer and scene changes | Fable 5.2 | Read-only: 12 findings, 2 of them medium; 11 fixed by the session, 1 left and written down | 262,615 |
+  | Higgsfield agent | Fable 5.2 | Through the Higgsfield connector: two tool models and three pictures for 4.5 credits, and notes on how to use the service | 281,033 |
+  | Page reader | Fable 5.2 | Read Higgsfield's Terms of Use for what may be done with a generated asset; the session checked the quotes on the page itself | 100,088 |
+
+  Checks: every suite after each merge, 57 bake tests with Blender 5.2.3 on the VPS, and screenshots of every step of the manual from a headless Chrome at a phone's size, looked at one by one. One thing went wrong on the way: the builder ran mutation tests on the laptop, where mutmut's forked children crash on macOS; the run was stopped and its numbers thrown away, and the one valid run (on Linux, before the review fixes) left 75 of 543 mutants alive, which nobody has looked at. Nothing here called a model of the product: the demo still replays seeded, hand-written answers. None of it counts as Kiro use.

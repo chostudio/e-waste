@@ -149,20 +149,17 @@ The video and the app's demo-drive job both run on replay fixtures written in ou
 
 ## Status
 
-- **Research: done.** Fifteen reports in `docs/research/`, backed by 1,088 cited claims, each with a source URL and a verbatim quote in `docs/research/evidence/`. The team accepted decisions D1–D10 as the base. D8 says to rename before submission; the new name is not chosen yet.
-- **Kickoff material: in the repo.**
-  - `.kiro/`: steering, six hooks, two custom agents and MCP config.
-  - `schemas/`: the stage contracts, worked examples for four scenarios (the HDD demo, a blocked swollen power bank, a Bluetooth speaker and a PC fan), and `schemas/check.py`, which validates them and the category templates.
-  - `docs/kiro-inputs/`: hand-written requirements for each Kiro spec, with the build order and credit budget.
-  - `templates/`: dimension tables for the 3D parts and per-category teardown templates.
-  - `assets/ASSETS.md`: the provenance list for the cached tool models; the models themselves are not downloaded yet.
-  - `spikes/`: throwaway prototypes that proved the bpy worker and, in desktop Chrome, the runtime-animated viewer (D2, D3); the phone tests are still open.
-  - `deploy/`: container files for the app, web and Blender images, OpenShift manifests, and the judges' VM setup.
-  - `.github/workflows/`: the image builds.
-  - `scripts/kiro/`: the scripts the `.kiro` hooks call, with their tests.
-  - `docs/submission/`: the submission checklist.
-  - `compose.yaml`: local development under Podman, in replay mode.
-- **Next:** create the twelve specs in Kiro from `docs/kiro-inputs/`, then build the pipeline and the web client from them. No product code exists yet.
+As of 28 November 2026. Features froze on 27 November.
+
+- **What runs.** The recorded demo job goes from the start screen to the 3D manual: start it, confirm the product, choose the wall clock, and step through 10 teardown steps and 6 build steps on the drive's model. It runs in replay mode with no model access, no storage and no Blender. Code: `backend/` (Django API and Celery pipeline), `blender/` (the worker that turns a ScenePlan into GLB and USDZ files), `web/` (the phone client).
+- **The demo's answers are hand-written.** Every model answer in the demo is a seeded fixture: a hand-written example stored under the request it answers. The status document of a job counts them (`fixtures: {replayed, seeded}`), and no text or screen calls them a model's answers.
+- **One live model run is on record.** On 28 November the demo requests of three stages (`teardown`, `manual`, `modeler`) were sent once to Amazon Nova 2 Lite on Bedrock, and its answers passed each stage's rules. They are kept in `docs/research/nova-run-2026-11-28/`, with what the run showed, and the demo does not replay them. The Detector has not been called (no video is filmed), no job has called a model, and no Claude model has been called.
+- **Real code and stand-ins.** Of the nine pipeline stages, six are code that runs: `media`, `detector`, `teardown`, `manual`, `modeler` and `bpy_worker`. Three are stand-ins that serve a recorded output for the demo job and fail any other job: `researcher`, `safety` and `ideator`.
+- **Who built it.** Claude Code built everything that runs today, and none of that counts as Kiro use (`docs/submission/README.md`, "Who builds with what"). Next in Kiro: the Ideator's validator, the safety rule table and the manual's order check, then the modules listed in `docs/kiro-inputs/REBUILD.md`, built again from their specs.
+- **The demo model.** 29 parts, baked with Blender 5.2.3. The two tools are AI-generated models and the start screen's picture is an AI-generated illustration; both say so where they appear, and `assets/ASSETS.md` says what that means for the licence.
+- **Never run yet:** a live model call; the stack in containers (Postgres, Redis, S3); the Blender worker started by a job through Podman; the client on a phone, its AR links, and an upload from a browser to real storage.
+- **Checks on this branch:** 680 backend tests, 170 web tests, 34 rule tests and 23 bake tests of the worker, 49 hook tests, ruff, pyright, the schema check.
+- **Before the code:** fifteen research reports in `docs/research/` with decisions D1–D10; the contracts in `schemas/` with worked examples for four devices; steering, hooks and custom agents in `.kiro/`; hand-written spec inputs in `docs/kiro-inputs/`; container and VM files in `deploy/`. D8 says to rename before submission; the new name is not chosen yet.
 - **Before submission:** make the repository public with an OSI license shown in the About section and `/.kiro` committed at the root.
 
 ## Read next

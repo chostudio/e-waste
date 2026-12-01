@@ -1,6 +1,6 @@
 # Kiro inputs
 
-Hand-written requirements for each Kiro spec, so that credits go to generating designs, tasks and code rather than to drafting requirement text. The Kiroween write-up should say this plainly: the team wrote the requirements and steering by hand, and Kiro turned them into specs, property tests and code.
+Hand-written requirements for each Kiro spec, so that credits go to generating designs, tasks and code rather than to drafting requirement text. The Kiroween write-up should say this plainly: the team wrote the requirements and steering by hand, and Kiro turned them into specs, property tests and code for the parts built in Kiro. Since 2026-11-20 Claude Code builds the other parts; `docs/submission/README.md` ("Who builds with what") lists both, and the write-up names both.
 
 ## How to use one
 
@@ -9,7 +9,9 @@ Hand-written requirements for each Kiro spec, so that credits go to generating d
 3. Run **Analyze Requirements**, then let Kiro write `design.md` and `tasks.md`. Turn on property-based testing for the properties listed in the file. Before executing tasks, switch to the `contract-reviewer` custom agent (`.kiro/agents/`) and ask it to check the new spec against the schemas; it only reads.
 4. Execute tasks with the model and effort from the budget below. The `post-task-checks` hook runs the checks after every task; the `spec-traceability` hook reports criteria no task covers; the `replay-on-prompt-change` hook reruns a stage's replay tests whenever the agent edits that stage's `prompt.md`. Work on `blender/` goes through the `blender-dev` custom agent, which brings MCP for Blender for a local Blender only.
 
-Build order: `llm-replay` → `orchestrator` → `detector`, `researcher`, `teardown`, `safety-gate`, `ideator`, `manual` (any order once the first two exist) → `modeler` → `bpy-worker` → `web-client` → `infra`. The spikes in `spikes/` already proved `bpy-worker` and the viewer half of `web-client`.
+**Until the 27 November freeze, follow `SLICE.md` in this folder.** It says which requirements of each spec to build now for the one-device slice, gives the line to paste after each input, and sets a build order that differs from the full one below.
+
+Full build order, for after the slice: `llm-replay` → `orchestrator` → `media` → `detector`, `researcher`, `teardown`, `safety-gate`, `ideator`, `manual` (any order once the first two exist) → `modeler` → `bpy-worker` → `web-client` → `infra`. The spikes in `spikes/` already proved `bpy-worker` and the viewer half of `web-client`.
 
 ## Credit budget
 
@@ -17,7 +19,7 @@ Two entrants, about 8,000 hackathon credits if the 4,000 grant is per entrant (u
 
 | Bucket | Credits | Rule |
 |---|---|---|
-| Spec generation, refinement, Analyze Requirements (12 specs) | 1,200 | Auto model. Opus only for the `safety-gate` and `modeler` designs. |
+| Spec generation, refinement, Analyze Requirements (13 specs) | 1,200 | Auto model. Opus only for the `safety-gate` and `modeler` designs. |
 | Spec task execution | 4,000 | Auto. Qwen3 Coder Next or Haiku 5.5 for fixtures, boilerplate and generated-type plumbing. |
 | Vibe spikes and debugging | 1,200 | Low reasoning effort for small fixes. |
 | Agent hooks, custom-agent and MCP demos | 600 | Manual or rare triggers; needed for the video and write-up only. |

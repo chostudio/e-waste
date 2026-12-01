@@ -73,7 +73,7 @@ def run_stage(stage: str | None) -> int:
         return 1
     print(
         f"replay-on-prompt-change: replay tests fail for {label}.\n{output}\n"
-        "A missing fixture after a prompt edit is expected: a human records it with LLM_RECORD=1. "
+        "A missing fixture after a prompt edit is expected: a human records it with `manage.py record_stage` (LLM_RECORD=1 and a live provider). "
         "Fix the code or the prompt, never the test.",
         file=sys.stderr,
     )

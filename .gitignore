@@ -9,3 +9,17 @@ dist/
 !.env.example
 *.blend1
 /work/
+
+# Local backend state
+*.sqlite3
+backend/staticfiles/
+backend/mutants/
+.hypothesis/
+blender/mutants/
+backend/staging-api.log
+web/staging-web.log
+backend/staging-gunicorn.pid
+
+# Local agent state and OS files: never part of the repo
+.claude/
+.DS_Store

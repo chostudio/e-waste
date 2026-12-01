@@ -1,0 +1,9 @@
+{
+  "torx_screwdriver": [
+    {"shape": "cylinder", "dims": {"diameter": 16, "thickness": 95}, "offset": [0, 0, 32.5]},
+    {"shape": "cylinder", "dims": {"diameter": 4, "thickness": 65}, "offset": [0, 0, -47.5]}
+  ],
+  "spudger": [
+    {"shape": "box", "dims": {"x": 10, "y": 120, "z": 6}}
+  ]
+}

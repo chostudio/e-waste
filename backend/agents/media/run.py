@@ -1,0 +1,129 @@
+"""The media stage: overview frames, label crops and an OCR table from the uploaded video (media spec input).
+
+`run(job, inputs)` writes no Artifact (STAGES in jobs/pipeline.py says so). Its output is image files and
+`media_index.json` under the job's storage prefix, for the Detector. When the video cannot be used it raises,
+and the orchestrator stores the message for the client to show.
+
+The raw video is read into a temporary folder on the worker for ffmpeg and deleted with it; it is never
+written to storage anywhere but its own key (requirement 10).
+"""
+
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from typing import Any
+
+from django.conf import settings
+
+from jobs import storage
+from jobs.models import Job
+
+from . import video
+from .index import INDEX_KEY, TextBox, build_index, crop_key, frame_key, label_regions, plan_crops
+from .ocr import OcrEngine, rapid_ocr, read_upright
+from .selection import select_frames
+
+MAX_SECONDS = 30
+CONTENT_TYPES = {".json": "application/json", ".jpg": "image/jpeg", ".png": "image/png"}
+
+
+class MediaError(ValueError):
+    """The video cannot be used; the message is shown to the user."""
+
+
+def ocr_engine() -> OcrEngine:
+    return rapid_ocr()
+
+
+def recorded_dir() -> Path:
+    return settings.DATA_ROOT / "fixtures" / "demo" / "media"
+
+
+def run(job: Job, inputs: dict[str, Any]) -> dict[str, Any]:
+    prefix = storage.job_prefix(job.id)
+    if job.replay:
+        store_recorded(prefix)
+    else:
+        with TemporaryDirectory(prefix="media-") as workdir:
+            process(prefix, storage.video_key(job.id), Path(workdir), etag=job.upload_etag)
+    return {}
+
+
+def store_recorded(prefix: str) -> None:
+    """A replay job runs neither ffmpeg nor OCR: it stores the recorded index and images (requirement 9).
+
+    Until the demo video is filmed, fixtures/demo/media/ does not exist and the job stores nothing (SLICE.md,
+    S1). The recorded index's keys are relative to the job prefix, so it is stored unchanged.
+    """
+    folder = recorded_dir()
+    if not folder.is_dir():
+        return
+    for path in sorted(folder.iterdir()):
+        if path.is_file():
+            content_type = CONTENT_TYPES.get(path.suffix.lower(), "application/octet-stream")
+            storage.put(f"{prefix}media/{path.name}", path.read_bytes(), content_type)
+
+
+def process(prefix: str, video_key: str, workdir: Path, *, etag: str = "") -> dict[str, Any]:
+    """Decode, choose frames, read text, cut label crops, store everything and return the index.
+
+    `etag` is the ETag `/uploaded` checked: the download refuses any other object, and any object over
+    UPLOAD_MAX_BYTES, whatever the check saw.
+    """
+    ffmpeg = settings.FFMPEG_BIN
+    source = workdir / "video"
+    limit = settings.UPLOAD_MAX_BYTES
+    try:
+        storage.download(video_key, source, etag=etag, max_bytes=limit)
+    except storage.NotFound as error:
+        raise MediaError("No video was uploaded for this job.") from error
+    except storage.ObjectChanged as error:
+        raise MediaError("The video changed after it was uploaded. Upload it again.") from error
+    except storage.ObjectTooLarge as error:
+        message = f"The video is over the {limit / 1e6:.0f} MB limit. Record a shorter clip."
+        raise MediaError(message) from error
+    seconds = video.duration_seconds(ffmpeg, source)
+    if seconds > MAX_SECONDS:
+        raise MediaError(
+            f"The video is {seconds:.1f} seconds long; the limit is {MAX_SECONDS} seconds. "
+            "Record a shorter clip."
+        )
+
+    paths = video.decode(ffmpeg, source, workdir / "frames", max_seconds=MAX_SECONDS)
+    # The raw video is not needed again: drop its copy now, so a worker killed during OCR leaves none.
+    video_sha256 = video.sha256(source)
+    source.unlink()
+    sharpness: list[float] = []
+    hashes: list[int] = []
+    for path in paths:  # one frame in memory at a time: a 30-second clip decodes to 120 of them
+        image = video.read(path)
+        sharpness.append(round(video.sharpness(image), 3))
+        hashes.append(video.dhash(image))
+    selection = select_frames(sharpness, hashes)
+
+    frames = {index: video.read(paths[index]) for index in selection.kept}
+    engine = ocr_engine()
+    ocr: dict[int, list[TextBox]] = {index: read_upright(image, engine)[1] for index, image in frames.items()}
+    sizes = {index: (image.shape[1], image.shape[0]) for index, image in frames.items()}
+    crops = plan_crops(label_regions(ocr, sizes), len(frames))
+    media_index = build_index(
+        video_sha256=video_sha256,
+        ffmpeg_filter=video.FFMPEG_FILTER,
+        sharpness=sharpness,
+        selection=selection,
+        ocr=ocr,
+        crops=crops,
+    )
+
+    for index, image in frames.items():
+        overview = video.fit_long_edge(image, video.OVERVIEW_LONG_EDGE)
+        storage.put(prefix + frame_key(index), video.jpeg(overview), "image/jpeg")
+    for crop in crops:
+        x, y, w, h = crop.box
+        cut = frames[crop.frame][y : y + h, x : x + w]
+        if crop.rotated_180:
+            cut = video.rotate(cut, 180)
+        cut = video.fit_long_edge(cut, video.CROP_LONG_EDGE)
+        storage.put(prefix + crop_key(crop), video.jpeg(cut), "image/jpeg")
+    storage.put(prefix + INDEX_KEY, json.dumps(media_index, indent=2).encode(), "application/json")
+    return media_index
