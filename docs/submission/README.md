@@ -149,7 +149,7 @@ If the credits do not cover Claude, use option (b) of D6: pay for the Anthropic 
 - **Accomplishments:** the closed-world validator rejecting ideas live; a real device taken apart on stage.
 - **What we learned:** one honest story.
 - **What's next:** more device templates; the Expo app; user photo scans for exact geometry. Two more, noted on 2026-11-30:
-  - **A run on the judge's own device.** It needs the three stages that are still stand-ins (Researcher, Safety gate, Ideator); until then the public URL serves the recorded demo drive.
+  - **A run on the judge's own device.** It needs the stages that are still stand-ins: three on 2026-11-30 (Researcher, Safety gate, Ideator), and two since 2026-12-01 (Researcher, Ideator), when the Safety gate's rule table became code that runs, without its model pass. Until then the public URL serves the recorded demo drive.
   - **Naming a device whose label cannot be read.** Embed each frame with an image model, then take the nearest neighbours in a catalogue of device photos, the way an art atlas groups paintings by look (image embeddings, a UMAP map, K-means or HDBSCAN groups, cosine neighbours, all computed ahead of time). Not built: it needs that catalogue, and no embedding model has been chosen or tested.
 
 ## Blog post outline (bonus prize)

@@ -1,0 +1,11 @@
+# Registry images only, like ewaste-blender-pull.service. Daily, like podman-auto-update.timer. Enabling it with --now also pulls once, so the first job does not wait on it.
+[Unit]
+Description=Pull the e-waste Blender image daily
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target

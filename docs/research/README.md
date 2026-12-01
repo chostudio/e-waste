@@ -1,6 +1,6 @@
 # Research: how to build e-waste for Kiroween 2026
 
-Researched 2026-11-08 by ten parallel research lanes, one topic each. Each lane report cites every factual claim with a URL and a verbatim quote. This page pulls the reports together into one plan. It also lists the decisions the team still has to make. The team accepted D1–D10 on 2026-11-09, and `README.md` and `docs/*.md` now follow them.
+Researched 2026-11-08 by ten parallel research lanes, one topic each. Each lane report cites every factual claim with a URL and a verbatim quote. This page pulls the reports together into one plan. It also lists the ten decisions the plan needed. The team accepted D1–D10 on 2026-11-09, and `README.md` and `docs/*.md` now follow them.
 
 ## Reports
 
@@ -67,7 +67,7 @@ Statements marked "(inference)" or "(unverified)" in the reports are not in the 
 
 ## Decisions for the team
 
-Each row is a proposal with the reason behind it. The team decides.
+Each row holds the options and the recommendation with its reason. The team accepted the ten recommendations on 2026-11-09. What changed since, and every later decision, is in the decision log: [`docs/decisions.md`](../decisions.md).
 
 | # | Decision | Options | Recommendation and why |
 |---|---|---|---|

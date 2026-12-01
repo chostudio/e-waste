@@ -4,13 +4,14 @@ After=ewaste-secrets.service redis.service postgres.service
 
 [Container]
 ContainerName=worker-housekeeping
-Image=quay.io/ORG/e-waste-app:prod
-AutoUpdate=registry
+Image=localhost/e-waste-app:prod
 Network=ewaste.network
 EnvironmentFile=/etc/e-waste/app.env
-Environment=LLM_PROVIDER=bedrock
-# The hourly sweep of expired videos and the stuck-job watchdog have a queue and a consumer of their own, so
-# they never wait behind a media or model stage. -B embeds Celery beat: one beat only, so run exactly one unit.
+Environment=LLM_PROVIDER=replay
+# The hourly sweep and the stuck-job watchdog have a queue and a consumer of their own, so they never wait behind
+# a media or model stage. -B embeds Celery beat: one beat only, so run exactly one unit.
+# Phase 1 has no object storage, and the sweep deletes a job's stored objects before the job: it logs one storage
+# error an hour and deletes nothing. ewaste-demo-prune removes old demo jobs instead (deploy/vm/README.md).
 Exec=celery -A config worker -Q housekeeping -c 1 -B --schedule /tmp/celerybeat-schedule
 
 [Service]

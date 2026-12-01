@@ -10,7 +10,7 @@ import { arLink, arNeedsHttps, currentPlatform } from "../viewer/ar";
 import { phaseOf } from "../viewer/pose";
 import { ManualViewer } from "../viewer/Viewer";
 import { AttributionCard } from "./AttributionCard";
-import { DeleteJobButton } from "./common";
+import { DeleteJobButton, RecordedBadge, ScreenHeader } from "./common";
 import { toolLine } from "./steps";
 
 // Ascending, as react-modal-sheet 5 wants: closed, a peek with the step header, about half, full.
@@ -146,6 +146,7 @@ export function ManualScreen({
   if (!manifest) {
     return (
       <main className="page">
+        <ScreenHeader at={2} recorded={job.replay} title="The manual cannot open" />
         <p className="problem">This job has no 3D model.</p>
         <div className="actions">
           <DeleteJobButton job={job} screen="manual" onDelete={onDelete} busy={busy} />
@@ -186,6 +187,7 @@ export function ManualScreen({
           <button className="quiet" onClick={onLeave}>
             Exit
           </button>
+          {job.replay && <RecordedBadge />}
           <button className="quiet" onClick={() => play(-1)} disabled={stepIndex === -1}>
             Whole device
           </button>
@@ -226,6 +228,10 @@ export function ManualScreen({
               >
                 {stepIndex < 0 ? "Start" : "Next"}
               </button>
+            </div>
+            {/* How far through the manual this step is; the count above says the same in words. */}
+            <div className="step-progress" aria-hidden="true">
+              <span style={{ width: `${steps.length ? ((stepIndex + 1) / steps.length) * 100 : 0}%` }} />
             </div>
           </Sheet.Header>
           <Sheet.Content className="sheet-content">
@@ -268,7 +274,11 @@ export function ManualScreen({
                     {steps.map((step, index) =>
                       phaseOf(step.id) === phase ? (
                         <li key={step.id}>
-                          <button className={index === stepIndex ? "active" : ""} onClick={() => play(index)}>
+                          <button
+                            className={index === stepIndex ? "active" : undefined}
+                            aria-current={index === stepIndex ? "step" : undefined}
+                            onClick={() => play(index)}
+                          >
                             <span className="step-number">{index + 1}</span>
                             {graphSteps.get(step.id)?.title ?? step.id}
                           </button>

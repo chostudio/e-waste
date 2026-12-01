@@ -1,0 +1,38 @@
+# Plan Z (scripts/vm-plan-z.sh): installed as /etc/e-waste/planz.Caddyfile for the stock Caddy image, which runs
+# on the host's own network. It serves the client build from /opt/e-waste/client and proxies the API, which
+# gunicorn serves on loopback. SITE_HOST comes from /etc/e-waste/planz.env; Caddy fetches the certificate itself.
+# Keep the site block equal to deploy/vm/Caddyfile, apart from the API's address.
+{
+	admin off
+	persist_config off
+	# No HTTP/3: the security group opens TCP 80 and 443 only.
+	servers {
+		protocols h1 h2
+	}
+}
+
+{$SITE_HOST} {
+	encode zstd gzip
+
+	@backend path /api/* /admin/* /static/*
+	handle @backend {
+		reverse_proxy 127.0.0.1:18080
+	}
+
+	handle {
+		root * /srv/client
+		try_files {path} /index.html
+		file_server
+	}
+
+	@usdz path *.usdz
+	header @usdz {
+		Content-Type model/vnd.usdz+zip
+		defer
+	}
+	@glb path *.glb
+	header @glb {
+		Content-Type model/gltf-binary
+		defer
+	}
+}

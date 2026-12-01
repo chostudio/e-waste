@@ -1,5 +1,6 @@
 # A plain systemd unit (deploy/vm/README.md), started by ewaste-daily-check.timer.
 # Runs the recorded demo-drive job against the public URL; the job replays its fixtures, so the check costs nothing.
+# It runs on this host, so it cannot report that the host itself is down: an outside health check does that.
 [Unit]
 Description=Run the e-waste demo job against the public URL
 Requires=ewaste-secrets.service
@@ -8,7 +9,10 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-# SITE_HOST and ALERT_TOPIC_ARN come from the parameters synced from SSM.
+# SITE_HOST comes from here. So does ALERT_TOPIC_ARN, when there is one; without it a failure is only in the journal.
 EnvironmentFile=/etc/e-waste/app.env
+# A host without object storage cannot delete a job through the API, so old demo jobs are removed here. The
+# leading minus keeps a failed prune from stopping the check.
+ExecStartPre=-/usr/local/libexec/ewaste-demo-prune container
 ExecStart=/usr/local/libexec/ewaste-daily-check
 TimeoutStartSec=30min

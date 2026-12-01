@@ -5,7 +5,7 @@ import { candidatesToShow, needsLabelHelp } from "../api/confirm";
 import type { UserInventory, VerifiedProduct } from "../api/contracts";
 import { nextRecordedInput } from "../api/recorded";
 import type { RecordedInput, StatusDocument, TemplateMatch } from "../api/status";
-import { Card, DeleteJobButton, DemoNote, InventoryView, SourceList, StagesDisclosure } from "./common";
+import { Card, DeleteJobButton, DemoNote, InventoryView, ScreenHeader, SourceList, StagesDisclosure } from "./common";
 
 const FEATURE_TEXT: Record<VerifiedProduct["feature_checks"][number]["feature"], string> = {
   label_layout: "Label layout",
@@ -87,8 +87,11 @@ function ProductCard({ product }: { product: VerifiedProduct }) {
           <ul className="checks">
             {product.feature_checks.map((check) => (
               <li key={check.feature}>
-                <span className={`check check-${check.result}`}>{check.result}</span> {FEATURE_TEXT[check.feature]}
-                {check.note && <span className="fine"> {check.note}</span>}
+                <span className={`check check-${check.result}`}>{check.result}</span>
+                <span>
+                  {FEATURE_TEXT[check.feature]}
+                  {check.note && <span className="fine"> {check.note}</span>}
+                </span>
               </li>
             ))}
           </ul>
@@ -124,9 +127,8 @@ export function ConfirmScreen({
 
   return (
     <main className="page">
-      <h1>Is this your device?</h1>
+      <ScreenHeader at={0} title="Is this your device?" />
       {job.replay && <DemoNote />}
-      <StagesDisclosure stages={job.stages} />
 
       <Card title={shown.length > 1 ? "What we think it is" : "What we found"}>
         {shown.map(({ index, candidate }) => (
@@ -134,10 +136,10 @@ export function ConfirmScreen({
             <p className="candidate-name">
               {[candidate.brand, candidate.model].filter(Boolean).join(" ") || "Unknown brand and model"}
             </p>
-            <p>{candidate.category}</p>
+            <p className="candidate-category">{candidate.category}</p>
             <TemplateLine match={job.template_matches?.find((match) => match.candidate_index === index)} />
             <h4>Evidence</h4>
-            <ul>
+            <ul className="plain-list">
               {candidate.evidence.map((line) => (
                 <li key={line}>{line}</li>
               ))}
@@ -155,32 +157,33 @@ export function ConfirmScreen({
 
       {verified && <ProductCard product={verified} />}
 
-      <div id={INVENTORY_ID} />
-      <Card title="Your inventory (optional)">
-        <p className="fine">
-          Extras and tools you have let the build ideas use more than the device's own parts. Skipping this starts you
-          with an empty inventory.
-        </p>
-        {sentInventory ? (
-          <>
-            <InventoryView inventory={sentInventory} />
-            <p className="sent">Sent.</p>
-          </>
-        ) : recordedInventory ? (
-          <>
-            <InventoryView inventory={recordedInventory.body as unknown as UserInventory} />
-            <button
-              className="primary"
-              disabled={busy || next?.endpoint !== "/inventory"}
-              onClick={() => onSend(recordedInventory)}
-            >
-              Send this inventory
-            </button>
-          </>
-        ) : (
-          <p className="fine">Editing the inventory comes in a later version.</p>
-        )}
-      </Card>
+      <div id={INVENTORY_ID} className="anchor">
+        <Card title="Your inventory (optional)">
+          <p className="fine">
+            Extras and tools you have let the build ideas use more than the device's own parts. Skipping this starts
+            you with an empty inventory.
+          </p>
+          {sentInventory ? (
+            <>
+              <InventoryView inventory={sentInventory} />
+              <p className="sent">Sent.</p>
+            </>
+          ) : recordedInventory ? (
+            <>
+              <InventoryView inventory={recordedInventory.body as unknown as UserInventory} />
+              <button
+                className="primary big"
+                disabled={busy || next?.endpoint !== "/inventory"}
+                onClick={() => onSend(recordedInventory)}
+              >
+                Send this inventory
+              </button>
+            </>
+          ) : (
+            <p className="fine">Editing the inventory comes in a later version.</p>
+          )}
+        </Card>
+      </div>
 
       <div className="actions sticky-actions">
         {next?.endpoint === "/confirm" ? (
@@ -198,6 +201,7 @@ export function ConfirmScreen({
           </button>
         )}
       </div>
+      <StagesDisclosure stages={job.stages} />
       <DeleteJobButton job={job} screen="confirm" onDelete={onDelete} busy={busy} own />
     </main>
   );

@@ -1,6 +1,6 @@
 # Backend
 
-Django API and Celery pipeline. As of 2026-11-20 it holds the job state machine, the HTTP API, the stage runner, the model-call layer with record and replay, uploads through presigned S3 URLs with housekeeping, and the real stages; since 2026-11-22 the bpy worker stage is one of them. The recorded demo-drive job runs from `POST /api/jobs/demo` to `ready`; the stages that are still stand-ins are listed under "Not built yet". No job has called a model: every model stage of the demo replays a seeded fixture, which is a hand-written answer. The one live run so far, on Amazon Nova, went through `llm.run` outside a job (`docs/research/nova-run-2026-11-28/`).
+Django API and Celery pipeline. As of 2026-11-20 it holds the job state machine, the HTTP API, the stage runner, the model-call layer with record and replay, uploads through presigned S3 URLs with housekeeping, and the real stages; since 2026-11-22 the bpy worker stage is one of them, and since 2026-12-01 the safety stage, which runs its rule table and no model pass. The recorded demo-drive job runs from `POST /api/jobs/demo` to `ready`; the two stages that are still stand-ins, `researcher` and `ideator`, are listed under "Not built yet". No job has called a model: every model stage of the demo replays a seeded fixture, which is a hand-written answer. The one live run so far, on Amazon Nova, went through `llm.run` outside a job (`docs/research/nova-run-2026-11-28/`).
 
 Built with Claude Code, not in Kiro (`docs/submission/README.md`, "Who builds with what").
 
@@ -54,6 +54,7 @@ uv run celery -A config worker -Q housekeeping -c 1 -B --schedule /tmp/celerybea
 | `agents/detector/` | the Detector: `prompt.md` (settings and system prompt), `request.py` (what it sends), `rules.py` (its checks), `run.py` |
 | `agents/teardown/` | the Teardown, in the same four files |
 | `agents/manual/`, `agents/modeler/` | the Manual and the Modeler, laid out like the Detector |
+| `agents/safety/` | the safety gate, with no model call: `rules.py` (the rule table), `handoff.py` (the disposal card), `run.py` |
 | `agents/tools/records.py`, `agents/tools/ifixit.py` | tool records for replay, and the iFixit client's replay side |
 | `jobs/storage.py` | S3 over boto3: the job prefix `jobs/<id>/`, the presigned upload URL, the presigned download URL of a model file, prefix deletion |
 | `jobs/housekeeping.py` | deleting a job with its objects, the expiry sweep, the stuck-job watchdog |
@@ -116,6 +117,32 @@ Code checks each answer inside the output model, as the Detector does, so a live
 
 - Manual (`agents/manual/rules.py`, requirements 1 to 6): teardown steps first, numbered in order; every listed id is a PartsList part or an inventory item; every part the build uses comes out (a teardown `translate` or `fade_out` on it) or a build step lists it, used in place; every other cited part comes out; a part only the template lists, or a forbidden one, comes out only when it is on the access path of a part that does; nothing behind a `block_part` target comes out and no step moves the target; build steps use no forbidden part; a device-wide `required_step` is on the first step; a metric thread size (`M8`) in a build step is in an inventory `spec`, or the step says to measure; a `translate` moves, a `rotate` has an axis and an angle, and the anim target and the camera focus are parts of the step. Requirement 7 and invariant 5 are `checks.py`'s, built separately; `run.py` marks where it is called.
 - Modeler (`agents/modeler/rules.py`, requirements 1 to 3): every anim target, camera focus and listed PartsList part of the steps is in the plan, with each mapped tool as a `cached_asset` whose `asset_ref` is its id, and no unmapped tool or unused inventory item; ids are unique node names and parents exist without a cycle; each shape has the dims it reads; a part the dimension table lists has the table's shape and sizes; every device part's box, measured as the worker measures it, lies within the envelope plus 10%. Where the worker checks the same thing, the message is the worker's (`blender/scene_rules.py`). Requirement 5 is the bake in `fixtures/demo/model/`, whose manifest the tests compare with the demo plan.
+
+### The safety stage
+
+`agents/safety/` is the safety gate's rule table (`docs/kiro-inputs/safety-gate.md`, requirements 1, 4, 5, 6 and 7). It calls no model. Built on 2026-12-01, and off the stand-in list since the same day, so it runs on every job, the demo included.
+
+**For the demo drive the rules give the example's report.** `rules.evaluate` returns the seven findings of `schemas/examples/hdd_demo/safety_report.json`, with the same sentences, `forbidden_parts`, `job_outcome` and order. The order matters: the Manual sends the SafetyReport to the model as it is, so another order is another request, and the demo job would fail at `manual` with "no fixture for stage manual". The rules follow the order of the hazards in `templates/categories/hdd_35.json`. That file first listed `head_arm` before the two `vcm_magnet_bottom` rows, and the example lists it after them. On 2026-12-01 the `head_arm` row moved below them, and the Teardown's fixture was seeded again, because its request holds the template's hazards. The demo's PartsList is still a hand-written answer, so the demo's report is the rule table's reading of a hand-written list.
+
+What the stage does:
+
+- `run.py` reads the `hazards` of the template that the PartsList names in its source of kind `template` (`ref`, a file in `templates/categories/` under `DATA_ROOT`). A PartsList with no such source, as after "none of these", has no template. A template source that cannot be read fails the job.
+- `rules.py` is pure. `ROWS` is the table of `.kiro/steering/safety-policy.md`: one row per hazard class, with its outcome and its required step. A rule fires on a hazard the template lists, then on the `kind` text of a PartsList hazard, then on a part's name. One finding is kept per target and class, the first that fired, so a template's own `required_step` wins over the row's text. Every finding has `origin: "rule"` and the class as its `rule_id`.
+- A template covers the variants of its category (a mouse with a coin cell or with a rechargeable one), so a template hazard of a part the PartsList lacks gives no finding. One for `device` always does.
+- A cell that a hazard kind or a part name calls swollen, punctured, leaking or hot (or bulging, dented, hissing, smoking, overheating, bad-smelling) is `damaged_lithium`. It replaces `lithium_cell` on that part and drops the template's step for the intact cell. The words count only beside a battery word or on a part that some rule calls a lithium cell.
+- `forbidden_parts` lists every `block_part` and `warn_constrain` target once. `job_outcome` is `blocked` when any finding is `block_job`.
+- `handoff.py` is pure. For a blocked report it writes the DisposalHandoff, which the report also carries as `disposal`: the reason in one sentence that names the part, what to do now, what not to do, drop-off options and, for a damaged battery, the manufacturer contact. Each `block_job` class has its own card. When several findings block a job, the most urgent class writes the card: a damaged battery first.
+- The ZIP code is the one the job holds when the stage runs (`POST /api/jobs/{id}/zip`); it may be empty. It appears in the labels and in `zip`, and decides whether Oregon E-Cycles is offered: for an Oregon ZIP (97...) or none.
+- A drop-off option is a link to a public page, plus the phone number of Oregon E-Cycles. Nothing is fetched and nothing about a ZIP is stored. Every link is a source of `docs/research/10-safety-impact.md`.
+
+What it leaves out:
+
+- **The model pass** (requirements 2 and 3). No model looks for hazards the rules missed, so a hazard that no template lists and no pattern names is not found.
+- The patterns are a short list of English names. They do not read a part's `notes`, and they do not understand a denial: "battery not swollen" in a hazard kind blocks the job. The rules err towards a finding.
+- No drop-off option is a site finder for the ZIP. The research names no locator the app may query: Earth911's terms limit its data to personal use, and no public API was found for Oregon E-Cycles. The kinds `earth911_link` and `manufacturer` are never written.
+- A card is not written again when the ZIP changes after the block.
+- The card's sentences were written from `docs/research/10-safety-impact.md` and have not been reviewed by anyone with safety training.
+- Mutation tests have not run (mutmut does not run on macOS, and `[tool.mutmut]` does not list `agents/safety/tests/`). 23 hand-made mutants of the three modules were each caught by the tests.
 
 ## API
 
@@ -187,7 +214,7 @@ OCR is RapidOCR 3 on onnxruntime, with the models its wheel ships; it downloads 
 | `podman` | One container from `BLENDER_IMAGE`, made through the Podman socket in `CONTAINER_HOST` with four REST calls (create, start, wait, remove) from the standard library, because the app image has no podman binary. The container mounts the `BLENDER_WORK_VOLUME` volume at `BLENDER_WORK_DIR`, the path the modeling worker has it at, gets the two folders as its arguments, has no network, and runs as the worker's uid and gid. Before and after the run the runner removes the container by its name, `ewaste-blender-<job id>`: after the time limit, and also when the answer to the create call never came. | **Never against Podman.** Podman was not installed where this was built. The tests answer the four calls from a fake server on a unix socket, so they prove what is sent and how each answer is read, not that Podman accepts it. |
 | `openshift-job` | Not built: the stage refuses it with "The openshift-job Blender runner is not built." `deploy/openshift/base/workers.yaml` sets this value, so there only the demo job gets a model. | |
 
-The viewer loads the GLB with `fetch()` from the bucket's origin, so the bucket's CORS rule must allow `GET` from the site: `ensure_bucket` sets it. In every test S3 is moto; the stage has not stored a model in SeaweedFS or Amazon S3. No job other than the demo reaches this stage through the app yet, because `researcher`, `safety` and `ideator` are stand-ins that refuse it; the tests start from a job at `modeling` that holds the demo's artifacts.
+The viewer loads the GLB with `fetch()` from the bucket's origin, so the bucket's CORS rule must allow `GET` from the site: `ensure_bucket` sets it. In every test S3 is moto; the stage has not stored a model in SeaweedFS or Amazon S3. No job other than the demo reaches this stage through the app yet, because `researcher` and `ideator` are stand-ins that refuse it; the tests start from a job at `modeling` that holds the demo's artifacts.
 
 ### Housekeeping
 
@@ -219,7 +246,7 @@ Settings of the bpy worker stage (2026-11-22):
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `STAGE_STANDINS` | `researcher,safety,ideator` | the stages that are stand-ins; `bpy_worker` left the default list |
+| `STAGE_STANDINS` | `researcher,ideator` | the stages that are stand-ins; `bpy_worker` left the default list on 2026-11-22 and `safety` on 2026-12-01 |
 | `BLENDER_RUNNER` | `none` | `none`, `local` or `podman` (the table under "The bpy worker stage"); `openshift-job` is refused as not built |
 | `BLENDER_COMMAND` | `blender -b --factory-startup --python-exit-code 1 --python <DATA_ROOT>/blender/worker.py --` | the `local` runner's command, split like a shell line; the stage appends `<in_dir> <out_dir>`. The bpy wheel's form also works: `uv run --no-project --python 3.13 --with bpy==5.2.3 python <path to worker.py> --` |
 | `BLENDER_TIMEOUT_SECONDS` | `600` | the longest one worker run may take, as the OpenShift Job's `activeDeadlineSeconds`. Keep it under the stage's soft time limit (780 s with the default `STUCK_JOB_MINUTES`), which also covers the uploads |
@@ -260,7 +287,7 @@ The rate limits count in Redis when `REDIS_URL` is set (the `throttle` cache), s
 }
 ```
 
-- `stages` always lists all nine stages in pipeline order. `status` is `pending`, `running`, `done` or `failed`. `standin: true` means the stage stored a hand-written recorded output instead of running. `bpy_worker` no longer carries it: on a demo job the real stage hands out the model that the worker baked from the demo plan, which is why its `files` point at `/api/demo/model/`.
+- `stages` always lists all nine stages in pipeline order. `status` is `pending`, `running`, `done` or `failed`. `standin: true` means the stage stored a hand-written recorded output instead of running. `bpy_worker` no longer carries it: on a demo job the real stage hands out the model that the worker baked from the demo plan, which is why its `files` point at `/api/demo/model/`. `safety` does not carry it either: on a demo job the rule table computes the report.
 - `artifacts` holds the latest version of each kind the job has. Each `payload` matches its schema in `schemas/`.
 - `template_matches` appears only at `awaiting_product_confirm`. `match` is `unique`, `tie` or `none`; `options` is a list of `{"category", "label"}` to pick from, empty for a unique match.
 - `error` appears only when `status` is `failed`.
@@ -272,7 +299,8 @@ The rate limits count in Redis when `REDIS_URL` is set (the `throttle` cache), s
 
 ## Not built yet
 
-- Three stages are stand-ins: `researcher`, `safety`, `ideator`. A job that is not the demo passes `media` and then fails at `detector`: in replay mode no fixture exists for its request, and no live provider is set up.
+- Two stages are stand-ins: `researcher` and `ideator`. Neither has code. `safety` was the third until 2026-12-01 ("The safety stage"). A job that is not the demo passes `media` and then fails at `detector`: in replay mode no fixture exists for its request, and no live provider is set up.
+- From `safety-gate`: the model pass (requirements 2 and 3), and the rest of "What it leaves out" under "The safety stage".
 - From `bpy-worker`'s runner contract: the `openshift-job` runner (the stage refuses that value). The `podman` runner is written and has never run against Podman, and the `local` runner's default `blender -b` command has never run; "The bpy worker stage" says what did. No job has gone from an uploaded video to its own model: the stages before this one stop it.
 - From `manual`: requirement 7 and the check of invariant 5 (`agents/manual/checks.py`, built separately). From `modeler`: requirement 4, the revision after the worker's report; the bpy worker stage raises the report (`WorkerFailed.part`), and nothing reads it yet.
 - From `llm-replay`: prompt caching (3), the usage table (7), vcrpy tests of the provider adapters (10), and the tool records of `search`, `fetch_page`, `fetch_image`, `reverse_image` and the FCC and UPC lookups. The live iFixit client.

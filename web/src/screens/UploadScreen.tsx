@@ -2,6 +2,7 @@
 import { uploadDeleteOffer } from "../api/deletion";
 import type { UploadPhase } from "../upload/flow";
 import { progressText } from "../upload/limits";
+import { ScreenHeader } from "./common";
 
 export function UploadScreen({
   phase,
@@ -24,7 +25,7 @@ export function UploadScreen({
 
   return (
     <main className="page">
-      <h1>{stoppedPhase ? "The upload stopped" : "Sending your video"}</h1>
+      <ScreenHeader eyebrow="Your own device" title={stoppedPhase ? "The upload stopped" : "Sending your video"} />
       {problem && (
         <p className="problem" role="alert">
           {problem}

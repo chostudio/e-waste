@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Deletes demo jobs older than 22 hours straight from the database, except failed ones, which stay to be looked at. For a host without object storage only:
+# phase 1 and Plan Z. Run before each hourly check (ExecStartPre in the check's unit).
+#
+# Why it exists: the API and the hourly sweep delete a job's stored objects first and the job after, so without
+# a bucket neither can delete anything (DELETE /api/jobs/{id} answers 503). A demo job stores no objects while
+# fixtures/demo/media/ does not exist, so removing its rows is the whole job. 22 hours, not the sweep's 24: with
+# an hourly run every demo job is gone before the sweep would try it and log an error.
+#
+#   ewaste-demo-prune container   phase 1: inside the running `api` container
+#   ewaste-demo-prune host        Plan Z: with the checkout's own Python under /opt/e-waste
+# With S3_BUCKET set (phase 2) it does nothing: the sweep works there, and it also removes stored objects.
+set -euo pipefail
+if [ -n "${S3_BUCKET:-}" ]; then
+  echo "S3_BUCKET is set: the sweep deletes demo jobs, nothing to prune here"
+  exit 0
+fi
+
+code='
+from datetime import timedelta
+from django.utils import timezone
+from jobs.models import Job
+old = Job.objects.filter(replay=True, created_at__lte=timezone.now() - timedelta(hours=22)).exclude(status="failed")
+print("demo jobs pruned:", old.delete()[1].get("jobs.Job", 0))
+'
+
+case "${1:-}" in
+  container) exec podman exec api python manage.py shell -c "$code" ;;
+  host)
+    cd /opt/e-waste/backend
+    exec runuser -u ewaste -- /opt/e-waste/venv/bin/python manage.py shell -c "$code"
+    ;;
+  *)
+    echo "usage: ewaste-demo-prune container|host" >&2
+    exit 2
+    ;;
+esac
