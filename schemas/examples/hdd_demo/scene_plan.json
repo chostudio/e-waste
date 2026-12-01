@@ -44,6 +44,11 @@
       "id": "spindle_motor",
       "shape": "cylinder",
       "dims": { "diameter": 25.0, "thickness": 12.0 },
+      "pieces": [
+        { "shape": "cylinder", "dims": { "diameter": 25.0, "thickness": 4.0 }, "offset": [0, 0, -4] },
+        { "shape": "cylinder", "dims": { "diameter": 20.0, "thickness": 5.5 }, "offset": [0, 0, 0.75] },
+        { "shape": "cylinder", "dims": { "diameter": 25.0, "thickness": 2.5 }, "offset": [0, 0, 4.75] }
+      ],
       "position": [-20, 0, 10.6],
       "material": "steel"
     },
@@ -57,7 +62,7 @@
     {
       "id": "lid_label",
       "shape": "plate",
-      "dims": { "x": 80.0, "y": 60.0, "z": 0.3 },
+      "dims": { "x": 80.0, "y": 60.0, "z": 0.3, "corner_radius": 2.0 },
       "position": [-5, 0, 26.25],
       "material": "plastic_white",
       "parent": "lid"
@@ -121,14 +126,14 @@
     {
       "id": "head_dock",
       "shape": "box",
-      "dims": { "x": 10.0, "y": 6.0, "z": 5.0 },
+      "dims": { "x": 10.0, "y": 6.0, "z": 5.0, "corner_radius": 2.0 },
       "position": [10, 44, 17.1],
       "material": "plastic_black"
     },
     {
       "id": "vcm_top_plate",
       "shape": "box",
-      "dims": { "x": 40.0, "y": 30.0, "z": 3.0 },
+      "dims": { "x": 40.0, "y": 30.0, "z": 3.0, "corner_radius": 9.0 },
       "position": [52, 8, 23.1],
       "material": "magnet_grey"
     },
@@ -136,6 +141,12 @@
       "id": "head_arm",
       "shape": "box",
       "dims": { "x": 60.0, "y": 12.0, "z": 3.0 },
+      "pieces": [
+        { "shape": "cylinder", "dims": { "diameter": 12.0, "thickness": 3.0 }, "offset": [20, 0, 0] },
+        { "shape": "box", "dims": { "x": 8.0, "y": 10.0, "z": 1.6, "corner_radius": 2.0 }, "offset": [26, 0, 0] },
+        { "shape": "box", "dims": { "x": 34.0, "y": 8.0, "z": 2.0 }, "offset": [-1, 0, 0] },
+        { "shape": "box", "dims": { "x": 14.0, "y": 4.0, "z": 0.8, "corner_radius": 2.0 }, "offset": [-23, 0, 0] }
+      ],
       "position": [42, 27, 18.1],
       "rotation_deg": [0, 0, -25],
       "material": "aluminium_brushed"
@@ -143,7 +154,7 @@
     {
       "id": "head_flex_block",
       "shape": "box",
-      "dims": { "x": 12.0, "y": 10.0, "z": 4.0 },
+      "dims": { "x": 12.0, "y": 10.0, "z": 4.0, "corner_radius": 2.0 },
       "position": [60, 30, 6.6],
       "material": "plastic_black",
       "parent": "head_arm"
@@ -152,6 +163,15 @@
       "id": "platter_clamp",
       "shape": "ring",
       "dims": { "diameter": 32.0, "inner_diameter": 25.0, "thickness": 2.0 },
+      "pieces": [
+        { "shape": "ring", "dims": { "diameter": 32.0, "inner_diameter": 25.0, "thickness": 1.6 }, "offset": [0, 0, -0.2] },
+        { "shape": "cylinder", "dims": { "diameter": 2.4, "thickness": 1.9 }, "offset": [14.25, 0.0, 0.05] },
+        { "shape": "cylinder", "dims": { "diameter": 2.4, "thickness": 1.9 }, "offset": [7.125, 12.341, 0.05] },
+        { "shape": "cylinder", "dims": { "diameter": 2.4, "thickness": 1.9 }, "offset": [-7.125, 12.341, 0.05] },
+        { "shape": "cylinder", "dims": { "diameter": 2.4, "thickness": 1.9 }, "offset": [-14.25, 0.0, 0.05] },
+        { "shape": "cylinder", "dims": { "diameter": 2.4, "thickness": 1.9 }, "offset": [-7.125, -12.341, 0.05] },
+        { "shape": "cylinder", "dims": { "diameter": 2.4, "thickness": 1.9 }, "offset": [7.125, -12.341, 0.05] }
+      ],
       "position": [-20, 0, 17.6],
       "material": "steel"
     },
@@ -166,20 +186,24 @@
       "id": "vcm_magnet_bottom",
       "shape": "box",
       "dims": { "x": 38.0, "y": 28.0, "z": 3.0 },
+      "pieces": [
+        { "shape": "box", "dims": { "x": 38.0, "y": 28.0, "z": 1.4, "corner_radius": 8.0 }, "offset": [0, 0, -0.8] },
+        { "shape": "box", "dims": { "x": 26.0, "y": 16.0, "z": 1.6, "corner_radius": 5.0 }, "offset": [0, 0, 0.7] }
+      ],
       "position": [52, 8, 6.1],
       "material": "magnet_grey"
     },
     {
       "id": "pcb",
       "shape": "plate",
-      "dims": { "x": 100.0, "y": 70.0, "z": 1.6 },
+      "dims": { "x": 100.0, "y": 70.0, "z": 1.6, "corner_radius": 2.0 },
       "position": [10, 0, 0.8],
       "material": "pcb_green"
     },
     {
       "id": "inv_clock_movement",
       "shape": "box",
-      "dims": { "x": 56.0, "y": 56.0, "z": 16.0 },
+      "dims": { "x": 56.0, "y": 56.0, "z": 16.0, "corner_radius": 4.0 },
       "position": [75, -130, 8],
       "rotation_deg": [0, 0, -20],
       "material": "plastic_black"
@@ -194,7 +218,7 @@
     {
       "id": "inv_clock_hands",
       "shape": "box",
-      "dims": { "x": 4.0, "y": 55.0, "z": 2.0 },
+      "dims": { "x": 4.0, "y": 55.0, "z": 2.0, "corner_radius": 2.0 },
       "position": [130, -130.5, 1],
       "material": "plastic_black"
     },
@@ -202,6 +226,10 @@
       "id": "inv_aa_battery",
       "shape": "cylinder",
       "dims": { "diameter": 14.5, "thickness": 50.5 },
+      "pieces": [
+        { "shape": "cylinder", "dims": { "diameter": 14.5, "thickness": 48.5 }, "offset": [0, 0, -1] },
+        { "shape": "cylinder", "dims": { "diameter": 5.5, "thickness": 2.0 }, "offset": [0, 0, 24.25] }
+      ],
       "position": [130, -205, 7.25],
       "rotation_deg": [90, 0, 0],
       "material": "steel"

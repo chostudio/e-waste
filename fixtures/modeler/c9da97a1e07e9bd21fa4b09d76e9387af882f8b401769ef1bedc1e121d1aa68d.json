@@ -470,6 +470,44 @@
         },
         "id": "spindle_motor",
         "material": "steel",
+        "pieces": [
+          {
+            "dims": {
+              "diameter": 25.0,
+              "thickness": 4.0
+            },
+            "offset": [
+              0,
+              0,
+              -4
+            ],
+            "shape": "cylinder"
+          },
+          {
+            "dims": {
+              "diameter": 20.0,
+              "thickness": 5.5
+            },
+            "offset": [
+              0,
+              0,
+              0.75
+            ],
+            "shape": "cylinder"
+          },
+          {
+            "dims": {
+              "diameter": 25.0,
+              "thickness": 2.5
+            },
+            "offset": [
+              0,
+              0,
+              4.75
+            ],
+            "shape": "cylinder"
+          }
+        ],
         "position": [
           -20,
           0,
@@ -494,6 +532,7 @@
       },
       {
         "dims": {
+          "corner_radius": 2.0,
           "x": 80.0,
           "y": 60.0,
           "z": 0.3
@@ -615,6 +654,7 @@
       },
       {
         "dims": {
+          "corner_radius": 2.0,
           "x": 10.0,
           "y": 6.0,
           "z": 5.0
@@ -630,6 +670,7 @@
       },
       {
         "dims": {
+          "corner_radius": 9.0,
           "x": 40.0,
           "y": 30.0,
           "z": 3.0
@@ -651,6 +692,61 @@
         },
         "id": "head_arm",
         "material": "aluminium_brushed",
+        "pieces": [
+          {
+            "dims": {
+              "diameter": 12.0,
+              "thickness": 3.0
+            },
+            "offset": [
+              20,
+              0,
+              0
+            ],
+            "shape": "cylinder"
+          },
+          {
+            "dims": {
+              "corner_radius": 2.0,
+              "x": 8.0,
+              "y": 10.0,
+              "z": 1.6
+            },
+            "offset": [
+              26,
+              0,
+              0
+            ],
+            "shape": "box"
+          },
+          {
+            "dims": {
+              "x": 34.0,
+              "y": 8.0,
+              "z": 2.0
+            },
+            "offset": [
+              -1,
+              0,
+              0
+            ],
+            "shape": "box"
+          },
+          {
+            "dims": {
+              "corner_radius": 2.0,
+              "x": 14.0,
+              "y": 4.0,
+              "z": 0.8
+            },
+            "offset": [
+              -23,
+              0,
+              0
+            ],
+            "shape": "box"
+          }
+        ],
         "position": [
           42,
           27,
@@ -665,6 +761,7 @@
       },
       {
         "dims": {
+          "corner_radius": 2.0,
           "x": 12.0,
           "y": 10.0,
           "z": 4.0
@@ -687,6 +784,93 @@
         },
         "id": "platter_clamp",
         "material": "steel",
+        "pieces": [
+          {
+            "dims": {
+              "diameter": 32.0,
+              "inner_diameter": 25.0,
+              "thickness": 1.6
+            },
+            "offset": [
+              0,
+              0,
+              -0.2
+            ],
+            "shape": "ring"
+          },
+          {
+            "dims": {
+              "diameter": 2.4,
+              "thickness": 1.9
+            },
+            "offset": [
+              14.25,
+              0.0,
+              0.05
+            ],
+            "shape": "cylinder"
+          },
+          {
+            "dims": {
+              "diameter": 2.4,
+              "thickness": 1.9
+            },
+            "offset": [
+              7.125,
+              12.341,
+              0.05
+            ],
+            "shape": "cylinder"
+          },
+          {
+            "dims": {
+              "diameter": 2.4,
+              "thickness": 1.9
+            },
+            "offset": [
+              -7.125,
+              12.341,
+              0.05
+            ],
+            "shape": "cylinder"
+          },
+          {
+            "dims": {
+              "diameter": 2.4,
+              "thickness": 1.9
+            },
+            "offset": [
+              -14.25,
+              0.0,
+              0.05
+            ],
+            "shape": "cylinder"
+          },
+          {
+            "dims": {
+              "diameter": 2.4,
+              "thickness": 1.9
+            },
+            "offset": [
+              -7.125,
+              -12.341,
+              0.05
+            ],
+            "shape": "cylinder"
+          },
+          {
+            "dims": {
+              "diameter": 2.4,
+              "thickness": 1.9
+            },
+            "offset": [
+              7.125,
+              -12.341,
+              0.05
+            ],
+            "shape": "cylinder"
+          }
+        ],
         "position": [
           -20,
           0,
@@ -717,6 +901,36 @@
         },
         "id": "vcm_magnet_bottom",
         "material": "magnet_grey",
+        "pieces": [
+          {
+            "dims": {
+              "corner_radius": 8.0,
+              "x": 38.0,
+              "y": 28.0,
+              "z": 1.4
+            },
+            "offset": [
+              0,
+              0,
+              -0.8
+            ],
+            "shape": "box"
+          },
+          {
+            "dims": {
+              "corner_radius": 5.0,
+              "x": 26.0,
+              "y": 16.0,
+              "z": 1.6
+            },
+            "offset": [
+              0,
+              0,
+              0.7
+            ],
+            "shape": "box"
+          }
+        ],
         "position": [
           52,
           8,
@@ -726,6 +940,7 @@
       },
       {
         "dims": {
+          "corner_radius": 2.0,
           "x": 100.0,
           "y": 70.0,
           "z": 1.6
@@ -741,6 +956,7 @@
       },
       {
         "dims": {
+          "corner_radius": 4.0,
           "x": 56.0,
           "y": 56.0,
           "z": 16.0
@@ -776,6 +992,7 @@
       },
       {
         "dims": {
+          "corner_radius": 2.0,
           "x": 4.0,
           "y": 55.0,
           "z": 2.0
@@ -796,6 +1013,32 @@
         },
         "id": "inv_aa_battery",
         "material": "steel",
+        "pieces": [
+          {
+            "dims": {
+              "diameter": 14.5,
+              "thickness": 48.5
+            },
+            "offset": [
+              0,
+              0,
+              -1
+            ],
+            "shape": "cylinder"
+          },
+          {
+            "dims": {
+              "diameter": 5.5,
+              "thickness": 2.0
+            },
+            "offset": [
+              0,
+              0,
+              24.25
+            ],
+            "shape": "cylinder"
+          }
+        ],
         "position": [
           130,
           -205,
