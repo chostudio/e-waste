@@ -1,0 +1,13 @@
+# Plan Z (scripts/vm-plan-z.sh): the same hourly demo-job check as phase 1, against the same public URL.
+[Unit]
+Description=Run the e-waste demo job against the public URL (Plan Z)
+After=network-online.target planz-caddy.service ewaste-planz-api.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/e-waste/planz.env
+# Plan Z has no sweep at all, so this is the only thing that removes old demo jobs.
+ExecStartPre=-/usr/local/libexec/ewaste-demo-prune host
+ExecStart=/usr/local/libexec/ewaste-daily-check
+TimeoutStartSec=30min

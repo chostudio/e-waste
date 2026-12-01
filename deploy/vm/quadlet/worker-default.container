@@ -4,11 +4,10 @@ After=ewaste-secrets.service redis.service postgres.service
 
 [Container]
 ContainerName=worker-default
-Image=quay.io/ORG/e-waste-app:prod
-AutoUpdate=registry
+Image=localhost/e-waste-app:prod
 Network=ewaste.network
 EnvironmentFile=/etc/e-waste/app.env
-Environment=LLM_PROVIDER=bedrock
+Environment=LLM_PROVIDER=replay
 Exec=celery -A config worker -Q default -c 2
 
 [Service]

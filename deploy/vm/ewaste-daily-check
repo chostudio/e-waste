@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
 """Drive the recorded demo-drive job against the public URL and alert unless it reaches `ready`.
 
-Run daily by ewaste-daily-check.timer (the infra spec input, requirement 10). The job replays its fixtures and tool
-records, so the check spends no model tokens. Steps:
+Run every hour by ewaste-daily-check.timer (the infra spec input, requirement 10, asks for daily; hourly since
+2026-12-01, and the name stayed). The job replays its fixtures and tool records, so the check spends no model
+tokens. It runs on the host it checks: a host that is down sends nothing, so an outside health check on
+/api/health has to cover that (deploy/vm/README.md). Steps:
   1. POST /api/jobs/demo, which answers with the job's `id`.
   2. Poll GET /api/jobs/{id}. At each pause, post the next entry of the job's `recorded_inputs` (orchestrator spec
      input, requirement 11): each entry names its pause endpoint (`confirm`, `inventory`, `ideate`, `choose`) as
      `endpoint` and carries the request body as `body`.
-  3. Pass on `ready`, then delete the job. Fail on `blocked`, `failed`, a rejected input, an unexpected pause, or
-     when the job stops moving for 10 minutes. A failed job is kept for inspection.
+  3. Pass on `ready`, then delete the job; on a host without S3_BUCKET the job is left for ewaste-demo-prune.
+     Fail on `blocked`, `failed`, a rejected input, an unexpected pause, or when the job stops moving for 10
+     minutes. A failed job is kept for inspection.
 A pause endpoint is assumed to finish its state transition before it answers, so a pause seen after a successful
 post is the next pause (or the same one, after an input such as /inventory that keeps the job paused).
 
-Environment (from /etc/e-waste/app.env): SITE_HOST, and ALERT_TOPIC_ARN, an SNS topic that gets the failure text.
+Environment (from /etc/e-waste/app.env): SITE_HOST; S3_BUCKET, when the host has object storage; and
+ALERT_TOPIC_ARN, an SNS topic that gets the failure text through the aws CLI. Phase 1 has neither of the last
+two: a failure is then in the journal and in `systemctl --failed` only.
 Runs on the VM's own python3 (3.9 on AlmaLinux 9), standard library only.
 """
 
@@ -61,8 +66,13 @@ def run(base):
         if status != last_status:
             last_status, last_move = status, now
         if status == "ready":
+            took = f"job {job_id} reached ready in {int(now - started)} s"
+            if not os.environ.get("S3_BUCKET"):
+                # No object storage on this host (phase 1, Plan Z). The API clears a job's stored objects before
+                # the job, so DELETE would answer 503 on a healthy site. ewaste-demo-prune removes the job.
+                return f"{took}; no S3_BUCKET, so it is left for ewaste-demo-prune"
             call("DELETE", job_url)
-            return f"job {job_id} reached ready in {int(now - started)} s"
+            return took
         if status in ("blocked", "failed"):
             raise CheckFailed(f"job {job_id} ended in {status}: {json.dumps(doc.get('error'))[:500]}")
         if now - started > DEADLINE_SECONDS:

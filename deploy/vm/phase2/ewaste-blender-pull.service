@@ -1,0 +1,15 @@
+# Not installed in phase 1, and in phase 2 only when the images come from a registry (deploy/vm/README.md,
+# "Phase 2"). quay.io/ORG is a placeholder: no image has been pushed anywhere.
+# A plain systemd unit. podman-auto-update.timer refreshes only images that a Quadlet unit runs, and no unit runs
+# the Blender image: the modeling worker starts it per job. This pulls it instead, so Blender fixes from CI reach
+# the VM. Keep the image name equal to BLENDER_IMAGE in worker-modeling.container (this folder).
+[Unit]
+Description=Pull the e-waste Blender image
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/podman pull quay.io/ORG/e-waste-blender:prod
+# The image is about 1 GB.
+TimeoutStartSec=15min
