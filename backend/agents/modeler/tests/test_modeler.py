@@ -266,6 +266,51 @@ def test_sizes_come_from_the_dimension_table__modeler_1():
     assert any("is drawn as a disc, but the dimension table" in problem for problem in problems(speaker))
 
 
+def test_a_parts_pieces_stay_inside_its_own_shape__modeler_1():
+    artifacts = chain()
+    arm = part(artifacts, "head_arm")  # a 60 x 12 x 3 box
+    arm["pieces"] = [
+        {"shape": "cylinder", "dims": {"diameter": 12.0, "thickness": 3.0}, "offset": [24.0, 0.0, 0.0]},
+        {"shape": "box", "dims": {"x": 48.0, "y": 7.0, "z": 2.0, "corner_radius": 3.5}, "offset": [-6, 0, 0]},
+    ]
+    assert problems(artifacts) == []
+    arm["pieces"][0]["dims"]["diameter"] = 13.0
+    arm["pieces"][1]["offset"] = [-7.0, 0.0, 0.0]
+    assert problems(artifacts) == [
+        "part 'head_arm', piece 1 reaches 0.5 mm outside the part's own box; make the piece smaller or move "
+        "its offset so that it stays inside the part's dims",
+        "part 'head_arm', piece 2 reaches 1.0 mm outside the part's own box; make the piece smaller or move "
+        "its offset so that it stays inside the part's dims",
+    ]
+
+
+def test_a_rounded_corner_fits_its_box_and_a_piece_has_the_dims_it_reads__modeler_1():
+    artifacts = chain()
+    part(artifacts, "vcm_top_plate")["dims"]["corner_radius"] = 15.5  # the plate is 40 x 30
+    part(artifacts, "spindle_motor")["dims"]["corner_radius"] = 2.0
+    part(artifacts, "head_arm")["pieces"] = [{"shape": "ring", "dims": {"diameter": 12.0, "thickness": 3.0}}]
+    part(artifacts, "spudger")["pieces"] = [{"shape": "box", "dims": {"x": 1.0, "y": 1.0, "z": 1.0}}]
+    assert problems(artifacts) == [
+        "part 'spindle_motor': corner_radius is for a box or plate, not a cylinder",
+        "part 'vcm_top_plate': corner_radius 15.5 is more than half of its shorter side, 30.0",
+        "part 'head_arm', piece 1: shape 'ring' needs 'inner_diameter' in its dims",
+        "tool part 'spudger' is a cached_asset and takes no pieces",
+    ]
+
+
+def test_tidy_drops_the_nulls_of_a_piece__modeler_1():
+    plan = chain()["scene_plan"]
+    part({"scene_plan": plan}, "head_arm")["pieces"] = [
+        {"shape": "box", "dims": {"x": 60.0, "y": 12.0, "z": 3.0, "diameter": None}, "offset": None}
+    ]
+    part({"scene_plan": plan}, "lid")["pieces"] = None
+    tidied = rules.tidy(plan)
+    assert part({"scene_plan": tidied}, "head_arm")["pieces"] == [
+        {"shape": "box", "dims": {"x": 60.0, "y": 12.0, "z": 3.0}}
+    ]
+    assert "pieces" not in part({"scene_plan": tidied}, "lid")
+
+
 # Requirement 2: the envelope
 
 

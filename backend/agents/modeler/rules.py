@@ -33,7 +33,9 @@ SHAPE_DIMS = {
 # Blender names an object with at most 63 bytes; the viewer finds each node by its exact part id.
 NODE_NAME = re.compile(r"[a-z][a-z0-9_]{0,62}")
 # Optional fields that the generated model lets be null and the JSON Schema does not.
-PART_NOT_NULL = ("dims", "asset_ref", "rotation_deg")
+PART_NOT_NULL = ("dims", "pieces", "asset_ref", "rotation_deg")
+# A piece may reach this far past its part's own box (blender/scene_rules.py, PIECE_SLACK_MM).
+PIECE_SLACK_MM = 0.01
 EXPORT_NOT_NULL = ("usdz_exploded", "thumbnail")
 
 
@@ -248,6 +250,53 @@ def _coverage(plan: Payload, inputs: Inputs) -> list[str]:
     return _unique(found)
 
 
+def _half_sizes(shape: str, dims: Payload) -> Vec:
+    if shape in ("box", "plate"):
+        return [dims["x"] / 2, dims["y"] / 2, dims["z"] / 2]
+    return [dims["diameter"] / 2, dims["diameter"] / 2, dims["thickness"] / 2]
+
+
+def _pieces(plan: Payload) -> list[str]:
+    """A rounded corner fits its box, and a part's pieces are whole shapes inside the part's own shape, so
+    the part is never bigger than its dims say (the worker refuses the same plans: check_shapes)."""
+    found = []
+    for part in plan["parts"]:
+        part_id, pieces = part["id"], part.get("pieces") or []
+        if part["shape"] == "cached_asset":
+            if pieces:
+                found.append(f"tool part {part_id!r} is a cached_asset and takes no pieces")
+            continue
+        room = _half_sizes(part["shape"], part["dims"])
+        shapes = [(f"part {part_id!r}", part["shape"], part["dims"], None)]
+        shapes += [
+            (f"part {part_id!r}, piece {n}", piece["shape"], piece.get("dims") or {}, piece.get("offset"))
+            for n, piece in enumerate(pieces, 1)
+        ]
+        for name, shape, dims, offset in shapes:
+            missing = [key for key in SHAPE_DIMS[shape] if dims.get(key) is None]
+            if missing:
+                found += [f"{name}: shape {shape!r} needs {key!r} in its dims" for key in missing]
+                continue
+            radius = dims.get("corner_radius")
+            if radius and shape not in ("box", "plate"):
+                found.append(f"{name}: corner_radius is for a box or plate, not a {shape}")
+            elif radius and radius > min(dims["x"], dims["y"]) / 2 + 1e-9:
+                found.append(
+                    f"{name}: corner_radius {radius} is more than half of its shorter side, "
+                    f"{min(dims['x'], dims['y'])}"
+                )
+            if shape == "ring" and dims["inner_diameter"] >= dims["diameter"]:
+                found.append(f"{name}: a ring's inner_diameter is smaller than its diameter")
+            half, at = _half_sizes(shape, dims), offset or (0.0, 0.0, 0.0)
+            over = max(abs(at[i]) + half[i] - room[i] for i in range(3))
+            if over > PIECE_SLACK_MM:
+                found.append(
+                    f"{name} reaches {round(over, 3)} mm outside the part's own {part['shape']}; "
+                    "make the piece smaller or move its offset so that it stays inside the part's dims"
+                )
+    return found
+
+
 def table_entry(dimensions: Payload, part_id: str) -> Payload | None:
     """The dimension table's entry for a part: under `parts`, or under `build_extras` by its id with or
     without the inv_ prefix."""
@@ -320,6 +369,8 @@ def problems(plan: Payload, inputs: Inputs | None = None) -> list[str]:
     """
     shapes = _shapes(plan)
     found = _unique_ids(plan) + _node_names(plan) + _parents(plan) + shapes
+    if not shapes:
+        found += _pieces(plan)
     if inputs is not None:
         found += _coverage(plan, inputs)
         if not shapes:
@@ -334,6 +385,14 @@ def tidy(plan: Payload) -> dict[str, Any]:
         tidied = {key: value for key, value in part.items() if not (key in PART_NOT_NULL and value is None)}
         if tidied.get("dims") is not None:
             tidied["dims"] = {key: value for key, value in tidied["dims"].items() if value is not None}
+        if tidied.get("pieces") is not None:
+            tidied["pieces"] = [
+                {
+                    **{key: value for key, value in piece.items() if not (key == "offset" and value is None)},
+                    "dims": {key: value for key, value in piece["dims"].items() if value is not None},
+                }
+                for piece in tidied["pieces"]
+            ]
         parts.append(tidied)
     export = {
         key: value for key, value in plan["export"].items() if not (key in EXPORT_NOT_NULL and value is None)

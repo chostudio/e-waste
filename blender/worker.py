@@ -38,6 +38,7 @@ from scene_rules import (
     build_manifest,
     check_envelope,
     check_parents,
+    check_shapes,
     check_unique_ids,
     envelope_of,
     is_bench_item,
@@ -45,6 +46,7 @@ from scene_rules import (
 
 MM = 0.001  # Blender and glTF work in metres; the plan is in millimetres.
 SEGMENTS = 64
+CORNER_SEGMENTS = 8  # steps in a quarter turn of a box's rounded upright corner (dims.corner_radius)
 # Edge rounding of the parametric shapes (soften): at most this wide, at most this share of the thinnest
 # side, in this many steps, on edges whose faces meet at more than this angle (radians).
 BEVEL_MM = 0.5
@@ -110,6 +112,22 @@ def add_box(mesh, dims: dict, at=(0, 0, 0)) -> None:
     verts = bmesh.ops.create_cube(mesh, size=1.0)["verts"]
     bmesh.ops.scale(mesh, vec=(dims["x"] * MM, dims["y"] * MM, dims["z"] * MM), verts=verts)
     bmesh.ops.translate(mesh, vec=Vector(at) * MM, verts=verts)
+    if dims.get("corner_radius"):
+        # The four edges that run along Z. Rounding them cuts inside the box, so its size stays the plan's.
+        upright = [
+            edge
+            for edge in {edge for vert in verts for edge in vert.link_edges}
+            if abs(edge.verts[0].co.z - edge.verts[1].co.z) > dims["z"] * MM / 2
+        ]
+        bmesh.ops.bevel(
+            mesh,
+            geom=upright,
+            offset=dims["corner_radius"] * MM,
+            segments=CORNER_SEGMENTS,
+            profile=0.5,
+            affect="EDGES",
+            clamp_overlap=True,
+        )
 
 
 def add_cylinder(mesh, dims: dict, at=(0, 0, 0)) -> None:
@@ -259,7 +277,10 @@ def build_part(part: dict, assets: Path, placeholders: dict, attribution: list[d
                 f"part {part['id']!r}: no asset or placeholder named {ref!r} in {assets}", part["id"]
             )
     elif part["shape"] in SHAPES:
-        made = primitive_object(part, [{"shape": part["shape"], "dims": part.get("dims", {})}])
+        # A part with pieces is drawn as them; its own shape and dims are then only the box they fill.
+        made = primitive_object(
+            part, part.get("pieces") or [{"shape": part["shape"], "dims": part.get("dims", {})}]
+        )
     else:
         raise PlanError(f"part {part['id']!r} has the unknown shape {part['shape']!r}", part["id"])
     if made.name != part["id"]:
@@ -341,6 +362,7 @@ def run(in_dir: Path, out_dir: Path) -> None:
 
     check_unique_ids(parts)
     check_parents(parts)
+    check_shapes(parts)
 
     assets = assets_dir()
     placeholder_file = assets / "placeholders.json"

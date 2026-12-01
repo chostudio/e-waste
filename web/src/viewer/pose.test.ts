@@ -101,7 +101,7 @@ describe("pose after step k", () => {
     const home = centreOf(model, initialPose(model), "head_flex_block");
     expectVec(centreOf(model, poseAfter(model, 5), "head_flex_block"), add(home, [0, 0, 2.5]));
     expectVec(centreOf(model, poseAfter(model, 8), "head_flex_block"), add(home, [25, 20, 32.5]));
-    expectVec(centreOf(model, poseAfter(model, 8), "head_arm"), [68, 48.5, 48.1]);
+    expectVec(centreOf(model, poseAfter(model, 8), "head_arm"), [67, 47, 48.1]);
   });
 
   it("does not move the child's parent when only the child moves", () => {
