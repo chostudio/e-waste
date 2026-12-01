@@ -36,7 +36,7 @@ Agreed by both members on 2026-11-20. The first goal is a repo that runs end to 
 | `detector` | yes | `detection_result.json` |
 | `researcher` | stand-in only | `verified_product.json` |
 | `teardown`, `safety-gate` | yes; the gate's rule table, without its model pass | `parts_list.json`, `safety_report.json` |
-| `ideator` | the closed-world validator, which is real code; the model round is a stand-in. Neither is built on 2026-12-01: the whole stage is a stand-in | `fixtures/demo/ideator_round1_proposals.json`, `chosen_build.json` |
+| `ideator` | a stand-in for the whole stage on 2026-12-01: neither the model round nor the closed-world validator is built, and the accepted and turned-down ideas in the demo are hand-written | `fixtures/demo/ideator_round1_proposals.json`, `chosen_build.json` |
 | `manual` | yes | `step_graph.json` |
 | `modeler`, `bpy-worker` | yes | `scene_plan.json`, and the baked model in `fixtures/demo/model/` |
 | `web-client` | yes | — |
