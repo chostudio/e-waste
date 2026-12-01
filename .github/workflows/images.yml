@@ -45,9 +45,9 @@ jobs:
           - name: e-waste-blender
             file: deploy/containers/Containerfile.blender
             requires: blender/worker.py assets
-            # BLENDER_VERSION is the Containerfile's default; an empty value here would replace it. No file in the
-            # repository records the tarball's SHA-256, so it is the repository variable.
-            args: BLENDER_SHA256=${{ vars.BLENDER_SHA256 }}
+            # BLENDER_VERSION is the Containerfile's default; an empty value here would replace it.
+            pinned: BLENDER_SHA256
+            args: ""
     steps:
       - uses: actions/checkout@v4
       # Until an image's sources exist, skip that image with a notice in the run summary instead of failing at COPY.
@@ -90,7 +90,14 @@ jobs:
           tags: ${{ github.ref == 'refs/heads/main' && format('{0} sandbox prod', github.sha) || format('{0} sandbox', github.sha) }}
           containerfiles: ${{ matrix.file }}
           build-args: ${{ steps.args.outputs.list }}
-      - if: steps.ready.outputs.build == 'true'
+      # No registry is set up until the repository has the QUAY_ORG variable and the QUAY_USER and QUAY_TOKEN
+      # secrets: the run then proves that each image builds, and says that nothing was pushed. The judges' host
+      # builds its own images (scripts/vm-up.sh) and pulls none.
+      - if: steps.ready.outputs.build == 'true' && vars.QUAY_ORG == ''
+        env:
+          IMAGE: ${{ matrix.name }}
+        run: echo "::notice title=$IMAGE built, not pushed::the repository variable QUAY_ORG is not set"
+      - if: steps.ready.outputs.build == 'true' && vars.QUAY_ORG != ''
         uses: redhat-actions/push-to-registry@v2
         with:
           image: ${{ steps.build.outputs.image }}

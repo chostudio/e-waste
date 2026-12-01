@@ -7,7 +7,7 @@
 FROM registry.access.redhat.com/ubi9/ubi-minimal
 ARG BLENDER_VERSION=5.2.3
 ARG BLENDER_SHA256
-# CI passes BLENDER_SHA256 from the repository variable of that name. Stop with a readable message, before the
+# CI reads BLENDER_SHA256 from .env.example. Stop with a readable message, before the
 # download, instead of a 404 or a failed checksum when either value is empty.
 RUN test -n "$BLENDER_VERSION" && test -n "$BLENDER_SHA256" \
  || { echo "Set the BLENDER_SHA256 build argument, and leave BLENDER_VERSION unset or non-empty (see the top of this file)." >&2; exit 1; }
