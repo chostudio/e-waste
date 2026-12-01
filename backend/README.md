@@ -54,6 +54,7 @@ uv run celery -A config worker -Q housekeeping -c 1 -B --schedule /tmp/celerybea
 | `agents/detector/` | the Detector: `prompt.md` (settings and system prompt), `request.py` (what it sends), `rules.py` (its checks), `run.py` |
 | `agents/teardown/` | the Teardown, in the same four files |
 | `agents/manual/`, `agents/modeler/` | the Manual and the Modeler, laid out like the Detector |
+| `agents/safety/` | the safety gate, with no model call: `rules.py` (the rule table), `handoff.py` (the disposal card), `run.py` |
 | `agents/tools/records.py`, `agents/tools/ifixit.py` | tool records for replay, and the iFixit client's replay side |
 | `jobs/storage.py` | S3 over boto3: the job prefix `jobs/<id>/`, the presigned upload URL, the presigned download URL of a model file, prefix deletion |
 | `jobs/housekeeping.py` | deleting a job with its objects, the expiry sweep, the stuck-job watchdog |
@@ -116,6 +117,35 @@ Code checks each answer inside the output model, as the Detector does, so a live
 
 - Manual (`agents/manual/rules.py`, requirements 1 to 6): teardown steps first, numbered in order; every listed id is a PartsList part or an inventory item; every part the build uses comes out (a teardown `translate` or `fade_out` on it) or a build step lists it, used in place; every other cited part comes out; a part only the template lists, or a forbidden one, comes out only when it is on the access path of a part that does; nothing behind a `block_part` target comes out and no step moves the target; build steps use no forbidden part; a device-wide `required_step` is on the first step; a metric thread size (`M8`) in a build step is in an inventory `spec`, or the step says to measure; a `translate` moves, a `rotate` has an axis and an angle, and the anim target and the camera focus are parts of the step. Requirement 7 and invariant 5 are `checks.py`'s, built separately; `run.py` marks where it is called.
 - Modeler (`agents/modeler/rules.py`, requirements 1 to 3): every anim target, camera focus and listed PartsList part of the steps is in the plan, with each mapped tool as a `cached_asset` whose `asset_ref` is its id, and no unmapped tool or unused inventory item; ids are unique node names and parents exist without a cycle; each shape has the dims it reads; a part the dimension table lists has the table's shape and sizes; every device part's box, measured as the worker measures it, lies within the envelope plus 10%. Where the worker checks the same thing, the message is the worker's (`blender/scene_rules.py`). Requirement 5 is the bake in `fixtures/demo/model/`, whose manifest the tests compare with the demo plan.
+
+### The safety stage
+
+`agents/safety/` is the safety gate's rule table (`docs/kiro-inputs/safety-gate.md`, requirements 1, 4, 5, 6 and 7). It calls no model. Built on 2026-12-01.
+
+**It is built and still on the stand-in list.** For the demo drive the rules give the seven findings of `schemas/examples/hdd_demo/safety_report.json`, with the same sentences, `forbidden_parts` and `job_outcome`, but in another order: the rules follow the order of the hazards in `templates/categories/hdd_35.json`, which lists `head_arm` before the two `vcm_magnet_bottom` rows, and the example lists it after them. The Manual sends the SafetyReport to the model as it is, so the other order is another request, and the demo job fails at `manual` with "no fixture for stage manual". Run the real stage with `STAGE_STANDINS=researcher,ideator`; with it, 12 demo tests in `jobs/tests/` fail and `test_demo_chain.py` cannot start, all for this one reason. To make the stage the default, delete `safety` from `DEFAULT_STANDINS` after one of these. Neither has been made:
+
+- move the `head_arm` row of `hdd_35.json` below the `vcm_magnet_bottom` rows, and seed the Teardown's fixture again (its request holds the template's hazards). On a copy with the row moved, `rules.evaluate` returned the example's findings in the example's order; or
+- move the `head_arm` finding of the example above the two `vcm_magnet_bottom` findings, and seed the Manual's fixture again.
+
+What the stage does:
+
+- `run.py` reads the `hazards` of the template that the PartsList names in its source of kind `template` (`ref`, a file in `templates/categories/` under `DATA_ROOT`). A PartsList with no such source, as after "none of these", has no template. A template source that cannot be read fails the job.
+- `rules.py` is pure. `ROWS` is the table of `.kiro/steering/safety-policy.md`: one row per hazard class, with its outcome and its required step. A rule fires on a hazard the template lists, then on the `kind` text of a PartsList hazard, then on a part's name. One finding is kept per target and class, the first that fired, so a template's own `required_step` wins over the row's text. Every finding has `origin: "rule"` and the class as its `rule_id`.
+- A template covers the variants of its category (a mouse with a coin cell or with a rechargeable one), so a template hazard of a part the PartsList lacks gives no finding. One for `device` always does.
+- A cell that a hazard kind or a part name calls swollen, punctured, leaking or hot (or bulging, dented, hissing, smoking, overheating, bad-smelling) is `damaged_lithium`. It replaces `lithium_cell` on that part and drops the template's step for the intact cell. The words count only beside a battery word or on a part that some rule calls a lithium cell.
+- `forbidden_parts` lists every `block_part` and `warn_constrain` target once. `job_outcome` is `blocked` when any finding is `block_job`.
+- `handoff.py` is pure. For a blocked report it writes the DisposalHandoff, which the report also carries as `disposal`: the reason in one sentence that names the part, what to do now, what not to do, drop-off options and, for a damaged battery, the manufacturer contact. Each `block_job` class has its own card. When several findings block a job, the most urgent class writes the card: a damaged battery first.
+- The ZIP code is the one the job holds when the stage runs (`POST /api/jobs/{id}/zip`); it may be empty. It appears in the labels and in `zip`, and decides whether Oregon E-Cycles is offered: for an Oregon ZIP (97...) or none.
+- A drop-off option is a link to a public page, plus the phone number of Oregon E-Cycles. Nothing is fetched and nothing about a ZIP is stored. Every link is a source of `docs/research/10-safety-impact.md`.
+
+What it leaves out:
+
+- **The model pass** (requirements 2 and 3). No model looks for hazards the rules missed, so a hazard that no template lists and no pattern names is not found.
+- The patterns are a short list of English names. They do not read a part's `notes`, and they do not understand a denial: "battery not swollen" in a hazard kind blocks the job. The rules err towards a finding.
+- No drop-off option is a site finder for the ZIP. The research names no locator the app may query: Earth911's terms limit its data to personal use, and no public API was found for Oregon E-Cycles. The kinds `earth911_link` and `manufacturer` are never written.
+- A card is not written again when the ZIP changes after the block.
+- The card's sentences were written from `docs/research/10-safety-impact.md` and have not been reviewed by anyone with safety training.
+- Mutation tests have not run (mutmut does not run on macOS, and `[tool.mutmut]` does not list `agents/safety/tests/`). 23 hand-made mutants of the three modules were each caught by the tests.
 
 ## API
 
@@ -272,7 +302,8 @@ The rate limits count in Redis when `REDIS_URL` is set (the `throttle` cache), s
 
 ## Not built yet
 
-- Three stages are stand-ins: `researcher`, `safety`, `ideator`. A job that is not the demo passes `media` and then fails at `detector`: in replay mode no fixture exists for its request, and no live provider is set up.
+- Three stages are stand-ins: `researcher`, `safety`, `ideator`. The first and the last have no code. `safety` has (`agents/safety/`) and stays on the list until the order of the demo's findings is settled ("The safety stage"). A job that is not the demo passes `media` and then fails at `detector`: in replay mode no fixture exists for its request, and no live provider is set up.
+- From `safety-gate`: the model pass (requirements 2 and 3), and the rest of "What it leaves out" under "The safety stage".
 - From `bpy-worker`'s runner contract: the `openshift-job` runner (the stage refuses that value). The `podman` runner is written and has never run against Podman, and the `local` runner's default `blender -b` command has never run; "The bpy worker stage" says what did. No job has gone from an uploaded video to its own model: the stages before this one stop it.
 - From `manual`: requirement 7 and the check of invariant 5 (`agents/manual/checks.py`, built separately). From `modeler`: requirement 4, the revision after the worker's report; the bpy worker stage raises the report (`WorkerFailed.part`), and nothing reads it yet.
 - From `llm-replay`: prompt caching (3), the usage table (7), vcrpy tests of the provider adapters (10), and the tool records of `search`, `fetch_page`, `fetch_image`, `reverse_image` and the FCC and UPC lookups. The live iFixit client.
