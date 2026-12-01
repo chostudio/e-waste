@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deletes demo jobs older than 22 hours straight from the database. For a host without object storage only:
+# Deletes demo jobs older than 22 hours straight from the database, except failed ones, which stay to be looked at. For a host without object storage only:
 # phase 1 and Plan Z. Run before each hourly check (ExecStartPre in the check's unit).
 #
 # Why it exists: the API and the hourly sweep delete a job's stored objects first and the job after, so without
@@ -20,7 +20,7 @@ code='
 from datetime import timedelta
 from django.utils import timezone
 from jobs.models import Job
-old = Job.objects.filter(replay=True, created_at__lte=timezone.now() - timedelta(hours=22))
+old = Job.objects.filter(replay=True, created_at__lte=timezone.now() - timedelta(hours=22)).exclude(status="failed")
 print("demo jobs pruned:", old.delete()[1].get("jobs.Job", 0))
 '
 

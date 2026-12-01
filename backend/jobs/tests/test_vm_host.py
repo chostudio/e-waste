@@ -127,6 +127,14 @@ def test_the_prune_deletes_only_demo_jobs_past_22_hours(capsys):
     assert capsys.readouterr().out == "demo jobs pruned: 1\n"
 
 
+@pytest.mark.django_db
+def test_the_prune_keeps_a_failed_demo_job_for_inspection():
+    failed = aged(40, replay=True)
+    Job.objects.filter(pk=failed.pk).update(status="failed")
+    exec(compile(prune_code(), "ewaste-demo-prune", "exec"), {})
+    assert set(Job.objects.values_list("pk", flat=True)) == {failed.pk}
+
+
 def test_the_prune_stands_down_where_the_sweep_works():
     """With a bucket the sweep deletes demo jobs and their objects; the prune must not run beside it."""
     done = subprocess.run(
