@@ -97,12 +97,10 @@ The team accepted all ten on 2026-11-09. Options, the recommendation and its rea
 
 ## D19: the public host serves the recorded demo drive (2026-11-30; amends D5)
 
-- **Context.** After D5 and D6 the plan was live model calls on the judges' VM, so that a judge could film their own device. Three stages were still stand-ins, so a job that is not the demo fails.
+- **Context.** After D5 and D6 the plan was live model calls on the judges' VM, so that a judge could film their own device. Three stages were still stand-ins, so a job that is not the demo fails. Since 2026-12-01 two remain, `researcher` and `ideator`: the `safety` stage now runs its rule table in code, with no model pass. A job that is not the demo still fails.
 - **Decision.** The public URL serves the recorded demo drive. A run on a visitor's own device is not offered.
 - **Consequences.** Nothing a visitor starts on the public host calls a model, so the demo does not depend on a model provider. The sentences in `README.md` and `docs/architecture.md` that promise a live run on the judges' VM describe D5 as first planned. A run on the judge's own device moved to "What's next".
 - **Source.** [`docs/submission/README.md`](submission/README.md) ("Description skeleton", the item noted on 2026-11-30); the stand-ins: [`backend/README.md`](../backend/README.md) ("Not built yet").
-
-<!-- JOINER: another branch is building the `safety` stage. If it has merged, change "Three stages were still stand-ins" above to name the two that remain, and leave the date. -->
 
 ## D20: one person finishes the build, with coding agents (2026-11-30)
 

@@ -36,7 +36,7 @@ Look at the credit counter (Settings, "Account & plan") after Kiro has written t
 
 ## Order
 
-First the three parts that were never built. They need no rebuild: each replaces a stand-in or checks a stand-in's output, and each input already ends with the message to paste.
+First the three parts that had not been built when this plan was written. Each replaces a stand-in or checks a stand-in's output, and each input already ends with the message to paste. Since 2026-12-01 the second one, the safety rule table, exists (`backend/agents/safety/`, built with Claude Code): in Kiro it is now a rebuild from its spec, with the existing tests as the acceptance check, like the modules further down.
 
 | Order | Spec | Builds | Input |
 |---|---|---|---|

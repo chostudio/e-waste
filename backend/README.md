@@ -1,6 +1,6 @@
 # Backend
 
-Django API and Celery pipeline. As of 2026-11-20 it holds the job state machine, the HTTP API, the stage runner, the model-call layer with record and replay, uploads through presigned S3 URLs with housekeeping, and the real stages; since 2026-11-22 the bpy worker stage is one of them. The recorded demo-drive job runs from `POST /api/jobs/demo` to `ready`; the stages that are still stand-ins are listed under "Not built yet". No job has called a model: every model stage of the demo replays a seeded fixture, which is a hand-written answer. The one live run so far, on Amazon Nova, went through `llm.run` outside a job (`docs/research/nova-run-2026-11-28/`).
+Django API and Celery pipeline. As of 2026-11-20 it holds the job state machine, the HTTP API, the stage runner, the model-call layer with record and replay, uploads through presigned S3 URLs with housekeeping, and the real stages; since 2026-11-22 the bpy worker stage is one of them, and since 2026-12-01 the safety stage, which runs its rule table and no model pass. The recorded demo-drive job runs from `POST /api/jobs/demo` to `ready`; the two stages that are still stand-ins, `researcher` and `ideator`, are listed under "Not built yet". No job has called a model: every model stage of the demo replays a seeded fixture, which is a hand-written answer. The one live run so far, on Amazon Nova, went through `llm.run` outside a job (`docs/research/nova-run-2026-11-28/`).
 
 Built with Claude Code, not in Kiro (`docs/submission/README.md`, "Who builds with what").
 
@@ -120,12 +120,9 @@ Code checks each answer inside the output model, as the Detector does, so a live
 
 ### The safety stage
 
-`agents/safety/` is the safety gate's rule table (`docs/kiro-inputs/safety-gate.md`, requirements 1, 4, 5, 6 and 7). It calls no model. Built on 2026-12-01.
+`agents/safety/` is the safety gate's rule table (`docs/kiro-inputs/safety-gate.md`, requirements 1, 4, 5, 6 and 7). It calls no model. Built on 2026-12-01, and off the stand-in list since the same day, so it runs on every job, the demo included.
 
-**It is built and still on the stand-in list.** For the demo drive the rules give the seven findings of `schemas/examples/hdd_demo/safety_report.json`, with the same sentences, `forbidden_parts` and `job_outcome`, but in another order: the rules follow the order of the hazards in `templates/categories/hdd_35.json`, which lists `head_arm` before the two `vcm_magnet_bottom` rows, and the example lists it after them. The Manual sends the SafetyReport to the model as it is, so the other order is another request, and the demo job fails at `manual` with "no fixture for stage manual". Run the real stage with `STAGE_STANDINS=researcher,ideator`; with it, 12 demo tests in `jobs/tests/` fail and `test_demo_chain.py` cannot start, all for this one reason. To make the stage the default, delete `safety` from `DEFAULT_STANDINS` after one of these. Neither has been made:
-
-- move the `head_arm` row of `hdd_35.json` below the `vcm_magnet_bottom` rows, and seed the Teardown's fixture again (its request holds the template's hazards). On a copy with the row moved, `rules.evaluate` returned the example's findings in the example's order; or
-- move the `head_arm` finding of the example above the two `vcm_magnet_bottom` findings, and seed the Manual's fixture again.
+**For the demo drive the rules give the example's report.** `rules.evaluate` returns the seven findings of `schemas/examples/hdd_demo/safety_report.json`, with the same sentences, `forbidden_parts`, `job_outcome` and order. The order matters: the Manual sends the SafetyReport to the model as it is, so another order is another request, and the demo job would fail at `manual` with "no fixture for stage manual". The rules follow the order of the hazards in `templates/categories/hdd_35.json`. That file first listed `head_arm` before the two `vcm_magnet_bottom` rows, and the example lists it after them. On 2026-12-01 the `head_arm` row moved below them, and the Teardown's fixture was seeded again, because its request holds the template's hazards. The demo's PartsList is still a hand-written answer, so the demo's report is the rule table's reading of a hand-written list.
 
 What the stage does:
 
@@ -217,7 +214,7 @@ OCR is RapidOCR 3 on onnxruntime, with the models its wheel ships; it downloads 
 | `podman` | One container from `BLENDER_IMAGE`, made through the Podman socket in `CONTAINER_HOST` with four REST calls (create, start, wait, remove) from the standard library, because the app image has no podman binary. The container mounts the `BLENDER_WORK_VOLUME` volume at `BLENDER_WORK_DIR`, the path the modeling worker has it at, gets the two folders as its arguments, has no network, and runs as the worker's uid and gid. Before and after the run the runner removes the container by its name, `ewaste-blender-<job id>`: after the time limit, and also when the answer to the create call never came. | **Never against Podman.** Podman was not installed where this was built. The tests answer the four calls from a fake server on a unix socket, so they prove what is sent and how each answer is read, not that Podman accepts it. |
 | `openshift-job` | Not built: the stage refuses it with "The openshift-job Blender runner is not built." `deploy/openshift/base/workers.yaml` sets this value, so there only the demo job gets a model. | |
 
-The viewer loads the GLB with `fetch()` from the bucket's origin, so the bucket's CORS rule must allow `GET` from the site: `ensure_bucket` sets it. In every test S3 is moto; the stage has not stored a model in SeaweedFS or Amazon S3. No job other than the demo reaches this stage through the app yet, because `researcher`, `safety` and `ideator` are stand-ins that refuse it; the tests start from a job at `modeling` that holds the demo's artifacts.
+The viewer loads the GLB with `fetch()` from the bucket's origin, so the bucket's CORS rule must allow `GET` from the site: `ensure_bucket` sets it. In every test S3 is moto; the stage has not stored a model in SeaweedFS or Amazon S3. No job other than the demo reaches this stage through the app yet, because `researcher` and `ideator` are stand-ins that refuse it; the tests start from a job at `modeling` that holds the demo's artifacts.
 
 ### Housekeeping
 
@@ -249,7 +246,7 @@ Settings of the bpy worker stage (2026-11-22):
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `STAGE_STANDINS` | `researcher,safety,ideator` | the stages that are stand-ins; `bpy_worker` left the default list |
+| `STAGE_STANDINS` | `researcher,ideator` | the stages that are stand-ins; `bpy_worker` left the default list on 2026-11-22 and `safety` on 2026-12-01 |
 | `BLENDER_RUNNER` | `none` | `none`, `local` or `podman` (the table under "The bpy worker stage"); `openshift-job` is refused as not built |
 | `BLENDER_COMMAND` | `blender -b --factory-startup --python-exit-code 1 --python <DATA_ROOT>/blender/worker.py --` | the `local` runner's command, split like a shell line; the stage appends `<in_dir> <out_dir>`. The bpy wheel's form also works: `uv run --no-project --python 3.13 --with bpy==5.2.3 python <path to worker.py> --` |
 | `BLENDER_TIMEOUT_SECONDS` | `600` | the longest one worker run may take, as the OpenShift Job's `activeDeadlineSeconds`. Keep it under the stage's soft time limit (780 s with the default `STUCK_JOB_MINUTES`), which also covers the uploads |
@@ -290,7 +287,7 @@ The rate limits count in Redis when `REDIS_URL` is set (the `throttle` cache), s
 }
 ```
 
-- `stages` always lists all nine stages in pipeline order. `status` is `pending`, `running`, `done` or `failed`. `standin: true` means the stage stored a hand-written recorded output instead of running. `bpy_worker` no longer carries it: on a demo job the real stage hands out the model that the worker baked from the demo plan, which is why its `files` point at `/api/demo/model/`.
+- `stages` always lists all nine stages in pipeline order. `status` is `pending`, `running`, `done` or `failed`. `standin: true` means the stage stored a hand-written recorded output instead of running. `bpy_worker` no longer carries it: on a demo job the real stage hands out the model that the worker baked from the demo plan, which is why its `files` point at `/api/demo/model/`. `safety` does not carry it either: on a demo job the rule table computes the report.
 - `artifacts` holds the latest version of each kind the job has. Each `payload` matches its schema in `schemas/`.
 - `template_matches` appears only at `awaiting_product_confirm`. `match` is `unique`, `tie` or `none`; `options` is a list of `{"category", "label"}` to pick from, empty for a unique match.
 - `error` appears only when `status` is `failed`.
@@ -302,7 +299,7 @@ The rate limits count in Redis when `REDIS_URL` is set (the `throttle` cache), s
 
 ## Not built yet
 
-- Three stages are stand-ins: `researcher`, `safety`, `ideator`. The first and the last have no code. `safety` has (`agents/safety/`) and stays on the list until the order of the demo's findings is settled ("The safety stage"). A job that is not the demo passes `media` and then fails at `detector`: in replay mode no fixture exists for its request, and no live provider is set up.
+- Two stages are stand-ins: `researcher` and `ideator`. Neither has code. `safety` was the third until 2026-12-01 ("The safety stage"). A job that is not the demo passes `media` and then fails at `detector`: in replay mode no fixture exists for its request, and no live provider is set up.
 - From `safety-gate`: the model pass (requirements 2 and 3), and the rest of "What it leaves out" under "The safety stage".
 - From `bpy-worker`'s runner contract: the `openshift-job` runner (the stage refuses that value). The `podman` runner is written and has never run against Podman, and the `local` runner's default `blender -b` command has never run; "The bpy worker stage" says what did. No job has gone from an uploaded video to its own model: the stages before this one stop it.
 - From `manual`: requirement 7 and the check of invariant 5 (`agents/manual/checks.py`, built separately). From `modeler`: requirement 4, the revision after the worker's report; the bpy worker stage raises the report (`WorkerFailed.part`), and nothing reads it yet.

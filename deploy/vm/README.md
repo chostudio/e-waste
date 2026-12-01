@@ -100,7 +100,7 @@ What the checks do not cover:
 
 - **The hourly check cannot report a dead instance.** It runs on the instance. Step 11 of section 1 is what notices that.
 - **A failed check mails nobody in phase 1.** It is in the journal and in `systemctl --failed`. The mail goes out only with `ALERT_TOPIC_ARN`, the `aws` command and an instance role, which are phase 2.
-- **"Film your own device" does not work.** Phase 1 has no storage for the video, and the `researcher`, `safety` and `ideator` stages are stand-ins (`STAGE_STANDINS`), so such a job would fail anyway. What the start screen says about it is the owner's call.
+- **"Film your own device" does not work.** Phase 1 has no storage for the video, and the `researcher` and `ideator` stages are stand-ins (`STAGE_STANDINS`), so such a job would fail anyway. What the start screen says about it is the owner's call.
 
 ### No object storage: what that changes
 
