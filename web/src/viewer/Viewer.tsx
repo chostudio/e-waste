@@ -13,17 +13,18 @@ import {
 import { Canvas, createPortal, type RootState, useFrame, useThree } from "@react-three/fiber";
 import { Component, Fragment, type ReactNode, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
+  AdditiveBlending,
   type AnimationAction,
   type AnimationClip,
   AnimationMixer,
-  CanvasTexture,
+  DataTexture,
   type Group,
+  LinearFilter,
   LoopOnce,
   PMREMGenerator,
   SRGBColorSpace,
   Vector3,
 } from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { ModelManifest, Vec3 } from "../api/contracts";
 import { enclose, FOV_DEG, frame, overviewCamera, partSphere, presetToScene, type Sphere } from "./camera";
 import { buildStepClip, sceneTransform, TOOL_TIME_S, type ToolPlay, toolAway } from "./clip";
@@ -41,9 +42,26 @@ import {
   poseAfter,
   subtree,
 } from "./pose";
+import { dressRig } from "./finish";
 import { buildRig, disposeRig, placePart, type Rig, setPartGlow, setPartOpacity } from "./rig";
 import { initialQuality, nextQuality, type Report } from "./quality";
+import { buildStudio } from "./studio";
+import { radialPixels, type Rgba8 } from "./surface";
 import { planWork, toolAxis, toolPartFor } from "./tools";
+
+/**
+ * How bright the frame is after tone mapping (three.js's filmic curve, which react-three-fiber sets). Under 1:
+ * the lid's top, mirroring the key, must stay below white, with room above it for the platter's highlight.
+ */
+const EXPOSURE = 0.92;
+/** How much the baked studio is blurred at its sharpest: enough to hide the bake's texels in the platter. */
+const STUDIO_BLUR = 0.02;
+
+/** The backdrop, in the page's own dark: its middle, and its corners. */
+const BACKDROP_MIDDLE: Rgba8 = [27, 30, 36, 255];
+const BACKDROP_CORNER: Rgba8 = [11, 12, 15, 255];
+/** What the pool of light on the bench adds to the backdrop at its middle. */
+const POOL_LIGHT: Rgba8 = [46, 50, 59, 255];
 
 /** The longest frame the step player advances by: after an idle spell the first frame's delta is huge. */
 const MAX_FRAME_S = 1 / 20;
@@ -62,14 +80,14 @@ export interface ViewerProps {
   onLoaded?: (missingParts: string[]) => void;
 }
 
-function addRoomEnvironment(state: RootState) {
-  // Metallic parts render black without an environment map; RoomEnvironment needs no network fetch.
+function addStudio(state: RootState) {
+  // Metal shows what is around it and is black with nothing there. The studio is built in code (studio.ts) and
+  // baked once, here: no network fetch, and nothing more to pay for it per frame than for any environment map.
   const pmrem = new PMREMGenerator(state.gl);
-  const room = new RoomEnvironment();
-  state.scene.environment = pmrem.fromScene(room, 0.04).texture;
-  // The room's ceiling light, mirrored in flat metal seen from above, washes a whole top view out to white.
-  state.scene.environmentIntensity = 0.5;
-  room.dispose();
+  const studio = buildStudio();
+  state.scene.environment = pmrem.fromScene(studio.scene, STUDIO_BLUR).texture;
+  state.gl.toneMappingExposure = EXPOSURE;
+  studio.dispose();
   pmrem.dispose();
 }
 
@@ -127,7 +145,10 @@ function planTool(
 function StepPlayer({ manifest, glbUrl, stepIndex, playToken, explode, toolTexts, onLoaded }: ViewerProps) {
   // No Draco: its decoder would come from a CDN. Meshopt's decoder ships in the bundle.
   const gltf = useGLTF(glbUrl, false, true);
-  const rig = useMemo(() => buildRig(gltf.scene, manifest), [gltf.scene, manifest]);
+  const [rig, undress] = useMemo(() => {
+    const built = buildRig(gltf.scene, manifest);
+    return [built, dressRig(built)] as const;
+  }, [gltf.scene, manifest]);
   const model = useMemo(() => buildModel(manifest, rig.parents), [manifest, rig]);
   const homes = useMemo(() => Object.fromEntries([...rig.parts].map(([id, part]) => [id, part.home])), [rig]);
   const mixer = useMemo(() => new AnimationMixer(rig.root), [rig]);
@@ -165,8 +186,9 @@ function StepPlayer({ manifest, glbUrl, stepIndex, playToken, explode, toolTexts
       mixer.stopAllAction();
       mixer.uncacheRoot(rig.root);
       disposeRig(rig);
+      undress();
     },
-    [mixer, rig],
+    [mixer, rig, undress],
   );
 
   // Snap to the pose after step k-1, then play step k.
@@ -290,26 +312,25 @@ function StepPlayer({ manifest, glbUrl, stepIndex, playToken, explode, toolTexts
 const BENCH_SIZE_M = 0.8;
 const BENCH_REACH_M = 0.3;
 
-/** The page's background colour, which the bench fades into at its rim. */
-const BACKGROUND = "#14161a";
-
-/** A picture of a pool of light: brightest in the middle, the background's own colour at the rim. */
-function poolOfLight(): CanvasTexture {
-  const size = 256;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  const context = canvas.getContext("2d");
-  if (context) {
-    const pool = context.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-    pool.addColorStop(0, "#3b404b");
-    pool.addColorStop(0.5, "#24272e");
-    pool.addColorStop(1, BACKGROUND);
-    context.fillStyle = pool;
-    context.fillRect(0, 0, size, size);
-  }
-  const texture = new CanvasTexture(canvas);
+/** A round picture as a texture, in the screen's own colours. */
+function roundTexture(inner: Rgba8, outer: Rgba8, core = 0): DataTexture {
+  const size = 128;
+  const texture = new DataTexture(radialPixels(size, inner, outer, core), size, size);
   texture.colorSpace = SRGBColorSpace;
+  texture.magFilter = LinearFilter;
+  texture.minFilter = LinearFilter;
+  texture.needsUpdate = true;
   return texture;
+}
+
+/**
+ * What is behind the bench: the page's dark, a little lighter in the middle of the view and darker in its
+ * corners, as a studio's backdrop is. Stretched over the whole view, whatever its shape.
+ */
+function Backdrop() {
+  const backdrop = useMemo(() => roundTexture(BACKDROP_MIDDLE, BACKDROP_CORNER), []);
+  useEffect(() => () => backdrop.dispose(), [backdrop]);
+  return <primitive attach="background" object={backdrop} />;
 }
 
 /**
@@ -320,24 +341,27 @@ function poolOfLight(): CanvasTexture {
  */
 function BenchShadow() {
   const group = useRef<Group>(null);
-  const pool = useMemo(poolOfLight, []);
+  const pool = useMemo(() => roundTexture(POOL_LIGHT, [0, 0, 0, 255], 0.12), []);
   useEffect(() => () => pool.dispose(), [pool]);
   useFrame(({ camera }) => {
     if (group.current) group.current.visible = camera.position.y > 0.002;
   });
   return (
     <group ref={group}>
-      {/* Drawn first and without depth, as a backdrop: a part that drops under the bench stays in view. */}
+      {/* Drawn first and without depth, as a backdrop: a part that drops under the bench stays in view. The
+          pool's light is added to the backdrop behind it, so its rim, which adds nothing, cannot show. A
+          material that is not `transparent` stays in the first, solid pass. */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.0016, 0]} renderOrder={-1}>
         <circleGeometry args={[BENCH_SIZE_M * 0.6, 48]} />
-        <meshBasicMaterial map={pool} toneMapped={false} depthWrite={false} />
+        <meshBasicMaterial map={pool} toneMapped={false} depthWrite={false} blending={AdditiveBlending} />
       </mesh>
+      {/* Wide and soft, as under a large light: a hard small shadow reads as a sticker under the part. */}
       <ContactShadows
         position={[0, -0.0008, 0]}
         scale={BENCH_SIZE_M}
         far={BENCH_REACH_M}
-        blur={2.4}
-        opacity={0.55}
+        blur={3.2}
+        opacity={0.72}
         resolution={512}
       />
     </group>
@@ -356,15 +380,21 @@ export function ManualViewer(props: ViewerProps) {
         frameloop="demand"
         dpr={quality.ratio}
         camera={{ fov: FOV_DEG, near: 0.005, far: 50, position: overview.position }}
-        onCreated={addRoomEnvironment}
+        onCreated={addStudio}
       >
         {/* The monitor only reports; nextQuality decides. The monitor's own flipflops counter counts every
             report, also a row of good ones, and would settle a fast phone below its full ratio. */}
         <PerformanceMonitor onDecline={() => report("down")} onIncline={() => report("up")} />
-        <color attach="background" args={[BACKGROUND]} />
-        <ambientLight intensity={0.35} />
-        <directionalLight position={[0.3, 0.5, 0.2]} intensity={1.5} />
-        <directionalLight position={[-0.3, -0.2, -0.3]} intensity={0.45} />
+        <Backdrop />
+        {/* The studio's panels light the metal through the environment map. These lamps give the parts that
+            scatter light (the board, the plastics, the label) their light and shade. The main one stands to
+            the front left, not where the key panel is: from there its glint on a top face would point straight
+            at the usual camera and burn the brushed lid out to white. One more from the right, and one from
+            under the bench for the views from below. */}
+        <ambientLight intensity={0.3} />
+        <directionalLight position={[-0.45, 0.7, 0.45]} intensity={1.5} />
+        <directionalLight position={[0.5, 0.3, 0.25]} intensity={0.45} />
+        <directionalLight position={[0.1, -0.5, 0.2]} intensity={1.1} />
         <Suspense fallback={null}>
           <StepPlayer {...props} />
         </Suspense>
