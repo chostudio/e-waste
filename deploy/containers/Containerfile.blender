@@ -7,6 +7,10 @@
 FROM registry.access.redhat.com/ubi9/ubi-minimal
 ARG BLENDER_VERSION=5.2.3
 ARG BLENDER_SHA256
+# CI reads BLENDER_SHA256 from .env.example. Stop with a readable message, before the
+# download, instead of a 404 or a failed checksum when either value is empty.
+RUN test -n "$BLENDER_VERSION" && test -n "$BLENDER_SHA256" \
+ || { echo "Set the BLENDER_SHA256 build argument, and leave BLENDER_VERSION unset or non-empty (see the top of this file)." >&2; exit 1; }
 # Libraries Blender needs even in background mode (X, GL, XKB, SM); all are in the UBI 9 repositories.
 RUN microdnf install -y tar xz libX11 libXi libXxf86vm libXfixes libXrender libxkbcommon libSM libICE \
       mesa-libGL mesa-libEGL libGLU shadow-utils \

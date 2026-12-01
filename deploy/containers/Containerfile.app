@@ -12,8 +12,8 @@ FROM ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf56
 FROM registry.access.redhat.com/ubi9/ubi-minimal AS ffmpeg
 ARG FFMPEG_URL
 ARG FFMPEG_SHA256
-# Both values are the repository variables of the same names in CI, and FFMPEG_URL / FFMPEG_SHA256 in .env for
-# compose. Stop with a readable message instead of a curl error when either is missing.
+# CI and scripts/vm-up.sh read both values from .env.example, and compose from .env.
+# Stop with a readable message instead of a curl error when either is missing.
 RUN test -n "$FFMPEG_URL" && test -n "$FFMPEG_SHA256" \
  || { echo "Set the FFMPEG_URL and FFMPEG_SHA256 build arguments (.env for compose; see .env.example)." >&2; exit 1; }
 RUN microdnf install -y tar xz && microdnf clean all \

@@ -27,15 +27,17 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     strategy:
+      # One image's failure must not cancel the others: each reports its own result.
+      fail-fast: false
       matrix:
         include:
           - name: e-waste-app
             file: deploy/containers/Containerfile.app
             # Paths the Containerfile copies that arrive with the code, not with the deploy files.
             requires: backend/uv.lock fixtures
-            args: |
-              FFMPEG_URL=${{ vars.FFMPEG_URL }}
-              FFMPEG_SHA256=${{ vars.FFMPEG_SHA256 }}
+            # Build arguments whose values are read from .env.example, the file scripts/vm-up.sh reads them from.
+            pinned: FFMPEG_URL FFMPEG_SHA256
+            args: ""
           - name: e-waste-web
             file: deploy/containers/Containerfile.web
             requires: web/package-lock.json
@@ -43,9 +45,9 @@ jobs:
           - name: e-waste-blender
             file: deploy/containers/Containerfile.blender
             requires: blender/worker.py assets
-            args: |
-              BLENDER_VERSION=${{ vars.BLENDER_VERSION }}
-              BLENDER_SHA256=${{ vars.BLENDER_SHA256 }}
+            # BLENDER_VERSION is the Containerfile's default; an empty value here would replace it.
+            pinned: BLENDER_SHA256
+            args: ""
     steps:
       - uses: actions/checkout@v4
       # Until an image's sources exist, skip that image with a notice in the run summary instead of failing at COPY.
@@ -62,6 +64,22 @@ jobs:
             fi
           done
           echo "build=true" >> "$GITHUB_OUTPUT"
+      # The matrix's args, then each name in pinned with its value from .env.example, read as scripts/vm-up.sh reads
+      # it. An empty value reaches the Containerfile, whose guard stops the build with a message.
+      - id: args
+        if: steps.ready.outputs.build == 'true'
+        env:
+          ARGS: ${{ matrix.args }}
+          PINNED: ${{ matrix.pinned }}
+        run: |
+          {
+            echo "list<<EOF"
+            if [ -n "$ARGS" ]; then printf '%s\n' "$ARGS"; fi
+            for name in $PINNED; do
+              echo "$name=$(sed -n "s/^$name=//p" .env.example)"
+            done
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
       - id: build
         if: steps.ready.outputs.build == 'true'
         uses: redhat-actions/buildah-build@v3
@@ -71,8 +89,15 @@ jobs:
           # and the base and rosa overlays) only from main.
           tags: ${{ github.ref == 'refs/heads/main' && format('{0} sandbox prod', github.sha) || format('{0} sandbox', github.sha) }}
           containerfiles: ${{ matrix.file }}
-          build-args: ${{ matrix.args }}
-      - if: steps.ready.outputs.build == 'true'
+          build-args: ${{ steps.args.outputs.list }}
+      # No registry is set up until the repository has the QUAY_ORG variable and the QUAY_USER and QUAY_TOKEN
+      # secrets: the run then proves that each image builds, and says that nothing was pushed. The judges' host
+      # builds its own images (scripts/vm-up.sh) and pulls none.
+      - if: steps.ready.outputs.build == 'true' && vars.QUAY_ORG == ''
+        env:
+          IMAGE: ${{ matrix.name }}
+        run: echo "::notice title=$IMAGE built, not pushed::the repository variable QUAY_ORG is not set"
+      - if: steps.ready.outputs.build == 'true' && vars.QUAY_ORG != ''
         uses: redhat-actions/push-to-registry@v2
         with:
           image: ${{ steps.build.outputs.image }}
