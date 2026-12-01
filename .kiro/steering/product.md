@@ -17,6 +17,18 @@ Spend design and demo time on these. Device identification and "LEGO-style 3D ma
 3. **Safety is a gate.** Hazardous devices end in a disposal hand-off card instead of a manual.
 4. **Your own device, in 3D.** The viewer animates each step on a model of the user's device.
 
+## Tenets (unless you know better ones)
+
+Use these to settle a trade-off. When two of them pull apart, the earlier one wins. Reasons and dates: `docs/decisions.md`.
+
+1. **Safety stops the job.** A device the rule table blocks gets a disposal card. Ruled out: a manual with warnings for that device.
+2. **Nothing hand-written is shown as a model's answer.** Every screen and document says which model answered, or that nobody did. Ruled out: a recorded example presented as a live run.
+3. **Code decides; models report evidence.** A failed check blocks the stage. Ruled out: a model's own confidence number, and a check that only logs a warning.
+4. **Only the parts in front of you.** An idea uses the device's parts and what the user declared. Ruled out: hiding a rejected idea; the screen shows it with the reason.
+5. **Every fact names its source, or says it is a guess.** Ruled out: a part, fastener or number with no source and no `inference` mark.
+6. **People make the two judgment calls.** The user confirms the product and chooses the build. Ruled out: a third pause, and a pipeline that picks for the user.
+7. **Replay where nobody pays.** Development, tests and the public demo run from recorded fixtures. Ruled out: a demo that stops when a model or the network does.
+
 ## Two human decisions
 
 The pipeline pauses for the user twice: confirming the product, and choosing the build. Everything between those pauses runs on its own.

@@ -2,6 +2,8 @@
 
 Hand-written requirements for each Kiro spec, so that credits go to generating designs, tasks and code rather than to drafting requirement text. The Kiroween write-up should say this plainly: the team wrote the requirements and steering by hand, and Kiro turned them into specs, property tests and code for the parts built in Kiro. Since 2026-11-20 Claude Code builds the other parts; `docs/submission/README.md` ("Who builds with what") lists both, and the write-up names both.
 
+Once a spec exists, `.kiro/specs/<name>/requirements.md` is the source of truth for that module, and its input file here is history. As of 2026-12-01 no spec exists.
+
 ## How to use one
 
 1. In Kiro, create a spec with the name in the file's title (`detector`, `researcher`, …), choosing the mode the file names: requirements-first or design-first.

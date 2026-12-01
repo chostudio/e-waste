@@ -2,7 +2,7 @@
 
 > **Your own dead device, taken apart safely and rebuilt into something new, using only the parts that came out of it.**
 
-Film an old gadget on your phone. A pipeline of Claude agents works out what it is and what is inside it, checks which parts are safe to reuse, and suggests builds made only from those parts and the extras you say you have or will get. Then it gives you an interactive 3D manual: first the teardown, then the new build.
+Film an old gadget on your phone. A pipeline of model agents works out what it is and what is inside it, checks which parts are safe to reuse, and suggests builds made only from those parts and the extras you say you have or will get. Then it gives you an interactive 3D manual: first the teardown, then the new build.
 
 Built for **Kiroween 2026**, in the **Resurrection** category (dead technology brought back to life). Submissions close **4 December 2026, 2:00 PM PT**. Judges must be able to use the app free of charge until **29 January 2027**.
 
@@ -34,16 +34,16 @@ Decisions D1–D10 in [docs/research/README.md](docs/research/README.md) set thi
 
 | Layer | Choice |
 |---|---|
-| Client | Mobile web app: React + TypeScript, Vite, `@react-three/fiber` + drei. Video is recorded in the browser. An Expo (React Native) app is a stretch goal. |
+| Client | Mobile web app: React + TypeScript, Vite, `@react-three/fiber` + drei. Video is recorded in the browser. Judges open this client (`web/`). An Expo (React Native) app in `app/` shows the 3D manual of the demo drive and is an extra (D18 in [docs/decisions.md](docs/decisions.md)). |
 | Backend | Django + Django REST Framework on WSGI (gunicorn). The client polls a job-status endpoint; there are no WebSockets in v1. |
 | Pipeline | Celery with a Redis broker: one chain per automatic segment, stopping at each human decision. Web research runs on its own queue. |
-| Agents | Claude through the Anthropic Python SDK, on Amazon Bedrock or the first-party Anthropic API (`LLM_PROVIDER`). Structured output through Pydantic models generated from `schemas/`. Development, tests and CI run in replay mode (`LLM_PROVIDER=replay`). The judges' VM runs live on the D6 provider (`bedrock` unless the week-1 credit check moves it), and its recorded demo-drive job always replays, at no model cost. |
+| Agents | Claude through the Anthropic Python SDK, on Amazon Bedrock or the first-party Anthropic API (`LLM_PROVIDER`). Structured output through Pydantic models generated from `schemas/`. Development, tests and CI run in replay mode (`LLM_PROVIDER=replay`). That is the plan of D6. What ran: the backend also has an Amazon Nova provider (`LLM_PROVIDER=nova`, D15), and the only live calls so far, three stages on 28 November, went to Amazon Nova 2 Lite on Bedrock. No Claude model has been called. The public host serves the recorded demo-drive job, which always replays, at no model cost (D19). |
 | Contracts | JSON Schema files in `schemas/`, one per stage artifact; the invariants in `.kiro/steering/contracts.md` run as property-based tests. |
 | 3D | A fixed bpy worker on Blender 5.2 LTS, headless and CPU-only. It runs a scene plan with fixed code, never model-written Python, and exports a static GLB for the viewer, an exploded GLB and an exploded USDZ for AR, a thumbnail rendered with Cycles on CPU, and `manifest.json`. |
 | Data | Postgres for jobs and artifacts; S3 for video, frames and models, through presigned URLs. SeaweedFS stands in for S3 in local development. |
 | Containers | Podman with Red Hat UBI 9 base images, running as an arbitrary non-root UID. |
-| Hosting | OpenShift (Developer Sandbox) for building and recording the video; one EC2 VM running the same images under Podman for judges until 29 January 2027, with live model calls on the D6 provider (`bedrock` unless the week-1 credit check moves it). |
-| Built with | Kiro: 12 specs, to be created from the hand-written inputs in `docs/kiro-inputs/` (one per agent stage, plus LLM replay, orchestrator, bpy worker, web client and infra), plus steering, six hooks, two custom agents and MCP config in `.kiro/`. The media and OCR worker has no spec input of its own yet. |
+| Hosting | OpenShift (Developer Sandbox) for building and recording the video; one EC2 VM running the same images under Podman for judges until 29 January 2027. The first plan was live model calls there; since 30 November the public host serves the recorded demo drive only (D19). |
+| Built with | Claude Code built the backend, the Blender worker and the web client. Kiro: no spec exists as of 1 December 2026 (`.kiro/specs/` is absent). `.kiro/` holds nine hand-written steering files, six hooks, two custom agents and an MCP config, and `docs/kiro-inputs/` holds 13 hand-written spec inputs (one per agent stage, plus media, LLM replay, orchestrator, bpy worker, web client and infra). |
 
 ## Architecture
 
@@ -120,7 +120,7 @@ The pipeline stops and waits for the user at two points: **confirming the produc
 Podman is the local container workflow. Our own images (`deploy/containers/`: the app, the web client served by Caddy, and the Blender worker) are built on Red Hat UBI 9 and run as an arbitrary non-root UID, so the same images run in both places below. GitHub Actions builds the three images with Buildah (`.github/workflows/images.yml`) and publishes them to Quay.io: every build is tagged `sandbox`, and builds from `main` are also tagged `prod`. OpenShift Local is optional for development.
 
 - **OpenShift, for building and the video.** The free Developer Sandbox is planned to run the web client, the API, the Celery workers, Postgres, Redis and the Blender job (`deploy/openshift/`: a Kustomize base, a `sandbox` overlay, and Job templates for Blender and for migrations). Nothing has run there yet: whether its CPU quota and Jobs fit these workloads is a week-1 test. One Tekton pipeline (git-clone, buildah, then `oc apply -k`) is planned there too. One optional day on ROSA (the `rosa` overlay), about $27, can add B-roll for the video, after the credit check below. The Sandbox expires after 30 days, and the app must stay up for 57 (4 December to 29 January), so it does not serve judges.
-- **One EC2 VM, for judges.** Until 29 January 2027 a single x86 `t3.large` runs the same images under Podman Quadlet, with Caddy for TLS and secrets from SSM Parameter Store through the instance role. It costs about $127 for 4 December to 29 January, plus about $2.22 for each day it runs before that; it goes up in the week of 23–27 November (cost breakdown in [docs/deployment.md](docs/deployment.md)). It is x86 because Blender has no arm64 Linux build. It calls Claude live on the D6 provider (`bedrock` unless the week-1 credit check moves it), so a judge can film their own device. The recorded demo-drive job (**Try the demo drive**, `POST /api/jobs/demo`) is always available too: it replays its fixtures and spends no model tokens. Podman's auto-update timer pulls the `prod` images daily, and a daily check drives that demo job against the public URL and raises an alert if it does not finish. See [deploy/vm/README.md](deploy/vm/README.md).
+- **One EC2 VM, for judges.** Until 29 January 2027 a single x86 `t3.large` runs the same images under Podman Quadlet, with Caddy for TLS and secrets from SSM Parameter Store through the instance role. It costs about $127 for 4 December to 29 January, plus about $2.22 for each day it runs before that; it goes up in the week of 23–27 November (cost breakdown in [docs/deployment.md](docs/deployment.md)). It is x86 because Blender has no arm64 Linux build. The first plan was that it calls Claude live on the D6 provider, so a judge can film their own device. Since 30 November the public host serves the recorded demo drive only, because the stages that a visitor's own device needs are not all built (D19 in [docs/decisions.md](docs/decisions.md)). The recorded demo-drive job (**Try the demo drive**, `POST /api/jobs/demo`) replays its fixtures and spends no model tokens. Podman's auto-update timer pulls the `prod` images daily, and a daily check drives that demo job against the public URL and raises an alert if it does not finish. See [deploy/vm/README.md](deploy/vm/README.md).
 
 Run the two kinds of agent work differently:
 
@@ -161,6 +161,22 @@ As of 28 November 2026. Features froze on 27 November.
 - **Checks on this branch:** 680 backend tests, 170 web tests, 34 rule tests and 23 bake tests of the worker, 49 hook tests, ruff, pyright, the schema check.
 - **Before the code:** fifteen research reports in `docs/research/` with decisions D1–D10; the contracts in `schemas/` with worked examples for four devices; steering, hooks and custom agents in `.kiro/`; hand-written spec inputs in `docs/kiro-inputs/`; container and VM files in `deploy/`. D8 says to rename before submission; the new name is not chosen yet.
 - **Before submission:** make the repository public with an OSI license shown in the About section and `/.kiro` committed at the root.
+- **Decided on 30 November:** judges open `web/` and the Expo app in `app/` is an extra (D18); the public host serves the recorded demo drive (D19); one person finishes the build with coding agents (D20). All three are in [docs/decisions.md](docs/decisions.md).
+
+## How the project is run
+
+These pages follow the forms Amazon teams use. Each was written after the build it describes and carries its date.
+
+- [docs/press-release.md](docs/press-release.md): the PR/FAQ. What the product is, for whom, and what runs today.
+- [.kiro/steering/product.md](.kiro/steering/product.md), "Tenets": seven ordered rules that settle a trade-off.
+- [docs/decisions.md](docs/decisions.md): the decision log, D1 to D21, with status, date and consequences.
+- [.kiro/steering/safety-policy.md](.kiro/steering/safety-policy.md): the hazard rule table of the safety gate.
+- [docs/research/nova-run-2026-11-28/README.md](docs/research/nova-run-2026-11-28/README.md): the first live model run, and what went wrong in it.
+- [docs/agent-work/README.md](docs/agent-work/README.md): which coding agents did the work, how it was checked, and what it cost in tokens.
+
+## License
+
+The code is under the MIT License ([LICENSE](LICENSE)); the AI-generated assets (two tool models and the start screen's picture) are outside it, under the terms that [assets/ASSETS.md](assets/ASSETS.md) names.
 
 ## Read next
 
