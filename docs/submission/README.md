@@ -139,7 +139,7 @@ If the credits do not cover Claude, use option (b) of D6: pay for the Anthropic 
 
 ## Video plan
 
-`.kiro/steering/demo-script.md` holds the shot list. Film on the phone the app targets, in Safari, not inside an in-app browser (AR Quick Look fails in WKWebView). Record the Kiro IDE for 20 seconds: a spec's tasks running, the traceability hook firing, one PBT counterexample.
+`.kiro/steering/demo-script.md` holds the shot list: ten shots, 2:50, with the clicks and the narration (rewritten on 1 December 2026). It records the web app in a phone-sized browser window on a Mac, because the app has not been tried on a phone and AR has not been opened. Its Kiro shot (17 seconds: a spec's requirements, design and tasks, and one hook firing) is recorded after the Kiro session; without that session the shot is left out.
 
 ## Description skeleton (Devpost "About the project")
 

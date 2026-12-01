@@ -1,6 +1,6 @@
 # Demo project: dead hard drive → platter wall clock
 
-The device for the Kiroween video and for the judges' replay run. Numbers in brackets point at the research reports in `docs/research/` (for example [05] is `docs/research/05-teardown-data.md`), and D1–D10 are the accepted decisions in `docs/research/README.md`. The shot list is owned by `.kiro/steering/demo-script.md`; the "Demo script" section below must keep the same timings.
+The device for the Kiroween video and for the judges' replay run. Numbers in brackets point at the research reports in `docs/research/` (for example [05] is `docs/research/05-teardown-data.md`), and D1–D10 are the accepted decisions in `docs/research/README.md`. The shot list is owned by `.kiro/steering/demo-script.md`.
 
 ## Why this device
 
@@ -131,32 +131,9 @@ The kit numbers come from the example inventory (`UserInventory.extras[].spec`).
 - **Pre-bake.** Bake the demo scene (the drive plus the clock) before filming, and keep its static GLB, exploded GLB and exploded USDZ with the demo fixtures, as requirement 5 in `docs/kiro-inputs/modeler.md` asks. Then neither the video nor the judges' run waits on Blender. The spike's output, which covers the drive only, is in `spikes/viewer/public/`.
 - **Fallback.** If 3D on the phone fails the week-1 test, render one MP4 per step. Keep the step sheet and the static AR link [07].
 
-## Demo script (under 3:00, aim for 2:30)
+## Demo script
 
-Same timings and shots as `.kiro/steering/demo-script.md`, with the details for this device.
-
-| Time | Shot | Details for the HDD demo |
-|---|---|---|
-| 0:00 | A dead hard drive on a desk; the browser camera films it for 10 seconds | Hold the label still for about 2 seconds so one frame is free of glare (inference) [04]. |
-| 0:12 | Progress list: frames, OCR, detected model, verified | Identification is a commodity (FixBot, Lens), so keep it short. Detection and Confirm get about 20 seconds (0:12–0:30). The old script spent 0:00–0:50 on filming, detection and confirmation [03]. |
-| 0:25 | Tap **Confirm** | Human decision 1. The fixture's confidence is 0.7 (OCR and model agree, +0.5; three of four features match, +0.2; no lookup validated an identifier). That is below 0.8, so the user picks the drive from a top-3 list, then taps **Confirm**. The fixture has one candidate, so the list shows one row. |
-| 0:30 | Parts list with source links and a magnet warning | Family-level sources S1 and S2 with the attribution card. The magnet notes and warnings, plus the data notes on the drive and the platter. |
-| 0:50 | Ideation chat: "I have a clock kit, no drill." One idea is rejected live with its reason | The fixture's closed-world rejection, the Bluetooth speaker in the drive shell, appears under its reason (`unknown_part`). The Tier 1 clock is offered. The spoken line stays as in the steering file. The ChosenBuild example's note also mentions the two washers, and the fixture's inventory lists them, the kit's hands and the AA battery. |
-| 1:20 | Choose the platter clock | Human decision 2. |
-| 1:30 | 3D viewer: orbit, pinch, tap teardown step 1 (hidden screw under the label), then a build step with ghosting | Teardown step 1 is the label step above: the lid stays put and the spudger plays its pry animation. For the build, use step 5 (hands going on), with the platter, washers and movement ghosted. |
-| 2:00 | **View in AR**: the exploded drive on the table beside the real one | The static exploded model, not a step clip. |
-| 2:10 | A second device is blocked (for example a swollen battery pack) and gets the disposal card | Its contract examples, ending in the disposal card, are in `schemas/examples/swollen_power_bank/`. The card shows why the job stopped, what to do now, what not to do, drop-off options and the manufacturer contact. Do not charge the pack; keep it isolated while filming. |
-| 2:20 | The finished physical clock on the wall | Made beforehand, from a drive whose data doesn't matter. Wrap up by about 2:30. |
-
-**Filming rules.**
-
-- **Length.** Under 3:00, aiming for 2:30. Public on YouTube [01].
-- **Phone.** Film in Safari on the target phone. The rules ask for the project on the device it was built for [01], and AR Quick Look does not open from in-app browsers [07].
-- **Trademarks.** The video must show no third-party trademarks [01]. Blur the WD logo in the edit unless the hackathon manager allows it (D9).
-  - The brand name also appears as text on the detection result and the Confirm card. Include that in the same question to the manager (inference).
-- **Music.** No copyrighted music unless it is permitted [01].
-- **What to film.** Only the devices: keep faces, mail and screens out of frame [10].
-- **Replay.** The live run uses replay fixtures and the pre-baked model, so the video still works when Bedrock or the network fails on the day. The fixtures hold our own teardown photos and wording, never iFixit text [05].
+The shot list, with timings, clicks and narration, is `.kiro/steering/demo-script.md` (rewritten on 1 December 2026: ten shots, 2:50). The table that stood here planned a phone camera, AR beside the real drive, an idea turned down live in a chat and the finished clock on a wall. None of those can be recorded today: the app has not run on a phone, the Ideator is a stand-in that serves recorded ideas, and no clock has been built. The table is in this file's history.
 
 ## Backup devices
 
