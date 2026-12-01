@@ -4,7 +4,7 @@ import type { DisposalHandoff } from "../api/contracts";
 import { backLabel } from "../api/saved";
 import { safeUrl } from "../api/sources";
 import type { StatusDocument } from "../api/status";
-import { Card, DeleteJobButton, StagesDisclosure } from "./common";
+import { Card, DeleteJobButton, ScreenHeader, StagesDisclosure } from "./common";
 
 export function DisposalCard({ handoff }: { handoff: DisposalHandoff }) {
   return (
@@ -66,13 +66,13 @@ export function BlockedScreen({
   const handoff = job.artifacts.disposal_handoff?.payload;
   return (
     <main className="page">
-      <h1>Do not take this one apart</h1>
-      <StagesDisclosure stages={job.stages} />
+      <ScreenHeader eyebrow="Stopped for safety" recorded={job.replay} title="Do not take this one apart" />
       {handoff ? (
         <DisposalCard handoff={handoff} />
       ) : (
         <p className="problem">The safety check stopped this job, but the job has no hand-off card.</p>
       )}
+      <StagesDisclosure stages={job.stages} />
       <div className="actions">
         <DeleteJobButton job={job} screen="blocked" onDelete={onDelete} busy={busy} />
         <button onClick={onLeave} disabled={busy}>

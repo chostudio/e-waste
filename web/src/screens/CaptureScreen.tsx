@@ -3,6 +3,7 @@
 import { type ChangeEvent, useState } from "react";
 import { readDuration } from "../upload/duration";
 import { clipRefusal } from "../upload/limits";
+import { ScreenHeader } from "./common";
 
 function FileButton({
   label,
@@ -52,9 +53,9 @@ export function CaptureScreen({ onPicked, onBack }: { onPicked: (file: File) => 
 
   return (
     <main className="page">
-      <h1>Film your device</h1>
+      <ScreenHeader eyebrow="Your own device" title="Film your device" />
       <section className="card">
-        <ul>
+        <ul className="plain-list">
           <li>Film for 10 to 30 seconds.</li>
           <li>Turn the device slowly so that every side and its label show.</li>
           <li>Film only the device: no faces, mail or screens.</li>

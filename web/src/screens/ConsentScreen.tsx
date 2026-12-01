@@ -1,9 +1,11 @@
 // Shown before every recording (web-client requirement 1). What it promises is what the backend does:
 // housekeeping deletes the raw video 24 hours after upload, and DELETE removes the job with all its files.
+import { ScreenHeader } from "./common";
+
 export function ConsentScreen({ onAgree, onBack }: { onAgree: () => void; onBack: () => void }) {
   return (
     <main className="page">
-      <h1>Before you film</h1>
+      <ScreenHeader eyebrow="Your own device" title="Before you film" />
       <section className="card">
         <ul className="consent">
           <li>

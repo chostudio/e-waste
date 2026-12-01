@@ -6,7 +6,7 @@ import { nameOf, partNames } from "../api/names";
 import { nextRecordedInput } from "../api/recorded";
 import type { RecordedInput, StatusDocument } from "../api/status";
 import { groupByTier, REASON_TEXT } from "../ideas/group";
-import { Card, DeleteJobButton, DemoNote, InventoryView, StagesDisclosure } from "./common";
+import { Card, DeleteJobButton, DemoNote, InventoryView, ScreenHeader, StagesDisclosure } from "./common";
 
 function IdeaCard({
   idea,
@@ -25,8 +25,14 @@ function IdeaCard({
   const cost = extras.reduce((sum, extra) => sum + extra.qty * extra.est_cost_usd, 0);
   const notes = typeof choice?.body.user_notes === "string" ? choice.body.user_notes : null;
   return (
-    <article className={`idea ${choice ? "idea-picked" : ""}`}>
-      <h4>{idea.title}</h4>
+    <article className={choice ? "card idea idea-picked" : "card idea"}>
+      {/* Only the demo job has a recorded choice; on a job of the user's own no idea carries this tag. */}
+      {choice && (
+        <p className="idea-tag">
+          <span className="badge badge-accent">Recorded choice</span>
+        </p>
+      )}
+      <h3>{idea.title}</h3>
       <p>{idea.pitch}</p>
       <dl className="facts">
         <div className="fact-row">
@@ -91,22 +97,29 @@ export function IdeasScreen({
 
   return (
     <main className="page">
-      <h1>What do you want to build?</h1>
+      <ScreenHeader
+        at={1}
+        title="What do you want to build?"
+        lead={job.replay && chosenId ? "In the demo drive only the recorded choice can be built." : undefined}
+      />
       {job.replay && <DemoNote />}
-      <StagesDisclosure stages={job.stages} />
       {!ideas && <p className="problem">The job has no build ideas.</p>}
       {next?.endpoint === "/inventory" && (
         <Card title="Your inventory">
           <InventoryView inventory={next.body as unknown as UserInventory} />
-          <button className="primary" disabled={busy} onClick={() => onSend(next)}>
+          <button className="primary big" disabled={busy} onClick={() => onSend(next)}>
             Send this inventory
           </button>
         </Card>
       )}
       {ideas &&
         groupByTier(ideas.ideas).map((group) => (
-          <Card key={group.tier} title={`Tier ${group.tier}: ${group.title}`}>
-            <p className="fine">{group.detail}</p>
+          <section key={group.tier} className="tier">
+            <header className="tier-head">
+              <p className="eyebrow">Tier {group.tier}</p>
+              <h2>{group.title}</h2>
+              <p className="fine">{group.detail}</p>
+            </header>
             {group.ideas.map((idea) => (
               <IdeaCard
                 key={idea.idea_id}
@@ -117,7 +130,7 @@ export function IdeasScreen({
                 onChoose={onSend}
               />
             ))}
-          </Card>
+          </section>
         ))}
       {ideas && ideas.rejected.length > 0 && (
         <Card title="Ideas we turned down" className="rejected">
@@ -133,15 +146,13 @@ export function IdeasScreen({
           </ul>
         </Card>
       )}
-      {job.replay && chosenId && (
-        <p className="fine">In the demo drive only the recorded choice can be built.</p>
-      )}
       {inventory && (
         <details className="card disclosure">
           <summary>Your inventory</summary>
           <InventoryView inventory={inventory} />
         </details>
       )}
+      <StagesDisclosure stages={job.stages} />
       <DeleteJobButton job={job} screen="ideas" onDelete={onDelete} busy={busy} own />
     </main>
   );

@@ -7,6 +7,7 @@ import { ConfirmScreen } from "./screens/ConfirmScreen";
 import { ConsentScreen } from "./screens/ConsentScreen";
 import { IdeasScreen } from "./screens/IdeasScreen";
 import { FailedScreen, ProgressScreen } from "./screens/ProgressScreen";
+import { LIVE_UPLOADS, type OwnStep, ownStep } from "./screens/start";
 import { StartScreen } from "./screens/StartScreen";
 import { UploadScreen } from "./screens/UploadScreen";
 import { useUpload } from "./upload/useUpload";
@@ -14,21 +15,20 @@ import { useUpload } from "./upload/useUpload";
 // three.js, drei and the sheet load only when the manual opens, so the first screens stay light on a phone.
 const ManualScreen = lazy(() => import("./screens/ManualScreen").then((module) => ({ default: module.ManualScreen })));
 
-/** Where the "film your own device" path is before an upload begins. */
-type OwnStep = "start" | "consent" | "capture";
-
 export default function App() {
   const { job, problem, busy, restoring, startDemo, follow, send, remove, leave, exit, saved, reopen, discardSaved } =
     useJob();
   const upload = useUpload(follow);
-  const [own, setOwn] = useState<OwnStep>("start");
+  const [own, setOwnStep] = useState<OwnStep>("start");
+  // With VITE_LIVE_UPLOADS off the consent and capture screens are never shown (screens/start.ts).
+  const setOwn = (step: OwnStep) => setOwnStep(ownStep(LIVE_UPLOADS, step));
   // The banner the user closed; a new or returning problem shows it again.
   const [dismissed, setDismissed] = useState<string | null>(null);
   useEffect(() => {
     if (!problem) setDismissed(null);
   }, [problem]);
 
-  if (restoring) return <main className="page"><p className="lead">Loading your job...</p></main>;
+  if (restoring) return <main className="page wait"><p className="lead">Loading your job...</p></main>;
 
   if (!job) {
     if (upload.phase) {
@@ -61,6 +61,7 @@ export default function App() {
     }
     return (
       <StartScreen
+        liveUploads={LIVE_UPLOADS}
         onStart={() => void startDemo()}
         onOwn={() => setOwn("consent")}
         busy={busy}
@@ -96,7 +97,7 @@ export default function App() {
         <>
           {/* On the manual the banner sits under the top bar, so it never covers Exit. */}
           {banner && <div className="banner-manual">{banner}</div>}
-          <Suspense fallback={<main className="page"><p className="lead">Loading the 3D manual...</p></main>}>
+          <Suspense fallback={<main className="page wait"><p className="lead">Loading the 3D manual...</p></main>}>
             <ManualScreen job={job} onLeave={exit} onDelete={onDelete} busy={busy} />
           </Suspense>
         </>
