@@ -142,6 +142,8 @@ These are cheap to adopt, and each one is easy to explain in an interview.
 - **GitHub Actions + Buildah:** `.github/workflows/images.yml` builds the three images with `redhat-actions/buildah-build` and pushes them to Quay.io, on every merge to `main` that touches their sources and on a manual run from any branch. Every build is tagged with the commit SHA and `:sandbox`; only builds from `main` also get `:prod`, which the base and `rosa` overlays run. An image whose sources do not exist yet is skipped with a notice. The judges' VM does not use these images: it builds its own, so it waits neither for a merge to `main` nor for a registry account.
 - **Optional: OpenShift GitOps (Argo CD),** on ROSA or OpenShift Local only. It is expected to need cluster-admin (inference in report 08), and Sandbox users hold only namespaced `edit` rights. Syncing `deploy/` takes about half a day, and it pays off only if you recreate ROSA clusters.
 
+- **Optional: observability (OpenTelemetry, MLflow, Tempo, Grafana),** proposed in [agentic-design.md](agentic-design.md#observability-on-the-red-hat-stack). Ship the built-in `AgentRun` table and Django admin view first; add the OpenTelemetry collector and one MLflow container on the Sandbox for the video; run Tempo and Grafana only on OpenShift if time allows. None of it is on the judges' VM until its memory use is measured next to Blender. MLflow in OpenShift AI is developer preview and the Sandbox may not offer OpenShift AI, so upstream MLflow in a container is the fallback.
+
 OpenShift AI with vLLM is dropped. At $0.45 to $0.76 a job, self-hosting a model saves nothing, and a GPU node burns credits fast.
 
 ### OpenShift gotcha: containers run as a random user ID

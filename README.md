@@ -181,6 +181,7 @@ The code is under the MIT License ([LICENSE](LICENSE)); the AI-generated assets 
 ## Read next
 
 - [docs/research/README.md](docs/research/README.md): the research summary, decisions D1–D10, the v2 architecture and the 26-day plan.
+- [docs/agentic-design.md](docs/agentic-design.md): what "agentic" means here and a proposed layer on top of v2: a bounded Supervisor, tool loops, critic verifiers, `needs_input`, cross-job memory, evals, and Red Hat-stack observability (OpenTelemetry, MLflow, Tempo, Grafana), with cost controls and a delivery order.
 - [docs/kiro-inputs/README.md](docs/kiro-inputs/README.md): how to turn each requirements file into a Kiro spec, the build order, the credit budget and the write-up outline.
 - [docs/submission/README.md](docs/submission/README.md): the dated submission checklist, the video plan and the Devpost description outline.
 - [spikes/README.md](spikes/README.md): what the bpy and viewer spikes proved, and what still needs a real phone.
