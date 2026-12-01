@@ -67,6 +67,8 @@ CELERY_TASK_ALWAYS_EAGER = os.environ.get("CELERY_TASK_ALWAYS_EAGER") == "1"
 # Stages that have no implementation yet. A stand-in stores the stage's recorded output for the demo-drive job
 # and fails any other job (docs/kiro-inputs/SLICE.md, S1). Removing a name switches that stage to
 # agents/<name>/run.py.
+# `safety` has its code (agents/safety/) and stays listed for now: its findings for the demo drive come in
+# another order than the example the Manual's fixture is keyed by (backend/README.md, "The safety stage").
 DEFAULT_STANDINS = "researcher,safety,ideator"
 STAGE_STANDINS = frozenset(_names(os.environ.get("STAGE_STANDINS", DEFAULT_STANDINS)))
 
