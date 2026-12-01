@@ -8,7 +8,7 @@ Build the Modeler agent. It reads a `VerifiedProduct` (dimensions), a `PartsList
 
 **Part geometry, in order of preference.**
 
-1. A parametric primitive (`box`, `cylinder`, `disc`, `ring`, `plate`) for every device part, sized from spec-sheet dimensions and the dimension table that the category template's `dimensions_ref` names (for example `templates/dimensions/hdd_35.json`). The template is the `kind: "template"` entry in `PartsList.sources`. A job with no template entry, or a template whose `dimensions_ref` is null, has no table.
+1. A parametric primitive (`box`, `cylinder`, `disc`, `ring`, `plate`) for every device part, sized from spec-sheet dimensions and the dimension table that the category template's `dimensions_ref` names (for example `templates/dimensions/hdd_35.json`). The template is the `kind: "template"` entry in `PartsList.sources`. A job with no template entry, or a template whose `dimensions_ref` is null, has no table. A box or plate may round its upright corners with `corner_radius`, and a part may be drawn as `pieces`, simple shapes inside the part's own shape and dims (added 2026-12-01).
 2. An asset cache entry (`cached_asset`), only for tools and build extras listed in `assets/ASSETS.md`, such as `torx_screwdriver`.
 3. Nothing else in v1. Generated meshes (Meshy, Tripo and similar) are a stretch goal, and any result must be cached because providers delete outputs.
 

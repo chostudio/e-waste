@@ -13,6 +13,8 @@ ENVELOPE_MARGIN = 0.10
 # The exploded files show the viewer's explode slider at 1: each part 80 mm along its explode vector.
 EXPLODE_MM = 80.0
 DECIMALS = 4
+# A piece may reach this far past its part's own box before the plan is refused (rounding in the plan).
+PIECE_SLACK_MM = 0.01
 
 # Where the camera stands, relative to the point it looks at, for each StepGraph camera angle. The sizes suit
 # a hand-sized device. `side` is `front` turned onto the X axis; the demo uses every other angle.
@@ -68,6 +70,50 @@ def check_parents(parts: list[dict]) -> None:
                 raise PlanError(f"part {part['id']!r} is its own ancestor", part["id"])
             seen.add(current)
             current = parents[current]
+
+
+def half_sizes(shape: str, dims: dict) -> Vec:
+    """Half the box a primitive fills on X, Y and Z. A cylinder, disc or ring stands on its own Z axis."""
+    if shape in ("box", "plate"):
+        return [dims["x"] / 2, dims["y"] / 2, dims["z"] / 2]
+    return [dims["diameter"] / 2, dims["diameter"] / 2, dims["thickness"] / 2]
+
+
+def check_shapes(parts: list[dict]) -> None:
+    """Raise for a corner radius its box cannot hold, and for a piece that reaches outside its part's own
+    shape. The part's shape and dims stay the box every other rule measures, so a part made of pieces can
+    never be bigger than the plan says it is."""
+    for part in parts:
+        if part["shape"] == "cached_asset":
+            if part.get("pieces"):
+                raise PlanError(f"part {part['id']!r} is a cached asset and cannot have pieces", part["id"])
+            continue
+        shapes = [(part["shape"], part.get("dims") or {}, (0.0, 0.0, 0.0), "")]
+        shapes += [
+            (piece["shape"], piece["dims"], piece.get("offset") or (0.0, 0.0, 0.0), f" piece {n}")
+            for n, piece in enumerate(part.get("pieces") or [], 1)
+        ]
+        try:
+            room = half_sizes(part["shape"], part.get("dims") or {})
+            for shape, dims, offset, name in shapes:
+                radius = dims.get("corner_radius")
+                flat = shape in ("box", "plate")
+                if radius and (not flat or radius > min(dims["x"], dims["y"]) / 2 + 1e-9):
+                    raise PlanError(
+                        f"part {part['id']!r}{name}: corner_radius {radius} needs a box or plate at least "
+                        f"{2 * radius} mm wide on x and y",
+                        part["id"],
+                    )
+                half = half_sizes(shape, dims)
+                over = max(abs(offset[i]) + half[i] - room[i] for i in range(3))
+                if over > PIECE_SLACK_MM:
+                    raise PlanError(
+                        f"part {part['id']!r}{name} reaches {round(over, 3)} mm outside the part's own "
+                        f"{part['shape']}: keep every piece inside the part's dims",
+                        part["id"],
+                    )
+        except KeyError as missing:
+            raise PlanError(f"part {part['id']!r}: a shape needs {missing} in its dims", part["id"]) from None
 
 
 def is_bench_item(part: dict) -> bool:

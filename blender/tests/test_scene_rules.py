@@ -18,6 +18,7 @@ from scene_rules import (
     camera_presets,
     check_envelope,
     check_parents,
+    check_shapes,
     check_unique_ids,
     envelope_of,
     explode_vectors,
@@ -339,3 +340,66 @@ def test_a_step_about_a_part_the_plan_lacks_is_refused_by_name__bpy_worker_5(tar
     with pytest.raises(PlanError) as caught:
         camera_presets([part("lid")], [step("t1", "teardown", target, focus=focus)], {"lid": box()})
     assert caught.value.part == "ghost"
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Pieces and rounded corners
+
+
+def arm(pieces=None, **dims) -> dict:
+    made = {
+        "id": "head_arm",
+        "shape": "box",
+        "dims": {"x": 60, "y": 12, "z": 3} | dims,
+        "position": [0, 0, 0],
+    }
+    return made | ({"pieces": pieces} if pieces else {})
+
+
+def test_pieces_that_fill_their_parts_box_pass():
+    check_shapes(
+        [
+            arm(
+                [
+                    {"shape": "cylinder", "dims": {"diameter": 12, "thickness": 3}, "offset": [24, 0, 0]},
+                    {
+                        "shape": "box",
+                        "dims": {"x": 48, "y": 7, "z": 2, "corner_radius": 3.5},
+                        "offset": [-6, 0, 0],
+                    },
+                ]
+            )
+        ]
+    )
+    check_shapes(PLAN["parts"])
+
+
+@pytest.mark.parametrize(
+    ("piece", "over"),
+    [
+        ({"shape": "box", "dims": {"x": 48, "y": 7, "z": 2}, "offset": [-7, 0, 0]}, "1.0 mm"),  # past the end
+        ({"shape": "cylinder", "dims": {"diameter": 13, "thickness": 3}}, "0.5 mm"),  # wider than the arm
+        ({"shape": "box", "dims": {"x": 10, "y": 7, "z": 2}, "offset": [0, 0, 1]}, "0.5 mm"),  # above it
+    ],
+)
+def test_a_piece_outside_its_parts_own_box_stops_the_plan(piece, over):
+    with pytest.raises(PlanError, match=rf"'head_arm' piece 1 reaches {over} outside") as refused:
+        check_shapes([arm([piece])])
+    assert refused.value.part == "head_arm"
+
+
+def test_a_corner_radius_needs_a_box_wide_enough_for_it():
+    check_shapes([arm(corner_radius=6)])  # exactly half the 12 mm side: a fully round end
+    with pytest.raises(PlanError, match="corner_radius 6.5 needs a box or plate at least 13.0 mm wide"):
+        check_shapes([arm(corner_radius=6.5)])
+    disc = {"id": "hub", "shape": "cylinder", "dims": {"diameter": 25, "thickness": 12, "corner_radius": 2}}
+    with pytest.raises(PlanError, match="'hub': corner_radius 2 needs a box or plate"):
+        check_shapes([disc | {"position": [0, 0, 0]}])
+
+
+def test_a_piece_without_a_size_it_reads_and_pieces_on_an_asset_stop_the_plan():
+    with pytest.raises(PlanError, match="'head_arm': a shape needs 'thickness' in its dims"):
+        check_shapes([arm([{"shape": "cylinder", "dims": {"diameter": 12}}])])
+    tool = {"id": "spudger", "shape": "cached_asset", "asset_ref": "spudger", "position": [0, 0, 0]}
+    with pytest.raises(PlanError, match="'spudger' is a cached asset and cannot have pieces"):
+        check_shapes([tool | {"pieces": [{"shape": "box", "dims": {"x": 1, "y": 1, "z": 1}}]}])

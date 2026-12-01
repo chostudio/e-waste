@@ -17,18 +17,6 @@ class Shape(Enum):
     cached_asset = "cached_asset"
 
 
-class Dims(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    x: Annotated[float | None, Field(gt=0.0)] = None
-    y: Annotated[float | None, Field(gt=0.0)] = None
-    z: Annotated[float | None, Field(gt=0.0)] = None
-    diameter: Annotated[float | None, Field(gt=0.0)] = None
-    inner_diameter: Annotated[float | None, Field(gt=0.0)] = None
-    thickness: Annotated[float | None, Field(gt=0.0)] = None
-
-
 class Material(Enum):
     aluminium_brushed = "aluminium_brushed"
     aluminium_mirror = "aluminium_mirror"
@@ -41,6 +29,59 @@ class Material(Enum):
     rubber = "rubber"
 
 
+class Export(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    glb: Literal[True]
+    usdz_exploded: bool | None = True
+    thumbnail: Annotated[
+        bool | None,
+        Field(description="Cycles CPU render at thumbnail size; EEVEE needs a GPU."),
+    ] = True
+
+
+class Dims(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    x: Annotated[float | None, Field(gt=0.0)] = None
+    y: Annotated[float | None, Field(gt=0.0)] = None
+    z: Annotated[float | None, Field(gt=0.0)] = None
+    diameter: Annotated[float | None, Field(gt=0.0)] = None
+    inner_diameter: Annotated[float | None, Field(gt=0.0)] = None
+    thickness: Annotated[float | None, Field(gt=0.0)] = None
+    corner_radius: Annotated[
+        float | None,
+        Field(
+            description="On a box or plate: rounds its four upright corners (the edges along Z). At most half of the shorter of x and y.",
+            gt=0.0,
+        ),
+    ] = None
+
+
+class Shape1(Enum):
+    box = "box"
+    cylinder = "cylinder"
+    disc = "disc"
+    ring = "ring"
+    plate = "plate"
+
+
+class Piece(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    shape: Shape1
+    dims: Dims
+    offset: Annotated[
+        common_schema.Vec3 | None,
+        Field(
+            description="The piece's centre, measured from the part's centre along the part's own axes. Left out: the part's centre."
+        ),
+    ] = None
+
+
 class Part(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -51,10 +92,17 @@ class Part(BaseModel):
     shape: Annotated[
         Shape,
         Field(
-            description="'ring' reads diameter and inner_diameter; 'disc' and 'cylinder' are solid; 'plate' and 'box' read x, y, z. position is the shape's centre and its origin, which a rotate turns about."
+            description="'ring' reads diameter and inner_diameter; 'disc' and 'cylinder' are solid; 'plate' and 'box' read x, y, z. position is the shape's centre and its origin, which a rotate turns about. When the part has pieces, shape and dims are the box the pieces stay inside."
         ),
     ]
     dims: Dims | None = None
+    pieces: Annotated[
+        list[Piece] | None,
+        Field(
+            description="Optional. Draws the part as several simple shapes that form one piece and move together, for example a pivot, a beam and a fork for an arm. Every piece lies inside the part's own shape and dims. Not for a cached_asset.",
+            min_length=1,
+        ),
+    ] = None
     asset_ref: Annotated[
         str | None,
         Field(
@@ -70,18 +118,6 @@ class Part(BaseModel):
             description="Optional part id. position and rotation_deg are world coordinates at rest, children included; a child follows its parent's step anims and explode offset."
         ),
     ] = None
-
-
-class Export(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    glb: Literal[True]
-    usdz_exploded: bool | None = True
-    thumbnail: Annotated[
-        bool | None,
-        Field(description="Cycles CPU render at thumbnail size; EEVEE needs a GPU."),
-    ] = True
 
 
 class ScenePlan(BaseModel):

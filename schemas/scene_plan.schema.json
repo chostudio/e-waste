@@ -40,37 +40,18 @@
               "plate",
               "cached_asset"
             ],
-            "description": "'ring' reads diameter and inner_diameter; 'disc' and 'cylinder' are solid; 'plate' and 'box' read x, y, z. position is the shape's centre and its origin, which a rotate turns about."
+            "description": "'ring' reads diameter and inner_diameter; 'disc' and 'cylinder' are solid; 'plate' and 'box' read x, y, z. position is the shape's centre and its origin, which a rotate turns about. When the part has pieces, shape and dims are the box the pieces stay inside."
           },
           "dims": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "x": {
-                "type": "number",
-                "exclusiveMinimum": 0
-              },
-              "y": {
-                "type": "number",
-                "exclusiveMinimum": 0
-              },
-              "z": {
-                "type": "number",
-                "exclusiveMinimum": 0
-              },
-              "diameter": {
-                "type": "number",
-                "exclusiveMinimum": 0
-              },
-              "inner_diameter": {
-                "type": "number",
-                "exclusiveMinimum": 0
-              },
-              "thickness": {
-                "type": "number",
-                "exclusiveMinimum": 0
-              }
-            }
+            "$ref": "#/$defs/Dims"
+          },
+          "pieces": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/Piece"
+            },
+            "description": "Optional. Draws the part as several simple shapes that form one piece and move together, for example a pivot, a beam and a fork for an arm. Every piece lies inside the part's own shape and dims. Not for a cached_asset."
           },
           "asset_ref": {
             "type": "string",
@@ -144,6 +125,70 @@
           "type": "boolean",
           "default": true,
           "description": "Cycles CPU render at thumbnail size; EEVEE needs a GPU."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Dims": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "y": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "z": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "diameter": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "inner_diameter": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "thickness": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "corner_radius": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "On a box or plate: rounds its four upright corners (the edges along Z). At most half of the shorter of x and y."
+        }
+      },
+      "description": "The sizes a shape reads, in millimetres."
+    },
+    "Piece": {
+      "type": "object",
+      "required": [
+        "shape",
+        "dims"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "shape": {
+          "enum": [
+            "box",
+            "cylinder",
+            "disc",
+            "ring",
+            "plate"
+          ]
+        },
+        "dims": {
+          "$ref": "#/$defs/Dims"
+        },
+        "offset": {
+          "$ref": "common.schema.json#/$defs/Vec3",
+          "description": "The piece's centre, measured from the part's centre along the part's own axes. Left out: the part's centre."
         }
       }
     }
