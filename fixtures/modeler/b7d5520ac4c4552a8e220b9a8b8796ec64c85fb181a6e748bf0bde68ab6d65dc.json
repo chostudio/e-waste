@@ -448,7 +448,7 @@
         "position": [
           -66,
           -44,
-          26.4
+          25.9
         ],
         "shape": "cylinder"
       },
@@ -463,7 +463,7 @@
         "position": [
           0,
           -44,
-          26.4
+          25.9
         ],
         "shape": "cylinder"
       },
@@ -478,7 +478,7 @@
         "position": [
           66,
           -44,
-          26.4
+          25.9
         ],
         "shape": "cylinder"
       },
@@ -493,7 +493,7 @@
         "position": [
           -66,
           44,
-          26.4
+          25.9
         ],
         "shape": "cylinder"
       },
@@ -508,7 +508,7 @@
         "position": [
           0,
           44,
-          26.4
+          25.9
         ],
         "shape": "cylinder"
       },
@@ -523,7 +523,7 @@
         "position": [
           66,
           44,
-          26.4
+          25.9
         ],
         "shape": "cylinder"
       },
@@ -538,7 +538,7 @@
         "position": [
           20,
           12,
-          26.5
+          26.1
         ],
         "shape": "cylinder"
       },
@@ -581,8 +581,8 @@
         "id": "head_arm",
         "material": "aluminium_brushed",
         "position": [
-          43,
-          28.5,
+          42,
+          27,
           18.1
         ],
         "rotation_deg": [

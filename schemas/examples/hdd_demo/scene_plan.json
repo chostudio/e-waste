@@ -66,7 +66,7 @@
       "id": "lid_screw_1",
       "shape": "cylinder",
       "dims": { "diameter": 5.0, "thickness": 1.0 },
-      "position": [-66, -44, 26.4],
+      "position": [-66, -44, 25.9],
       "material": "steel",
       "parent": "lid"
     },
@@ -74,7 +74,7 @@
       "id": "lid_screw_2",
       "shape": "cylinder",
       "dims": { "diameter": 5.0, "thickness": 1.0 },
-      "position": [0, -44, 26.4],
+      "position": [0, -44, 25.9],
       "material": "steel",
       "parent": "lid"
     },
@@ -82,7 +82,7 @@
       "id": "lid_screw_3",
       "shape": "cylinder",
       "dims": { "diameter": 5.0, "thickness": 1.0 },
-      "position": [66, -44, 26.4],
+      "position": [66, -44, 25.9],
       "material": "steel",
       "parent": "lid"
     },
@@ -90,7 +90,7 @@
       "id": "lid_screw_4",
       "shape": "cylinder",
       "dims": { "diameter": 5.0, "thickness": 1.0 },
-      "position": [-66, 44, 26.4],
+      "position": [-66, 44, 25.9],
       "material": "steel",
       "parent": "lid"
     },
@@ -98,7 +98,7 @@
       "id": "lid_screw_5",
       "shape": "cylinder",
       "dims": { "diameter": 5.0, "thickness": 1.0 },
-      "position": [0, 44, 26.4],
+      "position": [0, 44, 25.9],
       "material": "steel",
       "parent": "lid"
     },
@@ -106,7 +106,7 @@
       "id": "lid_screw_6",
       "shape": "cylinder",
       "dims": { "diameter": 5.0, "thickness": 1.0 },
-      "position": [66, 44, 26.4],
+      "position": [66, 44, 25.9],
       "material": "steel",
       "parent": "lid"
     },
@@ -114,7 +114,7 @@
       "id": "lid_screw_hidden",
       "shape": "cylinder",
       "dims": { "diameter": 5.0, "thickness": 1.0 },
-      "position": [20, 12, 26.5],
+      "position": [20, 12, 26.1],
       "material": "steel",
       "parent": "lid"
     },
@@ -136,7 +136,7 @@
       "id": "head_arm",
       "shape": "box",
       "dims": { "x": 60.0, "y": 12.0, "z": 3.0 },
-      "position": [43, 28.5, 18.1],
+      "position": [42, 27, 18.1],
       "rotation_deg": [0, 0, -25],
       "material": "aluminium_brushed"
     },
