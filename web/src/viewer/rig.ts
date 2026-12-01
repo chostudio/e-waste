@@ -2,7 +2,7 @@
 // each in its own wrapper group that carries the explode offset. The GLB's node tree (such as head_flex_block
 // under head_arm) becomes the `parents` map; the pose model then moves children with their parents, so the
 // flattened objects stay simple to place.
-import { Color, Group, type Material, type Mesh, type Object3D, Quaternion, Vector3 } from "three";
+import { Color, Group, type Material, type Mesh, type Object3D, Quaternion, type Texture, Vector3 } from "three";
 import type { ModelManifest, Vec3 } from "../api/contracts";
 import type { SceneHome, SceneTransform } from "./clip";
 import { nearestPartAncestor } from "./parents";
@@ -116,6 +116,29 @@ export function placePart(part: RigPart, transform: SceneTransform): void {
   part.object.quaternion.set(...transform.quaternion);
 }
 
+/** A picture painted on a part (finish.ts: the label's bars, the board's traces) and the part's plain colour. */
+export interface Picture {
+  map: Texture;
+  plain: Color;
+}
+
+const WHITE = new Color(1, 1, 1);
+type Painted = Material & { map?: Texture | null; color?: Color };
+
+/**
+ * A ghost carries no picture, only its plain colour: a label's bars, see-through over the platter in a view
+ * from above, read as marks on the platter.
+ */
+function showPicture(material: Painted, shown: boolean): void {
+  const picture = material.userData.picture as Picture | undefined;
+  if (!picture || !material.color) return;
+  const map = shown ? picture.map : null;
+  if (material.map === map) return;
+  material.map = map;
+  material.color.copy(shown ? WHITE : picture.plain);
+  material.needsUpdate = true;
+}
+
 /**
  * Ghosting and fades. A see-through part writes no depth and draws after solid ones, which keeps the solid
  * parts behind it visible. `fading` keeps the part transparent and visible while a fade track runs.
@@ -123,6 +146,7 @@ export function placePart(part: RigPart, transform: SceneTransform): void {
 export function setPartOpacity(part: RigPart, opacity: number, fading = false): void {
   const transparent = fading || opacity < 1;
   for (const material of part.materials) {
+    showPicture(material, fading || opacity >= 1);
     material.opacity = opacity;
     if (material.transparent !== transparent) {
       material.transparent = transparent;
@@ -140,19 +164,31 @@ export function disposeRig(rig: Rig): void {
 }
 
 const GLOW = new Color("#ff9f1a");
-const GLOW_STRENGTH = 0.3;
-type Lit = Material & { emissive?: Color; emissiveIntensity?: number };
-const unlit = new WeakMap<Material, { colour: Color; strength: number }>();
+// A hint of the outline's colour only: the outline is what marks the part. A stronger tint paints over the
+// part's own finish, turns steel brown in a dark view, and the platter, the part most steps are about, stops
+// being a mirror.
+const GLOW_STRENGTH = 0.03;
+/** The part a step is about also mirrors the studio a little more than its neighbours: lit, not painted. */
+const GLOW_REFLECTION = 1.2;
+type Lit = Material & { emissive?: Color; emissiveIntensity?: number; envMapIntensity?: number };
+const unlit = new WeakMap<Material, { colour: Color; strength: number; reflection: number }>();
 
-/** Tint the part the current step is about, so it stands out from parts of the same metal around it. */
+/** Mark the part the current step is about, so it stands out from parts of the same metal around it. */
 export function setPartGlow(part: RigPart, on: boolean): void {
   for (const material of part.materials as Lit[]) {
     if (!material.emissive) continue;
     if (!unlit.has(material)) {
-      unlit.set(material, { colour: material.emissive.clone(), strength: material.emissiveIntensity ?? 1 });
+      unlit.set(material, {
+        colour: material.emissive.clone(),
+        strength: material.emissiveIntensity ?? 1,
+        reflection: material.envMapIntensity ?? 1,
+      });
     }
     const rest = unlit.get(material)!;
-    material.emissive.copy(on ? GLOW : rest.colour);
-    material.emissiveIntensity = on ? GLOW_STRENGTH : rest.strength;
+    if (material.envMapIntensity !== undefined) material.envMapIntensity = rest.reflection * (on ? GLOW_REFLECTION : 1);
+    // A picture keeps its own colours: the tint would turn a label's grey bars brown.
+    const tinted = on && !material.userData.picture;
+    material.emissive.copy(tinted ? GLOW : rest.colour);
+    material.emissiveIntensity = tinted ? GLOW_STRENGTH : rest.strength;
   }
 }
