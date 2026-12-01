@@ -2,7 +2,7 @@
 
 This branch (`research/deep-dive`, PR #1) was produced in one Claude Code session on 2026-11-08 and 2026-11-09. Jakhangir drove it: he set the goals, picked the decisions and approved each step. Claude (Opus 5.5) did the work, mostly through parallel subagents. This page records what was done, which agents did it, how the output was checked, and what it cost in tokens. The Kiroween write-up has to say honestly how the project was built, and this page is the source for that.
 
-None of this is product code. The app itself is to be built in Kiro from the specs in `docs/kiro-inputs/`. Kiroween disqualifies "insufficient use of Kiro", so the session only did what comes before or around Kiro: research, contracts, steering, example data, throwaway spikes and deployment starters.
+The work of that first session (steps 1 to 14 below) is not product code. Kiroween disqualifies "insufficient use of Kiro", so the session only did what comes before or around Kiro: research, contracts, steering, example data, throwaway spikes and deployment starters. The plan then was to build the app in Kiro from the spec inputs in `docs/kiro-inputs/`. That changed on 2026-11-20 (D13 in [`docs/decisions.md`](../decisions.md)): later Claude Code sessions built the product code listed at the end of this page under "Product code built with Claude Code".
 
 ## What was done, in order
 

@@ -4,6 +4,8 @@ Version 2, 2026-11-09. This version applies decisions D1–D10 from [`docs/resea
 
 ## Design principles
 
+The short, ordered form of these principles is the "Tenets" section of [`.kiro/steering/product.md`](../.kiro/steering/product.md). Decisions made after this version, such as the model that ran (D15) and what the public host serves (D19), are in [`docs/decisions.md`](decisions.md); where this page and that log disagree, the log is newer.
+
 - **Every agent hands off typed JSON.** Agents never pass free text to each other. Each handoff is one artifact that validates against a JSON Schema in `schemas/` and is stored on the job, so any stage can be re-run, inspected, or replayed on its own.
 - **Models report evidence; code decides.** The Detector copies what it reads and never scores itself: code computes the product confidence. Code also picks the category template, checks the closed world in the Ideator, the teardown order in the Manual, and every invariant in [`.kiro/steering/contracts.md`](../.kiro/steering/contracts.md). A failed check blocks the stage instead of only logging a warning.
 - **People make the two judgment calls.** The pipeline asks the user to confirm the product and to choose the build. The agents do the rest. When no single category template matches the product, the user picks the category on the same confirm screen; that is part of the first decision, not a third pause.
