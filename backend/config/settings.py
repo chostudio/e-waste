@@ -69,7 +69,7 @@ CELERY_TASK_ALWAYS_EAGER = os.environ.get("CELERY_TASK_ALWAYS_EAGER") == "1"
 # agents/<name>/run.py.
 # `safety` has its code (agents/safety/) and stays listed for now: its findings for the demo drive come in
 # another order than the example the Manual's fixture is keyed by (backend/README.md, "The safety stage").
-DEFAULT_STANDINS = "researcher,safety,ideator"
+DEFAULT_STANDINS = "researcher,ideator"
 STAGE_STANDINS = frozenset(_names(os.environ.get("STAGE_STANDINS", DEFAULT_STANDINS)))
 
 # Model calls (agents/llm/). bedrock and anthropic call Claude, nova calls Amazon Nova 2 Lite on Bedrock;
