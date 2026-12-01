@@ -1,0 +1,19 @@
+# What `podman build` leaves out of the build context on the judges' host (scripts/vm-up.sh passes this file with
+# --ignorefile). The repository has no .containerignore, and `COPY backend/` would otherwise take a local
+# virtualenv, a development database or caches into the image when the checkout carries them.
+.git
+.claude
+.env
+.env.*
+work
+**/.venv
+**/node_modules
+**/dist
+**/__pycache__
+**/*.pyc
+**/*.sqlite3
+**/*.log
+**/.hypothesis
+**/mutants
+**/.DS_Store
+backend/staticfiles

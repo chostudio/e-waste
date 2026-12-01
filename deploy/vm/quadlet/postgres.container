@@ -5,11 +5,11 @@ After=ewaste-secrets.service
 [Container]
 # Quadlet would name it systemd-postgres; DATABASE_URL reaches it as postgres:5432.
 ContainerName=postgres
-# The major version stays fixed in the tag, so auto-update brings only patch releases and the on-disk format holds.
+# The major version stays fixed in the tag, so the on-disk format holds. Pulled once, at first start; no unit
+# asks for auto-update, so the database is never restarted under a judge by a new patch image.
 Image=docker.io/library/postgres:17
-AutoUpdate=registry
 Network=ewaste.network
-# Initialises from POSTGRES_DB, POSTGRES_USER and POSTGRES_PASSWORD in app.env (SSM, see deploy/vm/README.md).
+# Initialises from POSTGRES_DB, POSTGRES_USER and POSTGRES_PASSWORD in app.env, once, when the volume is empty.
 # The app's DATABASE_URL in the same file uses those values with host `postgres`.
 EnvironmentFile=/etc/e-waste/app.env
 Volume=pgdata:/var/lib/postgresql/data

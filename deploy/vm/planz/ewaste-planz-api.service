@@ -1,0 +1,22 @@
+# Plan Z (scripts/vm-plan-z.sh): the API as scripts/staging.sh runs it, the one way this app has run so far.
+# gunicorn from the checkout copied to /opt/e-waste, every Celery chain inside the request, SQLite, replay.
+# No Postgres, no Redis, no worker, no beat: the recorded demo job works, and nothing else does.
+[Unit]
+Description=e-waste API, Plan Z (gunicorn, eager chains, SQLite)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ewaste
+WorkingDirectory=/opt/e-waste/backend
+# DATABASE_URL, CELERY_TASK_ALWAYS_EAGER=1 and LLM_PROVIDER=replay, written by the script.
+EnvironmentFile=/etc/e-waste/planz.env
+Environment=PYTHONUNBUFFERED=1
+# Loopback only: Caddy is the one door. It appends the client's address to X-Forwarded-For, which the rate limit
+# reads with the default NUM_PROXIES=1.
+ExecStart=/opt/e-waste/venv/bin/gunicorn config.wsgi --bind 127.0.0.1:18080 --workers 2 --timeout 60
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

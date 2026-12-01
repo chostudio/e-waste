@@ -1,0 +1,36 @@
+# Phase 2 only (deploy/vm/README.md, "Phase 2"): installed over deploy/vm/quadlet/worker-modeling.container once
+# real stages exist and the Blender image is on the host. Never run: the podman runner's API calls are tested
+# against a fake socket only (backend/agents/bpy_worker/tests/test_podman.py).
+[Unit]
+Requires=ewaste-secrets.service redis.service postgres.service podman.socket
+After=ewaste-secrets.service redis.service postgres.service podman.socket
+
+[Container]
+ContainerName=worker-modeling
+Image=localhost/e-waste-app:prod
+Network=ewaste.network
+EnvironmentFile=/etc/e-waste/app.env
+# The live provider of phase 2, the same value as in the other four app units.
+Environment=LLM_PROVIDER=nova
+# The modeling worker starts one short-lived Blender container per job through the host's Podman socket.
+# CONTAINER_HOST is where Podman clients look for that socket.
+Environment=BLENDER_RUNNER=podman
+Environment=CONTAINER_HOST=unix:///run/podman/podman.sock
+# Built on the host like the other two images; the runner pulls nothing. With images from a registry instead,
+# no unit runs this image, so Podman's auto-update skips it: ewaste-blender-pull.timer (this folder) pulls it.
+Environment=BLENDER_IMAGE=localhost/e-waste-blender:prod
+# The worker writes each job's in_dir under /work/models and starts Blender with the same named volume mounted at
+# the same path, so the worker CLI (-- <in_dir> <out_dir>) gets plain local paths, and the worker uploads out_dir.
+Environment=BLENDER_WORK_VOLUME=models
+Volume=models:/work/models
+# SELinux stops a labelled container from connecting to that socket, so this one container runs unlabelled.
+# The socket already grants root-level control of Podman, so the label would add little here.
+Volume=/run/podman/podman.sock:/run/podman/podman.sock
+SecurityLabelDisable=true
+Exec=celery -A config worker -Q modeling -c 1
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

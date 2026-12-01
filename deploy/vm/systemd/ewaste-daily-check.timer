@@ -1,8 +1,10 @@
+# Hourly since 2026-12-01; the unit keeps its first name. The demo job replays, so a run costs nothing, and it
+# uses one of the 20 demo jobs an hour that one address may start (DEMO_JOB_RATE).
 [Unit]
-Description=Run the e-waste demo job daily
+Description=Run the e-waste demo job every hour
 
 [Timer]
-OnCalendar=*-*-* 14:00:00 UTC
+OnCalendar=hourly
 RandomizedDelaySec=15min
 Persistent=true
 

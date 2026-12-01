@@ -1,6 +1,7 @@
 # Judges' VM: mounted over the e-waste-web image's own Caddyfile (quadlet/caddy.container). Caddy serves the client
 # build baked into that image and proxies Django on the same origin, so there is no CORS.
-# SITE_HOST comes from /etc/e-waste/app.env (synced from SSM). Caddy fetches the TLS certificate itself.
+# SITE_HOST comes from /etc/e-waste/app.env. Caddy fetches the TLS certificate itself, so the DNS record must
+# point here and ports 80 and 443 must be open before it starts.
 {
 	# The image runs as UID 1001, so Caddy listens on unprivileged ports and the host forwards 80 and 443 to them.
 	# These ports are internal only: redirects and certificate challenges still use 80 and 443 outside.
@@ -8,12 +9,16 @@
 	https_port 8443
 	admin off
 	persist_config off
+	# No HTTP/3: the host forwards TCP 80 and 443 only, so Caddy must not offer browsers a UDP port.
+	servers {
+		protocols h1 h2
+	}
 }
 
 {$SITE_HOST} {
 	encode zstd gzip
 
-	# Django: the API, the admin for inspecting jobs and artifacts, and the admin's static files.
+	# Django: the API, which also serves the demo's model files (/api/demo/model/*), and its static files.
 	@backend path /api/* /admin/* /static/*
 	handle @backend {
 		reverse_proxy api:8080
@@ -26,8 +31,16 @@
 	}
 
 	# Go's built-in type table lacks these; AR Quick Look will not open a USDZ served with another type.
+	# `defer` sets the type as the response goes out, so it also holds for a file the API serves (the demo's
+	# model), in place of whatever type came from Django. Not tried on a phone yet.
 	@usdz path *.usdz
-	header @usdz Content-Type model/vnd.usdz+zip
+	header @usdz {
+		Content-Type model/vnd.usdz+zip
+		defer
+	}
 	@glb path *.glb
-	header @glb Content-Type model/gltf-binary
+	header @glb {
+		Content-Type model/gltf-binary
+		defer
+	}
 }

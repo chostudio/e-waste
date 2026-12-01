@@ -1,9 +1,8 @@
 [Container]
 # Quadlet would name it systemd-redis; REDIS_URL reaches it as redis:6379.
 ContainerName=redis
-# The major version stays fixed in the tag, so auto-update brings only patch releases.
+# The major version stays fixed in the tag. Pulled once, at first start; no unit asks for auto-update.
 Image=docker.io/library/redis:7
-AutoUpdate=registry
 Network=ewaste.network
 
 [Service]
