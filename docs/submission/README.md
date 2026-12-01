@@ -36,7 +36,7 @@ Agreed by both members on 2026-11-20. The first goal is a repo that runs end to 
 | `detector` | yes | `detection_result.json` |
 | `researcher` | stand-in only | `verified_product.json` |
 | `teardown`, `safety-gate` | yes; the gate's rule table, without its model pass | `parts_list.json`, `safety_report.json` |
-| `ideator` | the closed-world validator, which is real code; the model round is a stand-in | `fixtures/demo/ideator_round1_proposals.json`, `chosen_build.json` |
+| `ideator` | the closed-world validator, which is real code; the model round is a stand-in. Neither is built on 2026-12-01: the whole stage is a stand-in | `fixtures/demo/ideator_round1_proposals.json`, `chosen_build.json` |
 | `manual` | yes | `step_graph.json` |
 | `modeler`, `bpy-worker` | yes | `scene_plan.json`, and the baked model in `fixtures/demo/model/` |
 | `web-client` | yes | — |
@@ -47,6 +47,7 @@ Agreed by both members on 2026-11-20. The first goal is a repo that runs end to 
 - **Jakhangir:** the backend, in the build order of `docs/kiro-inputs/SLICE.md` (which tool builds which part is under "Who builds with what" below), the judges' VM, the gates above and the Devpost form.
 - **Chris:** the `web-client` spec in Kiro (polling, the product-confirm pause, the ideas screen, the step viewer and AR from `spikes/viewer/`; consent and upload in the second pass) and the public-repo switch. Until the API exists, the viewer loads `fixtures/demo/model/manifest.json` and the GLB and USDZ files beside it. The 9-part files in `spikes/viewer/public/` come from the first spike and do not match the 17-part example chain.
 - **The contract between the two halves** is `schemas/model_manifest.schema.json`, `schemas/step_graph.schema.json` and the polling API in `docs/kiro-inputs/orchestrator.md`, whose request bodies and status document are written out as built in `backend/README.md`. Either side changes them only after telling the other.
+- **Since 2026-11-30** Jakhangir does the remaining build alone, with coding agents (D20 in `docs/decisions.md`), so this split no longer holds for the work that is left.
 
 **Days.**
 
@@ -55,7 +56,7 @@ Agreed by both members on 2026-11-20. The first goal is a repo that runs end to 
 | Nov 20–21 | Done on Nov 20: `orchestrator` with every stage a stand-in, so the demo job reaches `ready` (`backend/README.md`). Open: the gates, Kiro set up | `web-client` spec; viewer on `fixtures/demo/model/` |
 | Nov 22–23 | In Kiro: the ideator validator, the safety rule table, the manual order check (second messages are in `docs/kiro-inputs/`). `bpy-worker` is done | Polling, confirm, ideas and choice screens against the demo job (a first version exists in `web/`) |
 | Nov 24–25 | Done early, on Nov 20, with Claude Code: `detector`, `teardown`, `manual`, `modeler` on seeded fixtures. Open: live model access, then recording the demo run | Phone test in Safari and on Android; AR |
-| Nov 26–27 | Second pass is built (job deletion, video deletion, `media`, upload). The Blender runner is built since Nov 22 (never run against Podman). Open: the whole stack in containers, judges' VM; **feature freeze** | Consent, upload and the blocked card exist in `web/`; deployed with the API |
+| Nov 26–27 | Second pass is built (job deletion, video deletion, `media`, upload). The Blender runner is built since Nov 22 (never run against Podman). Open: the whole stack in containers, judges' VM; **feature freeze**. On Dec 1 the three images build in CI and the VM's files exist; neither the stack nor the VM has run | Consent, upload and the blocked card exist in `web/`; deployed with the API |
 
 **Cut line.** On the night of 27 November, anything that does not run end to end is dropped, and the video is filmed on the one drive.
 
@@ -76,7 +77,7 @@ So code that Claude Code writes earns nothing on the Kiro criterion, and the wri
 | Claude Code | Kiro, from the spec inputs, with property tests |
 |---|---|
 | `orchestrator` and the category-template matcher (done, `backend/`) | the `ideator` validator (invariants 1 and 2 of `.kiro/steering/contracts.md`) |
-| `bpy-worker` (done, `blender/`), `media`, `infra` | the `safety-gate` rule table (invariant 6) |
+| `bpy-worker` (done, `blender/`), `media`, `infra` | the `safety-gate` rule table (invariant 6); the one that runs since 2026-12-01 (`backend/agents/safety/`) was built outside Kiro, so Kiro would build it again |
 | `llm-replay` and the model stages (`detector`, `teardown`, `manual`, `modeler`) on seeded fixtures | the `manual` order check (invariants 4 and 5) |
 | the first working `web-client` (`web/`), built from the viewer spike | what Chris adds to the client in Kiro: AR polish, consent and upload, phone fixes |
 
@@ -88,7 +89,7 @@ Jakhangir showed Chris the staging demo. What came out of the call:
 
 - **One product.** The video and the judges' demo show one device, the hard drive.
 - **Client.** The web client stays until the submission. Nobody asked to switch to React Native; both use React.
-- **Kiro.** Chris proposed, and Jakhangir agreed, to get the working version done first and then have Kiro build the modules again. `docs/kiro-inputs/REBUILD.md` has the recipe, the order and what the write-up may claim. The three parts in the Kiro column above still come first, because they were never built.
+- **Kiro.** Chris proposed, and Jakhangir agreed, to get the working version done first and then have Kiro build the modules again. `docs/kiro-inputs/REBUILD.md` has the recipe, the order and what the write-up may claim. The three parts in the Kiro column above still come first. Two of them, the ideator validator and the manual order check, were never built; the safety rule table was built outside Kiro on 2026-12-01.
 - **AWS.** Chris gives access to his AWS account and sets a spending cap before any server runs. Whether the account's credits pay for Claude on Bedrock is not known yet; `docs/deployment.md` ("Credits: check before you spend") says how to check, and his fallback is Amazon's own models on Bedrock. The checklist row "One Haiku call on Bedrock" now means a call from that account.
 - **The 3D manual.** Chris's remarks on the demo were: one step showed a blank rectangle, the exploded view pulled the parts too far, the moving part was hard to spot, and no step showed which tool to use. They were worked in the same night (`web/` and `blender/`; the demo model was baked again).
 - **Footage.** Film the drive in person. A video of the same drive that is already online may be used only with its owner's permission, and the rules forbid third-party trademarks in the video either way.
@@ -144,12 +145,12 @@ If the credits do not cover Claude, use option (b) of D6: pay for the Anthropic 
 
 - **Inspiration:** a drawer of dead gadgets; 62 billion kg of e-waste a year and 22.3% documented as recycled (Global E-waste Monitor 2024).
 - **What it does:** film it → identified and verified → sourced parts list and safety gate → builds from only its parts → animated teardown and build manual in 3D and AR.
-- **How we built it:** Django + Celery agents on Claude, typed JSON contracts with property tests, a headless Blender worker, a React + three.js web viewer, UBI images on Podman and OpenShift.
+- **How we built it:** Django + Celery agent stages written for Claude or Amazon Nova (`LLM_PROVIDER`; the demo replays hand-written answers; the only live calls, three stages on Nova 2 Lite, are under "Model access"), typed JSON contracts with property tests, a headless Blender worker, a React + three.js web viewer, UBI images for Podman and OpenShift (built in CI; run on neither yet).
 - **Challenges:** no server-side web tools on Bedrock; iFixit terms; AR plays one timeline; EEVEE needs a GPU.
-- **Accomplishments:** the closed-world validator rejecting ideas live; a real device taken apart on stage.
+- **Accomplishments:** planned, not reached on 2026-12-01: the closed-world validator rejecting ideas live (not built; the rejected ideas in the demo are hand-written); a real device taken apart on stage (not filmed yet).
 - **What we learned:** one honest story.
-- **What's next:** more device templates; the Expo app; user photo scans for exact geometry. Two more, noted on 2026-11-30:
-  - **A run on the judge's own device.** It needs the stages that are still stand-ins: three on 2026-11-30 (Researcher, Safety gate, Ideator), and two since 2026-12-01 (Researcher, Ideator), when the Safety gate's rule table became code that runs, without its model pass. Until then the public URL serves the recorded demo drive.
+- **What's next:** more device templates; the Expo app beyond its viewer (`app/` shows the demo drive's 3D manual since 2026-11-30, D18); user photo scans for exact geometry. Two more, noted on 2026-11-30:
+  - **A run on the judge's own device.** It needs the stages that are still stand-ins: three on 2026-11-30 (Researcher, Safety gate, Ideator), and two since 2026-12-01 (Researcher, Ideator), when the Safety gate's rule table became code that runs, without its model pass. Until then the public URL is to serve only the recorded demo drive (D19); no public host runs yet.
   - **Naming a device whose label cannot be read.** Embed each frame with an image model, then take the nearest neighbours in a catalogue of device photos, the way an art atlas groups paintings by look (image embeddings, a UMAP map, K-means or HDBSCAN groups, cosine neighbours, all computed ahead of time). Not built: it needs that catalogue, and no embedding model has been chosen or tested.
 
 ## Blog post outline (bonus prize)
