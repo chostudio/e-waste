@@ -1,13 +1,54 @@
 import { reopenLabel, type SavedJob } from "../api/saved";
-import hero from "../assets/hero.jpg";
 import { RecordedBadge } from "./common";
-import { OWN_UNAVAILABLE } from "./start";
+import { DEMO_REPLAYS, OWN_UNAVAILABLE } from "./start";
 
-const DEMO_STEPS: readonly { title: string; detail: string }[] = [
-  { title: "Confirm the device", detail: "What the drive was identified as, with the evidence and the sources." },
-  { title: "Choose a build", detail: "Ideas made only from the drive's parts, and the ideas that were turned down." },
-  { title: "Follow the manual", detail: "Every step in 3D: take the drive apart, then build the clock." },
+/** What the app does with a device, in order; each line is keyed to a balloon on the empty drawing. */
+const WHAT_IT_DOES: readonly string[] = [
+  "Identifies it from your video",
+  "Lists its parts",
+  "Checks the hazards",
+  "Proposes builds from those parts",
+  "Shows every step in 3D",
 ];
+
+/**
+ * The balloons on the empty view, a drawing 320 wide and 200 high whose outline runs from (56, 24) to (264, 160):
+ * each balloon's centre, and the point inside the outline its leader line ends on.
+ */
+const BALLOONS: readonly { at: readonly [number, number]; to: readonly [number, number] }[] = [
+  { at: [24, 40], to: [72, 48] },
+  { at: [24, 144], to: [72, 136] },
+  { at: [196, 186], to: [186, 148] },
+  { at: [296, 144], to: [248, 136] },
+  { at: [296, 40], to: [248, 48] },
+];
+
+/** The view of a device nobody has filmed yet: a dashed outline, its centre lines, and the balloons 1 to 5. */
+function EmptyView() {
+  return (
+    <figure className="drawing-view">
+      <svg viewBox="0 0 320 200" aria-hidden="true" focusable="false">
+        <rect className="view-outline" x="56" y="24" width="208" height="136" />
+        <path className="view-centre" d="M44 92H276M160 12V172" />
+        {BALLOONS.map(({ at, to }, index) => (
+          <g key={index} className="view-balloon">
+            <line x1={at[0]} y1={at[1]} x2={to[0]} y2={to[1]} />
+            <circle className="view-leader-end" cx={to[0]} cy={to[1]} r="2" />
+            <circle className="view-ring" cx={at[0]} cy={at[1]} r="11" />
+            <text x={at[0]} y={at[1]} textAnchor="middle" dominantBaseline="central">
+              {index + 1}
+            </text>
+          </g>
+        ))}
+      </svg>
+      <figcaption>
+        <span className="view-tag">
+          <span className="view-label">Device:</span> <span className="view-value">not filmed yet</span>
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
 
 export function StartScreen({
   liveUploads,
@@ -19,7 +60,7 @@ export function StartScreen({
   onReopen,
   onDiscardSaved,
 }: {
-  /** The VITE_LIVE_UPLOADS build flag (start.ts). Off: the demo only, and one sentence about your own device. */
+  /** The VITE_LIVE_UPLOADS build flag (start.ts). Off: the recorded demo only, and one sentence about your own device. */
   liveUploads: boolean;
   onStart: () => void;
   /** Film your own device: the consent screen comes first. */
@@ -32,76 +73,105 @@ export function StartScreen({
   onDiscardSaved: () => void;
 }) {
   const blocked = busy || saved !== null;
+  // One accent-coloured action per state: while a saved job waits, its Reopen button is that action, and the
+  // start actions below it, disabled until it is dealt with, are plain.
+  const first = saved ? "big" : "primary big";
   return (
     <main className="page start">
-      <figure className="hero">
-        <img src={hero} alt="A dead hard drive on a workbench, with a small screwdriver beside it" width={960} height={956} />
-        {/* The picture is generated, and the app never passes a generated thing off as real. */}
-        <figcaption>Illustration made with an AI image model</figcaption>
-      </figure>
-      <div className="start-body">
-        <header className="screen-head">
-          <h1 className="display">Give a dead gadget a second life</h1>
-          <p className="lead">
-            Film a broken device. The app works out what it is, how to take it apart safely, and what you can build
-            from its parts, then walks you through every step in 3D.
-          </p>
-        </header>
-        {saved && (
-          <section className="card">
-            <h2>Your earlier job</h2>
-            <p>
-              A job of yours is still stored in this tab, with its video on the server. Reopen it, or delete it and
-              its video, before you start another.
+      <div className="drawing">
+        <span className="drawing-tick drawing-tick-tl" aria-hidden="true" />
+        <span className="drawing-tick drawing-tick-tr" aria-hidden="true" />
+        <span className="drawing-tick drawing-tick-bl" aria-hidden="true" />
+        <span className="drawing-tick drawing-tick-br" aria-hidden="true" />
+        <div className="drawing-zones drawing-zones-across" aria-hidden="true">
+          <span>1</span>
+          <span>2</span>
+          <span>3</span>
+          <span>4</span>
+        </div>
+        <div className="drawing-zones drawing-zones-down" aria-hidden="true">
+          <span>A</span>
+          <span>B</span>
+          <span>C</span>
+        </div>
+        <div className="drawing-copy">
+          <header className="screen-head">
+            <h1 className="display">Give a dead gadget a second life</h1>
+            <p className="lead">
+              Film a broken device. The app works out what it is, how to take it apart safely, and what you can
+              build from its parts, then walks you through every step in 3D.
             </p>
-            <div className="actions">
-              <button className="primary big" onClick={onReopen} disabled={busy}>
-                {reopenLabel(saved.failed)}
+          </header>
+          {saved && (
+            <section className="card">
+              <h2>Your earlier job</h2>
+              <p>
+                A job of yours is still stored in this tab, with its video on the server. Reopen it, or delete it and
+                its video, before you start another.
+              </p>
+              <div className="actions">
+                <button className="primary big" onClick={onReopen} disabled={busy}>
+                  {reopenLabel(saved.failed)}
+                </button>
+                <button className="danger" onClick={onDiscardSaved} disabled={busy}>
+                  Delete it
+                </button>
+              </div>
+              {problem && <p className="problem">{problem}</p>}
+            </section>
+          )}
+          <section className="start-actions" aria-label="Ways to start">
+            {liveUploads && (
+              <div className="start-option">
+                <button className={first} onClick={onOwn} disabled={blocked}>
+                  Film your own device
+                </button>
+                <p className="fine">
+                  Record 10 to 30 seconds of a dead gadget, or choose a clip you already have. Before the camera
+                  opens, you see where the video goes and how long it is kept.
+                </p>
+              </div>
+            )}
+            <div className="start-option">
+              <button className={liveUploads ? "big" : first} onClick={onStart} disabled={blocked}>
+                {busy && !saved ? "Starting..." : "Try the recorded demo"}
               </button>
-              <button className="danger" onClick={onDiscardSaved} disabled={busy}>
-                Delete it
-              </button>
+              {problem && !saved && <p className="problem">{problem}</p>}
+              <p className="fine">
+                <RecordedBadge /> {DEMO_REPLAYS}
+              </p>
             </div>
-            {problem && <p className="problem">{problem}</p>}
+            {!liveUploads && <p className="fine start-own">{OWN_UNAVAILABLE}</p>}
           </section>
-        )}
-        <section className="start-demo" aria-label="The demo drive">
-          <button className="primary big" onClick={onStart} disabled={blocked}>
-            {busy && !saved ? "Starting..." : "Try the demo drive"}
-          </button>
-          {problem && !saved && <p className="problem">{problem}</p>}
-          <p className="fine">
-            <RecordedBadge /> A dead 3.5-inch hard drive becomes a wall clock. No camera needed: the demo replays a
-            recorded job, so no model is answering live.
-          </p>
-          <ol className="how">
-            {DEMO_STEPS.map((step, index) => (
-              <li key={step.title}>
-                <span className="how-number" aria-hidden="true">
+        </div>
+        <EmptyView />
+        <section className="drawing-key" aria-labelledby="drawing-key-title">
+          <h2 id="drawing-key-title">What the app does with a device</h2>
+          <ol>
+            {WHAT_IT_DOES.map((line, index) => (
+              <li key={line}>
+                <span className="balloon" aria-hidden="true">
                   {index + 1}
                 </span>
-                <span>
-                  <strong>{step.title}</strong>
-                  <span className="fine">{step.detail}</span>
-                </span>
+                {line}
               </li>
             ))}
           </ol>
         </section>
-        {liveUploads ? (
-          <section className="card">
-            <h2>Film your own device</h2>
-            <p>
-              Record 10 to 30 seconds of a dead gadget, or choose a clip you already have. Before the camera opens,
-              you see where the video goes and how long it is kept.
-            </p>
-            <button className="big" onClick={onOwn} disabled={blocked}>
-              Film your own device
-            </button>
-          </section>
-        ) : (
-          <p className="fine start-own">{OWN_UNAVAILABLE}</p>
-        )}
+        <dl className="title-block" aria-label="Title block">
+          <div className="title-block-wide">
+            <dt>Title</dt>
+            <dd>Your device</dd>
+          </div>
+          <div>
+            <dt>Scale</dt>
+            <dd>Not to scale</dd>
+          </div>
+          <div>
+            <dt>Sheet</dt>
+            <dd>1 of 1</dd>
+          </div>
+        </dl>
       </div>
     </main>
   );

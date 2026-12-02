@@ -26,6 +26,7 @@ import {
   Vector3,
 } from "three";
 import type { ModelManifest, Vec3 } from "../api/contracts";
+import { ACCENT, BACKGROUND, channels } from "../theme";
 import { enclose, FOV_DEG, frame, overviewCamera, partSphere, presetToScene, type Sphere } from "./camera";
 import { buildStepClip, sceneTransform, TOOL_TIME_S, type ToolPlay, toolAway } from "./clip";
 import { fromScene, METRES_PER_MM, toScene } from "./coords";
@@ -57,11 +58,11 @@ const EXPOSURE = 0.92;
 /** How much the baked studio is blurred at its sharpest: enough to hide the bake's texels in the platter. */
 const STUDIO_BLUR = 0.02;
 
-/** The backdrop, in the page's own dark: its middle, and its corners. */
-const BACKDROP_MIDDLE: Rgba8 = [27, 30, 36, 255];
-const BACKDROP_CORNER: Rgba8 = [11, 12, 15, 255];
-/** What the pool of light on the bench adds to the backdrop at its middle. */
-const POOL_LIGHT: Rgba8 = [46, 50, 59, 255];
+/** The backdrop, in the page's own blue paper (--bg, theme.ts): its middle, and its darker corners. */
+const BACKDROP_MIDDLE: Rgba8 = [...channels(BACKGROUND), 255];
+const BACKDROP_CORNER: Rgba8 = [6, 28, 72, 255];
+/** What the pool of light on the bench adds to the backdrop at its middle: a little more of the paper's blue. */
+const POOL_LIGHT: Rgba8 = [18, 30, 48, 255];
 
 /** The longest frame the step player advances by: after an idle spell the first frame's delta is huge. */
 const MAX_FRAME_S = 1 / 20;
@@ -302,7 +303,7 @@ function StepPlayer({ manifest, glbUrl, stepIndex, playToken, explode, toolTexts
     <>
       <primitive object={rig.root} />
       {outlined.map((mesh) => (
-        <Fragment key={mesh.uuid}>{createPortal(<Outlines thickness={4} color="#ff9f1a" />, mesh)}</Fragment>
+        <Fragment key={mesh.uuid}>{createPortal(<Outlines thickness={4} color={ACCENT} />, mesh)}</Fragment>
       ))}
     </>
   );
@@ -324,8 +325,8 @@ function roundTexture(inner: Rgba8, outer: Rgba8, core = 0): DataTexture {
 }
 
 /**
- * What is behind the bench: the page's dark, a little lighter in the middle of the view and darker in its
- * corners, as a studio's backdrop is. Stretched over the whole view, whatever its shape.
+ * What is behind the bench: the page's blue paper in the middle of the view, darker in its corners, as a
+ * studio's backdrop is. Stretched over the whole view, whatever its shape.
  */
 function Backdrop() {
   const backdrop = useMemo(() => roundTexture(BACKDROP_MIDDLE, BACKDROP_CORNER), []);
@@ -335,7 +336,7 @@ function Backdrop() {
 
 /**
  * The bench: a pool of light under the device and a soft shadow of everything that stands or hovers over it.
- * On a flat dark background the parts float, a shadow has nothing to fall on, and a part that lifts off shows
+ * On a flat background the parts float, a shadow has nothing to fall on, and a part that lifts off shows
  * no sign of having left. Both are hidden while the camera looks from under the bench, as it does for the board
  * on the drive's underside: seen from below they would lie over the very part the step is about.
  */

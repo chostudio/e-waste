@@ -4,6 +4,7 @@
 // flattened objects stay simple to place.
 import { Color, Group, type Material, type Mesh, type Object3D, Quaternion, type Texture, Vector3 } from "three";
 import type { ModelManifest, Vec3 } from "../api/contracts";
+import { ACCENT } from "../theme";
 import type { SceneHome, SceneTransform } from "./clip";
 import { nearestPartAncestor } from "./parents";
 
@@ -163,9 +164,9 @@ export function disposeRig(rig: Rig): void {
   for (const part of rig.parts.values()) for (const material of part.materials) material.dispose();
 }
 
-const GLOW = new Color("#ff9f1a");
+const GLOW = new Color(ACCENT);
 // A hint of the outline's colour only: the outline is what marks the part. A stronger tint paints over the
-// part's own finish, turns steel brown in a dark view, and the platter, the part most steps are about, stops
+// part's own finish, turns steel yellow, and the platter, the part most steps are about, stops
 // being a mirror.
 const GLOW_STRENGTH = 0.03;
 /** The part a step is about also mirrors the studio a little more than its neighbours: lit, not painted. */
