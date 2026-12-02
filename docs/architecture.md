@@ -19,7 +19,7 @@ The short, ordered form of these principles is the "Tenets" section of [`.kiro/s
 
 | Component | Choice | Notes |
 |---|---|---|
-| Client | Mobile web app: React, TypeScript, Vite (D1) | Consent screen first. `<input type="file" accept="video/*" capture="environment">` records or picks a clip of 30 seconds at most, and one presigned S3 PUT uploads it with a progress bar. A "Try the demo drive" button starts the recorded demo job with no recording. Judges open a link; nothing to install. An Expo app is a stretch goal. |
+| Client | Mobile web app: React, TypeScript, Vite (D1) | Consent screen first. `<input type="file" accept="video/*" capture="environment">` records or picks a clip of 30 seconds at most, and one presigned S3 PUT uploads it with a progress bar. A "Try the recorded demo" button starts the recorded demo job with no recording. Judges open a link; nothing to install. An Expo app is a stretch goal. |
 | 3D viewer | `@react-three/fiber` + drei on the web | Loads a static GLB plus `manifest.json` and builds every step animation at runtime (D2). Bottom sheet from react-modal-sheet (vaul is unmaintained). See "Viewer behaviour". |
 | AR | AR Quick Look (iOS) and Scene Viewer (Android), without `<model-viewer>` in v1 | Shows the **static exploded model**, because platform AR viewers play only one timeline (D4). iOS uses a plain `<a rel="ar">` link to the exploded USDZ (`usdz_key`); Android uses a Scene Viewer intent that opens the exploded GLB (`exploded_glb_key`). The button is hidden when the key it needs is null. |
 | API | Django + Django REST Framework on WSGI (gunicorn) | Presigned uploads, job create/read/delete, the endpoints that leave a human pause, `POST /api/jobs/demo`, `GET /api/health`, and Django admin for inspecting jobs and artifacts. |
@@ -281,7 +281,7 @@ The viewer spike ([`spikes/README.md`](../spikes/README.md), `spikes/viewer/`) p
 - **Lighting:** metallic parts render black without an environment map, so the viewer uses `RoomEnvironment` through `PMREMGenerator`, with no network fetch.
 - Each step's card shows the tool, fastener count and warnings. An attribution card credits iFixit and the guide authors, links the source steps, keeps the guide's parts and tools links (with the parts purchase links next to the guide), and lists asset credits from the manifest.
 - **View in AR** opens the static exploded model: a plain `<a rel="ar">` link to the USDZ with a thumbnail child on iOS, and a Scene Viewer intent that opens the exploded GLB on Android. The button is hidden when the key it needs is null. In-app browsers run on WKWebView, where Quick Look fails, so judges should open the link in Safari.
-- **Try the demo drive** on the start screen calls `POST /api/jobs/demo` and needs no recording; each pause of that job is pre-filled from the status endpoint's `recorded_inputs`.
+- **Try the recorded demo** on the start screen calls `POST /api/jobs/demo` and needs no recording; each pause of that job is pre-filled from the status endpoint's `recorded_inputs`.
 - When the status carries a `confirm_photo` text, the chat shows it beside the first round with three optional answers: a photo, a reported problem naming a part, or "wrong category".
 - A blocked job shows the DisposalHandoff card instead of a viewer.
 - Performance target: 30 fps on a mid-range phone, with `frameloop="demand"` and drei `PerformanceMonitor`.

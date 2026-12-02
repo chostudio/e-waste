@@ -10,7 +10,7 @@ The text between the two rules is the Devpost "About the project" text. It has n
 
 **For makers and students with an old gadget and basic tools: build something new from the parts you already own. The Kiroween 2026 entry shows the whole path on one device, as a recorded demo.**
 
-*1 December 2026.* e-waste is a mobile web app, built for Kiroween 2026 in the Resurrection category. The entry covers one device, a dead 3.5-inch hard drive. Open the app, tap **Try the demo drive**, and follow a recorded job from the start screen to a 3D manual: 10 teardown steps, then 6 steps that build a wall clock around the drive's platter. "e-waste" is a working name.
+*1 December 2026.* e-waste is a mobile web app, built for Kiroween 2026 in the Resurrection category. The entry covers one device, a dead 3.5-inch hard drive. Open the app, tap **Try the recorded demo**, and follow a recorded job from the start screen to a 3D manual: 10 teardown steps, then 6 steps that build a wall clock around the drive's platter. "e-waste" is a working name.
 
 ### The problem
 
@@ -32,11 +32,11 @@ The design has five steps. Each one says how much of it runs today.
 - **One live model run is on record.** On 28 November 2026 the demo requests of three stages (Teardown, Manual, Modeler) went once to Amazon Nova 2 Lite on Amazon Bedrock. All three answers passed the stages' rules, the Teardown after one repair retry and the Modeler after a fix in our code. Reading them by hand found wrong facts that the rules do not check: three manual steps said to unscrew clockwise. The answers are in the repository (`docs/research/nova-run-2026-11-28/`), and the demo does not replay them. Not run on a model: the Detector, a whole job, and any Claude model.
 - **Stand-ins.** Of the nine pipeline stages, seven are code that runs. As of 1 December 2026 two are stand-ins that serve a recorded output for the demo job: the Researcher and the Ideator. The safety gate was the third until that day; its rule table now runs as code, and its model pass is not built. A job from your own video still cannot finish.
 - **Tools.** Claude Code built the pipeline, the Blender worker and the web client that the demo runs on. No Kiro spec exists as of 1 December 2026; the `.kiro` folder holds hand-written steering files, hooks, custom agents and an MCP config.
-- **Generated pictures.** The two tool models in the 3D manual and the picture on the start screen are AI-generated, and the app says so where they appear.
+- **Generated models.** The two tool models in the 3D manual are AI-generated, and the app says so where they appear.
 
 ### Getting started
 
-Open the link under "Try it out" on this page in a browser. Tap **Try the demo drive**. No recording is needed. The job follows a recorded path: confirm the product, choose the wall clock, then step through the manual and drag the slider to explode the model.
+Open the link under "Try it out" on this page in a browser. Tap **Try the recorded demo**. No recording is needed. The job follows a recorded path: confirm the product, choose the wall clock, then step through the manual and drag the slider to explode the model.
 
 ---
 

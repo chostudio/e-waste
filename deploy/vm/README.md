@@ -4,7 +4,7 @@ One EC2 instance (x86-64, AlmaLinux 9) serves the app to the judges from 2026-12
 
 **Phase 1, which this folder installs today, serves the recorded demo job only.** Postgres, Redis, the API, four Celery workers and Caddy run as Podman Quadlet units. Both images are built on the instance. The secrets are generated on the instance, in `/etc/e-waste/app.env`. Nothing else comes from AWS: no bucket, no model, no registry, no instance role. Every app unit runs with `LLM_PROVIDER=replay` and the modeling worker with `BLENDER_RUNNER=none`.
 
-**Nothing here has run yet.** No image of this repository has been built anywhere, no unit has started, and Caddy has never read the Caddyfile. [What was never run](#what-was-never-run) lists it all.
+**Nothing here has run on a host yet.** The three images were built for the first time on 2026-12-01, in CI (`.github/workflows/images.yml`, run 46762041425 on `main`), and no container was started from them; no unit has started, and Caddy has never read the Caddyfile. [What was never run](#what-was-never-run) lists it all.
 
 The host name is not chosen yet. It is one value, `SITE_HOST`, given once to the script.
 
@@ -156,7 +156,7 @@ One unit: `sudo systemctl restart <name>`. A restart of `postgres` or `redis` al
 
 ## What was never run
 
-- **No image has been built.** `deploy/containers/Containerfile.app` and `Containerfile.web` have never been built, on any machine. The first `vm-up.sh` is the first build.
+- **No image has been built on a host.** `deploy/containers/Containerfile.app` and `Containerfile.web` built in CI on 2026-12-01 (GitHub's Ubuntu runner, Buildah) and nowhere else. The first `vm-up.sh` is the first build on AlmaLinux with Podman, and the first time a container starts from either image.
 - **No unit has started.** Nothing has shown that Quadlet accepts these files, that the containers find each other by name, that SELinux lets them read their volumes, or that the API's health command works.
 - **Caddy has never read `deploy/vm/Caddyfile` or `deploy/vm/planz/Caddyfile`**, and no certificate has been issued.
 - **The demo job has never run through Postgres, Redis and real workers.** It has run with eager chains and SQLite (staging) and in the tests.
@@ -195,7 +195,7 @@ Parameters in SSM, each under `/app/e-waste/<NAME>`, a `SecureString` when it is
 
 Leave out `AWS_EC2_METADATA_DISABLED` (phase 1 sets it; with a role it would hide the role), `S3_ENDPOINT_URL`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` (the role supplies credentials), and `LLM_PROVIDER` (the units set it).
 
-**Images from a registry are not planned.** CI (`.github/workflows/images.yml`) can push to Quay, but no image was ever pushed and `quay.io/ORG` is a placeholder. With a registry, the units would name those images and carry `AutoUpdate=registry`, `podman-auto-update.timer` would follow them, and `deploy/vm/phase2/ewaste-blender-pull.timer` would pull the Blender image, which no unit runs.
+**Images from a registry are not planned.** CI (`.github/workflows/images.yml`) builds the images and pushes them only when the repository has the `QUAY_ORG` variable and its two secrets, which it does not; no image was ever pushed and `quay.io/ORG` is a placeholder. With a registry, the units would name those images and carry `AutoUpdate=registry`, `podman-auto-update.timer` would follow them, and `deploy/vm/phase2/ewaste-blender-pull.timer` would pull the Blender image, which no unit runs.
 
 ## Files
 

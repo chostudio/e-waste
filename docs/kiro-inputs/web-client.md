@@ -34,7 +34,7 @@ Build the mobile web client. It covers:
 11. THE viewer SHALL show an attribution card with iFixit credit and source links, plus asset credits from the manifest.
 12. WHEN a job is blocked, THE client SHALL show the DisposalHandoff card, with an optional ZIP field that posts to `/api/jobs/{id}/zip` and refreshes the drop-off options.
 13. THE client SHALL offer one-tap job deletion.
-14. THE start screen SHALL offer "Try the demo drive", which calls `POST /api/jobs/demo` and needs no recording. In that job the client SHALL pre-fill each pause from the status endpoint's `recorded_inputs` (product confirmation, inventory, chat messages, choice), because the demo replays a recorded path.
+14. THE start screen SHALL offer "Try the recorded demo", which calls `POST /api/jobs/demo` and needs no recording. In that job the client SHALL pre-fill each pause from the status endpoint's `recorded_inputs` (product confirmation, inventory, chat messages, choice), because the demo replays a recorded path.
 15. AT `awaiting_product_confirm` and in the ideation chat, THE client SHALL offer an inventory form: the extras the user has or will buy (name, quantity, and an optional spec such as a clock shaft's thread), the tools they own, and constraints such as "no drill". It SHALL post the form to `/inventory` as a `UserInventory` (`schemas/user_inventory.schema.json`), with an `inv_` id for each extra. The form is optional: a user who skips it starts with an empty inventory (the `orchestrator` spec input, requirement 13). In the chat, the client SHALL post a changed inventory before it posts the next message to `/ideate`.
 
 **Tests.**
