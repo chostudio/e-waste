@@ -86,10 +86,13 @@ describe("text on the blueprint's surfaces", () => {
     }
   }
 
+  // A problem, a note or a label can sit straight on the page, over the grid; the lightest spot of the paper is
+  // where a 60px line and a 12px line cross.
   it("still reaches 4.5:1 where both grid lines cross on the page", () => {
     const paper = over(colour("grid-fine"), over(colour("grid"), colour("bg")));
-    expect(contrast(colour("text"), paper)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(colour("muted"), paper)).toBeGreaterThanOrEqual(4.5);
+    for (const text of ["text", "muted", "accent", "good", "warn", "bad"]) {
+      expect(contrast(colour(text), paper), text).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it("keeps the edge of a control at 3:1 against the surfaces it sits on", () => {
