@@ -34,15 +34,15 @@ Short sentences of at most 15 words, at about 130 words per minute, so a shot ho
 
 ### 1. The problem · 0:00–0:12 (12 s)
 
-- **Screen:** the app's start screen, scrolled to the top: the hero picture with its caption "Illustration made with an AI image model". Text added in the edit: "62 billion kg of e-waste in 2022 · 22.3% documented as recycled · Global E-waste Monitor 2024".
+- **Screen:** the app's start screen, scrolled to the top: the blue drawing sheet with its empty view "Device: not filmed yet". Text added in the edit: "62 billion kg of e-waste in 2022 · 22.3% documented as recycled · Global E-waste Monitor 2024".
 - **Click:** nothing.
 - **Say:** "Old gadgets die in drawers. In 2022 the world made 62 billion kilograms of e-waste. Only about 22 percent was documented as recycled."
 - **Words:** 23 (room for 26)
 
 ### 2. Who it is for, and what the demo is · 0:12–0:25 (13 s)
 
-- **Screen:** the start screen: the title "Give a dead gadget a second life", the "Try the demo drive" button and the "Recorded demo" badge under it.
-- **Click:** rest the pointer on the "Recorded demo" badge for 2 seconds while the second sentence is spoken, then click **Try the demo drive** (it reads "Starting..." while the job runs). If "Working on your device" appears, let it run.
+- **Screen:** the start screen: the title "Give a dead gadget a second life", the "Try the recorded demo" button and the "Recorded demo" badge under it.
+- **Click:** rest the pointer on the "Recorded demo" badge for 2 seconds while the second sentence is spoken, then click **Try the recorded demo** (it reads "Starting..." while the job runs). If "Working on your device" appears, let it run.
 - **Say:** "Our app is for makers and students with basic tools. This demo replays one recorded job. We wrote every agent answer in it by hand."
 - **Words:** 25 (room for 28)
 
@@ -110,8 +110,8 @@ Short sentences of at most 15 words, at about 130 words per minute, so a shot ho
 1. **Power.** Plug the Mac into its charger: two dev servers, Kiro and screen recording run together.
 2. **Kiro.** Finish the Kiro session for the `ideator` spec and commit `.kiro/specs/ideator/`. Open Kiro on this repository with its hooks on.
 3. **API.** In `backend/`: `uv sync`, then the two `CELERY_TASK_ALWAYS_EAGER=1` commands (migrate, then runserver) under "Run it" in `backend/README.md`. No Postgres, Redis, storage or Blender is needed: the demo job uses the baked model in `fixtures/demo/model/`.
-4. **Web client.** In `web/`: `npm ci`, then `npx vite`, with `VITE_LIVE_UPLOADS` unset, so the start screen offers the demo drive only. Open the local address Vite prints.
-5. **The job.** Each take starts a new demo job with **Try the demo drive** (`POST /api/jobs/demo`). Between takes click **Exit** on the manual; if the start screen does not come back clean, open a new tab (the job is kept per tab) and set the device size again.
+4. **Web client.** In `web/`: `npm ci`, then `npx vite`, with `VITE_LIVE_UPLOADS` unset, so the start screen offers the recorded demo only. Open the local address Vite prints.
+5. **The job.** Each take starts a new demo job with **Try the recorded demo** (`POST /api/jobs/demo`). Between takes click **Exit** on the manual; if the start screen does not come back clean, open a new tab (the job is kept per tab) and set the device size again.
 6. **Window.** Chrome, DevTools open (Option-Command-I) and undocked into its own window, the device toolbar on (Shift-Command-M), Dimensions "iPhone 14 Pro Max" (430 × 932) or a custom device of that size, zoom 100%. Record with Shift-Command-5, "Record Selected Portion" drawn tight around the 430 × 932 viewport, "Show Mouse Clicks" on. Do Not Disturb on, bookmarks bar hidden. The editor and terminal for shots 7 and 8 use a font of 18 pt or more.
 7. **Commands, typed into the shell history before recording** (outputs checked on 2026-12-01):
    - Shot 7, in `backend/`: `uv run --no-project --python 3.12 python -c 'import json; from agents.safety import rules; r = rules.evaluate(json.load(open("../schemas/examples/swollen_power_bank/parts_list.json"))); print(r["job_outcome"], [(f["target"], f["hazard_class"]) for f in r["findings"]])'`
@@ -127,7 +127,7 @@ Short sentences of at most 15 words, at about 130 words per minute, so a shot ho
   - On screen: "Footage: Tek4You, YouTube, CC BY". Description: "Hard Disk Drive Teardown ASMR Part 2 | No Talking, No Music" by Tek4You, https://www.youtube.com/watch?v=RSPVUHy0hKQ, licensed under Creative Commons Attribution (CC BY). Trimmed and blurred by us.
   - On screen: "Footage: Chris Tech & Games, YouTube, CC BY". Description: "Western Digital Caviar Blue WD5000AAKX 500GB 7200RPM HDD Spinup" by Chris Tech & Games, https://www.youtube.com/watch?v=nhvasGWt4Ak, licensed under Creative Commons Attribution (CC BY). Trimmed and blurred by us.
   - The rendered film: "Rendered from our own model".
-  - Description: "The start screen picture and the two tool models in the 3D manual are AI-generated."
+  - Description: "The two tool models in the 3D manual are AI-generated."
 
 ## Criteria map
 
