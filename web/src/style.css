@@ -419,78 +419,258 @@ button.quiet {
   font-variant-numeric: tabular-nums;
 }
 
-/* Start */
-.hero {
+/* Start: one drawing sheet for a device nobody has filmed yet. A frame with corner ticks (and zone marks on a
+   wide screen), the copy and the ways to start, an empty view with balloons 1 to 5, the key to the balloons,
+   and a title block. No picture and no animation: lines and text only. */
+.drawing {
   position: relative;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--surface);
-}
-
-.hero img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  object-position: center 62%;
-}
-
-.hero figcaption {
-  position: absolute;
-  left: var(--s2);
-  bottom: var(--s2);
-  max-width: calc(100% - var(--s4));
-  padding: var(--s1) 10px;
-  border-radius: 999px;
-  background: rgb(10 11 13 / 74%);
-  color: #dcdee3;
-  font-size: var(--fs-meta);
-  line-height: 1.3;
-}
-
-.start-body,
-.start-demo {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "copy" "view" "key" "title";
+  border: 1.5px solid var(--text);
+}
+
+.drawing-tick {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--text);
+  pointer-events: none;
+}
+
+.drawing-tick-tl {
+  top: -7px;
+  left: -7px;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.drawing-tick-tr {
+  top: -7px;
+  right: -7px;
+  border-left: 0;
+  border-bottom: 0;
+}
+
+.drawing-tick-bl {
+  bottom: -7px;
+  left: -7px;
+  border-right: 0;
+  border-top: 0;
+}
+
+.drawing-tick-br {
+  bottom: -7px;
+  right: -7px;
+  border-left: 0;
+  border-top: 0;
+}
+
+/* Zone marks need room outside the frame, which only a wide screen has. */
+.drawing-zones {
+  display: none;
+}
+
+.drawing-copy {
+  grid-area: copy;
+  display: grid;
+  align-content: start;
+  gap: var(--s5);
+  min-width: 0;
+  padding: var(--s5) var(--s4);
+  border-bottom: 1px solid var(--line);
+}
+
+.start-actions,
+.start-option {
+  display: grid;
+  gap: var(--s3);
   min-width: 0;
 }
 
-.start-body {
+.start-actions {
   gap: var(--s5);
 }
 
-.start-demo {
-  gap: var(--s3);
-}
-
-.start-demo .badge {
+.start-option .badge {
   margin-right: var(--s1);
   vertical-align: 1px;
 }
 
-.how {
-  list-style: none;
-  padding: 0;
-  margin-top: var(--s2);
+.drawing-view {
+  grid-area: view;
+  position: relative;
+  min-width: 0;
+  margin: var(--s4);
+}
+
+.drawing-view svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Lines keep their width however large the drawing is shown. */
+.drawing-view svg :is(rect, path, line, circle) {
+  vector-effect: non-scaling-stroke;
+}
+
+.view-outline {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.25;
+  stroke-dasharray: 6 4;
+}
+
+.view-centre {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  stroke-dasharray: 14 3 2 3;
+}
+
+.view-balloon line {
+  stroke: var(--text);
+  stroke-width: 1;
+}
+
+.view-leader-end {
+  fill: var(--text);
+}
+
+/* Filled with the paper, so the leader line stops at the ring. */
+.view-ring {
+  fill: var(--bg);
+  stroke: var(--text);
+  stroke-width: 1.25;
+}
+
+.view-balloon text {
+  fill: var(--text);
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+/* In the middle of the dashed outline, which runs from 56 to 264 of the drawing's 320 across and from 24 to 160
+   of its 200 down. The tag is backed with the paper, so the centre lines stop at it. */
+.drawing-view figcaption {
+  position: absolute;
+  left: 17.5%;
+  top: 12%;
+  width: 65%;
+  height: 68%;
+  display: grid;
+  place-items: center;
+  padding: var(--s2);
+  text-align: center;
+  pointer-events: none;
+}
+
+.view-tag {
+  display: grid;
+  gap: 2px;
+  padding: var(--s1) var(--s2);
+  background: var(--bg);
+}
+
+.view-label {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.view-value {
+  font-family: var(--font-cond);
+  font-size: var(--fs-title);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.drawing-key {
+  grid-area: key;
+  min-width: 0;
   border-top: 1px solid var(--line);
 }
 
-.how li {
+.drawing-key h2 {
+  padding: var(--s2) var(--s4);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.drawing-key ol {
+  list-style: none;
+  padding: 0;
+}
+
+.drawing-key li {
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr);
+  align-items: center;
   gap: var(--s3);
   margin: 0;
-  padding: var(--s3) 0;
+  padding: var(--s3) var(--s4);
   border-bottom: 1px solid var(--line);
 }
 
-.how strong,
-.how .fine {
-  display: block;
+.drawing-key li:last-child {
+  border-bottom: 0;
 }
 
-.how-number,
+.drawing-key .balloon {
+  border-color: var(--text);
+}
+
+.title-block {
+  grid-area: title;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+  border-top: 1.5px solid var(--text);
+}
+
+.title-block > div {
+  min-width: 0;
+  padding: var(--s2) var(--s3) 10px;
+  border-top: 1px solid var(--line);
+}
+
+.title-block > .title-block-wide {
+  grid-column: 1 / -1;
+  border-top: 0;
+}
+
+.title-block > div:last-child {
+  border-left: 1px solid var(--line);
+}
+
+.title-block dt {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.title-block dd {
+  font-family: var(--font-cond);
+  font-size: var(--fs-title);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* A numbered circle: the start screen's balloons, and the step numbers in the manual's list. */
+.balloon,
 .step-number {
   display: grid;
   place-items: center;
@@ -509,22 +689,65 @@ button.quiet {
 
 @media (min-width: 900px) {
   .page.start {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
     align-content: center;
-    gap: var(--s7);
     max-width: 1120px;
     min-height: 100dvh;
-    padding-block: var(--s7);
+    padding: var(--s7);
   }
 
-  .page.start .hero img {
-    aspect-ratio: 1 / 1;
-    object-position: center;
+  /* The copy on the left; the view and its key on the right; the title block in the bottom right corner. */
+  .drawing {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "copy view" "copy key" ". title";
+  }
+
+  .drawing-zones {
+    position: absolute;
+    display: flex;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .drawing-zones span {
+    flex: 1;
+    display: grid;
+    place-items: center;
+  }
+
+  .drawing-zones-across {
+    top: -28px;
+    left: 0;
+    right: 0;
+    height: 14px;
+  }
+
+  .drawing-zones-down {
+    top: 0;
+    bottom: 0;
+    left: -28px;
+    width: 14px;
+    flex-direction: column;
+  }
+
+  .drawing-copy {
+    padding: var(--s6);
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+  }
+
+  .drawing-view {
+    margin: var(--s5);
+  }
+
+  .title-block {
+    border-left: 1.5px solid var(--text);
   }
 
   h1.display {
-    font-size: 2.5rem;
+    font-size: 3rem;
   }
 }
 
