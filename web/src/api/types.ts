@@ -147,7 +147,7 @@ export type SafetyReport = {
   disposal?: DisposalHandoff;
 };
 /**
- * Researcher output. 'confidence' is computed by code from confidence_basis, never by the model: +0.5 OCR and model agree on the model string, +0.3 a lookup validates an identifier, +0.3 the same brand and model are read by OCR on at least 2 distinct frames (label_read_consistent), +0.3 the user typed the model from the label (user_typed), +0.2 three of four visual features match, -0.4 a conflicting identifier.
+ * Researcher output. 'confidence' is computed by code from confidence_basis, never by the model: +0.5 OCR and model agree on the model string, +0.3 a lookup validates an identifier, +0.3 the model is read by OCR on at least 2 distinct frames and the brand, when the candidate has one, on at least one of them (label_read_consistent), +0.3 the user typed the model from the label (user_typed), +0.2 three of four visual features match, -0.4 a conflicting identifier.
  */
 export type VerifiedProduct = {
   verdict: "match" | "mismatch" | "ambiguous";
