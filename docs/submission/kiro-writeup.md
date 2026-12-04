@@ -1,34 +1,34 @@
 # How we used Kiro (Devpost "How we used Kiro")
 
-Numbers were read on 2026-12-04 between 09:31 and 09:45 PST. Each number has the command or file that produced it beside it. Rerun the command before pasting a new number, because the counts move when the open PRs merge.
+Numbers were read on 2026-12-04 between 09:31 and 10:45 PST. Each number has the command or file that produced it beside it. Rerun the command before pasting a new number, because the counts move when the open PRs merge.
 
 ## Short and honest version
 
-Most of this product was written with Claude Code, outside Kiro, and the hackathon rules say that does not count. What Kiro built, through Kiro Crew, is smaller: three specs, each with a stage or check built from it and tests written from its requirements (the Ideator stage, the Manual order check and the Researcher stage, all on `main`), a judges' server and its live-mode script, an AR fix, and a search filter. The repository shows the split commit by commit.
+Most of this product was written with Claude Code, outside Kiro, and the hackathon rules say that does not count. What Kiro built, through Kiro Crew, is smaller: three specs, each with a stage or check built from it and tests written from its requirements (the Ideator stage, the Manual order check and the Researcher stage, all on `main`), a judges' server and a live-mode script for it (the site still serves recorded answers: no model is called live there), an AR fix, and a search filter. The repository shows the split commit by commit.
 
 ## 1. Kiro by the numbers
 
 | What | Count | Where / how to check |
 |---|---|---|
 | Specs | 3: `ideator`, `manual-order-check`, `researcher`. All three are on `main` | `ls .kiro/specs` |
-| Requirements in the specs | `ideator` 5 requirements, 24 `SHALL` lines; `manual-order-check` 5 requirements, 15 `SHALL` lines; `researcher` 12 requirements, 42 `SHALL` lines | `grep -c SHALL .kiro/specs/<name>/requirements.md` |
+| Requirements in the specs | `ideator` 4 requirements, 24 `SHALL` lines; `manual-order-check` 4 requirements, 15 `SHALL` lines; `researcher` 11 requirements, 42 `SHALL` lines | `grep -cE '^#+ Requirement [0-9]' .kiro/specs/<name>/requirements.md` and `grep -c SHALL .kiro/specs/<name>/requirements.md` |
 | Steering files | 9: `blender`, `contracts`, `demo-script`, `deploy`, `product`, `safety-policy`, `structure`, `tech`, `testing` | `ls .kiro/steering` |
 | Agent hooks | 6: `guard-secrets`, `post-task-checks`, `replay-on-prompt-change`, `spec-traceability`, `usage-log`, `validate-contracts` | `ls .kiro/hooks` |
 | Custom agents | 2: `blender-dev`, `contract-reviewer` | `ls .kiro/agents` |
 | MCP servers | 3 in `.kiro/settings/mcp.json`. `context7` and `aws-docs` enabled; `blender` disabled by default | `cat .kiro/settings/mcp.json` |
 | Property tests (Hypothesis `@given`) | 90 in `backend/` and `blender/`. 10 of them in `backend/agents/manual/tests/test_checks.py` | `grep -rE "^\s*@given\(" backend blender --include='*.py' \| wc -l` (run on the `kiro/submission` worktree at 09:45 PST) |
-| Kiro commits on `main` | 4 commits with the trailer `Built-with: Kiro Crew` (PR #11, #12, #13, #14) | `git log origin/main --grep='Built-with: Kiro' --format='%h %s'` |
-| Kiro commits on open PRs | PR #17 (`kiro/vm-live`), #19 (`kiro/ar`), #20 (`kiro/search-guard`), each with the trailer | `git log origin/<branch> --not origin/main --format='%h %s %(trailers:key=Built-with,valueonly)'` |
+| Kiro commits on `main` | 7 commits with the trailer `Built-with: Kiro Crew` (PR #11, #12, #13, #14, #17, #19, #20), read at 10:45 PST on `main` 758a9cd | `git log origin/main --grep='Built-with: Kiro' --format='%h %s'` |
+| Kiro commits on open PRs | PR #21 (`kiro/submission`, this write-up) and #22 (`kiro/blender-look`) | `git log origin/<branch> --not origin/main --format='%h %s %(trailers:key=Built-with,valueonly)'` |
 | Kiro Crew usage | 288.27 credits over 117 turns, last 30 days (Kiro Crew usage, not the Kiro account dashboard) | `kirocrew usage --days 30`, read at 09:31 PST on 2026-12-04 |
 
-**Kiro versus other work, from git history.** A commit counts as Kiro when its message ends with the trailer `Built-with: Kiro` or `Built-with: Kiro Crew`. Output of `bash scripts/kiro/usage-stats.sh` on `origin/main` (commit 2f99394), merges excluded:
+**Kiro versus other work, from git history.** A commit counts as Kiro when its message ends with the trailer `Built-with: Kiro` or `Built-with: Kiro Crew`. Output of `bash scripts/kiro/usage-stats.sh origin/main` on commit 758a9cd (10:45 PST), merges excluded:
 
 | Window | Kiro commits | Other commits | Kiro added / removed lines | Other added / removed lines | Kiro share (commits / added lines) |
 |---|---|---|---|---|---|
-| All history | 4 | 107 | 6,446 / 72 | 82,364 / 3,876 | 3.6% / 7.3% |
-| Last 7 days | 4 | 33 | 6,446 / 72 | 20,709 / 1,428 | 10.8% / 23.7% |
+| All history | 7 | 109 | 6,878 / 90 | 85,781 / 4,002 | 6.0% / 7.4% |
+| Last 7 days | 7 | 35 | 6,878 / 90 | 24,126 / 1,554 | 16.7% / 22.2% |
 
-The Kiro share will rise once PR #17, #19 and #20 merge. Rerun the script then.
+Rerun the script after PR #21 and #22 merge.
 
 ## 2. Specs
 
@@ -71,7 +71,7 @@ Caveat: no property found a bug in the code while it was written. The counterexa
 
 ## 7. What Kiro did not build
 
-- Most of the code was written with Claude Code, outside Kiro. That covers the orchestrator, the detector, teardown, the modeler, the Blender worker, the web client and most of the infrastructure. It does not count as Kiro work.
+- Most of the code was written with Claude Code, outside Kiro. That covers the orchestrator, the detector, teardown, the modeler, the Blender worker, the web client, the frame atlas and most of the infrastructure. It does not count as Kiro work.
 - The steering files, hooks, agents and `mcp.json` were committed before the first Kiro trailer (2026-12-03). They are hand-written configuration, not Kiro output.
 - The live model runs in section 8 were made through the backend, not through Kiro.
 
@@ -81,15 +81,15 @@ All numbers below were read on 2026-12-04.
 
 - **Judges' site.** `https://184-34-7-253.sslip.io` answered `200` on `/`, and `/api/health` returned `{"status":"ok"}` (`curl -s https://184-34-7-253.sslip.io/api/health`, 09:31 PST). The server is one `t3.xlarge` instance running AlmaLinux 9 with Podman and Caddy (PR #13 body).
 - **Replay timing.** Three recorded demo jobs, from creation to `ready`: 3.0 s, 1.6 s and 2.3 s. Command: `python3 t5_demo_timing.py` (a script that posts the recorded inputs in order; kept in the Kiro Crew scratch folder, not in the repository). These are replay runs with no human pacing. Earlier notes gave 13 s (PR #13 body) and 17 s (PR #17 body) for the same flow.
-- **Live model, Amazon Nova 2 Lite.** Three public CC videos, one run each, through the media, Detector and Researcher stages. Cost $0.094 in total, token counts from the Converse responses, dollar amounts at an assumed list price of $0.33 per million input tokens and $2.75 per million output tokens (`work/kiro/eval/ (git-ignored working notes, not in the repo) stages-eval.md`, time and cost table).
+- **Live model, Amazon Nova 2 Lite.** Three public CC videos, one run each, through the media, Detector and Researcher stages. Cost $0.094 in total, token counts from the Converse responses, dollar amounts at an assumed list price of $0.33 per million input tokens and $2.75 per million output tokens (time and cost table in `work/kiro/eval/stages-eval.md`, git-ignored working notes kept outside the repository).
   - Brand: right on all 3 videos.
   - Category: right on 1 of 3.
   - Web verification: 0 of 3 matches. The keyless search returned unrelated pages. PR #20 adds a relevance filter; a Brave key is not yet in place.
 - **Live model in the judges' site.** Not yet. The server runs `LLM_PROVIDER=replay`; PR #17 body says it needs an instance role with `bedrock:InvokeModel` before it can switch to Nova.
 - **Blender on the server.** The Blender image is built on the server (PR #17). On 2026-12-04 the worker was run there by hand with `podman run` on the demo ScenePlan, StepGraph and VerifiedProduct (`schemas/examples/hdd_demo/`): it built 29 parts and 16 steps in 8 s and wrote `model.glb`, `model_exploded.glb`, `model_exploded.usdz` and `thumbnail.png`. A job through the Podman Blender runner has not run yet.
-- **AR.** The iOS USDZ file passes Apple `usdchecker --arkit` on the Mac ("Success!"). Android uses Scene Viewer with a GLB file. Neither has run on a real phone yet (`work/kiro/eval/ (git-ignored working notes, not in the repo) ar-audit.md`).
+- **AR.** The iOS USDZ file passes Apple `usdchecker --arkit` on the Mac ("Success!"). Android uses Scene Viewer with a GLB file. Neither has run on a real phone yet (`work/kiro/eval/ar-audit.md`, git-ignored working notes kept outside the repository).
 - **Tests.** PR #20 body: full backend suite 1123 passed, 2 skipped, with ruff and pyright clean. The laptop was on battery when this write-up was made, so the suite was not rerun here.
 
 ## 9. Credits
 
-`kirocrew usage --days 30` reported 288.27 credits over 117 turns (222.21 on 2026-12-03, 64.63 on 2026-12-04), read at 09:31 PST on 2026-12-04. The Kiro account dashboard was not read.
+`kirocrew usage --days 30` reported 288.27 credits over 117 turns (of which 222.21 on 2026-12-03 and 64.63 on 2026-12-04), read at 09:31 PST on 2026-12-04. The Kiro account dashboard was not read.

@@ -8,21 +8,23 @@ In 2022 the world generated 62 billion kg of e-waste, and 22.3% of it was docume
 
 ## What it does
 
-You film an old device. The app identifies the brand and model from the label, checks what parts are inside, and marks the risky ones (batteries, capacitors, mains parts). It then proposes a new build from those parts only, such as a speaker or a desk lamp. For the chosen build, it produces a 3D disassembly and assembly manual, which you can view on the web or in AR on a phone.
+You film an old device. In the full design, the app reads the brand and model from the label and checks them against the web, works out what parts are inside, and marks the risky ones (batteries, capacitors, mains parts). It then proposes a new build from those parts only, such as a speaker or a desk lamp. For the chosen build, it produces a 3D disassembly and assembly manual, which you can view on the web or in AR on a phone.
 
-The judges' site runs the recorded demo, a hard drive, from start to finish. The demo answers are recorded examples. They are not live model answers.
+The judges' site runs the recorded demo, a hard drive, from start to finish. The demo answers are recorded examples. They are not live model answers. On real videos the pipeline is not there yet: in three live runs the brand was right every time, but the web check matched none of them (see Challenges).
+
+A second page, `/atlas`, places 665 frames of a real hard-drive teardown video next to 106 frames of our own 3D scene, by how they look, so you can see where our model matches reality and where it does not.
 
 ## How we built it
 
 The backend is Django with one job queue. Each step is a stage: media, detector, researcher, ideator, safety gate, teardown, manual and modeler. Every stage writes its output as a typed JSON contract, and each contract has a schema. Model stages can call Amazon Nova or Claude, selected by a setting. The demo replays recorded answers, so the site needs no model access. The safety gate is a rule table in code.
 
-A headless Blender worker builds the 3D model from a scene plan. The web app is React with three.js for the 3D viewer. AR uses Apple Quick Look (a USDZ file) on iPhone and Scene Viewer (a GLB file) on Android. The app runs in containers under Podman, on one AlmaLinux server with Caddy for TLS.
+A headless Blender worker builds the 3D model from a scene plan. The web app is React with three.js for the 3D viewer. For AR the app serves a USDZ file for Apple Quick Look on iPhone and a GLB file for Scene Viewer on Android; neither has been tried on a real phone yet. The app runs in containers under Podman, on one AlmaLinux server with Caddy for TLS.
 
 Kiro built three specs: the ideator, the manual order check and the researcher stage. Each spec has requirements, a design and tasks, and its tests are written from the requirements. The manual order check has 10 property-based tests. Most other code was written with Claude Code, and this write-up says so.
 
 ## Challenges
 
-- The Researcher's web search returns unrelated pages for exact part numbers. On three test videos, no search result matched a product. PR #20 (open) filters out unrelated and unsafe results. A search API key is still needed for a proper search.
+- The Researcher's web search returns unrelated pages for exact part numbers. On three test videos, no search result matched a product. PR #20 filters out unrelated and unsafe results. A search API key is still needed for a proper search.
 - The Detector sometimes invents identifiers. The fix is planned, not built: drop a model name that OCR did not read on the same frame.
 - The label is often visible in only one or two frames. The frame sampler takes sharp frames, not the most useful ones.
 - The Claude models are not available on the team's AWS account yet, so the live runs use Amazon Nova 2 Lite.
@@ -31,7 +33,7 @@ Kiro built three specs: the ideator, the manual order check and the researcher s
 ## Accomplishments
 
 - The judges' server runs the full recorded demo. Three replay runs reached `ready` in 1.6 to 3.0 seconds on 2026-12-04.
-- Three live Nova runs on public videos read the brand correctly on all three, and the cost was $0.094 in total.
+- Three live Nova runs on public videos read the brand correctly on all three, for $0.094 in total. The category was right on one of three, and the web check verified none.
 - The iOS AR file passes Apple's `usdchecker --arkit` check.
 - Kiro's specs are on `main`, and the manual order check has a property test that catches a swapped step.
 
@@ -49,4 +51,8 @@ Keeping a record of which tool built which part mattered. Most of the code is no
 
 ## Built with
 
-Kiro and Kiro Crew (specs, steering, hooks), Django, Celery, React, three.js, Blender (headless), Amazon Nova 2 Lite on Amazon Bedrock, RapidOCR, FFmpeg, Podman, Caddy, AlmaLinux, Apple Quick Look (USDZ), Android Scene Viewer (GLB).
+Kiro and Kiro Crew (specs, steering, hooks), Claude Code (most of the code), Django, Celery, React, three.js, Blender (headless), Amazon Nova 2 Lite on Amazon Bedrock, RapidOCR, FFmpeg, Podman, Caddy, AlmaLinux, Apple Quick Look (USDZ), Android Scene Viewer (GLB).
+
+## Credits
+
+The drive-lid label and the two tool models in the 3D scene are AI-generated pictures (Higgsfield). The frame atlas uses frames of "Hard Disk Drive Teardown ASMR Part 2" by Tek4You, licensed CC BY; the frames are cut and scaled, nothing else is changed.

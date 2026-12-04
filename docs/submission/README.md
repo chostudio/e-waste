@@ -8,7 +8,7 @@ Sources: `docs/research/01-hackathon.md` (rules, read 2026-11-08) and `02-kiro.m
 
 **Try it.** Open the URL and tap "Try the recorded demo". The manual opens when the job reaches `ready`. Replay runs took 1.6 s to 3.0 s on 2026-12-04 (see `kiro-writeup.md`, section 8).
 
-**View in AR** works on an iPhone (Safari, not an in-app browser) and on an Android phone with Scene Viewer and ARCore. It is not yet tried on a real phone; the steps are in `work/kiro/eval/ (git-ignored working notes, not in the repo) ar-audit.md`.
+**View in AR** is built for an iPhone (Safari, not an in-app browser) and for an Android phone with Scene Viewer and ARCore. The files are served with the right types and the iOS file passes `usdchecker --arkit`; it is not yet tried on a real phone. The checks are in `work/kiro/eval/ar-audit.md`, git-ignored working notes kept outside the repository.
 
 ### What is live vs recorded
 
@@ -20,10 +20,10 @@ Sources: `docs/research/01-hackathon.md` (rules, read 2026-11-08) and `02-kiro.m
 | Safety gate | Rule table runs as code (not a model) | PR #6 and the backend README |
 | Object store | Live (SeaweedFS on the instance, own keys) | PR #17 body |
 | Blender worker | Image built on the server. The worker built the demo drive there by hand (`podman run` on the demo ScenePlan): 29 parts, 16 steps, 8 s, 2026-12-04. A job through the Podman runner has not run | PR #17 body; manual run on the server |
-| Live model calls (Amazon Nova 2 Lite) | Run from a laptop on 3 public videos, not from the server | `work/kiro/eval/ (git-ignored working notes, not in the repo) stages-eval.md` |
+| Live model calls (Amazon Nova 2 Lite) | Run from a laptop on 3 public videos, not from the server | `work/kiro/eval/stages-eval.md` (git-ignored working notes kept outside the repository) |
 | Live model calls from the server | No. Needs an instance role with `bedrock:InvokeModel` | PR #17 body |
-| Web search for the Researcher | Not working for part numbers: the keyless search returns unrelated pages. PR #20 filters them out | PR #20 body; `stages-eval.md` |
-| AR (iOS USDZ and Android GLB) | Files served with the right types; iOS file passes `usdchecker --arkit` | `ar-audit.md` |
+| Web search for the Researcher | Not working for part numbers: the keyless search returns unrelated pages. PR #20 filters them out | PR #20 body; `work/kiro/eval/stages-eval.md` |
+| AR (iOS USDZ and Android GLB) | Files served with the right types; iOS file passes `usdchecker --arkit`; not tried on a real phone | `work/kiro/eval/ar-audit.md` |
 
 ### Known limits
 
@@ -173,6 +173,8 @@ If the credits do not cover Claude, use option (b) of D6: pay for the Anthropic 
 `.kiro/steering/demo-script.md` holds the shot list: ten shots, 2:50, with the clicks and the narration (rewritten on 1 December 2026). It records the web app in a phone-sized browser window on a Mac, because the app has not been tried on a phone and AR has not been opened. Its Kiro shot (17 seconds: a spec's requirements, design and tasks, and one hook firing) is recorded after the Kiro session; without that session the shot is left out.
 
 ## Description skeleton (Devpost "About the project")
+
+First draft from 2026-12-01, kept for its history. The text that goes on the form is `devpost.md`.
 
 - **Inspiration:** a drawer of dead gadgets; 62 billion kg of e-waste a year and 22.3% documented as recycled (Global E-waste Monitor 2024).
 - **What it does:** film it → identified and verified → sourced parts list and safety gate → builds from only its parts → animated teardown and build manual in 3D and AR.
