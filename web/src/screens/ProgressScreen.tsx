@@ -73,7 +73,7 @@ export function AgentTicker({ job, queue, onDone }: { job: StatusDocument; queue
         at={trailStep(job.status)}
         recorded
         title="Agents at work"
-        lead={tickerLead(queue, step)}
+        lead={tickerLead(queue, step, tickerStages(job.stages, queue, step))}
         live
       />
       <section className="card">

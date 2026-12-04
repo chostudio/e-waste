@@ -6,6 +6,7 @@ import { nameOf, partNames } from "../api/names";
 import { nextRecordedInput } from "../api/recorded";
 import type { RecordedInput, StatusDocument } from "../api/status";
 import { groupByTier, REASON_TEXT } from "../ideas/group";
+import { partOrigin } from "./steps";
 import { Card, DeleteJobButton, DemoNote, InventoryView, ScreenHeader, StagesDisclosure } from "./common";
 
 function IdeaCard({
@@ -19,6 +20,8 @@ function IdeaCard({
 }) {
   const extras: readonly Extra[] = idea.extras;
   const cost = extras.reduce((sum, extra) => sum + extra.qty * extra.est_cost_usd, 0);
+  const extraIds = new Set(extras.flatMap((extra) => (extra.inventory_id ? [extra.inventory_id] : [])));
+  const deviceParts = idea.parts_used.filter((id) => partOrigin(id, extraIds) === "device");
   const notes = typeof choice?.body.user_notes === "string" ? choice.body.user_notes : null;
   return (
     <article className={choice ? "card idea idea-picked" : "card idea"}>
@@ -32,8 +35,9 @@ function IdeaCard({
       <p>{idea.pitch}</p>
       <dl className="facts">
         <div className="fact-row">
-          <dt>Parts</dt>
-          <dd>{idea.parts_used.map((id) => nameOf(names, id)).join(", ")}</dd>
+          {/* Only the device's own parts: the extras have their own row just below. */}
+          <dt>From the device</dt>
+          <dd>{deviceParts.map((id) => nameOf(names, id)).join(", ")}</dd>
         </div>
         {extras.length > 0 && (
           <div className="fact-row">
