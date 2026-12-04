@@ -11,6 +11,6 @@ the committed demo fixture stays the seeded one, because the Manual's fixture is
   answer passed the output model, so no repair retry was needed.
 - Claude Sonnet 4.6 (`global.anthropic.claude-sonnet-4-6`) could not be called: both it and Haiku 4.5 answered
   `ResourceNotFoundException: Model use case details have not been submitted for this account` from
-  us-west-2 (Converse API, account 009160029345). Someone with console access must submit the Anthropic use
+  us-west-2 (Converse API). Someone with console access must submit the Anthropic use
   case form; then rerun with `LLM_PROVIDER=bedrock`, `BEDROCK_MODEL_IDS=sonnet-5.5=global.anthropic.claude-sonnet-4-6`
   and `BEDROCK_STANDIN_API_VERSION=bedrock-2023-05-31`.
