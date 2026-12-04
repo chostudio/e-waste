@@ -109,7 +109,7 @@ export interface ViewerProps {
 /** How fast the finished build turns, in radians a second: once round in about 25 s. */
 const SPIN_RAD_PER_S = 0.25;
 
-function addStudio(state: RootState) {
+export function addStudio(state: RootState) {
   // Metal shows what is around it and is black with nothing there. The studio is built in code (studio.ts) and
   // baked once, here: no network fetch, and nothing more to pay for it per frame than for any environment map.
   const pmrem = new PMREMGenerator(state.gl);
