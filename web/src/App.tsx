@@ -9,6 +9,7 @@ import { ConsentScreen } from "./screens/ConsentScreen";
 import { IdeasScreen } from "./screens/IdeasScreen";
 import { AgentTicker, FailedScreen, ProgressScreen } from "./screens/ProgressScreen";
 import { LIVE_UPLOADS, type OwnStep, ownStep } from "./screens/start";
+import { useSamples } from "./samples/SamplePicker";
 import { StartScreen } from "./screens/StartScreen";
 import { toPlay } from "./screens/ticker";
 import { UploadScreen } from "./screens/UploadScreen";
@@ -19,8 +20,23 @@ const loadManual = () => import("./screens/ManualScreen").then((module) => ({ de
 const ManualScreen = lazy(loadManual);
 
 export default function App() {
-  const { job, problem, busy, restoring, startDemo, follow, send, remove, leave, exit, saved, reopen, discardSaved } =
-    useJob();
+  const {
+    job,
+    problem,
+    busy,
+    restoring,
+    startDemo,
+    startSample,
+    follow,
+    send,
+    remove,
+    leave,
+    exit,
+    saved,
+    reopen,
+    discardSaved,
+  } = useJob();
+  const samples = useSamples();
   const upload = useUpload(follow);
   const [own, setOwnStep] = useState<OwnStep>("start");
   // With VITE_LIVE_UPLOADS off the consent and capture screens are never shown (screens/start.ts).
@@ -100,6 +116,8 @@ export default function App() {
         saved={saved}
         onReopen={() => void reopen()}
         onDiscardSaved={() => void discardSaved()}
+        samples={samples}
+        onSample={(id) => void startSample(id)}
       />
     );
   }

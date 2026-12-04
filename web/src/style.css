@@ -138,14 +138,12 @@ h3 {
 }
 
 /* A small label above a group: section labels inside cards, the tier number, "Your own device". */
+/* Written as a person would label it: sentence case, the body face. Capitals are kept for titles only. */
 h4,
 .eyebrow {
-  font-family: var(--font-mono);
   font-size: var(--fs-meta);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.4;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -366,8 +364,9 @@ button.quiet {
   }
 }
 
-/* Page */
+/* Page. Each screen comes in with a short rise instead of a hard cut; `backwards` leaves no transform behind. */
 .page {
+  animation: page-in 280ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   display: grid;
   align-content: start;
   gap: var(--s4);
@@ -419,7 +418,7 @@ button.quiet {
 .trail li {
   margin: 0;
   padding-top: var(--s2);
-  border-top: 3px solid var(--line-strong);
+  border-top: 3px solid var(--line);
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: var(--fs-meta);
@@ -428,8 +427,10 @@ button.quiet {
   text-transform: uppercase;
 }
 
+/* Done is green, as in the stage list; yellow stays "you are here"; what is ahead recedes. */
 .trail .trail-done {
-  border-top-color: var(--accent-line);
+  border-top-color: var(--good);
+  color: var(--text);
 }
 
 .trail .trail-now {
@@ -922,8 +923,12 @@ button.quiet {
 }
 
 /* A card that opens: the whole summary row is the tap target. */
+/* A fold is a ruled line on the sheet, not a filled, framed card: the page has one card per decision, not five. */
 .disclosure {
   padding-block: 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
+  background: none;
 }
 
 .disclosure > summary {
@@ -935,11 +940,8 @@ button.quiet {
   margin: 0 calc(-1 * var(--s4));
   padding: 0 var(--s4);
   border-radius: var(--r-lg);
-  font-family: var(--font-cond);
-  font-size: var(--fs-title);
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  font-size: var(--fs-body);
+  font-weight: 600;
   list-style: none;
   cursor: pointer;
 }
@@ -1006,7 +1008,11 @@ button.quiet {
   background: var(--surface-2);
 }
 
+/* A note is a quiet ruled line, not one more filled box. */
 .note {
+  padding-block: 2px;
+  border-radius: 0;
+  background: none;
   color: var(--muted);
   font-size: var(--fs-meta);
 }
@@ -1038,12 +1044,9 @@ button.quiet {
   border-radius: var(--r-sm);
   background: var(--surface-2);
   color: var(--text);
-  font-family: var(--font-mono);
   font-size: var(--fs-meta);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -1141,6 +1144,13 @@ button.quiet {
 @keyframes pulse {
   to {
     background: var(--accent);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
   }
 }
 
@@ -1321,6 +1331,23 @@ button.quiet {
   inset: 0;
 }
 
+/* The drawing paper's grid over the 3D view too, fading out towards the middle where the parts are: the manual is
+   the same sheet as the other screens. It takes no clicks. */
+.viewer-area::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:
+    60px 60px,
+    60px 60px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 45%, transparent 35%, #000 100%);
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 45%, transparent 35%, #000 100%);
+}
+
 .viewer-area canvas {
   touch-action: none;
 }
@@ -1400,9 +1427,8 @@ button.quiet {
 
 .need-head {
   margin: 0;
-  font-family: var(--font-mono);
   font-size: var(--fs-meta);
-  text-transform: uppercase;
+  font-weight: 600;
 }
 
 .finish {
@@ -1467,11 +1493,38 @@ button.quiet {
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  animation: step-in 220ms ease-out backwards;
 }
 
+@keyframes step-in {
+  from {
+    opacity: 0;
+    translate: 6px 0;
+  }
+}
+
+/* The finish is the end of the story: its line is lettered larger, and its count in the accent. */
+.step-heading-done strong {
+  font-size: var(--fs-head);
+}
+
+.step-heading-done .step-count {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-heading {
+    animation: none;
+  }
+}
+
+/* The step's title is lettered like every other title: condensed capitals. */
 .step-heading strong {
-  font-size: var(--fs-body);
-  line-height: 1.25;
+  font-family: var(--font-cond);
+  font-size: var(--fs-title);
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
 
 .step-count {
@@ -1481,10 +1534,18 @@ button.quiet {
   line-height: 1.4;
 }
 
+/* Ink, in mono: yellow is kept for progress, the step's part and the next action. */
 .step-tool {
-  color: var(--accent);
+  color: var(--text);
+  font-family: var(--font-mono);
   font-size: var(--fs-meta);
   line-height: 1.4;
+}
+
+/* An action that is not ready yet (the hero's button during its intro) looks it. */
+button[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: progress;
 }
 
 .step-progress {
@@ -1700,6 +1761,10 @@ button.quiet {
     transition: none !important;
   }
 
+  .page {
+    animation: none;
+  }
+
   .stage-running .stage-dot {
     animation: none;
     background: var(--accent);
@@ -1767,4 +1832,151 @@ button.quiet {
 
 .warnings-fold[open] > summary {
   margin-bottom: var(--s2);
+}
+
+/* Sample videos on the start screen (samples/SamplePicker.tsx): one card per device, a real frame from its clip
+   printed in the sheet's ink, in full colour on hover or focus, where the clip itself plays. */
+.samples {
+  display: grid;
+  gap: var(--s4);
+  margin-top: var(--s6);
+  scroll-margin-top: var(--s5);
+}
+
+.samples-head h2 {
+  margin: 0;
+}
+
+.sample-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--s4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sample-grid li + li {
+  margin-top: 0;
+}
+
+.sample-card {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
+}
+
+.sample-card:hover:not(:disabled),
+.sample-card:focus-visible {
+  border-color: var(--accent);
+}
+
+.sample-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.sample-media img,
+.sample-clip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Every frame printed the same way: in the sheet's blue, so six different videos read as one set. */
+.sample-media img {
+  filter: grayscale(1) contrast(1.1) brightness(0.95);
+  mix-blend-mode: luminosity;
+  opacity: 0.9;
+  transition:
+    filter 250ms ease,
+    opacity 250ms ease;
+}
+
+.sample-card:hover .sample-media img,
+.sample-card:focus-visible .sample-media img {
+  filter: none;
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+
+.sample-clip {
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+.sample-clip-on {
+  opacity: 1;
+}
+
+.sample-flag {
+  position: absolute;
+  left: var(--s2);
+  top: var(--s2);
+  padding: 4px 8px;
+  border-radius: var(--r-sm);
+  background: var(--accent);
+  color: var(--bg);
+  font-size: var(--fs-meta);
+  font-weight: 700;
+}
+
+.sample-text {
+  display: grid;
+  gap: 2px;
+  padding: var(--s3) var(--s4) var(--s4);
+}
+
+.sample-device {
+  font-family: var(--font-cond);
+  font-size: var(--fs-title);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.sample-title {
+  font-size: var(--fs-body);
+}
+
+.sample-depth {
+  margin-top: var(--s1);
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  line-height: 1.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sample-media img,
+  .sample-clip {
+    transition: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .sample-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.sample-credit {
+  color: var(--muted);
+  font-size: 0.75rem;
 }

@@ -642,16 +642,26 @@ def test_a_cited_battery_or_one_with_a_named_chemistry_stays_a_plain_finding__sa
         assert found["required_step"] == rules.ROWS["lithium_cell"].required_step
 
 
+def test_a_bare_lithium_in_a_guessed_name_is_still_a_possible_cell__safety_1_10():
+    """A name is the model's own words: "lithium" says no chemistry or cell size, so it confirms nothing."""
+    for name in ("Lithium battery", "Lithium cell pack"):
+        (found,) = _lithium(rules.evaluate(_with_basis("inference", name)))
+        assert found["rule_id"] == rules.UNCONFIRMED_RULE_ID
+        assert found["required_step"].startswith("Possible lithium cell")
+
+
 def test_a_damaged_guessed_battery_is_still_damaged_lithium__safety_1_10():
     report = rules.evaluate(_with_basis("inference", "Swollen battery pack"))
     assert [entry["hazard_class"] for entry in report["findings"]] == ["damaged_lithium"]
     assert report["job_outcome"] == "blocked"
 
 
-@given(case=cases())
-def test_a_guess_never_removes_a_lithium_finding__safety_1_10(case):
+@given(case=cases(), data=st.data())
+def test_a_guess_never_removes_a_lithium_finding__safety_1_10(case, data):
     listed, hazards = case
     sure = copy.deepcopy(listed)
+    for entry in listed["parts"]:  # helpers.part() is cited, so draw the basis here or the guess never runs
+        entry["basis"] = data.draw(st.sampled_from(["cited", "template", "inference"]))
     for entry in sure["parts"]:
         entry["basis"] = "cited"
     keys = lambda report: {(f["target"], f["hazard_class"]) for f in report["findings"]}  # noqa: E731

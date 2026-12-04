@@ -60,6 +60,11 @@ export type CreatedJob = StatusDocument & { upload: UploadTicket };
 const jobPath = (id: string) => `/api/jobs/${encodeURIComponent(id)}`;
 
 export const startDemoJob = () => call<StatusDocument>("POST", "/api/jobs/demo");
+
+/** The sample videos the start screen offers (`GET /api/samples`); see samples/samples.ts. */
+export const listSamples = () => call<unknown>("GET", "/api/samples");
+/** Start the recorded replay of one sample video. */
+export const startSampleJob = (sample: string) => call<StatusDocument>("POST", "/api/jobs", { sample });
 /** A job for the user's own video, at `uploaded`, with the URL to PUT the video to. */
 export const createJob = () => call<CreatedJob>("POST", "/api/jobs");
 /** Tells the server the PUT finished; it checks the object's size and starts the pipeline. */

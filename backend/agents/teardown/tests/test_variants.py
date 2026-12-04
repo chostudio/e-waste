@@ -164,6 +164,34 @@ def test_aa_with_a_hyphen_and_no_model_code_is_an_aa__teardown_11_8(text):
     assert gone("wireless_mouse", category="wireless mouse", power=text) == {"coin_cell", "rechargeable_cell"}
 
 
+@pytest.mark.parametrize(
+    "text",
+    ["1 x AA-size 14500 Li-ion", "AA lithium cell", "AAA LiPo", "AA 18650", "rechargeable Li-ion", "14500"],
+)
+def test_a_mouse_whose_specs_name_lithium_drops_no_cell__teardown_11_9(text):
+    assert gone("wireless_mouse", category="wireless mouse", power=text) == set()
+
+
+def test_a_negated_lithium_mention_still_lets_an_aa_mouse_drop_the_other_cells__teardown_11_9():
+    assert gone("wireless_mouse", category="wireless mouse", power="1 AA, no lithium") == {
+        "coin_cell",
+        "rechargeable_cell",
+    }
+
+
+@hypothesis_settings(max_examples=100, deadline=None)
+@given(
+    power=st.sampled_from(["AA", "AAA", "CR2032", "coin cell", "rechargeable", "usb charging"]),
+    lithium=st.sampled_from(["lithium", "Li-ion", "LiPo", "14500", "18650", "Li-Po"]),
+    before=st.booleans(),
+)
+def test_a_mouse_never_drops_the_lithium_part_when_its_specs_name_lithium__teardown_11_9(
+    power, lithium, before
+):
+    text = f"{lithium} {power}" if before else f"{power} {lithium}"
+    assert "rechargeable_cell" not in gone("wireless_mouse", category="wireless mouse", power=text)
+
+
 def test_an_ssd_line_with_a_spindle_speed_drops_nothing__teardown_11_7():
     assert gone("drive_25", category="2.5in SATA SSD", spindle="7200 rpm") == set()
 

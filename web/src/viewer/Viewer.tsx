@@ -81,7 +81,9 @@ const STUDIO_BLUR = 0.02;
 
 /** The backdrop, in the page's own blue paper (--bg, theme.ts): its middle, and its darker corners. */
 const BACKDROP_MIDDLE: Rgba8 = [...channels(BACKGROUND), 255];
-const BACKDROP_CORNER: Rgba8 = [6, 28, 72, 255];
+// The corners fall only to the sheet's own surface (--surface #0a2a66), so the 3D view sits on the same paper as
+// every other screen instead of a darker vignette.
+const BACKDROP_CORNER: Rgba8 = [10, 42, 102, 255];
 /** What the pool of light on the bench adds to the backdrop at its middle: a little more of the paper's blue. */
 const POOL_LIGHT: Rgba8 = [18, 30, 48, 255];
 
@@ -267,7 +269,9 @@ function StepPlayer({
     const lit = new Set(step && model.parts.has(step.anim.target) ? subtree(model, step.anim.target) : []);
     for (const [id, part] of rig.parts) {
       placePart(part, sceneTransform(part.home, pose.rigid[id] ?? IDENTITY_RIGID));
-      setPartOpacity(part, displayOpacity(pose.opacity[id] ?? 1, ghosts.has(id)));
+      // In a build step the teardown's leftovers are put away entirely: their ghosts only clutter the new build.
+      const putAway = step?.phase === "build" && ghosts.has(id);
+      setPartOpacity(part, putAway ? 0 : displayOpacity(pose.opacity[id] ?? 1, ghosts.has(id)));
       setPartGlow(part, lit.has(id));
       // Also the tool of a step that was cut short: it goes back to its own offset.
       part.wrapper.position.set(...toScene(explodeOffset(model, id, exploded.current)));

@@ -87,6 +87,8 @@ Terms: a **guide** is an iFixit guide; the client returns its **record**, which 
 2. WHEN a template was settled, `PartsList.sources` SHALL hold exactly one `kind: "template"` entry, and its `ref` SHALL be `templates/categories/<category>.json`.
 3. THE request SHALL carry the settled template under the source id `T1` as our own wording, without its aliases.
 4. WHEN the job has no `template_category`, THE Teardown SHALL use the matcher's unique result for the confirmed product's category, and "none" when the matcher gives none.
+5. THE category template of a wireless game controller SHALL match a Detector category that says "gaming controller" or "gaming gamepad" as well as "game controller" or "gamepad".
+6. WHEN a live job's confirmed candidate matches no template or several, THE confirm screen SHALL offer the matcher's options and "none of these", and its confirmation SHALL post the candidate index with the picked `template_category`; WHEN the match is unique it SHALL post the candidate index alone, and a demo job SHALL keep posting only its recorded inputs.
 
 ## Requirement 10: "None of these"
 
@@ -111,6 +113,7 @@ Terms: a **guide** is an iFixit guide; the client returns its **record**, which 
 6. THE Teardown SHALL NOT drop a part that carries a battery hazard (a template hazard of class `lithium_cell`, `button_cell` or `damaged_lithium`) on a guess: the mouse rule SHALL read the specs only, never the model name, and an AA or AAA that a hyphen or digit follows ("AA-100") is a name, not a cell. With no specs, no such part is dropped.
 7. WHEN the model line and the specs disagree, THE Teardown SHALL drop nothing: a mouse whose model line names a power source that its specs do not ("Rechargeable Mouse R1" with an AA), and an SSD line whose specs give a spindle speed. This replaces the part of 6 that read the specs alone.
 8. AN "AA" or "AAA" that a hyphen follows is a name only when a digit comes in the word after the hyphen ("AA-100"); "AA-size" and "AA-type" name a cell.
+9. WHEN the specs of a mouse name lithium, Li-ion, LiPo, 14500 or 18650 (not negated), THE Teardown SHALL drop nothing: the `rechargeable_cell` part carries the only `lithium_cell` hazard, and an "AA-size 14500 Li-ion" cell would lose its warning if it went.
 
 ## Out of scope (not built yet, listed in `backend/README.md`)
 

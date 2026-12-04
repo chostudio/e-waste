@@ -8,9 +8,10 @@ and hazard that names one. The notes are the source of the rules; test_variants.
 `RULES` disagree.
 
 Two rules keep the rules safe. A part that carries a battery hazard is never dropped on a guess, so the mouse
-rule reads the specs, and drops nothing when the model line names another power source. When the name and the
-specs disagree, no rule drops anything. The drive rule reads the category and model line before the
-specs, and skips a mention that a negator precedes ("not a hybrid", "faster than any HDD").
+rule reads the specs, and drops nothing when the model line names another power source, or when the specs name
+a lithium cell. When the name and the specs disagree, no rule drops anything. The drive rule reads the
+category and model line before the specs, and skips a mention that a negator precedes ("not a hybrid",
+"faster than any HDD").
 
 shortcut: a rule is written in code for each template, so a new variant rule needs an entry here; upgrade to a
 structured field in category_template.schema.json when a fourth template needs one.
@@ -106,6 +107,10 @@ def _router_antennas(text: str, specs: Mapping[str, str]) -> set[str]:
     )
 
 
+# A lithium cell in the specs: bare "lithium", a chemistry, or the lithium cell sizes (as in safety/rules.py).
+_LITHIUM = r"\blithium\b|\bli[- ]?(ion|po|poly)\b|\blipo\b|\b(14500|18650)\b"
+
+
 def _power_kinds(text: str) -> list[str]:
     # An AA that a digit, or a hyphen and a word with a digit, follows is a name ("AA-100"); "AA-size" is not.
     kinds = {
@@ -120,6 +125,8 @@ def _mouse(text: str, specs: Mapping[str, str]) -> set[str]:
     # The specs decide, but a model line that names another power source disagrees with them, and then nothing
     # is dropped: a wrong drop of a cell would hide its warning (the model name "AA-100" names no source).
     name, _, spec_lines = text.partition("\n")
+    if _says(_LITHIUM, spec_lines):
+        return set()  # rechargeable_cell is the only lithium_cell part: keep every cell
     named = _power_kinds(spec_lines)
     if len(named) != 1 or _power_kinds(name) not in ([], named):
         return set()
