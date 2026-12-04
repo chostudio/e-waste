@@ -37,6 +37,7 @@ def frames(index: MediaIndex | None) -> list[Mapping[str, Any]]:
 def crops(index: MediaIndex | None) -> list[tuple[int, Mapping[str, Any]]]:
     """(region number from 1, crop) for each crop of the first MAX_CROP_REGIONS label regions."""
     regions: dict[tuple[int, tuple[int, ...]], int] = {}
+    seen: set[tuple[int, tuple[int, ...], bool]] = set()
     kept = []
     for crop in (index or {}).get("crops", []):
         region = (crop["frame"], tuple(crop["box"]))
@@ -44,7 +45,11 @@ def crops(index: MediaIndex | None) -> list[tuple[int, Mapping[str, Any]]]:
             if len(regions) == MAX_CROP_REGIONS:
                 continue
             regions[region] = len(regions) + 1
-        kept.append((regions[region], crop))
+        # A region has one upright crop and at most one turned copy: a repeat would pass the image limit.
+        copy = (*region, bool(crop.get("rotated_180")))
+        if copy not in seen:
+            seen.add(copy)
+            kept.append((regions[region], crop))
     return kept
 
 
