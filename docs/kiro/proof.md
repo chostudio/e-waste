@@ -41,7 +41,7 @@ Two things follow for `kiro-cli 3.7.1`:
 | `Stop` hook `usage-log` | `.kiro/hooks/usage-log.json`, `scripts/kiro/usage-log.sh` | the typo run above | One row appended to `docs/kiro/usage-log.md` per turn that changed files (the standalone and the agent-scoped hook both ran; the second finds an equal tree and writes nothing). Before this branch the log had no rows | `runs/2026-12-04-e-waste-dev-stop-hooks.md`, table at the end of `docs/kiro/usage-log.md` |
 | `Stop` hook `post-task-checks`, fast mode | `.kiro/agents/e-waste-dev.md`, `scripts/kiro/post-task.sh` | same run | Ran with `KIRO_FAST=1`: schema check and `ruff` only, 0.25 s by hand (the full suite takes 125 s for the backend alone, longer than a Stop hook may run). The event shows status `completed`; the hook's own output was not captured | `runs/2026-12-04-e-waste-dev-stop-hooks.md` |
 | `PostFileSave` hooks | `.kiro/hooks/spec-traceability.json`, `.kiro/hooks/validate-contracts.json` | `... --agent e-waste-dev "Create two throwaway probe files: .kiro/specs/_probe/requirements.md ... templates/categories/_probe.json ..."` | Both fired. `validate-contracts` ran `schemas/check.py` and the agent quoted its output: `14 schemas, 47 data files, 9 errors` for the probe file. The probe files were deleted afterwards and are not in this PR | `runs/2026-12-04-file-save-hooks.md` |
-| Specs | `.kiro/specs/{researcher,ideator,manual-order-check,identify-by-label}/` | `python3 scripts/kiro/traceability.py`, run by the `contract-reviewer` agent and again by hand | The checker reads all four specs; `identify-by-label` has 10 criteria that no task or property covers (finding 6 below) | `runs/2026-12-04-contract-reviewer.md` |
+| Specs | `.kiro/specs/{researcher,ideator,manual-order-check,identify-by-label}/` | `python3 scripts/kiro/traceability.py`, run by the `contract-reviewer` agent and again by hand | The checker read all four specs and `identify-by-label` had 10 criteria that no task or property covered (finding 6 below). The checker now reads ranges and `Validates:`, and covers every spec | `runs/2026-12-04-contract-reviewer.md` |
 | MCP config | `.kiro/settings/mcp.json` | `... --model claude-haiku-5.5 --trust-tools=@context7 "Use the context7 MCP server ... resolve the library id for 'django' ..."` | The default agent read the file, loaded `context7`, called `resolve-library-id` and returned `/django/django`. `aws-docs` and `blender` were not called | `runs/2026-12-04-mcp-context7.md` |
 
 ## Not run
@@ -60,7 +60,7 @@ Two things follow for `kiro-cli 3.7.1`:
 calls to it. This is a word match, not a shell parser (see the `shortcut:` comment in the script): a command that
 builds the file name at run time gets through. Tests are in `scripts/kiro/test_hooks.py`.
 
-**Disagreements reported by `contract-reviewer`** (the agent's report, not edited into the files). I re-checked findings
+**Disagreements reported by `contract-reviewer`** (the agent's first report; the fixes and the re-run are in the next section). I re-checked findings
 1 (bluetooth `explode_vector` of length 1 against the schema's 1/n rule), 6 and 12 by reading the files; I did not check the rest.
 
 1. `schemas/examples/bluetooth_speaker/model_manifest.json` lines 17 and 35: explode vectors of length 1 where
@@ -78,8 +78,44 @@ builds the file name at run time gets through. Tests are in `scripts/kiro/test_h
 11. `templates/categories/pc_fan.json` line 70 names the wrong stage as the source of a hazard.
 12. `schemas/common.schema.json` line 30 gives `templates/hdd_35.json`; the real path is `templates/categories/hdd_35.json`.
 
-None is fixed here: `schemas/`, `templates/` and the examples are outside this PR's paths, and 1, 2 and 9 change
-baked data.
+None was fixed in the PR that recorded this run: `schemas/`, `templates/` and the examples were outside its paths.
+
+## Found by the agent -> fixed -> re-run
+
+Branch `kiro/contract-fixes`, one commit per finding or tight group. I checked each finding against the files first; all
+twelve were real. Checks after the changes: `schemas/check.py` (14 schemas, 46 data files, 0 errors), `traceability.py`
+(every criterion of every spec covered), `scripts/kiro` tests (67 passed), the backend suite on the cloud build box
+(1222 passed).
+
+| # | Finding | Verdict | Commit | Still reported after the re-run? |
+|---|---|---|---|---|
+| 1 | bluetooth_speaker explode vectors all length 1 | fixed: the manifest values are now what `explode_vectors()` returns for the plan (1, 2/3, 1/3) | `679ab86` | no |
+| 2 | pc_fan explode vectors both length 1 | fixed: both 0.5 (frame 1/2, connector's own share 1 - 1/2) | `679ab86` | no |
+| 3 | `label_read_consistent` wording differs | fixed: the spec and the code agree (model on 2 frames, brand on one), so the schema description, `architecture.md` and `demo-project.md` were corrected | `a4a5e24` | no |
+| 4 | identify spec reads inputs `contracts.md` does not list | fixed in `contracts.md` (Researcher also reads the OCR rows; the pause takes a typed model) | `17efb02` | no |
+| 5 | orchestrator input predates `/identify` | fixed: `user_identification` kind, `/identify` in the pause endpoints, no Detector rerun after a typed answer | `17efb02` | no |
+| 6 | traceability checker fails on identify-by-label | fixed in the checker, not the spec: it reads `2.1 to 2.4` and `Validates:`; this also cleared `label-aware-frames`, which had the same gap (15 criteria) | `11bc86f` | no |
+| 7 | manual-order-check counts only `translate` as "comes out" | fixed: `fade_out` counts too, in the spec, the design and `checks.py` (as `rules.py` already did); one new test fails without the change | `be9d84d` | no |
+| 8 | bluetooth manifest credits the spudger differently from `ASSETS.md` | fixed: the manifest carries the credit of `assets/spudger.json` and the real size; the plan puts the tool at z 4.2 as `hdd_demo` does; `ASSETS.md` lists the user | `69327f6` | no |
+| 9 | hdd_demo lid label and screws above the envelope | not a bug in the plan: the Modeler and the worker allow 10% of each dimension, so the plan is valid; the schema and `blender.md` text now say so. Plan, fixtures and baked model are unchanged | `9786c94` | no |
+| 10 | `magnets_sharp_glass` hazards without `required_step` | fixed: 7 hazards (drive_25 4, wifi_router 1, and smartphone 2, which the agent had not listed) | `59d2430` | no |
+| 11 | pc_fan note names the wrong stage | fixed | `381aff2` | no |
+| 12 | `common.schema.json` gives `templates/hdd_35.json` | left: it is a wrong example path, but the text is a field description that reaches the keyed `output_schema` through `backend/contracts/`. Changing it moved the researcher fixture key and `test_segment_one_stores_the_recorded_outputs_and_pauses__slice_s1` failed with a missing fixture. Needs a re-record of the teardown and researcher fixtures | none | yes, reported again |
+
+**Re-run.** Same agent, same prompt, same model, run twice with `scripts/kiro/run_headless.py`
+(`runs/2026-12-04-contract-reviewer-after-fixes-attempt1.md`, then `runs/2026-12-04-contract-reviewer-after-fixes.md`).
+Before: 12 findings. After: 8 findings in the first run and 4 in the second. Neither repeats any of findings 1 to 11;
+the second repeats finding 12 and the first does not mention it.
+
+Read this count with its limit. In both re-runs the model started its shell calls with `cd <repo> && ...`, the agent's
+permission rule refused them, and this time it did not retry with the `cwd` parameter as it did in the first run. So
+neither re-run ran `schemas/check.py` or `traceability.py`; both reviewed by reading files and say so in their replies.
+The original run ran both checkers. I ran both checkers myself (above), so the two numbers are not the same kind of count.
+The new findings in the re-runs are not caused by these changes and are left: an inferred part's `source` against
+`contracts.md` invariant 3 (a judgment call), the two newer confidence weights missing from the `researcher` spec, "a photo
+of the label" promised at the confirm pause with no endpoint, and, in the first run only, smaller items in `blender.md`,
+`web-client.md`, `SLICE.md`, `tech.md`, and the six screws drawn on the hdd_demo `platter_clamp` against a count of 3 (the
+demo plan stays as it is).
 
 ## Reproduce
 
