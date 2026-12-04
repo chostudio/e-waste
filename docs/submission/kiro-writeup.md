@@ -20,7 +20,7 @@ Kiro Crew built the Ideator stage, the Manual order check, the Researcher stage 
 - **Model routing by task.** The conductor chose the model for each task: Claude Opus 5.5 for orchestration and review, Claude Sonnet 5.5 for code (search guard, Blender materials, identify-by-label, AR audit), Claude Haiku 5.5 for text (Devpost draft, video script), and a research agent for data sources. This routing comes from the conductor's own dispatch record. It is not stored in the repository, so a judge cannot check it from git.
 - **Independent evaluation before trust.** Evaluation agents ran the media, Detector and Researcher stages on 3 public CC videos with Amazon Nova 2 Lite (`work/kiro/eval/stages-eval.md`, git-ignored working notes). Results before the search guard: brand right on 3 of 3; exact model string right on 2 of 3 (SureStore `C3725S` is the HP part code on the label, not the marketing name); category right on 1 of 3; web verification 0 of 3 matches. Cost $0.094 in total (token counts from the Converse responses, an assumed list price of $0.33 per million input tokens and $2.75 per million output tokens). The same eval found that the Detector invents identifiers (finding 5 in that file). I did not rerun the eval after PR #20, so there are no after-numbers.
 - **What the eval changed.** Finding 1 (search returns unrelated pages) became PR #20, merged: a relevance gate and an unsafe-page filter. Findings 2, 3 and 5 (confidence collapses without search, label seen in few frames, invented identifiers) became the spec `identify-by-label`, merged as PR #23.
-- **A separate build box.** Heavy checks ran on an 8-vCPU EC2 build box instead of the laptop. The full backend suite takes about 2 minutes there (stated by the conductor; the log line is `1183 backend passed on dev box` in `SHARED-LOG.md`, 10:07 PST, the time is not recorded there).
+- **A separate build box.** Heavy checks ran on an 8-vCPU EC2 build box instead of the laptop. The full backend suite takes about 2 minutes there (stated by the conductor; the log line `1183 backend passed on dev box` in `SHARED-LOG.md` does not record how long the run took).
 - **Kiro Crew credits.** `kirocrew usage --days 30`, read at 10:15 PST on 2026-12-04: **446.87 credits over 143 turns**. By day: 2026-11-30 1.43 credits (6 turns), 2026-12-03 222.21 (86), 2026-12-04 223.22 (51, so far that day). This is Kiro Crew usage, not the Kiro account dashboard, which was not read.
 
 ## 3. Specs
@@ -115,10 +115,10 @@ Output of `bash scripts/kiro/usage-stats.sh origin/main` on `origin/main` d7ecdc
 | All history | 10 | 112 | 8,303 / 199 | 85,909 / 4,051 | 8.2% / 8.8% |
 | Last 7 days | 10 | 38 | 8,303 / 199 | 24,254 / 1,603 | 20.8% / 25.5% |
 
-**The script undercounts Kiro by a few commits.**
+**Two squash merges are split by hand.**
 
 - PR #21 (007f10b) and PR #22 (fc4e614) are Kiro work. Their squash messages hold the `Built-with: Kiro Crew` line, but not as the final trailer: the last paragraph is a message from our own fix commit. Check: `git show -s --format=%B fc4e614` and `git log -1 --format='%(trailers:key=Built-with,valueonly)' fc4e614` (empty). Since PR #24, `scripts/kiro/squash-split.tsv` gives each of these two merges to both tools by the lines of their own commits, so the table above counts them. The 10 Kiro commits are PR #11, #12, #13, #14, #17, #19, #20, #21, #22 and #23.
-- PR #24 (5baec8c) is also Kiro work, and it has no trailer and no row in the split file. The script counts it as other work (75 added lines: `git show --numstat 5baec8c`).
+- PR #24 (5baec8c, the split file) and PR #25 (8b48c86, uploads refused unless `LIVE_UPLOADS=1`) were written with Claude Code, so they count as other work.
 - PR #23 is merged with the trailer in place, so it is counted.
 
 ## 9. Live runs and checks
