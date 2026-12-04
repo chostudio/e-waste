@@ -422,7 +422,6 @@ export function ManualScreen({
                       : "Every step is done."}{" "}
                     Take what is left of the drive to an e-waste drop-off.
                   </p>
-                  <button onClick={() => play(stepIndex)}>Play the last step again</button>
                   <UnderTheHood />
                 </section>
               ) : current ? (

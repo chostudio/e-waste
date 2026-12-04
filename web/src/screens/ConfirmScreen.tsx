@@ -24,20 +24,16 @@ const BASIS_TEXT: Record<NonNullable<VerifiedProduct["confidence_basis"]>[number
   conflicting_identifier: "an identifier conflicts",
 };
 
+// Plain words for the template match; the template's id stays in the data, not on the screen.
 const MATCH_TEXT: Record<TemplateMatch["match"], string> = {
-  unique: "matches one category template",
-  tie: "matches more than one category template",
-  none: "matches no category template",
+  unique: "We have a teardown plan for this kind of device.",
+  tie: "This looks like more than one kind of device we have a plan for.",
+  none: "We have no teardown plan for this kind of device yet.",
 };
 
 function TemplateLine({ match }: { match: TemplateMatch | undefined }) {
   if (!match) return null;
-  return (
-    <p className="fine">
-      Category {MATCH_TEXT[match.match]}
-      {match.template_category ? `: ${match.template_category}` : ""}.
-    </p>
-  );
+  return <p className="fine">{MATCH_TEXT[match.match]}</p>;
 }
 
 function Fact({ term, children }: { term: string; children: ReactNode }) {
