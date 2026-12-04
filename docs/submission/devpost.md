@@ -45,13 +45,13 @@ criteria, mostly in EARS form. Each spec has a design that lists correctness pro
 - Kiro Crew built five features from their specs, requirements first and code last: the Ideator, the Manual
   order check, the Researcher stage, identify-by-label and label-aware frame choice.
 - For five stages that already existed (Detector, Media, Teardown, Safety gate, Modeler and Blender worker),
-  Kiro wrote the spec afterwards and tested the code against it. **Those new tests found 7 real bugs, all
-  fixed** (PRs #35, #36, #37, #39): a UL file number typed as an FCC ID, a crop index that broke the 20-image
-  limit, a raw ffmpeg command line leaking to the user, a wrong clip limit in an error message, a rounded upload limit,
-  battery and drive variant rules that no code applied, and a blank safety step that a Hypothesis property
-  caught.
-- 174 Hypothesis property tests guard rules that must hold for every input: teardown step order, the
-  closed-world idea check, blocked network ranges, the confidence range.
+  Kiro wrote the spec afterwards and tested the code against it. **Writing those specs and tests found 7 real
+  bugs, all fixed** (PRs #35, #36, #37, #39): a crop index that broke the 20-image limit, a raw ffmpeg command
+  line leaking to the user, a wrong clip limit in an error message, a rounded upload limit, a blank safety step
+  that a Hypothesis property caught, battery and drive variant rules that no code applied (found while tracing
+  the spec), and a UL file number typed as an FCC ID (found by a live run, then written into the spec).
+- 174 Hypothesis property tests in the repo, many of them written by Kiro Crew, guard rules that must hold for
+  every input: teardown step order, the closed-world idea check, blocked network ranges, the confidence range.
 
 **Steering, hooks, agents, power, MCP.** Nine steering files hold the rules (contracts, tests, safety,
 deploy). Six hooks run the schema check, spec traceability, stage tests and a secrets guard; four of them,
