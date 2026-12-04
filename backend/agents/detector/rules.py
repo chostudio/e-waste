@@ -12,6 +12,11 @@ from typing import Any
 SEPARATORS = re.compile(r"[\s:;,/()\[\]]+")
 # Optional fields that the generated model lets be null and the JSON Schema does not.
 NOT_NULL = ("identifiers", "visible_condition")
+# An FCC ID is a grantee code of 3 or 5 letters or digits and a product code of 1 to 14 letters, digits or
+# hyphens: 4 to 19 characters once hyphens and spaces are taken out. '?' stands for an unreadable character.
+FCC_ID = re.compile(r"[A-Z0-9?]{4,19}")
+# A UL file number, "E" and digits, fits that shape as a grantee code and a product code. It is not an FCC ID.
+UL_FILE_NUMBER = re.compile(r"E[0-9?]+")
 
 
 def problems(result: Mapping[str, Any]) -> list[str]:
@@ -30,6 +35,12 @@ def problems(result: Mapping[str, Any]) -> list[str]:
     if not result["label_found"] and not (result.get("refilm_hint") or "").strip():
         found.append("label_found is false, so refilm_hint must say how to refilm the label")
     return found
+
+
+def fcc_id_shaped(value: str) -> bool:
+    """Whether `value` has the shape of an FCC ID (requirement 8); a lookup of any other string is wasted."""
+    compact = re.sub(r"[\s-]+", "", value.upper())
+    return bool(FCC_ID.fullmatch(compact)) and not UL_FILE_NUMBER.fullmatch(compact)
 
 
 def tokens(text: str) -> list[str]:
@@ -56,7 +67,9 @@ def settle(result: Mapping[str, Any], ocr_texts: Iterable[str], *, replay: bool 
       identifier too, false when it did not, whatever the model said (requirement 4). A live job whose OCR
       read nothing gets false everywhere. A replay job whose request carried no OCR rows keeps the model's
       value: the demo's seeded answer assumes an OCR pass that has not been recorded.
-    - `frames_used` gains every frame an identifier was read in (requirement 8).
+    - `frames_used` gains every frame an identifier was read in (requirement 7).
+    - An identifier typed `fcc_id` whose value has no FCC ID shape (a UL file number such as E64383, say) is
+      retyped `other`, so that the Researcher looks nothing up for it (requirement 8).
     - A null `identifiers` or `visible_condition` is left out, which is what the JSON Schema allows.
     """
     texts = list(ocr_texts)
@@ -64,6 +77,13 @@ def settle(result: Mapping[str, Any], ocr_texts: Iterable[str], *, replay: bool 
     if "identifiers" in settled and (texts or not replay):
         settled["identifiers"] = [
             dict(identifier) | {"ocr_agrees": ocr_read(identifier["value"], texts)}
+            for identifier in settled["identifiers"]
+        ]
+    if "identifiers" in settled:
+        settled["identifiers"] = [
+            dict(identifier) | {"type": "other"}
+            if identifier["type"] == "fcc_id" and not fcc_id_shaped(identifier["value"])
+            else identifier
             for identifier in settled["identifiers"]
         ]
     used = list(settled["frames_used"])
