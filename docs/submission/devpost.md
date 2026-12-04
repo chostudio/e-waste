@@ -2,7 +2,7 @@
 
 Category: Resurrection. Bonus: Best Student Project (Resurrection). The judges' URL, the video link and the
 student details go in the form itself, not in this file. Every number below has its command or PR in
-`kiro-writeup.md` or beside it; they were read on `main` at 8cc898c, 2026-12-04 around 12:00 PST.
+`kiro-writeup.md` or beside it; they were read on `main` at 9d888e1, 2026-12-04 at 12:31 PST.
 
 ## Inspiration
 
@@ -39,7 +39,7 @@ The Blender worker builds the 3D model from a scene plan of millimetre-sized par
 and Android and USDZ for iPhone Quick Look. The web app is React with three.js. Everything runs in Podman
 containers on one AlmaLinux server behind Caddy.
 
-**Kiro, spec first.** There are ten Kiro specs in `.kiro/specs/`: 84 requirements and 338 `SHALL`
+**Kiro, spec first.** There are ten Kiro specs in `.kiro/specs/`: 84 requirements and 342 `SHALL`
 criteria, mostly in EARS form. Each spec has a design that lists correctness properties, and a task list.
 
 - Kiro Crew built five features from their specs, requirements first and code last: the Ideator, the Manual
@@ -51,7 +51,7 @@ criteria, mostly in EARS form. Each spec has a design that lists correctness pro
   line leaking to the user, a wrong clip limit in an error message, a rounded upload limit, a blank safety step
   that a Hypothesis property caught, battery and drive variant rules that no code applied (found while tracing
   the spec), and a UL file number typed as an FCC ID (found by a live run, then written into the spec).
-- 174 Hypothesis property tests in the repo, many of them written by Kiro Crew, guard rules that must hold for
+- 176 Hypothesis property tests in the repo, many of them written by Kiro Crew, guard rules that must hold for
   every input: teardown step order, the closed-world idea check, blocked network ranges, the confidence range.
 
 **Steering, hooks, agents, power, MCP.** Nine steering files hold the rules (contracts, tests, safety,
@@ -63,8 +63,8 @@ agents: a read-only `contract-reviewer` that found 12 disagreements between spec
 the contract checks for reuse. On the last day a Kiro Crew conductor ran parallel subagents, each in its own
 git worktree, and chose a model per task.
 
-**Honest share.** Kiro Crew used 927.46 credits over 183 turns (`kirocrew usage --days 30`). By git trailers
-Kiro wrote 23 of 140 commits and 13.9% of the added lines overall, 34.4% in the last week. Most other code was
+**Honest share.** Kiro Crew used 1085.29 credits over 204 turns (`kirocrew usage --days 30`). By git trailers
+Kiro wrote 25 of 146 commits and 14.7% of the added lines overall, 35.2% in the last week. Most other code was
 written with Claude Code, and `kiro-writeup.md` lists which tool built what.
 
 ## Challenges
