@@ -301,11 +301,15 @@ function Paths({ atlas, state }: { atlas: Atlas; state: SceneState }) {
 }
 
 function Labels({ atlas, state, current }: { atlas: Atlas; state: SceneState; current: string | null }) {
-  const at = useMemo(() => declutter(atlas.labels, 0.12), [atlas.labels]);
-  // A stage whose frames are all hidden (the clock build, without our film's close-ups) gets no label.
+  // A stage whose frames are all hidden (the clock build, without our film's close-ups) gets no label, and does not
+  // push the shown labels away from their islands.
   const shown = useMemo(
     () => new Set(atlas.frames.filter((f) => f.s !== "f" || state.showFilm).map((f) => f.st)),
     [atlas, state.showFilm],
+  );
+  const at = useMemo(
+    () => declutter(Object.fromEntries(Object.entries(atlas.labels).filter(([id]) => shown.has(id))), 0.12),
+    [atlas.labels, shown],
   );
   const focus = state.focus;
   return (

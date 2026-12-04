@@ -109,6 +109,11 @@ def main() -> None:
     rows = json.loads((work / "frames.json").read_text())
     path = work / "crops.json"
     old = json.loads(path.read_text()) if path.exists() else {}
+    # the first version wrote [x0, y0, x1, y1, score] or null per file; its boxes are the detector's
+    old = {
+        f: b if isinstance(b, dict) else {"box": b[:4] if b else None, "score": b[4] if b else 0.0, "by": "detector"}
+        for f, b in old.items()
+    }
     if "--detect" in sys.argv or any(r["file"] not in old for r in rows):
         boxes = detect(work, rows)
     else:

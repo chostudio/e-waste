@@ -16,7 +16,8 @@ export interface AtlasFrame {
   st: string;
   /** Position on the 3D map, about -1..1. */
   p: Vec3;
-  /** Nearest frames by cosine (indices into frames), frames of the same source less than 8 s apart left out. */
+  /** Real frames: nearest frames by cosine (indices into frames), real frames less than 8 s apart left out. Our
+   * frames: their nearest labelled real frames, the ones that vote. */
   nb: number[];
   sim: number[];
   /** The stage most of the 10 nearest labelled real frames show, and how many of them show it. */

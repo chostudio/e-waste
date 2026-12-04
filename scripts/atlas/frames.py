@@ -35,7 +35,7 @@ def frame_list(work: Path, stages: dict) -> list[dict]:
             i = int(f.stem)
             if src == "real":
                 t = i / stages["real"]["fps"]
-                stage = next(s for a, b, s in stages["real"]["spans"] if a <= t <= b)
+                stage = next((s for a, b, s in stages["real"]["spans"] if a <= t <= b), "other")
             else:
                 frame = scene[i] if src == "top" else round(i / film["fps"] * film["source_fps"]) + 1
                 t = (frame - 1) / film["source_fps"] if src == "top" else i / film["fps"]
