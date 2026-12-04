@@ -26,6 +26,7 @@ from .validation import ContractError
 
 logger = logging.getLogger(__name__)
 STORAGE_DOWN = "File storage is not reachable right now. Try again in a minute."
+UPLOADS_OFF = "This site runs the recorded demo only; uploading your own video is turned off."
 # ASCII digits only: `\d` would also take the digits of other scripts.
 ZIP_CODE = re.compile(r"([0-9]{5})?")
 
@@ -113,8 +114,11 @@ def create_job(request: Request) -> Response:
     """Start a job for the user's own video and say where to PUT it; POST /uploaded then starts segment 1.
 
     The body is ignored, so nothing a client sends here can set `replay` (requirement 11). `delete_after` is
-    set now as well, so a video that arrives but is never confirmed is still swept 24 hours later.
+    set now as well, so a video that arrives but is never confirmed is still swept 24 hours later. A host
+    without LIVE_UPLOADS refuses before it makes anything.
     """
+    if not settings.LIVE_UPLOADS:
+        return Response({"error": UPLOADS_OFF}, status=403)
     job = Job.objects.create(delete_after=timezone.now() + housekeeping.KEEP_FOR)
     seconds = settings.UPLOAD_URL_SECONDS
     try:

@@ -257,6 +257,7 @@ Celery beat (`CELERY_BEAT_SCHEDULE` in `config/settings.py`) runs two tasks on t
 | `S3_PUBLIC_ENDPOINT_URL` | `S3_ENDPOINT_URL` | the endpoint the browser reaches, for the presigned PUT of the video and the presigned GETs of a stored model (`http://127.0.0.1:8333` for compose) |
 | `S3_BUCKET`, `AWS_REGION` | `e-waste-dev`, `us-west-2` | |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | unset: boto3's chain | the instance role on the VM |
+| `LIVE_UPLOADS` | off | `1` lets `POST /api/jobs` make upload jobs; otherwise it answers 403 and the host serves the recorded demo only. The web client's `VITE_LIVE_UPLOADS` only hides the button |
 | `UPLOAD_URL_SECONDS` | `600` | how long the upload URL is valid |
 | `UPLOAD_MAX_BYTES` | `300000000` | the largest video `/uploaded` accepts, and the most the media stage downloads |
 | `UPLOAD_CORS_ORIGINS` | `https://<SITE_HOST>` when `SITE_HOST` is set, else `http://localhost:5173,http://127.0.0.1:5173` | comma-separated origins that `ensure_bucket` allows to `PUT` with a `Content-Type` header (the upload) and to `GET` (the viewer loading a stored model). `.env.example` sets `SITE_HOST=localhost`, so local development sets this to the http origin |
