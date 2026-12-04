@@ -89,3 +89,17 @@ def test_the_raw_video_is_stored_nowhere_but_its_own_key__media_10_1_10_3(ffmpeg
     assert set(keys_under(prefix)) == expected
     raw = clip.read_bytes()
     assert [key for key in expected if storage.get(key) == raw] == [storage.video_key(job.id)]
+
+
+def test_a_video_replaced_after_the_upload_check_is_refused_before_decoding__media_1_4(
+    s3, tmp_path, monkeypatch
+):
+    def refuse(*args, **kwargs):
+        raise AssertionError("a replaced video is refused before ffmpeg runs")
+
+    monkeypatch.setattr(media.video, "duration_seconds", refuse)
+    job = Job.objects.create(upload_etag='"not-the-etag-of-this-object"')
+    storage.put(storage.video_key(job.id), b"another video", "video/mp4")
+    with pytest.raises(media.MediaError, match="changed after it was uploaded"):
+        media.run(job, {})
+    assert keys_under(storage.job_prefix(job.id)) == [storage.video_key(job.id)]
