@@ -22,6 +22,7 @@ import {
   stageColour,
   stageName,
   TEARDOWN,
+  tileBackground,
 } from "./model";
 
 const SPEED: Record<Mode, number> = { a: 14, b: 2.5 }; // seconds of clip per second of play
@@ -52,15 +53,17 @@ function Chip({ atlas, stage }: { atlas: Atlas; stage: string }) {
   );
 }
 
-function Picture({ f, big }: { f: AtlasFrame; big?: boolean }) {
+function Picture({ atlas, k, big }: { atlas: Atlas; k: number; big?: boolean }) {
+  const f = atlas.frames[k];
   return (
     <img
+      key={k}
       src={previewUrl(f)}
       alt={`${SOURCE_NAMES[f.s]} at ${clock(f.t)}`}
       width={384}
       height={216}
       className={`${f.s === "r" ? "" : "ours"}${big ? " big" : ""}`}
-      style={{ borderColor: stageColour(f.st) }}
+      style={{ borderColor: stageColour(f.st), ...tileBackground(k, atlas.tile) }}
     />
   );
 }
@@ -85,7 +88,7 @@ function Neighbours({ atlas, f, onPick }: { atlas: Atlas; f: AtlasFrame; onPick:
           return (
             <li key={j}>
               <button type="button" onClick={() => onPick(j)} style={{ borderColor: stageColour(g.st) }}>
-                <img src={previewUrl(g)} alt="" width={96} height={54} loading="lazy" />
+                <img src={previewUrl(g)} alt="" width={96} height={54} style={tileBackground(j, atlas.tile)} />
                 <span className="mono">
                   {g.s === "r" ? "real" : "ours"} {clock(g.t)} · {f.sim[n].toFixed(2)}
                 </span>
@@ -105,7 +108,7 @@ function FramePanel({ atlas, k, onPick }: { atlas: Atlas; k: number; onPick: (k:
   const agrees = f.vote === f.st;
   return (
     <div className="atlas-frame">
-      <Picture f={f} big />
+      <Picture atlas={atlas} k={k} big />
       <Caption atlas={atlas} f={f} />
       <dl className="atlas-facts">
         <dt>Its {atlas.k} nearest real frames say</dt>
@@ -131,7 +134,7 @@ function ComparePanel({ atlas, k, onPick }: { atlas: Atlas; k: number; onPick: (
   const same = real !== null && real.st === f.st;
   return (
     <div className="atlas-frame atlas-compare">
-      <Picture f={f} big />
+      <Picture atlas={atlas} k={k} big />
       <Caption atlas={atlas} f={f} />
       <p className={`atlas-verdict ${comparable ? (same ? "good" : "bad") : ""}`}>
         {real === null
@@ -145,7 +148,7 @@ function ComparePanel({ atlas, k, onPick }: { atlas: Atlas; k: number; onPick: (
       </p>
       {real !== null && (
         <button type="button" className="atlas-pair" onClick={() => onPick(r as number)}>
-          <Picture f={real} big />
+          <Picture atlas={atlas} k={r as number} big />
           <Caption atlas={atlas} f={real} />
         </button>
       )}

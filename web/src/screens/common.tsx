@@ -78,23 +78,37 @@ const STAGE_STATUS_TEXT: Record<StageStatus["status"], string> = {
   failed: "Failed",
 };
 
-export function StageList({ stages }: { stages: StageStatus[] }) {
+export function StageList({
+  stages,
+  results,
+}: {
+  stages: StageStatus[];
+  /** What each stage found (screens/stageResult.ts), shown under a done stage in place of "Done". */
+  results?: Readonly<Record<string, string>>;
+}) {
   const anyStandin = stages.some((stage) => stage.standin);
   return (
     <div>
       <ol className="stages">
-        {stages.map((stage) => (
-          <li key={stage.name} className={`stage stage-${stage.status}`}>
-            <span className="stage-dot" aria-hidden="true" />
-            <span className="stage-name">{STAGE_LABELS[stage.name] ?? stage.name}</span>
-            {stage.standin && (
-              <span className="badge" title="Recorded example, not a model answer">
-                Recorded example
-              </span>
-            )}
-            <span className="stage-status">{STAGE_STATUS_TEXT[stage.status] ?? stage.status}</span>
-          </li>
-        ))}
+        {stages.map((stage) => {
+          const result = stage.status === "done" ? results?.[stage.name] : undefined;
+          return (
+            <li key={stage.name} className={`stage stage-${stage.status}`}>
+              <span className="stage-dot" aria-hidden="true" />
+              <span className="stage-name">{STAGE_LABELS[stage.name] ?? stage.name}</span>
+              {stage.standin && (
+                <span className="badge" title="Recorded example, not a model answer">
+                  Recorded example
+                </span>
+              )}
+              {result ? (
+                <span className="stage-result">{result}</span>
+              ) : (
+                <span className="stage-status">{STAGE_STATUS_TEXT[stage.status] ?? stage.status}</span>
+              )}
+            </li>
+          );
+        })}
       </ol>
       {anyStandin && (
         <p className="fine stage-key">
@@ -109,7 +123,7 @@ export function StageList({ stages }: { stages: StageStatus[] }) {
 export function StagesDisclosure({ stages }: { stages: StageStatus[] }) {
   return (
     <details className="card disclosure">
-      <summary>Pipeline stages</summary>
+      <summary>How the agents got here</summary>
       <StageList stages={stages} />
     </details>
   );
@@ -158,7 +172,7 @@ export function SourceList({ sources }: { sources: readonly SourceRef[] }) {
 export function InventoryView({ inventory }: { inventory: UserInventory }) {
   return (
     <div className="inventory">
-      <h4>Extras you have or will buy</h4>
+      <h4>From your drawer</h4>
       {inventory.extras.length === 0 ? (
         <p className="fine">None.</p>
       ) : (
@@ -183,10 +197,7 @@ export function InventoryView({ inventory }: { inventory: UserInventory }) {
 
 export function DemoNote() {
   return (
-    <p className="note">
-      <strong>Recorded demo.</strong> This job replays a recorded run, so nothing here is a live model answer. Your
-      answers are already filled in.
-    </p>
+    <p className="note">A replay of one real run. Your answers are already filled in.</p>
   );
 }
 

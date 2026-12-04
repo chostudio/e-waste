@@ -80,3 +80,16 @@ The web client's `/atlas` page (`web/public/atlas/`, made by `scripts/atlas/`) s
 | `web/public/hero/drive.glb` (486 kB, 20,240 triangles) | the open 3.5-inch drive shown live on the start screen | our own Blender model from the film (variant D), modelled by hand with a teardown video frame as reference; nothing generated or downloaded | this repository's licence |
 
 Generated pictures visible in our stills: the drive lid's label (Higgsfield `seedream_5_0_flash`) and the two tools of the table above. The page says so. No still from any other video is used: the reference frame of the clip `xDO8-BTKMlc`, which has no reuse licence, sits only in a hidden comparison collection of the Blender file, and `scripts/atlas/render_top.py` keeps that collection out of the render.
+
+## Covers of the sample videos
+
+The start screen's sample cards (`web/public/samples/`) each show one real frame of a teardown or unboxing video, cropped 4:3. The 2.5-inch drive's label is blurred, so no serial number shows. Each card names the video's author.
+
+| File | From | License |
+|---|---|---|
+| `hdd35.jpg` | "Hard Disk Drive Teardown ASMR Part 2" by Tek4You, https://www.youtube.com/watch?v=RSPVUHy0hKQ | CC BY |
+| `router.jpg` | Jaybon Sapilan, https://www.youtube.com/watch?v=JHnmEgwWRFs | CC BY |
+| `mouse.jpg` | Out of the BOX UNBOXING, https://www.youtube.com/watch?v=xpzzsreXcZQ | CC BY |
+| `controller.jpg` | Angry Canadian Gamer, https://www.youtube.com/watch?v=jDANqx1G21U | CC BY |
+| `hdd25.jpg` | Mostly Helpful, https://www.youtube.com/watch?v=kG2I9Gfz9k8 | CC BY |
+| `dvd.jpg` | Carlos Mikael, https://www.youtube.com/watch?v=ic_L5zn-418 | CC BY |

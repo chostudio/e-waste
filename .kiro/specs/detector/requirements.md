@@ -1,6 +1,6 @@
 # Requirements: Detector
 
-The Detector reads the media worker's keyframes, label crops and OCR table and writes a `DetectionResult` (`schemas/detection_result.schema.json`): one to three candidates for what the device is, the identifiers printed on it, and the frames it relied on. It reports what the images show. Code settles what code knows better (OCR agreement, `frames_used`, the type of an FCC ID). Background: `docs/kiro-inputs/detector.md` (the hand-written input of this spec, written after the code), `docs/research/04-detection.md`, `work/kiro/eval/stages-eval.md` (problem 5), `.kiro/steering/contracts.md`.
+The Detector reads the media worker's keyframes, label crops and OCR table and writes a `DetectionResult` (`schemas/detection_result.schema.json`): one to three candidates for what the device is, the identifiers printed on it, and the frames it relied on. It reports what the images show. Code settles what code knows better (OCR agreement, `frames_used`, the type of an FCC ID). Background: `docs/kiro-inputs/detector.md` (the hand-written input of this spec, written after the code), `docs/research/04-detection.md`, the live evaluation of 2026-12-04 (summarized in `docs/submission/kiro-writeup.md`, section 2), `.kiro/steering/contracts.md`.
 
 Terms. The **index** is the media stage's `media_index.json`: the video hash, the ffmpeg filter, the frames, the crops and the OCR rows. A **label region** is the frame and box that one label crop was cut from; its **turned copy** is the same crop rotated 180 degrees. A **token** is a run of characters between separators; the separators are white space and `: ; , / ( ) [ ]`. A **settled** answer is the model's answer after `rules.settle`.
 
@@ -81,7 +81,7 @@ Terms. The **index** is the media stage's `media_index.json`: the video hash, th
 
 ## Requirement 8: An FCC ID has the shape of one
 
-**User story:** As the operator, I do not want an FCC lookup, a source and a confidence credit for a string that is not an FCC ID (`work/kiro/eval/stages-eval.md`, problem 5: a UL file number, `E64383`, typed `fcc_id`).
+**User story:** As the operator, I do not want an FCC lookup, a source and a confidence credit for a string that is not an FCC ID (the live evaluation of 2026-12-04, summarized in `docs/submission/kiro-writeup.md` section 2: a UL file number, `E64383`, typed `fcc_id`).
 
 #### Acceptance criteria
 

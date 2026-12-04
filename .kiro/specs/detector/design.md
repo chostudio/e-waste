@@ -45,7 +45,7 @@ These are the property-based tests (`agents/detector/tests/test_properties.py`, 
 6. **The OCR table decides.** For every answer, claim and OCR table, a settled `ocr_agrees` equals `ocr_read(value, table)`; an identifier read inside any separators agrees; a value with `?`, or made of separators, never agrees; settling twice gives what settling once gives. _Validates: Requirements 4.1, 4.2, 4.3_
 7. **Frames are closed.** For every answer, the frames the identifiers cite are in the settled `frames_used`, the model's list stays at the front, and only the missing frames are added. _Validates: Requirements 7.1_
 8. **The request is bounded.** For every index, even one that repeats a crop, the request holds at most 20 images, the sharpest 8 frames, and whole regions of at most 4; it passes `canonical_request`. _Validates: Requirements 6.1, 6.2, 6.3_
-9. **Identities are distinct.** For every index, no two images of a request share an identity, and each follows its naming line. _Validates: Requirements 6.5, 6.6_
+9. **Identities are distinct.** For every index, no two images of a request share an identity. (The test checks distinct identities only, not each image's naming line.) _Validates: Requirements 6.5, 6.6_
 10. **FCC shape.** A grantee code with a product code keeps `fcc_id`; a UL file number, with or without a hyphen or space, a value of 3 characters or fewer and a value of 20 or more are retyped `other`; the candidate that names it stays valid; every other type is untouched. _Validates: Requirements 8.1, 8.2, 8.3_
 
 Example-based tests cover Requirements 1.2 to 1.5, 2.3, 3.2, 4.4, 5.3, 6.4, 6.5, 8.3 and 8.4. The demo chain test (`jobs/tests`) is the check that the replay key did not move.
@@ -53,10 +53,13 @@ Example-based tests cover Requirements 1.2 to 1.5, 2.3, 3.2, 4.4, 5.3, 6.4, 6.5,
 ## What the properties found
 
 - **A repeated crop breaks the 20-image bound** (property 8, requirement 6.3). An index with more than 8 crops of one region gave a request with more than 20 images, and `canonical_request` raised `TooManyImages`. The media stage never writes such an index, but the Detector reads it from storage. `request.crops` now keeps one crop per region and rotation.
-- **A UL file number passes as an FCC ID** (property 10, requirement 8; eval problem 5). `E64383` is 6 characters and fits a 5-character grantee code with a 1-character product code. Only a rule that names the UL pattern tells them apart.
+Only the repeated crop was found by a property. The UL file number below was found by the live evaluation; property 10 was written afterwards so it cannot come back.
+
+- **A UL file number passes as an FCC ID** (found by the live evaluation, problem 5; encoded as property 10, requirement 8). `E64383` is 6 characters and fits a 5-character grantee code with a 1-character product code. Only a rule that names the UL pattern tells them apart.
 
 ## Decisions and limits
 
 - **Frame numbers are not checked against the frames sent.** A model that cites frame 99 of a clip with 60 frames passes. `frames_used` only chooses which frames the Researcher shows again, and `researcher/request.frames` skips a number the index does not hold. Upgrade path: a context variable with the sent frames, read in `problems`, like the Researcher's `Offered`.
 - **A contradictory answer passes.** `label_found: false` with identifiers is valid. The shared test helper `agents/llm/tests/helpers.py` draws such answers for other stages, and a rule here would break them.
+- **The UL pattern can retype a real FCC ID.** `rules.UL_FILE_NUMBER` (E and digits) also matches a real FCC ID whose grantee code is E plus two digits and whose product code is all digits; such an ID is retyped `other` and loses its FCC lookup. Upgrade path: check the grantee code against the FCC grantee list.
 - **No repair retry for the FCC type.** See "Rules versus settling".
