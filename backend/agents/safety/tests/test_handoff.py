@@ -50,7 +50,7 @@ def researched_links() -> set[str]:
 # The swollen power bank
 
 
-def test_the_swollen_power_bank_gets_a_card_shaped_like_the_example__safety_4():
+def test_the_swollen_power_bank_gets_a_card_shaped_like_the_example__safety_9_2():
     card = swollen_card()
     written = example("swollen_power_bank", "disposal_handoff")
     validate("disposal_handoff", card)
@@ -61,14 +61,14 @@ def test_the_swollen_power_bank_gets_a_card_shaped_like_the_example__safety_4():
     }
 
 
-def test_the_reason_names_the_blocking_part_and_its_class_in_one_sentence__safety_4():
+def test_the_reason_names_the_blocking_part_and_its_class_in_one_sentence__safety_4_3():
     reason = swollen_card()["reason"]
     assert "Lithium-ion cell pack" in reason
     assert "swollen, punctured, leaking or hot" in reason  # the policy's words for damaged_lithium
     assert reason.endswith(".") and ". " not in reason
 
 
-def test_the_card_says_what_the_policy_row_says_to_do__safety_4():
+def test_the_card_says_what_the_policy_row_says_to_do__safety_4_4():
     # "Stop charging. Isolate it. Contact the manufacturer. Never a collection box."
     card = swollen_card()
     now, never = text_of(card["do_now"]), text_of(card["do_not"])
@@ -76,12 +76,12 @@ def test_the_card_says_what_the_policy_row_says_to_do__safety_4():
     assert "collection box" in never
 
 
-def test_the_card_rules_out_trash_curbside_bin_and_mail__safety_4():
+def test_the_card_rules_out_trash_curbside_bin_and_mail__safety_4_5():
     never = text_of(swollen_card()["do_not"])
     assert "trash" in never and "curbside" in never and "mail" in never
 
 
-def test_the_oregon_option_carries_the_programs_page_and_phone__safety_4():
+def test_the_oregon_option_carries_the_programs_page_and_phone__safety_7_2():
     options = {option["kind"]: option for option in swollen_card()["dropoff_options"]}
     assert options["oregon_ecycles"]["url"] == OREGON_ECYCLES
     assert options["oregon_ecycles"]["phone"] == "888-769-0149"
@@ -92,19 +92,19 @@ def test_the_oregon_option_carries_the_programs_page_and_phone__safety_4():
 # The manufacturer contact
 
 
-def test_a_damaged_battery_of_a_known_brand_names_the_brand__safety_4():
+def test_a_damaged_battery_of_a_known_brand_names_the_brand__safety_4_7():
     assert "Acme" in card_for("Leaking lithium-ion cell", brand="Acme")["manufacturer_contact"]
 
 
 @pytest.mark.parametrize("brand", ["Unbranded", "unbranded", "Unknown", "unknown (no label)", "", " "])
-def test_a_damaged_battery_of_no_known_brand_sends_the_user_to_the_seller__safety_4(brand):
+def test_a_damaged_battery_of_no_known_brand_sends_the_user_to_the_seller__safety_4_7(brand):
     contact = card_for("Leaking lithium-ion cell", brand=brand)["manufacturer_contact"]
     assert "seller" in contact
     assert brand.strip() == "" or brand not in contact
 
 
 @pytest.mark.parametrize("hazard_class", sorted(set(BLOCKING) - {"damaged_lithium"}))
-def test_only_a_damaged_battery_gets_a_manufacturer_contact__safety_4(hazard_class):
+def test_only_a_damaged_battery_gets_a_manufacturer_contact__safety_4_7(hazard_class):
     assert "manufacturer_contact" not in card_for(BLOCKING[hazard_class])
 
 
@@ -113,14 +113,14 @@ def test_only_a_damaged_battery_gets_a_manufacturer_contact__safety_4(hazard_cla
 
 @pytest.mark.parametrize("zip_code", ["", "97331", "10001"])
 @pytest.mark.parametrize("hazard_class", sorted(BLOCKING))
-def test_every_blocking_class_gets_a_valid_card_that_names_the_part__safety_4(hazard_class, zip_code):
+def test_every_blocking_class_gets_a_valid_card_that_names_the_part__safety_4_3(hazard_class, zip_code):
     card = card_for(BLOCKING[hazard_class], zip_code)
     validate("disposal_handoff", card)
     assert BLOCKING[hazard_class] in card["reason"]
     assert card["reason"].endswith(".") and ". " not in card["reason"]
 
 
-def test_the_rows_with_a_card_are_the_block_job_rows__safety_4():
+def test_the_rows_with_a_card_are_the_block_job_rows__safety_4_10():
     assert set(BLOCKING) == {name for name, row in rules.ROWS.items() if row.outcome == "block_job"}
     for name in BLOCKING:
         listed = parts_list(part("thing", BLOCKING[name]))
@@ -128,12 +128,12 @@ def test_the_rows_with_a_card_are_the_block_job_rows__safety_4():
 
 
 @pytest.mark.parametrize("hazard_class", ["crt", "microwave", "refrigerant", "damaged_lithium"])
-def test_a_blocked_device_stays_out_of_trash_curbside_bin_and_mail__safety_4(hazard_class):
+def test_a_blocked_device_stays_out_of_trash_curbside_bin_and_mail__safety_4_5(hazard_class):
     never = text_of(card_for(BLOCKING[hazard_class])["do_not"])
     assert "trash" in never and "curbside" in never and "mail" in never
 
 
-def test_an_ionization_smoke_detector_may_go_in_the_household_garbage__safety_4():
+def test_an_ionization_smoke_detector_may_go_in_the_household_garbage__safety_4_5():
     # The policy row: "Remove the battery. Household garbage or a community program."
     card = card_for(BLOCKING["ionization_smoke_detector"])
     now, never = text_of(card["do_now"]), text_of(card["do_not"])
@@ -142,20 +142,20 @@ def test_an_ionization_smoke_detector_may_go_in_the_household_garbage__safety_4(
     assert "open" in never
 
 
-def test_a_crt_is_handed_off_unopened__safety_4():
+def test_a_crt_is_handed_off_unopened__safety_4_4():
     # The policy row: "Do not open. Hand off to Oregon E-Cycles or a certified recycler."
     card = card_for(BLOCKING["crt"], "97331")
     assert "open" in text_of(card["do_not"])
     assert [option["kind"] for option in card["dropoff_options"]] == ["oregon_ecycles", "certified_recycler"]
 
 
-def test_a_device_wide_finding_is_about_the_device__safety_4():
+def test_a_device_wide_finding_is_about_the_device__safety_4_3():
     listed = parts_list(part("lid", "Top cover"))
     report = rules.evaluate(listed, [{"part": "device", "hazard_class": "microwave"}])
     assert "this device" in handoff.card(report["findings"], listed, "")["reason"]
 
 
-def test_the_most_urgent_block_writes_the_card__safety_4():
+def test_the_most_urgent_block_writes_the_card__safety_4_6():
     # A CRT is safe while it sits closed; a damaged battery can catch fire where it lies.
     listed = parts_list(
         part("tube", "CRT picture tube"),
@@ -168,7 +168,7 @@ def test_the_most_urgent_block_writes_the_card__safety_4():
     assert "Backup battery" in card["reason"] and "manufacturer_contact" in card
 
 
-def test_a_report_that_blocks_nothing_has_no_card__safety_4():
+def test_a_report_that_blocks_nothing_has_no_card__safety_4_8():
     listed = example("hdd_demo", "parts_list")
     report = rules.evaluate(listed, template("hdd_35")["hazards"])
     with pytest.raises(ValueError, match="no block_job finding"):
@@ -178,7 +178,7 @@ def test_a_report_that_blocks_nothing_has_no_card__safety_4():
 # The ZIP code and the links
 
 
-def test_without_a_zip_the_card_has_none_and_still_has_drop_off_options__safety_4():
+def test_without_a_zip_the_card_has_none_and_still_has_drop_off_options__safety_7_3():
     card = swollen_card("")
     validate("disposal_handoff", card)
     assert "zip" not in card
@@ -186,7 +186,7 @@ def test_without_a_zip_the_card_has_none_and_still_has_drop_off_options__safety_
     assert card["dropoff_options"]
 
 
-def test_oregon_e_cycles_is_offered_only_where_it_can_be_reached__safety_4():
+def test_oregon_e_cycles_is_offered_only_where_it_can_be_reached__safety_7_2():
     def kinds(zip_code: str) -> list[str]:
         return [option["kind"] for option in swollen_card(zip_code)["dropoff_options"]]
 
@@ -197,7 +197,7 @@ def test_oregon_e_cycles_is_offered_only_where_it_can_be_reached__safety_4():
 
 @pytest.mark.parametrize("zip_code", ["", "97331", "10001"])
 @pytest.mark.parametrize("hazard_class", sorted(BLOCKING))
-def test_every_drop_off_option_is_a_researched_link__safety_7(hazard_class, zip_code):
+def test_every_drop_off_option_is_a_researched_link__safety_7_1(hazard_class, zip_code):
     known = researched_links()
     for option in card_for(BLOCKING[hazard_class], zip_code)["dropoff_options"]:
         assert option["url"] in known
@@ -207,7 +207,7 @@ digits = st.text(alphabet="0123456789", min_size=3, max_size=3)
 
 
 @given(first=digits, second=digits, hazard_class=st.sampled_from(sorted(BLOCKING)), oregon=st.booleans())
-def test_a_card_holds_nothing_about_a_zip_but_the_zip_itself__safety_7(first, second, hazard_class, oregon):
+def test_a_card_holds_nothing_about_a_zip_but_the_zip_itself__safety_7_4(first, second, hazard_class, oregon):
     """Two ZIP codes of one region get the same card, the code aside: no locator data is kept or cached."""
     region = "97" if oregon else "10"
     one, other = (
@@ -222,7 +222,7 @@ def test_a_card_holds_nothing_about_a_zip_but_the_zip_itself__safety_7(first, se
 
 @hypothesis_settings(max_examples=200)
 @given(case=cases(), zip_code=st.one_of(st.just(""), st.from_regex(r"[0-9]{5}", fullmatch=True)))
-def test_every_blocked_report_gets_a_valid_card__safety_4_7(case, zip_code):
+def test_every_blocked_report_gets_a_valid_card__safety_4_2(case, zip_code):
     listed, hazards = case
     report = rules.evaluate(listed, hazards)
     if report["job_outcome"] != "blocked":
