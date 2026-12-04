@@ -82,7 +82,7 @@ def settle(result: Mapping[str, Any], ocr_texts: Iterable[str], *, replay: bool 
     if "identifiers" in settled:
         settled["identifiers"] = [
             dict(identifier) | {"type": "other"}
-            if identifier["type"] == "fcc_id" and not fcc_id_shaped(identifier["value"])
+            if identifier["type"] == "fcc_id" and not fcc_id_shaped(str(identifier["value"]))
             else identifier
             for identifier in settled["identifiers"]
         ]

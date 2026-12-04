@@ -44,13 +44,15 @@ def raw_answers(draw: st.DrawFn) -> dict:
         category=free_text,
         evidence=st.lists(free_text, min_size=1, max_size=2),
     )
-    answer = DetectionResult(
-        candidates=draw(st.lists(candidate, min_size=1, max_size=3)),
-        identifiers=found or None,
-        label_found=draw(st.booleans()),
-        refilm_hint=draw(st.none() | free_text),
-        visible_condition=draw(st.none() | free_text),
-        frames_used=draw(frame_numbers),
+    answer = DetectionResult.model_validate(
+        {
+            "candidates": draw(st.lists(candidate, min_size=1, max_size=3)),
+            "identifiers": found or None,
+            "label_found": draw(st.booleans()),
+            "refilm_hint": draw(st.none() | free_text),
+            "visible_condition": draw(st.none() | free_text),
+            "frames_used": draw(frame_numbers),
+        }
     )
     return answer.model_dump(mode="json", by_alias=True)
 
