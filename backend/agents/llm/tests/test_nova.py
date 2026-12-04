@@ -13,7 +13,7 @@ from pydantic import ValidationError
 
 from agents import llm
 from agents.detector.run import Detection
-from agents.llm import nova, providers
+from agents.llm import canonical, nova, providers
 from jobs import demo
 
 EXAMPLE = demo.recorded_output("detection_result")
@@ -279,3 +279,24 @@ def test_the_request_and_the_answer_fit_the_converse_api_as_botocore_describes_i
         response = client.converse(**params)
         stubber.assert_no_pending_responses()
     assert nova.validated(call, response, Detection) == Detection.model_validate(EXAMPLE)
+
+
+def test_nova_allows_the_teardown_32000_output_tokens__teardown_12_1(settings):
+    settings.LLM_PROVIDER = "nova"
+    call = replace(detector_call(settings), stage="teardown")
+    assert nova.converse_params(call)["inferenceConfig"] == {"maxTokens": 32000}
+
+
+def test_the_teardown_ceiling_does_not_move_the_replay_key__teardown_12_2(settings):
+    call = detector_call(settings)
+    teardown = replace(call, stage="teardown")
+    assert llm.load_prompt("teardown").max_tokens == 16000
+    assert canonical.canonical_request(teardown)["max_tokens"] == teardown.prompt.max_tokens
+    key = canonical.request_key(canonical.canonical_request(teardown))
+    assert key == canonical.request_key(canonical.canonical_request(replace(teardown, provider="replay")))
+
+
+@pytest.mark.parametrize("stage", ["detector", "researcher", "ideator", "modeler", "manual", "safety"])
+def test_every_other_stage_keeps_its_prompt_ceiling__teardown_12_3(settings, stage):
+    call = replace(detector_call(settings), stage=stage)
+    assert nova.converse_params(call)["inferenceConfig"] == {"maxTokens": call.prompt.max_tokens}

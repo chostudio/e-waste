@@ -39,6 +39,11 @@ IMAGE_FORMATS = {"image/jpeg": "jpeg", "image/png": "png", "image/gif": "gif", "
 REASONING = {"low": "low", "medium": "medium", "high": "medium", "xhigh": "medium", "max": "medium"}
 # A long answer takes minutes. One retry at most: a request that is sent twice is paid for twice.
 READ_TIMEOUT_SECONDS = 900
+# Output ceilings Nova gets above the prompt's own. Not keyed: `max_tokens` in prompt.md feeds the
+# replay key, so raising it there would move the recorded demo. Nova 2 Lite cut the Teardown answer off
+# at 16000 tokens on 2 of 5 new devices (live eval, 2026-12-04); 32000 gave a valid PartsList.
+# Teardown requirement 12.
+NOVA_MAX_TOKENS = {"teardown": 32000}
 MAX_ATTEMPTS = 2
 DECLINED = ("content_filtered", "guardrail_intervened")
 # For `unwrapped`: the JSON types a string may hold, and Python's three literals where they stand outside a
@@ -108,7 +113,7 @@ def converse_params(call: Call) -> dict[str, Any]:
         "modelId": MODEL_IDS[prompt.model]["nova"],
         "system": [{"text": prompt.system}],
         "messages": [{"role": "user", "content": converse_content(call.blocks)}],
-        "inferenceConfig": {"maxTokens": prompt.max_tokens},
+        "inferenceConfig": {"maxTokens": max(prompt.max_tokens, NOVA_MAX_TOKENS.get(call.stage, 0))},
         "toolConfig": {"tools": [{"toolSpec": answer_tool}], "toolChoice": {"tool": {"name": ANSWER_TOOL}}},
         "additionalModelRequestFields": {"reasoningConfig": reasoning},
     }
