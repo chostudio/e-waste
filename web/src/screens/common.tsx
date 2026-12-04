@@ -78,23 +78,37 @@ const STAGE_STATUS_TEXT: Record<StageStatus["status"], string> = {
   failed: "Failed",
 };
 
-export function StageList({ stages }: { stages: StageStatus[] }) {
+export function StageList({
+  stages,
+  results,
+}: {
+  stages: StageStatus[];
+  /** What each stage found (screens/stageResult.ts), shown under a done stage in place of "Done". */
+  results?: Readonly<Record<string, string>>;
+}) {
   const anyStandin = stages.some((stage) => stage.standin);
   return (
     <div>
       <ol className="stages">
-        {stages.map((stage) => (
-          <li key={stage.name} className={`stage stage-${stage.status}`}>
-            <span className="stage-dot" aria-hidden="true" />
-            <span className="stage-name">{STAGE_LABELS[stage.name] ?? stage.name}</span>
-            {stage.standin && (
-              <span className="badge" title="Recorded example, not a model answer">
-                Recorded example
-              </span>
-            )}
-            <span className="stage-status">{STAGE_STATUS_TEXT[stage.status] ?? stage.status}</span>
-          </li>
-        ))}
+        {stages.map((stage) => {
+          const result = stage.status === "done" ? results?.[stage.name] : undefined;
+          return (
+            <li key={stage.name} className={`stage stage-${stage.status}`}>
+              <span className="stage-dot" aria-hidden="true" />
+              <span className="stage-name">{STAGE_LABELS[stage.name] ?? stage.name}</span>
+              {stage.standin && (
+                <span className="badge" title="Recorded example, not a model answer">
+                  Recorded example
+                </span>
+              )}
+              {result ? (
+                <span className="stage-result">{result}</span>
+              ) : (
+                <span className="stage-status">{STAGE_STATUS_TEXT[stage.status] ?? stage.status}</span>
+              )}
+            </li>
+          );
+        })}
       </ol>
       {anyStandin && (
         <p className="fine stage-key">

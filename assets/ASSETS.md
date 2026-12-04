@@ -19,7 +19,7 @@ A model must be at real size in metres, with its origin in the middle of its box
 | `asset_ref` | Local file | Where it comes from | Size after preparing | License | Used by |
 |---|---|---|---|---|---|
 | `torx_screwdriver` | `assets/torx_screwdriver.glb` (77 kB) | Generated: a studio picture by Higgsfield's `seedream_5_0_flash`, turned into a model by `sam_3_3d` | 18.6 x 18.8 x 160 mm, tip towards -Z | AI-generated, under the Higgsfield Terms of Use; not under this repository's open-source licence | `hdd_demo` |
-| `spudger` | `assets/spudger.glb` (64 kB) | Generated the same way | 10.9 x 120 x 8.3 mm, the tapered end towards +Y | the same | `hdd_demo` |
+| `spudger` | `assets/spudger.glb` (64 kB) | Generated the same way | 10.9 x 120 x 8.3 mm, the tapered end towards +Y | the same | `hdd_demo`, `bluetooth_speaker` |
 
 What the generated screwdriver is not: its tip is a rough shape, not a six-point Torx star, and its handle is that of a plain screwdriver. It shows which tool a step takes and where it goes; it is not a drawing of a specific product.
 
@@ -72,5 +72,11 @@ The web client's `/atlas` page (`web/public/atlas/`, made by `scripts/atlas/`) s
 | Real teardown | 665 stills, 1 a second, scaled to 448 px wide and smaller | "Hard Disk Drive Teardown ASMR Part 2 \| No Talking, No Music" by Tek4You, https://www.youtube.com/watch?v=RSPVUHy0hKQ, uploaded 2026-07-02 | CC BY (YouTube's metadata: "Creative Commons Attribution license (reuse allowed)"); the page names the author, the title and the link |
 | Our film, close-ups | stills of our film v1 | our own Blender scene | this repository's licence, except the generated pictures below |
 | Our scene from above | the same scene rendered again from one camera above the bench | our own Blender scene | the same |
+
+## The start screen's drive
+
+| File | What it is | Where it comes from | License |
+|---|---|---|---|
+| `web/public/hero/drive.glb` (486 kB, 20,240 triangles) | the open 3.5-inch drive shown live on the start screen | our own Blender model from the film (variant D), modelled by hand with a teardown video frame as reference; nothing generated or downloaded | this repository's licence |
 
 Generated pictures visible in our stills: the drive lid's label (Higgsfield `seedream_5_0_flash`) and the two tools of the table above. The page says so. No still from any other video is used: the reference frame of the clip `xDO8-BTKMlc`, which has no reuse licence, sits only in a hidden comparison collection of the Blender file, and `scripts/atlas/render_top.py` keeps that collection out of the render.

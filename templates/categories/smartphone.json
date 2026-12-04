@@ -279,12 +279,14 @@
     {
       "part": "back_glass",
       "hazard_class": "magnets_sharp_glass",
-      "note": "Wear safety glasses and cover cracked glass with packing tape before heating it."
+      "note": "Wear safety glasses and cover cracked glass with packing tape before heating it.",
+      "required_step": "Wear safety glasses and cover cracked glass with packing tape before heating it."
     },
     {
       "part": "display_frame",
       "hazard_class": "magnets_sharp_glass",
-      "note": "Leave the display glued in the frame; cracked front glass cuts."
+      "note": "Leave the display glued in the frame; cracked front glass cuts.",
+      "required_step": "Leave the display glued in the frame; cracked front glass cuts."
     }
   ],
   "confirm_photo": "Only for a phone with a touchscreen: if the device has none, do not heat or open it; change the category in the app instead. The opened phone from the back with the glass back and the mid-cover removed, so the battery, the logic board and the camera modules all show. If the battery looks puffy, stop and report that in the app instead."

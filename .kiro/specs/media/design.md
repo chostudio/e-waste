@@ -14,7 +14,7 @@ storage ─▶ download (ETag, size cap) ─▶ duration_error ─▶ decode (4 
 
 | Module | Role | Requirements |
 |---|---|---|
-| `agents/media/run.py` | `run`, `process`, `duration_error`, `megabytes`, `store_recorded`; maps failures to client sentences | 1.1 to 1.4, 5.5, 6.1 to 6.3, 9.1 to 9.3, 10.1 to 10.3, 11.1, 11.2 |
+| `agents/media/run.py` | `run`, `process`, `duration_error`, `megabytes`, `store_recorded`; maps failures to client sentences, and any exception that is not a `ValueError` to one fixed sentence | 1.1 to 1.4, 5.5, 6.1 to 6.3, 9.1 to 9.3, 10.1 to 10.3, 11.1, 11.2 |
 | `agents/media/video.py` | ffmpeg (`_ffmpeg`, `duration_seconds`, `decode`, `ordered_frames`), `sharpness`, `dhash`, `rotate`, `fit_long_edge`, `jpeg` | 1.3, 1.5, 2.1 to 2.5, 3.1, 3.3, 6.1 to 6.3 |
 | `agents/media/selection.py` | `bucket_of`, `near_duplicate`, `select_frames` | 3.2, 3.4, 3.5 (3.6 by label-aware-frames) |
 | `agents/media/ocr.py` | `rapid_ocr`, `read_upright` | 4.1, 4.2, 4.5 |

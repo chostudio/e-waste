@@ -53,6 +53,13 @@ STREAM_ERRORS = (ResponseStreamingError, IncompleteReadError, ReadTimeoutError)
 ERRORS = (BotoCoreError, ClientError, StorageError)
 
 
+def megabytes(limit: int) -> str:
+    """A byte limit in megabytes, cut down to a tenth: a file over `limit` is then over the figure shown too.
+    Rounding to the nearest whole megabyte named 2 MB as the limit of 2.5 MB. The media stage and /uploaded
+    both use it."""
+    return f"{limit // 100_000 / 10:g}"
+
+
 def job_prefix(job_id: UUID | str) -> str:
     return f"{ROOT}{job_id}/"
 

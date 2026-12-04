@@ -366,8 +366,9 @@ button.quiet {
   }
 }
 
-/* Page */
+/* Page. Each screen comes in with a short rise instead of a hard cut; `backwards` leaves no transform behind. */
 .page {
+  animation: page-in 280ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   display: grid;
   align-content: start;
   gap: var(--s4);
@@ -531,6 +532,102 @@ button.quiet {
   width: 100%;
   height: auto;
   overflow: visible;
+}
+
+/* The live drive (StartScreen, HeroScene): a transparent canvas over the drawing, so the paper and the centre
+   lines show through. It fades in once its first frame is drawn, and the empty outline and its balloons fade out. */
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 400ms ease;
+  /* A soft light behind the drive: its cast base is nearly black and would sink into the blue paper. */
+  background: radial-gradient(ellipse 45% 50% at 50% 52%, rgb(255 255 255 / 0.16), transparent 70%);
+}
+
+.hero-shown .hero-canvas {
+  opacity: 1;
+}
+
+.view-outline,
+.view-balloon {
+  transition: opacity 400ms ease;
+}
+
+.hero-shown :is(.view-outline, .view-balloon) {
+  opacity: 0;
+}
+
+/* Under the drive: the caption at the left, the button and the hint at the right. */
+.drawing-view.hero-shown figcaption {
+  top: auto;
+  bottom: 0;
+  left: 0;
+  width: auto;
+  height: auto;
+  z-index: 2;
+  padding: 0;
+  text-align: left;
+}
+
+.hero-shown .view-value {
+  font-size: var(--fs-meta);
+}
+
+.hero-controls {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.hero-hint {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Tags on the open drive (HeroScene): lettered like the drawing's balloons, backed with the paper. */
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  padding: 2px var(--s2);
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.hero-tag-on {
+  opacity: 1;
+}
+
+.hero-tag-letter {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-tag,
+  .hero-canvas,
+  .view-outline,
+  .view-balloon {
+    transition: none;
+  }
 }
 
 /* Lines keep their width however large the drawing is shown. */
@@ -712,14 +809,15 @@ button.quiet {
 @media (min-width: 900px) {
   .page.start {
     align-content: center;
-    max-width: 1120px;
+    max-width: 1280px;
     min-height: 100dvh;
     padding: var(--s7);
   }
 
-  /* The copy on the left; the view and its key on the right; the title block in the bottom right corner. */
+  /* The copy on the left; the view, the larger half, and its key on the right; the title block in the bottom
+     right corner. */
   .drawing {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     grid-template-areas: "copy view" "copy key" ". title";
   }
 
@@ -1047,6 +1145,13 @@ button.quiet {
   }
 }
 
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
 /* Facts, sources, checks */
 .fact-row {
   display: grid;
@@ -1224,6 +1329,23 @@ button.quiet {
   inset: 0;
 }
 
+/* The drawing paper's grid over the 3D view too, fading out towards the middle where the parts are: the manual is
+   the same sheet as the other screens. It takes no clicks. */
+.viewer-area::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:
+    60px 60px,
+    60px 60px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 45%, transparent 35%, #000 100%);
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 45%, transparent 35%, #000 100%);
+}
+
 .viewer-area canvas {
   touch-action: none;
 }
@@ -1370,11 +1492,38 @@ button.quiet {
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  animation: step-in 220ms ease-out backwards;
 }
 
+@keyframes step-in {
+  from {
+    opacity: 0;
+    translate: 6px 0;
+  }
+}
+
+/* The finish is the end of the story: its line is lettered larger, and its count in the accent. */
+.step-heading-done strong {
+  font-size: var(--fs-head);
+}
+
+.step-heading-done .step-count {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-heading {
+    animation: none;
+  }
+}
+
+/* The step's title is lettered like every other title: condensed capitals. */
 .step-heading strong {
-  font-size: var(--fs-body);
-  line-height: 1.25;
+  font-family: var(--font-cond);
+  font-size: var(--fs-title);
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
 
 .step-count {
@@ -1601,6 +1750,10 @@ button.quiet {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+  }
+
+  .page {
+    animation: none;
   }
 
   .stage-running .stage-dot {

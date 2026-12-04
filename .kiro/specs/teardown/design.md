@@ -25,14 +25,14 @@ PartsList
 | `agents/teardown/run.py` | `find`, `template_category`, `Teardown` validator, `run` | 1.1, 4.1, 5.7, 9.4, 10.1, 10.2 |
 | `agents/teardown/request.py` | the model request; guide text only by identity | 3.2, 4.2, 4.3, 9.3, 10.1 |
 | `agents/teardown/rules.py` | `problems` (reject), `settle` (fill in), `pointers` | 1.2, 1.3, 1.4, 3.1, 5.1 to 5.6, 6.1 to 6.3, 7.1, 7.2, 9.2 |
-| `agents/teardown/variants.py` | variant rules of three templates; `dropped`, `apply` | 11.1 to 11.4 |
+| `agents/teardown/variants.py` | variant rules of three templates; `dropped`, `apply` | 11.1 to 11.6 |
 
 ## Data flow details
 
 - **Pointers.** A source string is `S1#step4`, `S1#step4-6`, `S1#line123`, `T1` or a comma list of these; `rules.pointers` parses it. An anchor into a guide is checked against the guide's record; a record that leaves steps or lines out (a seeded one) can only have its form checked.
 - **Validation context.** `rules.problems` runs as a Pydantic validator inside `Teardown`. The rules that compare with the request read `Found` from a context variable that `run` sets around `llm.run`; `seed_fixture` validates without it.
 - **Settling order.** `variants.apply` runs first, so that the later steps see the list the user will get. It only removes: it never re-adds a part the model left out.
-- **Variant evidence.** `variants.evidence` joins the product's category and model on one line and gives each spec its own line, lower-cased. A rule reads lines, not photos.
+- **Variant evidence.** `variants.evidence` joins the product's category and model on one line and gives each spec its own line, lower-cased. A rule reads lines, not photos. The drive rule reads the category and model line first, and the mouse rule skips it (11.5, 11.6); a mention that a negator precedes in its clause does not count.
 - **Demo job.** The demo's template (`hdd_35`) has no variant rule, and `settle` is unchanged for it, so the seeded fixture and its key do not move. Variant rules run after the model call, so no prompt, schema or fixture key changed with this spec.
 
 ## Correctness properties
@@ -53,8 +53,9 @@ Property-based tests live in `agents/teardown/tests/` (`test_rules.py`, `test_va
 12. **Tools reach `tools_required`.** Every name in a guide's tools list is in the settled list, and the model's entries stay first. _Validates: Requirements 3.1_
 13. **Dropping parts closes.** For any set of parts to drop, `apply` leaves no `access_path` entry, fastener or hazard that names them, keeps the other parts field by field, leaves a list that still follows the rules, is idempotent and does not change its input. _Validates: Requirements 11.2_
 14. **A variant rule stays inside its template.** For any evidence, a rule names only parts its template lists, never the whole list, and never both sides of the drive split; a template with no rule, or no product, drops nothing. _Validates: Requirements 11.1, 11.3_
+15. **A name alone drops no battery part.** For any category and model text drawn from the rule words, and no specs, no part with a lithium or button-cell template hazard is dropped. _Validates: Requirements 11.6_
 
-Example-based tests cover Requirements 1.1, 1.5, 2.2, 3.2, 4.1, 4.3, 5.5, 5.6, 9.3, 9.4, 10.2 and the rules of each variant template (11.1, 11.3). A drift test reads every template note that starts with `Variant rule` and fails when `variants.RULES` lacks the template, or its parts list names a part the rule cannot drop. _Validates: Requirements 11.4_
+Example-based tests cover Requirements 1.1, 1.5, 2.2, 3.2, 4.1, 4.3, 5.5, 5.6, 9.3, 9.4, 10.2 and the rules of each variant template (11.1, 11.3, 11.5, 11.6). A drift test reads every template note that holds a `Variant rule` and fails when `variants.RULES` lacks the template, or its parts list names a part the rule cannot drop. _Validates: Requirements 11.4_
 
 ## Traceability: requirement to code to test
 
@@ -81,7 +82,7 @@ Test names end in the requirement ids (`__teardown_5`, `__teardown_11_2`); older
 | 9.2 | `rules._template_problems` | `test_the_template_source_names_the_settled_template__teardown_9`, property 7 |
 | 9.3, 9.4 | `request._template`, `run.template_category` | `test_the_request_carries_the_jobs_settled_template__teardown_9`, `test_the_demo_request_seed_fixture_computes_is_the_one_the_demo_job_makes__teardown_9` |
 | 10.1, 10.2 | `request._template`, `rules.settle` | `test_after_none_of_these_the_request_carries_no_template__teardown_9`, `test_after_none_of_these_no_template_source_is_listed__teardown_9`, property 8 |
-| 11.1 to 11.4 | `variants.py`, `rules.settle` | `tests/test_variants.py`, properties 13 and 14 |
+| 11.1 to 11.6 | `variants.py`, `rules.settle` | `tests/test_variants.py`, properties 13 and 14 |
 
 ## Decisions and limits
 

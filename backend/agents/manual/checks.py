@@ -13,7 +13,7 @@ from typing import Any
 Payload = Mapping[str, Any]
 
 DEVICE = "device"
-REMOVING = "translate"
+REMOVING = ("translate", "fade_out")  # as rules.REMOVING: a part that leaves the scene fades out
 
 
 def _dependencies(steps: Sequence[Payload]) -> list[str]:
@@ -65,10 +65,10 @@ def _cycles(steps: Sequence[Payload], position: Mapping[str, int]) -> list[str]:
 
 def _access_order(steps: Sequence[Payload], parts: Sequence[Payload]) -> list[str]:
     """Requirement 2: a part comes out after every part of its access_path has come out."""
-    out: dict[str, int] = {}  # part id -> index of the first teardown step that translates it
+    out: dict[str, int] = {}  # part id -> index of the first teardown step that removes it
     for index, step in enumerate(steps):
         anim = step["anim"]
-        if step["phase"] == "teardown" and anim["type"] == REMOVING:
+        if step["phase"] == "teardown" and anim["type"] in REMOVING:
             out.setdefault(anim["target"], index)
     access = {part["id"]: part["access_path"] for part in parts}
     found = []

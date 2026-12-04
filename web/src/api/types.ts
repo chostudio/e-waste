@@ -147,7 +147,7 @@ export type SafetyReport = {
   disposal?: DisposalHandoff;
 };
 /**
- * Researcher output. 'confidence' is computed by code from confidence_basis, never by the model: +0.5 OCR and model agree on the model string, +0.3 a lookup validates an identifier, +0.3 the same brand and model are read by OCR on at least 2 distinct frames (label_read_consistent), +0.3 the user typed the model from the label (user_typed), +0.2 three of four visual features match, -0.4 a conflicting identifier.
+ * Researcher output. 'confidence' is computed by code from confidence_basis, never by the model: +0.5 OCR and model agree on the model string, +0.3 a lookup validates an identifier, +0.3 the model is read by OCR on at least 2 distinct frames and the brand, when the candidate has one, on at least one of them (label_read_consistent), +0.3 the user typed the model from the label (user_typed), +0.2 three of four visual features match, -0.4 a conflicting identifier.
  */
 export type VerifiedProduct = {
   verdict: "match" | "mismatch" | "ambiguous";
@@ -743,7 +743,7 @@ export interface SourceRef {
   retrieved_at?: string;
 }
 /**
- * Modeler output and the only input of the bpy worker. The worker executes this plan with fixed code; it never runs model-written Python. Units are millimetres, Z-up; the worker converts to metres for glTF. Coordinate convention: the device's bottom face sits on z = 0 and the device is centred on X and Y, so every device part lies inside x in [-w/2, w/2], y in [-h/2, h/2], z in [0, d] of VerifiedProduct.dimensions_mm. Tools and build extras (inv_ ids) rest on a bench outside that envelope and are exempt from it. Static context parts that no step moves (for example the base casting) are allowed and appear in the manifest like any other part.
+ * Modeler output and the only input of the bpy worker. The worker executes this plan with fixed code; it never runs model-written Python. Units are millimetres, Z-up; the worker converts to metres for glTF. Coordinate convention: the device's bottom face sits on z = 0 and the device is centred on X and Y, so every device part lies inside x in [-w/2, w/2], y in [-h/2, h/2], z in [0, d] of VerifiedProduct.dimensions_mm, give or take a 10% margin of each dimension that the Modeler's check and the worker allow (a lid label may stand a little above d). Tools and build extras (inv_ ids) rest on a bench outside that envelope and are exempt from it. Static context parts that no step moves (for example the base casting) are allowed and appear in the manifest like any other part.
  */
 export interface ScenePlan {
   units: "mm";

@@ -314,7 +314,8 @@
     {
       "part": "heat_sink",
       "hazard_class": "magnets_sharp_glass",
-      "note": "Hold the heat sink by its base, because the thin fins can cut."
+      "note": "Hold the heat sink by its base, because the thin fins can cut.",
+      "required_step": "Hold the heat sink by its base, because the thin fins can cut."
     },
     {
       "part": "dc_jack",

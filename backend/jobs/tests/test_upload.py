@@ -213,3 +213,15 @@ def test_a_host_without_live_uploads_refuses_an_upload_job__orchestrator_7(api, 
     assert response.status_code == 403
     assert "error" in response.json()
     assert not Job.objects.exists()
+
+
+@pytest.mark.parametrize(("limit", "shown"), [(1_500_000, "1.5"), (2_500_000, "2.5"), (1_450_000, "1.4")])
+def test_the_limit_in_the_refusal_is_cut_to_a_tenth_like_the_media_stage__media_1_4(
+    api, settings, limit, shown
+):
+    settings.UPLOAD_MAX_BYTES = limit
+    doc = create(api)
+    put_video(doc, b"x" * (limit + 1))
+    response = api.post(f"/api/jobs/{doc['id']}/uploaded", {}, format="json")
+    assert response.status_code == 400
+    assert f"the limit is {shown} MB." in response.json()["error"]
