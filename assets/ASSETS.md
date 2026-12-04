@@ -62,3 +62,15 @@ Sources, licenses and the search that found them: `docs/research/12-reuse-3d-ass
 2. Cache tools and build extras only. Device parts are always parametric.
 3. Prepare it with `blender/prepare_asset.py`, save it as `assets/<asset_ref>.glb` with its credit file, add a row to the table, and bake again so every manifest that uses it carries the credit.
 4. For an open model, use a URL that already appears in `docs/research/`, or add the model to the research evidence first.
+
+## Frames on the atlas page
+
+The web client's `/atlas` page (`web/public/atlas/`, made by `scripts/atlas/`) shows stills from three sources. They are not worker assets, but they ship with the client, so their credits are kept here too.
+
+| Source | What ships | Where it comes from | License |
+|---|---|---|---|
+| Real teardown | 665 stills, 1 a second, scaled to 448 px wide and smaller | "Hard Disk Drive Teardown ASMR Part 2 \| No Talking, No Music" by Tek4You, https://www.youtube.com/watch?v=RSPVUHy0hKQ, uploaded 2026-07-02 | CC BY (YouTube's metadata: "Creative Commons Attribution license (reuse allowed)"); the page names the author, the title and the link |
+| Our film, close-ups | stills of our film v1 | our own Blender scene | this repository's licence, except the generated pictures below |
+| Our scene from above | the same scene rendered again from one camera above the bench | our own Blender scene | the same |
+
+Generated pictures visible in our stills: the drive lid's label (Higgsfield `seedream_5_0_flash`) and the two tools of the table above. The page says so. No still from any other video is used: the reference frame of the clip `xDO8-BTKMlc`, which has no reuse licence, sits only in a hidden comparison collection of the Blender file, and `scripts/atlas/render_top.py` keeps that collection out of the render.
