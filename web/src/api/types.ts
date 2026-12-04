@@ -743,7 +743,7 @@ export interface SourceRef {
   retrieved_at?: string;
 }
 /**
- * Modeler output and the only input of the bpy worker. The worker executes this plan with fixed code; it never runs model-written Python. Units are millimetres, Z-up; the worker converts to metres for glTF. Coordinate convention: the device's bottom face sits on z = 0 and the device is centred on X and Y, so every device part lies inside x in [-w/2, w/2], y in [-h/2, h/2], z in [0, d] of VerifiedProduct.dimensions_mm. Tools and build extras (inv_ ids) rest on a bench outside that envelope and are exempt from it. Static context parts that no step moves (for example the base casting) are allowed and appear in the manifest like any other part.
+ * Modeler output and the only input of the bpy worker. The worker executes this plan with fixed code; it never runs model-written Python. Units are millimetres, Z-up; the worker converts to metres for glTF. Coordinate convention: the device's bottom face sits on z = 0 and the device is centred on X and Y, so every device part lies inside x in [-w/2, w/2], y in [-h/2, h/2], z in [0, d] of VerifiedProduct.dimensions_mm, give or take a 10% margin of each dimension that the Modeler's check and the worker allow (a lid label may stand a little above d). Tools and build extras (inv_ ids) rest on a bench outside that envelope and are exempt from it. Static context parts that no step moves (for example the base casting) are allowed and appear in the manifest like any other part.
  */
 export interface ScenePlan {
   units: "mm";
