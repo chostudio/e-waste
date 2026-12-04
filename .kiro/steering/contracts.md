@@ -18,8 +18,8 @@ Generated Pydantic models drop the schemas' `if`/`then` conditions. So `run.py` 
 |---|---|---|
 | Media worker | video | frames, label crops, OCR table |
 | Detector | frames, crops, OCR table | #[[file:schemas/detection_result.schema.json]] |
-| Researcher | DetectionResult, frames | #[[file:schemas/verified_product.schema.json]] |
-| *pause: user confirms the product. Code matches the category templates against each offered `DetectionResult.candidates[].category`, and the user picks the template when the confirmed candidate's match is a tie or none. The user may also post a UserInventory here* | | |
+| Researcher | DetectionResult, frames, the media index's OCR rows (from them code works out `label_read_consistent` and which identifiers are contested) | #[[file:schemas/verified_product.schema.json]] |
+| *pause: user confirms the product. Code matches the category templates against each offered `DetectionResult.candidates[].category`, and the user picks the template when the confirmed candidate's match is a tie or none. The user may also post a UserInventory here, or type the model from the label (#[[file:schemas/user_identification.schema.json]]): code then writes a new DetectionResult version with the typed candidate first and reruns the Researcher alone, back to this pause* | | |
 | Teardown | VerifiedProduct, the category template settled at that pause (#[[file:schemas/category_template.schema.json]]), or none when the user picked "none of these" | #[[file:schemas/parts_list.schema.json]], which records the template as its `kind: "template"` source |
 | Safety gate | PartsList, and the `hazards` of the category template that `PartsList.sources` records, or none when the user picked "none of these" | #[[file:schemas/safety_report.schema.json]] (on a block: #[[file:schemas/disposal_handoff.schema.json]]) |
 | Ideator (chat) | PartsList, SafetyReport, the latest #[[file:schemas/user_inventory.schema.json]] version (an empty one, written when segment 2 starts, if the user declared nothing) | #[[file:schemas/build_ideas.schema.json]] |
