@@ -57,6 +57,7 @@ Terms. A *label read* is a model string that appears as whole tokens in the OCR 
 3. WHEN the OCR rows do not read the typed text, THE confidence SHALL come from `user_typed` and the other items only; typed text alone SHALL not reach 0.8.
 4. THE Researcher SHALL show its model call that the user typed the model, in the typed candidate's evidence line, and SHALL search with the typed text.
 5. WHEN the model answers `match` for the typed candidate, THE product's model SHALL contain the typed text, or the typed text SHALL contain the product's model, compared without case and punctuation, so that `Caviar AC28400` and `AC28400` agree.
+6. WHEN the DetectionResult holds a typed candidate, THE Researcher SHALL offer its model call that candidate only, so the model cannot choose a Detector guess the user has already overruled. (Added 2026-12-04 after the live eval: the model chose the brand-only candidate and `user_typed` was lost.)
 
 ### Requirement 5: The confirm screen asks, and takes the answer
 

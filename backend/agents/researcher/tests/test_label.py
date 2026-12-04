@@ -210,9 +210,42 @@ def test_the_product_model_may_be_part_of_the_typed_text_or_hold_it__identify_4_
         assert not [p for p in rules.problems(answer(product=product), seen) if "product's model" in p], model
     other = {"brand": "WD", "model": "WD5000", "category": "hdd"}
     assert [p for p in rules.problems(answer(product=other), seen) if "product's model" in p]
-    # A candidate from the Detector still needs the exact model.
-    _, plain = typed("WD Caviar AC28400", LABEL)
+    # A candidate from the Detector still needs the exact model. With a typed model the Detector's candidates
+    # are no longer offered (requirement 4.6), so this is a job where nothing was typed.
+    plain = offered(candidates=[WD], identifiers=[], ocr=LABEL)
     loose = {"brand": "WD", "model": "AC28400", "category": "hdd"}
-    assert [
-        p for p in rules.problems(answer(candidate_index=1, product=loose), plain) if "product's model" in p
-    ]
+    assert [p for p in rules.problems(answer(product=loose), plain) if "product's model" in p]
+
+
+# Requirement 4.6: a typed model is the only candidate the Researcher works on
+
+
+def _typed_detection() -> dict:
+    quantum = {"brand": "Quantum", "model": None, "category": "3.5in hard drive", "evidence": ["x"]}
+    return label.with_typed_candidate(detection(candidates=[quantum], identifiers=[]), "Quantum Empire 1080S")
+
+
+def test_a_typed_model_is_the_only_candidate_offered__identify_4_6():
+    """Found in the 2026-12-04 eval: with the brand-only guess still offered, the model chose it and the
+    typed candidate lost its `user_typed` item."""
+    for ocr in ([], rows((3, "Quantum"), (5, "Empire Series"))):
+        prepared = label.prepare(_typed_detection(), ocr)
+        assert [c["model"] for c in prepared["candidates"]] == ["Quantum Empire 1080S"]
+        assert label.typed_index(prepared["candidates"]) == 0
+
+
+def test_without_a_typed_model_every_candidate_stays__identify_4_6():
+    two = [copy.deepcopy(WD), {"brand": "WD", "model": None, "category": "hard drive", "evidence": ["y"]}]
+    assert len(label.prepare(detection(candidates=two), LABEL)["candidates"]) == 2
+
+
+@given(
+    st.lists(st.sampled_from(["Seagate", "WD", "Quantum", "HP"]), min_size=1, max_size=2),
+    st.text(alphabet="ABCDEFGHJKLMNPRSTUVWXYZ0123456789 -", min_size=3, max_size=30).filter(str.strip),
+)
+def test_prepare_keeps_exactly_the_typed_candidate__identify_4_6(brands, typed):
+    guesses = [{"brand": b, "model": None, "category": "hard drive", "evidence": ["x"]} for b in brands]
+    typed_detection = label.with_typed_candidate(detection(candidates=guesses, identifiers=[]), typed.strip())
+    prepared = label.prepare(typed_detection, [])
+    assert len(prepared["candidates"]) == 1
+    assert prepared["candidates"][0]["evidence"] == [label.TYPED_EVIDENCE]
