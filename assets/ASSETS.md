@@ -19,7 +19,7 @@ A model must be at real size in metres, with its origin in the middle of its box
 | `asset_ref` | Local file | Where it comes from | Size after preparing | License | Used by |
 |---|---|---|---|---|---|
 | `torx_screwdriver` | `assets/torx_screwdriver.glb` (77 kB) | Generated: a studio picture by Higgsfield's `seedream_5_0_flash`, turned into a model by `sam_3_3d` | 18.6 x 18.8 x 160 mm, tip towards -Z | AI-generated, under the Higgsfield Terms of Use; not under this repository's open-source licence | `hdd_demo` |
-| `spudger` | `assets/spudger.glb` (64 kB) | Generated the same way | 10.9 x 120 x 8.3 mm, the tapered end towards +Y | the same | `hdd_demo` |
+| `spudger` | `assets/spudger.glb` (64 kB) | Generated the same way | 10.9 x 120 x 8.3 mm, the tapered end towards +Y | the same | `hdd_demo`, `bluetooth_speaker` |
 
 What the generated screwdriver is not: its tip is a rough shape, not a six-point Torx star, and its handle is that of a plain screwdriver. It shows which tool a step takes and where it goes; it is not a drawing of a specific product.
 

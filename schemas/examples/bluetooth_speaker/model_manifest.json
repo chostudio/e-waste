@@ -73,7 +73,7 @@
     {
       "id": "spudger",
       "node_name": "spudger",
-      "bbox_mm": { "min": [-155.0, -60.0, 0.0], "max": [-145.0, 60.0, 6.0] },
+      "bbox_mm": { "min": [-155.4442, -60.0, 0.0749], "max": [-144.5558, 60.0, 8.3251] },
       "explode_vector": [0.0, 0.0, 0.0]
     }
   ],
@@ -195,10 +195,10 @@
   },
   "attribution": [
     {
-      "asset": "spudger: Sketchfab model 'Spuder 22/01/2023'",
-      "license": "CC BY 4.0",
-      "author": "TsuyamaiBoido",
-      "url": "https://sketchfab.com/3d-models/21dff65c27e345f88da699fe75ab4267"
+      "asset": "spudger: generated for this project with Higgsfield (picture: seedream_5_0_flash, 3D model: sam_3_3d), then sized and turned with blender/prepare_asset.py",
+      "license": "AI-generated, not hand-made; used under the Higgsfield Terms of Use; not covered by this repository's open-source licence",
+      "author": "the e-waste team",
+      "url": "https://higgsfield.ai/terms-of-use-agreement"
     }
   ]
 }

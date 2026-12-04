@@ -95,7 +95,7 @@
       "id": "spudger",
       "shape": "cached_asset",
       "asset_ref": "spudger",
-      "position": [-150, 0, 3.0],
+      "position": [-150, 0, 4.2],
       "material": "plastic_black",
       "parent": null
     }
