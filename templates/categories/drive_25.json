@@ -286,17 +286,20 @@
     {
       "part": "platter_1",
       "hazard_class": "magnets_sharp_glass",
-      "note": "Wear safety glasses and hold the platter by its edges, because glass platters shatter into sharp pieces if bent or dropped."
+      "note": "Wear safety glasses and hold the platter by its edges, because glass platters shatter into sharp pieces if bent or dropped.",
+      "required_step": "Wear safety glasses and hold the platter by its edges, because glass platters shatter into sharp pieces if bent or dropped."
     },
     {
       "part": "vcm_top_plate",
       "hazard_class": "magnets_sharp_glass",
-      "note": "Keep your fingers clear when the plate snaps back onto the magnet."
+      "note": "Keep your fingers clear when the plate snaps back onto the magnet.",
+      "required_step": "Keep your fingers clear when the plate snaps back onto the magnet."
     },
     {
       "part": "head_arm",
       "hazard_class": "magnets_sharp_glass",
-      "note": "Hold the arm by its thick body, because the thin head tips have sharp edges."
+      "note": "Hold the arm by its thick body, because the thin head tips have sharp edges.",
+      "required_step": "Hold the arm by its thick body, because the thin head tips have sharp edges."
     },
     {
       "part": "vcm_top_plate",
@@ -306,7 +309,8 @@
     {
       "part": "vcm_magnet_bottom",
       "hazard_class": "magnets_sharp_glass",
-      "note": "Keep your fingers clear, because the magnet snaps hard onto nearby steel."
+      "note": "Keep your fingers clear, because the magnet snaps hard onto nearby steel.",
+      "required_step": "Keep your fingers clear, because the magnet snaps hard onto nearby steel."
     },
     {
       "part": "vcm_magnet_bottom",
