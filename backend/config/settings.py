@@ -68,8 +68,9 @@ CELERY_TASK_ALWAYS_EAGER = os.environ.get("CELERY_TASK_ALWAYS_EAGER") == "1"
 # and fails any other job (docs/kiro-inputs/SLICE.md, S1). Removing a name switches that stage to
 # agents/<name>/run.py.
 # `safety` left the list on 2026-12-01: agents/safety/ runs the rule table on every job and calls no model
-# (backend/README.md, "The safety stage"). `researcher` and `ideator` have no code yet.
-DEFAULT_STANDINS = "researcher,ideator"
+# (backend/README.md, "The safety stage"). `ideator` left it on 2026-12-03: agents/ideator/ calls a model
+# and checks each idea with a pure validator. `researcher` has no code yet.
+DEFAULT_STANDINS = "researcher"
 STAGE_STANDINS = frozenset(_names(os.environ.get("STAGE_STANDINS", DEFAULT_STANDINS)))
 
 # Model calls (agents/llm/). bedrock and anthropic call Claude, nova calls Amazon Nova 2 Lite on Bedrock;
