@@ -204,3 +204,12 @@ def test_uploaded_remembers_the_checked_object_and_a_swapped_one_fails_the_job__
     assert after["status"] == "failed"
     assert after["error"] == "The video changed after it was uploaded. Upload it again."
     assert after["stages"][0]["status"] == "failed"
+
+
+def test_a_host_without_live_uploads_refuses_an_upload_job__orchestrator_7(api, settings):
+    # The web client's VITE_LIVE_UPLOADS only hides the button; the API must refuse on its own.
+    settings.LIVE_UPLOADS = False
+    response = api.post("/api/jobs", {}, format="json")
+    assert response.status_code == 403
+    assert "error" in response.json()
+    assert not Job.objects.exists()

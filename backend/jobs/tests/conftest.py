@@ -1,4 +1,4 @@
-"""Fixtures for every job test: a mocked bucket and empty rate-limit counters."""
+"""Fixtures for every job test: a mocked bucket, empty rate-limit counters, and upload jobs allowed."""
 
 from collections.abc import Iterator
 
@@ -24,3 +24,9 @@ def fresh_rate_limits(settings) -> None:
     throttle = {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "throttle-tests"}
     settings.CACHES = {**settings.CACHES, "throttle": throttle}
     caches["throttle"].clear()
+
+
+@pytest.fixture(autouse=True)
+def live_uploads(settings) -> None:
+    """These tests make upload jobs, which a host takes only with LIVE_UPLOADS=1 (config/settings.py)."""
+    settings.LIVE_UPLOADS = True
