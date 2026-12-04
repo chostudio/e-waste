@@ -11,11 +11,14 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from . import label
 from .plan import norm
 
 WEIGHTS = {
     "ocr_model_agree": 0.5,
     "lookup_validated": 0.3,
+    "label_read_consistent": 0.3,
+    "user_typed": 0.3,
     "visual_features_match": 0.2,
     "conflicting_identifier": -0.4,
 }
@@ -44,6 +47,10 @@ class Offered:
     lookups: Sequence[Mapping[str, Any]] = ()
     # How many of the user's frames the model was shown. With none, no feature can be compared.
     frames_sent: int = 0
+    # The media index's OCR rows, `{"frame", "text", ...}`: what `label_read_consistent` is worked out from.
+    ocr: Sequence[Mapping[str, Any]] = ()
+    # The candidate the identify endpoint added from the user's typed model, if there is one.
+    typed_index: int | None = None
 
 
 def confidence(basis: Sequence[str]) -> float:
@@ -66,6 +73,11 @@ def basis_of(result: Mapping[str, Any], offered: Offered) -> list[str]:
         found.append("ocr_model_agree")
     if any(lookup["validated"] and not lookup["conflict"] for lookup in offered.lookups):
         found.append("lookup_validated")
+    typed = offered.typed_index is not None and offered.typed_index == result["candidate_index"]
+    if label.label_read_consistent(candidate, offered.ocr, loose=typed):
+        found.append("label_read_consistent")
+    if typed:
+        found.append("user_typed")
     matches = sum(check["result"] == "match" for check in result["feature_checks"])
     if matches >= VISUAL_MATCHES_NEEDED:
         found.append("visual_features_match")
@@ -127,7 +139,11 @@ def problems(result: Mapping[str, Any], offered: Offered | None = None) -> list[
             found.append(f"reference image {pointer} is not one of the images you were shown")
     model = norm(candidate.get("model") or "")
     product = result.get("product") or {}
-    if verdict == "match" and model and norm(product.get("model") or "") != model:
+    shown = norm(product.get("model") or "")
+    # The user typed one string, maybe "Caviar AC28400" for the printed "AC28400": either may hold the other.
+    typed = offered.typed_index == result["candidate_index"]
+    same = shown == model or (typed and bool(shown) and (shown in model or model in shown))
+    if verdict == "match" and model and not same:
         found.append(f"the product's model must be the candidate's model {candidate['model']!r}")
     return found
 

@@ -63,6 +63,8 @@ def test_the_weights_are_the_spec_input_weights__researcher_4_2_to_4_5():
     assert rules.WEIGHTS == {
         "ocr_model_agree": 0.5,
         "lookup_validated": 0.3,
+        "label_read_consistent": 0.3,
+        "user_typed": 0.3,
         "visual_features_match": 0.2,
         "conflicting_identifier": -0.4,
     }
