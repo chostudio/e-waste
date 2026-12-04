@@ -14,6 +14,8 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
+from . import variants
+
 POINTER = re.compile(r"([A-Z][0-9]+)(?:#(.+))?")
 STEP = re.compile(r"step([0-9]+)(?:-([0-9]+))?")
 LINE = re.compile(r"line([0-9]+)")
@@ -31,11 +33,13 @@ class Found:
     `guides` maps each guide id to its record (agents/tools/ifixit.py), in the order the request gave them.
     `match` is the level they were found at: "exact", "family" or "category", or "none" with no guide.
     `template` is the settled category template, or None when the user picked "none of these".
+    `product` is the confirmed product, whose evidence decides the template's variant rules (requirement 11).
     """
 
     guides: Mapping[int, Mapping[str, Any]] = field(default_factory=dict)
     match: str = "none"
     template: Mapping[str, Any] | None = None
+    product: Mapping[str, Any] | None = None
 
 
 def template_ref(category: str) -> str:
@@ -315,6 +319,8 @@ def cited(part: Mapping[str, Any], sources: Mapping[str, Mapping[str, Any]]) -> 
 def settle(parts_list: Mapping[str, Any], found: Found) -> dict[str, Any]:
     """A copy of `parts_list` with what code decides filled in.
 
+    - The parts that a variant rule of the template drops for this product are removed, with every access_path
+      entry, fastener and hazard that names them (requirement 11).
     - `device.source_match` is the level the guides were found at, "template" when no guide was found and a
       template was settled, or "none" when there was neither (source priorities 1, 2 and 5).
     - An iFixit source takes its URL, authors, license and revision id from the guide record, where the record
@@ -324,7 +330,7 @@ def settle(parts_list: Mapping[str, Any], found: Found) -> dict[str, Any]:
       part is "low" with no reuse (requirement 7). A part the template does not list keeps the model's.
     - A part without a citation carries basis "inference", unless it comes from the template (requirement 6).
     """
-    settled = copy.deepcopy(dict(parts_list))
+    settled = variants.apply(parts_list, variants.dropped(found.template, found.product))
     if found.guides:
         settled["device"]["source_match"] = found.match
     elif found.template is not None:
