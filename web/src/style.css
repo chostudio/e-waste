@@ -1196,9 +1196,10 @@ button.quiet {
   background: var(--bg);
 }
 
+/* Its bottom edge is set in ManualScreen.tsx (VIEWER_GAP_PX), which the camera needs to know too. */
 .viewer-area {
   position: absolute;
-  inset: 0 0 180px 0;
+  inset: 0;
 }
 
 .viewer-area canvas {
