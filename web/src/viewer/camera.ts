@@ -100,16 +100,55 @@ export function frame(
   sceneRadius: number,
   aspect: number,
   preset?: CameraPreset,
+  fovDeg = FOV_DEG,
 ): CameraPreset {
   const offset = preset ? sub(preset.position, preset.target) : DEFAULT_DIRECTION;
   const direction = length(offset) > 0 ? normalize(offset) : DEFAULT_DIRECTION;
   const target = enclose(balls).centre;
   const distance = Math.max(
-    fitBalls(balls, target, direction, aspect) * FRAME_MARGIN,
-    fitDistance(sceneRadius * MIN_CONTEXT, aspect),
+    fitBalls(balls, target, direction, aspect, fovDeg) * FRAME_MARGIN,
+    fitDistance(sceneRadius * MIN_CONTEXT, aspect, fovDeg),
   );
   return { target, position: add(target, scale(direction, distance)) };
 }
+
+/** The open part of the canvas never counts as less than this share of its height. */
+export const MIN_OPEN = 0.45;
+
+/**
+ * The part of the canvas a panel over its lower edge leaves open, as a view of its own: the canvas fills the
+ * screen and the step panel lies over its bottom, so a subject framed in the whole canvas ends up half under
+ * the panel. Frame with this view's `aspect` and `fovDeg`, then move the camera down by `focalShift`: the subject
+ * then sits in the middle of the open part.
+ */
+export interface OpenView {
+  /** Width over height of the open part. */
+  aspect: number;
+  /** The vertical angle of view of the open part, in degrees. */
+  fovDeg: number;
+  /** How far the open part's middle sits above the canvas's middle, as a share of the canvas's half height. */
+  lift: number;
+}
+
+/** `covered` is how many pixels of the canvas's height the panel hides. */
+export function openView(width: number, height: number, covered: number, fovDeg = FOV_DEG): OpenView {
+  const tall = Math.max(1, height);
+  const open = Math.min(tall, Math.max(tall * MIN_OPEN, tall - Math.max(0, covered)));
+  const half = ((fovDeg / 2) * Math.PI) / 180;
+  return {
+    aspect: Math.max(1, width) / open,
+    fovDeg: (2 * Math.atan((Math.tan(half) * open) / tall) * 180) / Math.PI,
+    lift: (tall - open) / tall,
+  };
+}
+
+/** How far to move the camera down, in the units of `distance` (camera to target), for `view`. */
+export function focalShift(view: OpenView, distance: number, fovDeg = FOV_DEG): number {
+  return view.lift * distance * Math.tan(((fovDeg / 2) * Math.PI) / 180);
+}
+
+/** Where the finished build is seen from: in front, a little to the right and well above, onto its face. */
+export const FINISHED_SIDE: CameraPreset = { position: normalize([0.35, -0.8, 1.3]), target: [0, 0, 0] };
 
 /** A front-right-above view (like the manifest's iso_front presets) that frames every part's home box. */
 export function overviewCamera(parts: readonly ManifestPart[], fovDeg = FOV_DEG): CameraPreset {

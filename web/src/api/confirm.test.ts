@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Candidate } from "./confirm";
-import { candidatesToShow, needsLabelHelp } from "./confirm";
+import { candidatesToShow, confidenceWord, needsLabelHelp } from "./confirm";
 import { readJson } from "../test/fixtures";
 import type { DetectionResult } from "./contracts";
 
@@ -26,5 +26,16 @@ describe("product candidates", () => {
     const detection = readJson<DetectionResult>("schemas/examples/hdd_demo/detection_result.json");
     expect(candidatesToShow(detection.candidates, 0.7, 0).map((c) => c.candidate.model)).toEqual(["WD5000AAKX"]);
     expect(needsLabelHelp(0.7)).toBe(false);
+  });
+});
+
+describe("the confidence as a word", () => {
+  it("is high from 0.8, medium from 0.5, low below and when missing", () => {
+    expect(confidenceWord(0.95)).toBe("high");
+    expect(confidenceWord(0.8)).toBe("high");
+    expect(confidenceWord(0.79)).toBe("medium");
+    expect(confidenceWord(0.5)).toBe("medium");
+    expect(confidenceWord(0.49)).toBe("low");
+    expect(confidenceWord(undefined)).toBe("low");
   });
 });

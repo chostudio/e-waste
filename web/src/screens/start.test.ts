@@ -71,9 +71,9 @@ describe("the start screen with live uploads off", () => {
     expect(primaries(markup)).toEqual(["Try the recorded demo"]);
   });
 
-  it("says in one sentence that filming your own device is not available yet", () => {
+  it("says in one short sentence that filming your own device comes next", () => {
     expect(markup).toContain(OWN_UNAVAILABLE);
-    expect(OWN_UNAVAILABLE).toMatch(/^Filming your own device is not available yet/);
+    expect(OWN_UNAVAILABLE).toMatch(/^Filming your own device comes in the next version/);
     expect(OWN_UNAVAILABLE.match(/[.!?]/g)).toHaveLength(1);
   });
 

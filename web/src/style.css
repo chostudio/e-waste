@@ -1218,9 +1218,10 @@ button.quiet {
   background: var(--bg);
 }
 
+/* Its bottom edge is set in ManualScreen.tsx (VIEWER_GAP_PX), which the camera needs to know too. */
 .viewer-area {
   position: absolute;
-  inset: 0 0 180px 0;
+  inset: 0;
 }
 
 .viewer-area canvas {
@@ -1241,6 +1242,79 @@ button.quiet {
 
 .viewer-bar button {
   pointer-events: auto;
+  white-space: nowrap;
+}
+
+/* A step's parts, each with where it comes from: the drive's parts in the sheet's line colour, the user's own in
+   the accent, so the few things the build adds stand out from what was saved. */
+.part-list {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.part-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s1) var(--s3);
+  padding-bottom: var(--s2);
+  border-bottom: 1px solid var(--line);
+}
+
+.origin {
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  white-space: nowrap;
+}
+
+.origin-device {
+  color: var(--muted);
+}
+
+.origin-drawer {
+  color: var(--accent);
+}
+
+.need {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s3);
+  border: 1px solid var(--line);
+}
+
+.need h3 {
+  margin: 0;
+}
+
+.need-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s4);
+}
+
+.need-columns ul {
+  margin: var(--s1) 0 0;
+  padding-left: 1.1em;
+}
+
+.need-head {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  text-transform: uppercase;
+}
+
+.finish {
+  display: grid;
+  gap: var(--s3);
+}
+
+.finish > button {
+  justify-self: start;
 }
 
 .viewer-bar .badge {
@@ -1533,4 +1607,65 @@ button.quiet {
     animation: none;
     background: var(--accent);
   }
+}
+
+/* The detector's clues, folded under one line on the confirm screen. */
+.evidence {
+  margin-top: var(--s3);
+}
+
+.evidence > summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.evidence[open] > summary {
+  margin-bottom: var(--s2);
+}
+
+/* Links to the code and the Kiro specs, under the finished build. */
+.under-hood {
+  border-top: 1px solid var(--line);
+  padding-top: var(--s3);
+}
+
+.under-hood ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+  margin: var(--s2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.under-hood a {
+  color: var(--accent);
+}
+
+/* Build ideas: the tiers stack on a phone and stand side by side on a wide screen. */
+.tiers {
+  display: grid;
+  gap: var(--s4);
+}
+
+@media (min-width: 1100px) {
+  .page.ideas {
+    max-width: 1200px;
+  }
+
+  .tiers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.warnings-fold > summary {
+  color: var(--warn);
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.warnings-fold[open] > summary {
+  margin-bottom: var(--s2);
 }

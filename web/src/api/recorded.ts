@@ -54,3 +54,16 @@ export function nextRecordedInput(job: StatusDocument): RecordedInput | null {
   }
   return null;
 }
+
+/** States in which the job is still on its way to the product pause. */
+const WORKING_BEFORE_CONFIRM: ReadonlySet<string> = new Set(["uploaded", "extracting_frames", "detecting", "researching"]);
+
+/**
+ * The confirm screen's one tap sends the recorded inventory, then the confirmation. Once the first send is over:
+ * "send" the confirmation when the job accepts it, "wait" while the job is still working, and "drop" the rest in
+ * every other case (the inventory did not go and the banner says why, the job stopped, or it is already past).
+ */
+export function confirmFollowUp(job: StatusDocument): "send" | "wait" | "drop" {
+  if (nextRecordedInput(job)?.endpoint === "/confirm") return "send";
+  return WORKING_BEFORE_CONFIRM.has(job.status) ? "wait" : "drop";
+}

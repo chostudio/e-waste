@@ -3,12 +3,16 @@ import type { Vec3 } from "../api/contracts";
 import { demoManifest } from "../test/fixtures";
 import {
   enclose,
+  FINISHED_SIDE,
   FOV_DEG,
   FRAME_MARGIN,
   fitBalls,
   fitDistance,
+  focalShift,
   frame,
   MIN_CONTEXT,
+  MIN_OPEN,
+  openView,
   partSphere,
   type Sphere,
 } from "./camera";
@@ -113,5 +117,83 @@ describe("framing", () => {
     expect(side[1]).toBeLessThan(0);
     expect(side[2]).toBeGreaterThan(0);
     expect(frame([ball], 100, 1).position).toEqual(view.position);
+  });
+});
+
+/**
+ * How far inside the part of a `width` x `height` canvas above a panel `covered` pixels tall a ball is, in mm
+ * (negative: it sticks out), for a camera at `position` looking at `target` and then moved down by `shift`.
+ * Worked out from the open part's four side planes: the canvas's own top and sides, and the panel's top edge.
+ */
+function openRoom(ball: Sphere, position: Vec3, target: Vec3, width: number, height: number, covered: number, shift: number) {
+  const forward = normalize(sub(target, position));
+  const worldUp: Vec3 = Math.hypot(forward[0], forward[1]) > 1e-9 ? [0, 0, 1] : [0, 1, 0];
+  const right = normalize(cross(forward, worldUp));
+  const up = cross(right, forward);
+  const from = sub(ball.centre, sub(position, [up[0] * shift, up[1] * shift, up[2] * shift]));
+  const depth = dot(from, forward);
+  const across = dot(from, right);
+  const high = dot(from, up);
+  const sideHalf = halfH(width / height);
+  // The panel's top edge, as an angle from the view's axis: below the axis unless the panel covers over half.
+  const edge = Math.atan(Math.tan(halfV) * (1 - (2 * (height - covered)) / height));
+  return Math.min(
+    depth * Math.sin(sideHalf) - across * Math.cos(sideHalf) - ball.radius,
+    depth * Math.sin(sideHalf) + across * Math.cos(sideHalf) - ball.radius,
+    depth * Math.sin(halfV) - high * Math.cos(halfV) - ball.radius,
+    high * Math.cos(edge) - depth * Math.sin(edge) - ball.radius,
+  );
+}
+
+describe("framing above the step panel", () => {
+  it("is the whole canvas when nothing covers it", () => {
+    const view = openView(1496, 760, 0);
+    expect(view.aspect).toBeCloseTo(1496 / 760, 9);
+    expect(view.fovDeg).toBeCloseTo(FOV_DEG, 9);
+    expect(view.lift).toBe(0);
+    expect(focalShift(view, 500)).toBe(0);
+  });
+
+  it("never counts less than MIN_OPEN of the canvas as open, however far the panel is pulled up", () => {
+    expect(openView(390, 844, 844).lift).toBeCloseTo(1 - MIN_OPEN, 9);
+    expect(openView(390, 844, 2000).aspect).toBeCloseTo(390 / (844 * MIN_OPEN), 9);
+  });
+
+  it("keeps every part, framed on its own or with the whole device, in the part the panel leaves open", () => {
+    const cases: [number, number, number][] = [
+      [390, 844, 200],
+      [1496, 760, 190],
+      [1280, 800, 0],
+      [390, 844, 500],
+    ];
+    const subjects: Sphere[][] = [
+      ...manifest.parts.map((each) => [partSphere(each)]),
+      manifest.parts.map((each) => partSphere(each)),
+    ];
+    for (const [width, height, covered] of cases) {
+      const open = openView(width, height, covered);
+      for (const balls of subjects) {
+        const view = frame(balls, 200, open.aspect, manifest.cameras[manifest.steps[0]!.camera], open.fovDeg);
+        const shift = focalShift(open, length(sub(view.position, view.target)));
+        const free = height - Math.min(covered, height * (1 - MIN_OPEN));
+        for (const ball of balls) {
+          expect(openRoom(ball, view.position, view.target, width, height, height - free, shift)).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it("puts the subject's middle in the middle of the open part", () => {
+    const open = openView(390, 844, 200);
+    const ball = partSphere(part("platter_1"));
+    const view = frame([ball], 200, open.aspect, FINISHED_SIDE, open.fovDeg);
+    const distance = length(sub(view.position, view.target));
+    // Moving the camera down by the shift raises the target on screen by the same share of the half height.
+    const raised = focalShift(open, distance) / (distance * Math.tan(halfV));
+    expect(raised).toBeCloseTo(200 / 844, 9);
+    // The finish looks onto the build from above and in front.
+    const side = normalize(sub(view.position, view.target));
+    expect(side[2]).toBeGreaterThan(0.7);
+    expect(side[1]).toBeLessThan(0);
   });
 });

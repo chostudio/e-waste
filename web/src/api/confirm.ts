@@ -24,3 +24,10 @@ export function candidatesToShow(
 export function needsLabelHelp(confidence: number | undefined): boolean {
   return (confidence ?? 0) < LABEL_HELP_BELOW;
 }
+
+/** The confidence as a word, on the same bounds the screen already uses: one candidate at "high", a label request at "low". */
+export function confidenceWord(confidence: number | undefined): "high" | "medium" | "low" {
+  const value = confidence ?? 0;
+  if (value >= ONE_CANDIDATE_AT) return "high";
+  return value >= LABEL_HELP_BELOW ? "medium" : "low";
+}

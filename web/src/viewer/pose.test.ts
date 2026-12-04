@@ -5,6 +5,7 @@ import { add, axisAngle, rotate } from "./math";
 import {
   applyRigid,
   buildModel,
+  buildParts,
   centreOf,
   displayOpacity,
   explodeOffset,
@@ -215,6 +216,17 @@ describe("ghosting", () => {
   const index = (id: string) => manifest.steps.findIndex((s) => s.id === id);
 
   const extras = ["inv_aa_battery", "inv_clock_hands", "inv_clock_movement", "inv_fender_washers"];
+
+  it("takes the finished build to be the platter and the four extras, none of the drive's other parts", () => {
+    expect([...buildParts(model)].sort()).toEqual([...extras, "platter_1"].sort());
+  });
+
+  it("counts as built so far only what the build steps up to this one handled", () => {
+    expect([...buildParts(model, index("teardown_10"))]).toEqual([]);
+    expect([...buildParts(model, index("build_01"))]).toEqual(["platter_1"]);
+    expect([...buildParts(model, index("build_02"))].sort()).toEqual(["inv_clock_movement", "platter_1"]);
+    expect(buildParts(model, index("build_05")).has("inv_aa_battery")).toBe(false);
+  });
 
   it("ghosts nothing in the overview", () => {
     expect(ghostedParts(model, -1).size).toBe(0);
