@@ -64,9 +64,9 @@ def renumber(cited: set[int], known: list[int]) -> dict[int, int] | None:
     """How to turn cited positions into media frame numbers (requirement 9), or None when no change is needed.
 
     Nothing to do when some cited number is a real frame number. When none is, and all of them fit 1..N or
-    0..N-1 for the N frames of the index, they are positions in the index's frame order. Anything else raises
-    ValueError. shortcut: a model that cites a mix of real and wrong numbers is not caught, upgrade with a
-    per-frame check against the frames sent.
+    0..N-1 for the N frames sent, they are positions in the order the frames were sent. Anything else is left
+    as it is (None), so a model that cites numbers of no frame cannot fail a job. shortcut: a model that cites
+    a mix of real and wrong numbers is not caught, upgrade with a per-frame check against the frames sent.
     """
     if not cited or not known or cited & set(known):
         return None
@@ -76,7 +76,7 @@ def renumber(cited: set[int], known: list[int]) -> dict[int, int] | None:
         return {position: ordered[position - 1] for position in cited}
     if low >= 0 and max(cited) < len(ordered):
         return {position: ordered[position] for position in cited}
-    raise ValueError(f"cited frames {sorted(cited)} are not frames of the media index {ordered}")
+    return None
 
 
 def settle(
@@ -95,9 +95,9 @@ def settle(
     - `frames_used` gains every frame an identifier was read in (requirement 7).
     - An identifier typed `fcc_id` whose value has no FCC ID shape (a UL file number such as E64383, say) is
       retyped `other`, so that the Researcher looks nothing up for it (requirement 8).
-    - WHEN `known_frames` (the index's frame numbers, given for a live job) holds none of the cited frames but
-      all of them fit its positions, the cited numbers become the frame numbers at those positions, in
-      `frames_used` too; cited numbers that fit nothing raise ValueError (requirement 9).
+    - WHEN `known_frames` (the frame numbers sent to the model, given for a live job) holds none of the cited
+      frames but all of them fit its positions, the cited numbers become the frame numbers at those positions,
+      in `frames_used` too; cited numbers that fit nothing stay as they are (requirement 9).
     - A null `identifiers` or `visible_condition` is left out, which is what the JSON Schema allows.
     """
     texts = list(ocr_texts)
@@ -115,11 +115,12 @@ def settle(
             for identifier in settled["identifiers"]
         ]
     if "identifiers" in settled:
-        cited_all = {f for i in settled["identifiers"] for f in i["frames"]} | set(settled["frames_used"])
+        identifiers: list[dict[str, Any]] = settled["identifiers"]
+        cited_all = {f for i in identifiers for f in i["frames"]} | set(settled["frames_used"])
         mapping = renumber(cited_all, list(known_frames))
         if mapping:
             settled["identifiers"] = [
-                dict(i) | {"frames": [mapping[f] for f in i["frames"]]} for i in settled["identifiers"]
+                dict(i) | {"frames": [mapping[f] for f in i["frames"]]} for i in identifiers
             ]
             settled["frames_used"] = [mapping[f] for f in settled["frames_used"]]
     used = list(settled["frames_used"])

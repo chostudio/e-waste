@@ -293,20 +293,20 @@ def test_no_two_images_of_a_request_share_an_identity__detector_6_6(index):
     known=st.lists(st.integers(0, 500), min_size=1, max_size=9, unique=True),
     cited=st.lists(st.integers(-3, 12), min_size=1, max_size=6),
 )
-def test_cited_frames_end_up_real_or_rejected__detector_9_1__detector_9_2__detector_9_3(known, cited):
+def test_cited_frames_become_positions_only_when_all_fit_else_stay__detector_9_1__detector_9_2__detector_9_3(
+    known, cited
+):
     answer = {
         "candidates": [],
         "label_found": True,
         "frames_used": [],
         "identifiers": [{"type": "model", "value": "M1", "frames": cited, "ocr_agrees": False}],
     }
-    try:
-        settled = rules.settle(answer, [], known_frames=known)
-    except ValueError:
-        assert not set(cited) & set(known)
-        return
-    out = settled["identifiers"][0]["frames"]
-    if set(cited) & set(known):
+    out = rules.settle(answer, [], known_frames=known)["identifiers"][0]["frames"]
+    assert len(out) == len(cited)
+    if set(cited) & set(known) or not (
+        set(cited) <= set(range(1, len(known) + 1)) or set(cited) <= set(range(len(known)))
+    ):
         assert out == cited
     else:
-        assert set(out) <= set(known) and len(out) == len(cited)
+        assert set(out) <= set(known)

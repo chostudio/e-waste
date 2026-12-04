@@ -93,7 +93,7 @@ def run(job: Job, inputs: dict[str, Any]) -> dict[str, Any]:
         answer.model_dump(mode="json", by_alias=True, exclude_unset=True),
         ocr_texts,
         replay=job.replay,
-        known_frames=() if job.replay else [frame["index"] for frame in (index or {}).get("frames", [])],
+        known_frames=() if job.replay else [frame["index"] for frame in request.frames(index)],
     )
     validate(Kind.DETECTION_RESULT, payload)
     return {Kind.DETECTION_RESULT: payload}

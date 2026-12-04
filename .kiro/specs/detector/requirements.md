@@ -96,10 +96,11 @@ Terms. The **index** is the media stage's `media_index.json`: the video hash, th
 
 #### Acceptance criteria
 
-1. WHEN a live job's settled answer cites frames, and none of them is a frame number of the media index, and all of them fit 1 to N or 0 to N-1 for the N frames of the index, THE settling SHALL replace each cited number, in every identifier's `frames` and in `frames_used`, with the frame number at that position of the index in ascending order.
-2. WHEN none of the cited numbers is a frame number of the index and some fits no position, THE settling SHALL raise a ValueError.
-3. WHEN at least one cited number is a frame number of the index, THE settling SHALL leave every cited number as it is.
+1. WHEN a live job's settled answer cites frames, and none of them is a frame number of the frames sent to the model, and all of them fit 1 to N or 0 to N-1 for the N frames sent, THE settling SHALL replace each cited number, in every identifier's `frames` and in `frames_used`, with the frame number at that position of the frames sent in ascending order.
+2. WHEN none of the cited numbers is a frame number of the frames sent and some fits no position, THE settling SHALL leave every cited number as it is and SHALL NOT raise, so a model that cites a number of no frame does not fail a job that passed without the renumbering.
+3. WHEN at least one cited number is a frame number of the frames sent, THE settling SHALL leave every cited number as it is.
 4. A replay job SHALL NOT be renumbered or rejected, so the demo's artifacts do not change.
+5. THE frames sent are the at most 8 sharpest frames of the index (`request.frames`), not every frame of the index, so a position counts only the frames the model was shown.
 
 ## Out of scope
 
