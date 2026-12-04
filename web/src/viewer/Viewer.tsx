@@ -17,14 +17,23 @@ import {
   type AnimationAction,
   type AnimationClip,
   AnimationMixer,
+  BackSide,
   DataTexture,
   type Group,
   LinearFilter,
   LoopOnce,
+  type Material,
+  Mesh,
+  MultiplyBlending,
+  type Object3D,
   PMREMGenerator,
+  ShaderMaterial,
   SRGBColorSpace,
   Vector3,
+  WebGLRenderTarget,
 } from "three";
+import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
+import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
 import type { ModelManifest, Vec3 } from "../api/contracts";
 import { ACCENT, BACKGROUND, channels } from "../theme";
 import {
@@ -57,7 +66,7 @@ import {
 } from "./pose";
 import { dressRig } from "./finish";
 import { buildRig, disposeRig, placePart, type Rig, setPartGlow, setPartOpacity } from "./rig";
-import { initialQuality, nextQuality, type Report } from "./quality";
+import { initialQuality, nextQuality, occlusionOn, type Report } from "./quality";
 import { buildStudio } from "./studio";
 import { radialPixels, type Rgba8 } from "./surface";
 import { planWork, toolAxis, toolPartFor } from "./tools";
@@ -439,6 +448,91 @@ function BenchShadow() {
   );
 }
 
+/** How far, in metres, a surface looks for what shades it: a seventh of a 147 mm drive, the depth of its well. */
+const OCCLUSION_RADIUS_M = 0.02;
+
+/** A mesh is drawn opaque, writes depth and is not an inside-out hull (an outline); with several materials, every one. */
+function isSolid(material: Material | Material[]): boolean {
+  const all = Array.isArray(material) ? material : [material];
+  return all.every((one) => !one.transparent && one.depthWrite && one.opacity >= 1 && one.side !== BackSide);
+}
+
+/** How dark the deepest corner may go: 1 lays the full occlusion on, 0 none. */
+const OCCLUSION_STRENGTH = 1;
+
+/** Lays the occlusion over what is already drawn: each pixel times its occlusion, 1 where nothing shades it. */
+const OCCLUSION_OVERLAY = {
+  vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+  fragmentShader: `uniform sampler2D occlusion; uniform float strength; varying vec2 vUv;
+    void main() { gl_FragColor = vec4(mix(vec3(1.0), texture2D(occlusion, vUv).rgb, strength), 1.0); }`,
+};
+
+/**
+ * Ambient occlusion: corners, seams and the ground under a part go darker, as they do under a real studio's
+ * light. Without it every face of a part is lit alike and the parts read as cut-outs. three.js's own GTAO pass
+ * computes it; this component takes the frame over from the canvas (priority 1), draws the scene exactly as the
+ * canvas would, and multiplies the occlusion over it. A composer with an output pass would tone-map the whole
+ * frame once more, the backdrop and the light pool too, which the canvas leaves as they are: the blue went dark.
+ */
+function Occlusion() {
+  const scene = useThree((state) => state.scene);
+  const camera = useThree((state) => state.camera);
+  const size = useThree((state) => state.size);
+  const dpr = useThree((state) => state.viewport.dpr);
+  const pass = useMemo(() => {
+    const made = new GTAOPass(scene, camera);
+    made.output = GTAOPass.OUTPUT.Off; // the pass only fills its own targets; the overlay draws the result
+    made.updateGtaoMaterial({ radius: OCCLUSION_RADIUS_M, thickness: OCCLUSION_RADIUS_M, samples: 16 });
+    return made;
+  }, [scene, camera]);
+  const overlay = useMemo(
+    () =>
+      new FullScreenQuad(
+        new ShaderMaterial({
+          ...OCCLUSION_OVERLAY,
+          uniforms: { occlusion: { value: null }, strength: { value: OCCLUSION_STRENGTH } },
+          blending: MultiplyBlending,
+          premultipliedAlpha: true, // three's multiply blending: destination times source
+          depthTest: false,
+          depthWrite: false,
+        }),
+      ),
+    [],
+  );
+  // The pass's own buffers are all it writes; these two are only there to fill its signature.
+  const unused = useMemo(() => new WebGLRenderTarget(1, 1), []);
+  useEffect(() => pass.setSize(size.width * dpr, size.height * dpr), [pass, size, dpr]);
+  useEffect(() => () => pass.dispose(), [pass]);
+  useEffect(
+    () => () => {
+      overlay.material.dispose();
+      overlay.dispose();
+      unused.dispose();
+    },
+    [overlay, unused],
+  );
+  useFrame(({ gl }) => {
+    gl.setRenderTarget(null);
+    gl.render(scene, camera);
+    // Only solid parts shade: a ghosted part, an outline, the light pool and the bench shadow are drawn see-through
+    // or without depth, and in the pass's depth they would darken whatever lies under them.
+    const hidden: Object3D[] = [];
+    scene.traverseVisible((object) => {
+      if (object instanceof Mesh && !isSolid(object.material)) hidden.push(object);
+    });
+    for (const object of hidden) object.visible = false;
+    pass.render(gl, unused, unused, 0, false);
+    for (const object of hidden) object.visible = true;
+    (overlay.material as ShaderMaterial).uniforms.occlusion!.value = pass.pdRenderTarget.texture;
+    gl.setRenderTarget(null);
+    const autoClear = gl.autoClear;
+    gl.autoClear = false;
+    overlay.render(gl);
+    gl.autoClear = autoClear;
+  }, 1);
+  return null;
+}
+
 export function ManualViewer(props: ViewerProps) {
   const deviceRatio = typeof window === "undefined" ? 1 : window.devicePixelRatio;
   const [quality, setQuality] = useState(() => initialQuality(deviceRatio));
@@ -470,6 +564,7 @@ export function ManualViewer(props: ViewerProps) {
           <StepPlayer {...props} />
         </Suspense>
         <BenchShadow />
+        {occlusionOn(quality) && <Occlusion />}
         <CameraControls makeDefault minDistance={0.02} maxDistance={3} />
       </Canvas>
     </ViewerErrorBoundary>
