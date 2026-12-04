@@ -1,6 +1,6 @@
 # How we used Kiro (Devpost "How we used Kiro")
 
-Numbers were read on 2026-12-04 between 09:31 and 10:45 PST. Each number has the command or file that produced it beside it. Rerun the command before pasting a new number, because the counts move when the open PRs merge.
+Numbers were read on 2026-12-04 between 09:31 and 10:12 PST. Each number has the command or file that produced it beside it. Rerun the command before pasting a new number, because the counts move when the open PRs merge.
 
 ## Short and honest version
 
@@ -17,18 +17,18 @@ Most of this product was written with Claude Code, outside Kiro, and the hackath
 | Custom agents | 2: `blender-dev`, `contract-reviewer` | `ls .kiro/agents` |
 | MCP servers | 3 in `.kiro/settings/mcp.json`. `context7` and `aws-docs` enabled; `blender` disabled by default | `cat .kiro/settings/mcp.json` |
 | Property tests (Hypothesis `@given`) | 90 in `backend/` and `blender/`. 10 of them in `backend/agents/manual/tests/test_checks.py` | `grep -rE "^\s*@given\(" backend blender --include='*.py' \| wc -l` (run on the `kiro/submission` worktree at 09:45 PST) |
-| Kiro commits on `main` | 7 commits with the trailer `Built-with: Kiro Crew` (PR #11, #12, #13, #14, #17, #19, #20), read at 10:45 PST on `main` 758a9cd | `git log origin/main --grep='Built-with: Kiro' --format='%h %s'` |
-| Kiro commits on open PRs | PR #21 (`kiro/submission`, this write-up) and #22 (`kiro/blender-look`) | `git log origin/<branch> --not origin/main --format='%h %s %(trailers:key=Built-with,valueonly)'` |
+| Kiro PRs on `main` | 9, each with the trailer `Built-with: Kiro Crew` in its commits (PR #11, #12, #13, #14, #17, #19, #20, #21, #22), read at 10:12 PST on `main` fc4e614 | `git log origin/main --grep='Built-with: Kiro' --format='%h %s'` |
+| Kiro commits on open PRs | PR #23 (`kiro/identify`) | `git log origin/<branch> --not origin/main --format='%h %s %(trailers:key=Built-with,valueonly)'` |
 | Kiro Crew usage | 288.27 credits over 117 turns, last 30 days (Kiro Crew usage, not the Kiro account dashboard) | `kirocrew usage --days 30`, read at 09:31 PST on 2026-12-04 |
 
-**Kiro versus other work, from git history.** A commit counts as Kiro when its message ends with the trailer `Built-with: Kiro` or `Built-with: Kiro Crew`. Output of `bash scripts/kiro/usage-stats.sh origin/main` on commit 758a9cd (10:45 PST), merges excluded:
+**Kiro versus other work, from git history.** A commit counts as Kiro when its message ends with the trailer `Built-with: Kiro` or `Built-with: Kiro Crew`. PR #21 and #22 were squashed with our own fix commits last, so their merges lost the trailer; `scripts/kiro/squash-split.tsv` gives each tool the lines of its own commits on those branches. Output of `bash scripts/kiro/usage-stats.sh origin/main` on commit fc4e614 (10:12 PST), merges excluded:
 
 | Window | Kiro commits | Other commits | Kiro added / removed lines | Other added / removed lines | Kiro share (commits / added lines) |
 |---|---|---|---|---|---|
-| All history | 7 | 109 | 6,878 / 90 | 85,781 / 4,002 | 6.0% / 7.4% |
-| Last 7 days | 7 | 35 | 6,878 / 90 | 24,126 / 1,554 | 16.7% / 22.2% |
+| All history | 9 | 111 | 7,227 / 166 | 85,834 / 4,037 | 7.5% / 7.8% |
+| Last 7 days | 9 | 37 | 7,227 / 166 | 24,179 / 1,589 | 19.6% / 23.0% |
 
-Rerun the script after PR #21 and #22 merge.
+Rerun the script after PR #23 merges.
 
 ## 2. Specs
 
