@@ -533,6 +533,102 @@ button.quiet {
   overflow: visible;
 }
 
+/* The live drive (StartScreen, HeroScene): a transparent canvas over the drawing, so the paper and the centre
+   lines show through. It fades in once its first frame is drawn, and the empty outline and its balloons fade out. */
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 400ms ease;
+  /* A soft light behind the drive: its cast base is nearly black and would sink into the blue paper. */
+  background: radial-gradient(ellipse 45% 50% at 50% 52%, rgb(255 255 255 / 0.16), transparent 70%);
+}
+
+.hero-shown .hero-canvas {
+  opacity: 1;
+}
+
+.view-outline,
+.view-balloon {
+  transition: opacity 400ms ease;
+}
+
+.hero-shown :is(.view-outline, .view-balloon) {
+  opacity: 0;
+}
+
+/* Under the drive: the caption at the left, the button and the hint at the right. */
+.drawing-view.hero-shown figcaption {
+  top: auto;
+  bottom: 0;
+  left: 0;
+  width: auto;
+  height: auto;
+  z-index: 2;
+  padding: 0;
+  text-align: left;
+}
+
+.hero-shown .view-value {
+  font-size: var(--fs-meta);
+}
+
+.hero-controls {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.hero-hint {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Tags on the open drive (HeroScene): lettered like the drawing's balloons, backed with the paper. */
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  padding: 2px var(--s2);
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.hero-tag-on {
+  opacity: 1;
+}
+
+.hero-tag-letter {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-tag,
+  .hero-canvas,
+  .view-outline,
+  .view-balloon {
+    transition: none;
+  }
+}
+
 /* Lines keep their width however large the drawing is shown. */
 .drawing-view svg :is(rect, path, line, circle) {
   vector-effect: non-scaling-stroke;
@@ -712,14 +808,15 @@ button.quiet {
 @media (min-width: 900px) {
   .page.start {
     align-content: center;
-    max-width: 1120px;
+    max-width: 1280px;
     min-height: 100dvh;
     padding: var(--s7);
   }
 
-  /* The copy on the left; the view and its key on the right; the title block in the bottom right corner. */
+  /* The copy on the left; the view, the larger half, and its key on the right; the title block in the bottom
+     right corner. */
   .drawing {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     grid-template-areas: "copy view" "copy key" ". title";
   }
 

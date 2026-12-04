@@ -1,6 +1,39 @@
+import { Component, lazy, type ReactNode, Suspense, useEffect, useState } from "react";
 import { reopenLabel, type SavedJob } from "../api/saved";
 import { RecordedBadge } from "./common";
 import { DEMO_REPLAYS, OWN_UNAVAILABLE } from "./start";
+
+// three.js loads only for the live drive, after the page has painted, and only where the drive is shown.
+const HeroScene = lazy(() => import("../start/HeroScene"));
+
+/** Wide screens with a mouse get the live drive; phones and tablets keep the drawing (docs/design/first-impression). */
+const HERO_MEDIA = "(min-width: 900px) and (hover: hover)";
+
+function canShowHero(): boolean {
+  if (typeof window === "undefined" || !window.matchMedia(HERO_MEDIA).matches) return false;
+  try {
+    const probe = document.createElement("canvas").getContext("webgl2");
+    // Give the probe's context back at once: browsers cap how many a page may hold.
+    probe?.getExtension("WEBGL_lose_context")?.loseContext();
+    return probe !== null;
+  } catch {
+    return false;
+  }
+}
+
+/** A failed model load or a lost canvas leaves the drawing as it was. */
+class HeroBoundary extends Component<{ children: ReactNode; onFail: () => void }, { failed: boolean }> {
+  override state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  override componentDidCatch() {
+    this.props.onFail();
+  }
+  override render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 
 /** What the app does with a device, in order; each line is keyed to a balloon on the empty drawing. */
 const WHAT_IT_DOES: readonly string[] = [
@@ -23,10 +56,62 @@ const BALLOONS: readonly { at: readonly [number, number]; to: readonly [number, 
   { at: [296, 40], to: [248, 48] },
 ];
 
-/** The view of a device nobody has filmed yet: a dashed outline, its centre lines, and the balloons 1 to 5. */
-function EmptyView() {
+interface Hero {
+  /** The live drive is mounted (it may still be loading). */
+  mounted: boolean;
+  /** Its first frame is drawn, so it replaces the empty outline. */
+  shown: boolean;
+}
+
+/**
+ * The view: the empty drawing of a device nobody has filmed yet (a dashed outline, centre lines, balloons 1 to 5),
+ * and over it, where the screen allows, the film's hard drive in live 3D. The drawing is the loading state and the
+ * fallback: the drive fades in over it once drawn, and on any failure the drawing simply stays.
+ */
+function DeviceView({ hero, setHero }: { hero: Hero; setHero: (next: Hero) => void }) {
+  const [still] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const [target, setTarget] = useState<0 | 1 | null>(still ? 1 : null);
+  const [introDone, setIntroDone] = useState(still);
+  const fail = () => setHero({ mounted: false, shown: false });
+  const open = target !== 0;
   return (
-    <figure className="drawing-view">
+    <figure className={hero.shown ? "drawing-view hero-shown" : "drawing-view"}>
+      {hero.mounted && (
+        <div
+          className="hero-canvas"
+          role="img"
+          aria-label="A 3.5-inch hard drive in 3D, opened up: platter, head arm, magnets and board lifted apart."
+        >
+          <HeroBoundary onFail={fail}>
+            <Suspense fallback={null}>
+              <HeroScene
+                target={target}
+                still={still}
+                onReady={() => setHero({ mounted: true, shown: true })}
+                onIntroEnd={() => setIntroDone(true)}
+                onLost={fail}
+              />
+            </Suspense>
+          </HeroBoundary>
+        </div>
+      )}
+      {hero.shown && (
+        <div className="hero-controls">
+          {/* aria-disabled, not disabled: the button keeps its focus and its name during the 2 s intro. */}
+          <button
+            type="button"
+            aria-disabled={!introDone}
+            onClick={() => {
+              if (introDone) setTarget(open ? 0 : 1);
+            }}
+          >
+            {open ? "Close it up" : "Take it apart"}
+          </button>
+          <span className="hero-hint">Drag to turn</span>
+        </div>
+      )}
       <svg viewBox="0 0 320 200" aria-hidden="true" focusable="false">
         <rect className="view-outline" x="56" y="24" width="208" height="136" />
         <path className="view-centre" d="M44 92H276M160 12V172" />
@@ -42,9 +127,16 @@ function EmptyView() {
         ))}
       </svg>
       <figcaption>
-        <span className="view-tag">
-          <span className="view-label">Device:</span> <span className="view-value">not filmed yet</span>
-        </span>
+        {hero.shown ? (
+          <span className="view-tag">
+            <span className="view-label">Illustration:</span>{" "}
+            <span className="view-value">3.5-inch hard drive, modelled by hand</span>
+          </span>
+        ) : (
+          <span className="view-tag">
+            <span className="view-label">Device:</span> <span className="view-value">not filmed yet</span>
+          </span>
+        )}
       </figcaption>
     </figure>
   );
@@ -72,6 +164,18 @@ export function StartScreen({
   onReopen: () => void;
   onDiscardSaved: () => void;
 }) {
+  const [hero, setHero] = useState<Hero>({ mounted: false, shown: false });
+  // Mount the live drive once the page has painted and the browser is idle.
+  useEffect(() => {
+    if (!canShowHero()) return;
+    const start = () => setHero((now) => (now.mounted ? now : { mounted: true, shown: false }));
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(start, { timeout: 800 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(start, 200);
+    return () => clearTimeout(id);
+  }, []);
   const blocked = busy || saved !== null;
   // One accent-coloured action per state: while a saved job waits, its Reopen button is that action, and the
   // start actions below it, disabled until it is dealt with, are plain.
@@ -144,7 +248,7 @@ export function StartScreen({
             {!liveUploads && <p className="fine start-own">{OWN_UNAVAILABLE}</p>}
           </section>
         </div>
-        <EmptyView />
+        <DeviceView hero={hero} setHero={setHero} />
         <section className="drawing-key" aria-labelledby="drawing-key-title">
           <h2 id="drawing-key-title">What the app does with a device</h2>
           <ol>
@@ -161,11 +265,11 @@ export function StartScreen({
         <dl className="title-block" aria-label="Title block">
           <div className="title-block-wide">
             <dt>Title</dt>
-            <dd>Your device</dd>
+            <dd>{hero.shown ? "3.5-inch hard drive" : "Your device"}</dd>
           </div>
           <div>
             <dt>Scale</dt>
-            <dd>Not to scale</dd>
+            <dd>{hero.shown ? "Live 3D" : "Not to scale"}</dd>
           </div>
           <div>
             <dt>Sheet</dt>
