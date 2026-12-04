@@ -1,12 +1,23 @@
 // The start screen's live drive: the film's hand-modelled hard drive under the manual's own studio light. It
 // sits closed for a moment, opens part by part, turns once and stops. Drag turns it; the Explode button on the
 // page (StartScreen) closes and opens it. Loaded lazily, and only on wide screens with a mouse (StartScreen).
-import { CameraControls, CameraControlsImpl, ContactShadows, useGLTF } from "@react-three/drei";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { CameraControls, CameraControlsImpl, ContactShadows, Html, useGLTF } from "@react-three/drei";
+import { Canvas, createPortal, useFrame, useThree } from "@react-three/fiber";
+import { Fragment, useEffect, useMemo, useRef } from "react";
 import { type Group, MathUtils, type Object3D } from "three";
 import { addStudio } from "../viewer/Viewer";
-import { groupLiftMm, INTRO_END_S, introAt, partIdOf, partLiftMm, restY, SPIN_RAD_PER_S, SPIN_S } from "./hero";
+import {
+  groupLiftMm,
+  HERO_TAGS,
+  INTRO_END_S,
+  introAt,
+  partIdOf,
+  partLiftMm,
+  restY,
+  SPIN_RAD_PER_S,
+  SPIN_S,
+  TAG_FROM,
+} from "./hero";
 
 export const HERO_URL = "/hero/drive.glb";
 useGLTF.preload(HERO_URL, false, true);
@@ -41,6 +52,7 @@ function Drive({ target, still, onReady, onIntroEnd }: Omit<HeroSceneProps, "onL
     for (const node of scene.children) found.push({ node, id: partIdOf(node.name), base: restY(node), opening: 0 });
     return found;
   }, [scene]);
+  const tags = useRef<Record<string, HTMLSpanElement | null>>({});
   const clock = useRef(0);
   const ready = useRef(false);
   const ended = useRef(false);
@@ -60,6 +72,8 @@ function Drive({ target, still, onReady, onIntroEnd }: Omit<HeroSceneProps, "onL
       if (Math.abs(next - part.opening) > 1e-4 || intro) moving = true;
       part.opening = next;
       part.node.position.y = part.base + partLiftMm(part.id, next) * MM;
+      const tag = tags.current[part.id];
+      if (tag) tag.classList.toggle("hero-tag-on", next >= TAG_FROM);
     }
     const board = parts.find((part) => part.id === "pcb");
     if (group.current) group.current.position.y = groupLiftMm(board ? board.opening : 0) * MM;
@@ -77,6 +91,28 @@ function Drive({ target, still, onReady, onIntroEnd }: Omit<HeroSceneProps, "onL
   return (
     <group ref={group}>
       <primitive object={scene} />
+      {HERO_TAGS.map((tag) => {
+        const part = parts.find((p) => p.id === tag.id);
+        if (!part) return null;
+        // A child of the part's node, so the tag rises with it. Screen-space text: sharp, and never under 14 px.
+        return (
+          <Fragment key={tag.id}>
+            {createPortal(
+              <Html position={[tag.at[0] * MM, tag.at[1] * MM, tag.at[2] * MM]} center zIndexRange={[20, 0]}>
+                <span
+                  className="hero-tag"
+                  ref={(el) => {
+                    tags.current[tag.id] = el;
+                  }}
+                >
+                  <span className="hero-tag-letter">{tag.letter}</span> {tag.name}
+                </span>
+              </Html>,
+              part.node,
+            )}
+          </Fragment>
+        );
+      })}
     </group>
   );
 }

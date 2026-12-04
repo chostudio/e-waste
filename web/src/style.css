@@ -592,7 +592,36 @@ button.quiet {
   text-transform: uppercase;
 }
 
+/* Tags on the open drive (HeroScene): lettered like the drawing's balloons, backed with the paper. */
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  padding: 2px var(--s2);
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.hero-tag-on {
+  opacity: 1;
+}
+
+.hero-tag-letter {
+  color: var(--accent);
+  font-weight: 700;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .hero-tag,
   .hero-canvas,
   .view-outline,
   .view-balloon {

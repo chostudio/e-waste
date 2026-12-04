@@ -83,6 +83,20 @@ export function introAt(id: string, t: number): number {
 /** When the intro is over, in seconds. */
 export const INTRO_END_S = HOLD_S + (OPEN_ORDER.length - 1) * STAGGER_S + MOVE_S;
 
+/**
+ * The tags on the open drive: a letter (the pipeline's steps keep the numbers 1 to 5), the part's name, and where
+ * the tag sits on the part, in millimetres in the part's own frame at rest. Each tag rides with its part.
+ */
+export const HERO_TAGS: readonly { id: string; letter: string; name: string; at: readonly [number, number, number] }[] = [
+  // Just past each part's outer edge, so a tag never covers the part it names.
+  { id: "platter_1", letter: "A", name: "Platter", at: [-88, 17, 10] },
+  { id: "head_arm", letter: "B", name: "Head arm", at: [52, 21, -40] },
+  { id: "vcm_top_plate", letter: "C", name: "Magnet plate", at: [68, 24, 48] },
+];
+
+/** Tags show once their part is this far open, so they never crowd the closed drive. */
+export const TAG_FROM = 0.55;
+
 /** One slow turn of the open drive after the intro, then it stops: no endless motion (WCAG 2.2.2). */
 export const SPIN_RAD_PER_S = 0.25;
 export const SPIN_S = 20;

@@ -3,6 +3,7 @@ import {
   BOTTOM_MM,
   groupLiftMm,
   HERO_LIFT_MM,
+  HERO_TAGS,
   INTRO_END_S,
   introAt,
   OPEN_ORDER,
@@ -10,6 +11,16 @@ import {
   partLiftMm,
   restY,
 } from "./hero";
+
+describe("HERO_TAGS", () => {
+  it("tags only parts the drive has, with unique letters that are not the pipeline's numbers", () => {
+    const ids = new Set(NODES.map(partIdOf));
+    for (const tag of HERO_TAGS) expect(ids.has(tag.id)).toBe(true);
+    const letters = HERO_TAGS.map((tag) => tag.letter);
+    expect(new Set(letters).size).toBe(letters.length);
+    for (const letter of letters) expect(letter).toMatch(/^[A-Z]$/);
+  });
+});
 
 describe("restY", () => {
   it("keeps the rest height when a remount finds the node still lifted", () => {
