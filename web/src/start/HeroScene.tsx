@@ -56,7 +56,8 @@ function Drive({ target, still, onReady, onIntroEnd }: Omit<HeroSceneProps, "onL
       if (still) next = 1;
       else if (target === null) next = introAt(part.id, clock.current);
       else next = MathUtils.damp(part.opening, target, FOLLOW, step);
-      if (Math.abs(next - part.opening) > 1e-4 || (target === null && !still)) moving = true;
+      const intro = target === null && !still && clock.current < INTRO_END_S;
+      if (Math.abs(next - part.opening) > 1e-4 || intro) moving = true;
       part.opening = next;
       part.node.position.y = part.base + partLiftMm(part.id, next) * MM;
     }
