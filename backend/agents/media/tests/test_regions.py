@@ -1,4 +1,4 @@
-"""Label regions and crops over random boxes and frame sizes (media spec, requirement 5, and 4.3, 6.4, 6.5)."""
+"""Label regions and crops over random boxes and frame sizes (media spec, requirements 5, 6.5)."""
 
 from hypothesis import given
 from hypothesis import strategies as st
@@ -46,14 +46,18 @@ def test_at_most_four_regions_with_text_each_inside_its_frame_and_the_largest_fi
         assert region.chars <= sum(len("".join(b.text.split())) for b in ocr[region.frame])
         # The padded region holds at least one of the boxes it was merged from.
         assert any(
-            region.box[0] <= x and region.box[1] <= y and x + w <= region.box[0] + region.box[2]
+            region.box[0] <= x
+            and region.box[1] <= y
+            and x + w <= region.box[0] + region.box[2]
             and y + h <= region.box[1] + region.box[3]
             for (x, y, w, h) in (b.box for b in ocr[region.frame] if b.text.strip())
         )
 
 
 @given(frames_of_text(), st.integers(0, 8))
-def test_a_region_with_little_text_has_one_turned_copy_of_the_same_box_and_no_other_has__media_5_4(case, kept):
+def test_a_region_with_little_text_has_one_turned_copy_of_the_same_box_and_no_other_has__media_5_4(
+    case, kept
+):
     sizes, ocr = case
     regions = label_regions(ocr, sizes)
     crops = plan_crops(regions, kept)
@@ -61,7 +65,9 @@ def test_a_region_with_little_text_has_one_turned_copy_of_the_same_box_and_no_ot
     assert len([crop for crop in crops if not crop.rotated_180]) == len(regions)
     for rank, region in enumerate(regions):
         mine = [crop for crop in crops if crop.rank == rank]
-        assert [crop.rotated_180 for crop in mine] == ([False, True] if region.chars < LITTLE_TEXT_CHARS else [False])
+        assert [crop.rotated_180 for crop in mine] == (
+            [False, True] if region.chars < LITTLE_TEXT_CHARS else [False]
+        )
         assert all(crop.box == region.box and crop.frame == region.frame for crop in mine)
 
 

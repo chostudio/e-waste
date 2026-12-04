@@ -6,7 +6,6 @@ from pathlib import Path
 import pytest
 
 from agents.media import run as media
-from agents.media import video
 from agents.media.index import INDEX_KEY
 from agents.media.tests.clips import make_clip
 from agents.media.tests.test_run import one_label, upload
