@@ -1595,6 +1595,7 @@ button.quiet {
 .evidence > summary {
   color: var(--muted);
   cursor: pointer;
+  padding-block: 10px;
 }
 
 .evidence[open] > summary {
@@ -1642,6 +1643,7 @@ button.quiet {
   font-size: var(--fs-meta);
   font-weight: 600;
   cursor: pointer;
+  padding-block: 10px;
 }
 
 .warnings-fold[open] > summary {

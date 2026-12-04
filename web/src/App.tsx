@@ -15,7 +15,8 @@ import { UploadScreen } from "./screens/UploadScreen";
 import { useUpload } from "./upload/useUpload";
 
 // three.js, drei and the sheet load only when the manual opens, so the first screens stay light on a phone.
-const ManualScreen = lazy(() => import("./screens/ManualScreen").then((module) => ({ default: module.ManualScreen })));
+const loadManual = () => import("./screens/ManualScreen").then((module) => ({ default: module.ManualScreen }));
+const ManualScreen = lazy(loadManual);
 
 export default function App() {
   const { job, problem, busy, restoring, startDemo, follow, send, remove, leave, exit, saved, reopen, discardSaved } =
@@ -32,6 +33,11 @@ export default function App() {
   // The recorded demo's stages the ticker has already played, for the job they belong to (screens/ticker.ts).
   const [played, setPlayed] = useState<{ id: string | null; names: ReadonlySet<string> }>({ id: null, names: new Set() });
   const jobId = job?.id ?? null;
+  // Fetch the manual's code while the stages play and the confirm screen is read (about 15 s), so the 3D manual
+  // opens without a "Loading" screen. A failed fetch is retried by lazy() when the manual is shown.
+  useEffect(() => {
+    if (jobId) void loadManual().catch(() => undefined);
+  }, [jobId]);
   const queue = job?.replay ? toPlay(job.stages, played.id === jobId ? played.names : new Set()) : [];
   const queueKey = queue.join(",");
   const finishTicker = useCallback(() => {
