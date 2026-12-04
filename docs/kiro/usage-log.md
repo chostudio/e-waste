@@ -1,0 +1,3 @@
+# Kiro usage log
+
+- 2026-12-03, branch `feat/ideator-stage` (Kiro Crew worker): wrote the spec first, `.kiro/specs/ideator/` (requirements in EARS, design, tasks; the `spec-traceability` hook reports every criterion covered), then built `backend/agents/ideator/` from it: a pure validator for all six rejection reasons (invariants 1 and 2), the model request and prompt, the stage with output-model rules that trigger the repair retry, seeded demo fixture, 7 property and 11 stage tests. The `ideator` stand-in is gone; the demo job still reaches `ready` on replay. One live Nova 2 Lite call answered the demo request (`docs/research/ideator-run-2026-12-03/`); Anthropic models were not callable on the account. No property test has found a counterexample yet.
