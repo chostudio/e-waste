@@ -138,6 +138,12 @@ Code checks each answer inside the output model, as the Detector does, so a live
 
 **What it leaves out.** The model's page choice (above), the 30-day cache by identifier, `reverse_image`, Tavily, a check that the model copied `dimensions_mm` in the `w`, `h`, `d` order the Modeler expects (the prompt says which is which), and any run against Claude: no Claude model has answered a Researcher request, so the `messages.parse` path with images and this prompt's schema has run only through the SDK's test double. A page's text is cut to 8,000 characters, so a long specification table may lose its end.
 
+### The Ideator
+
+`agents/ideator/` (spec: `.kiro/specs/ideator/`) is the closed-world stage. `run.py` sends the PartsList, SafetyReport and UserInventory, plus the lists code worked out from them (usable part ids, inventory ids, forbidden ids, tools the user has), to the model through `llm.run`. The model answers raw **proposals**: BuildIdea fields, no 3-extra limit, and `hazard_flags` (`weapon`, `high_voltage`, `salvaged_cell_power`), which is evidence and nothing more. `validator.py` (pure, no Django) then decides: each proposal that breaks no rule goes to `ideas`, the others to `rejected` with the first reason in this order and a `detail` sentence for the UI: `unknown_part`, `forbidden_part`, `too_many_extras`, `missing_tool`, `weapon_or_high_voltage`, `powered_by_salvaged_cell`. A flag can only add a rejection; code also reads the SafetyReport (a part classed `flash_capacitor`, `mains_psu_internal`, `crt`, `microwave` or `ccfl_mercury` is high voltage; `lithium_cell`, `damaged_lithium` or `button_cell` is a salvaged cell) and a short weapon word list over the title and pitch. The `Ideator` output model refuses an answer with no accepted idea, a repeated `idea_id`, or (first round) a missing tier, so a live answer gets the one repair retry.
+
+`round` is the round of `fixtures/demo/ideator_round1_proposals.json` (2) for a replay job, so the demo's chain equals the examples, and `latest build_ideas round + 1` (or 1) for any other job. The demo's fixture in `fixtures/ideator/` is **seeded**: `seed_fixture ideator` stores the proposals of that hand-written file (a stage module may define `demo_answer()` when its model answer is not its artifact). The prompt asks for `sonnet-5.5`; a live run on a stand-in needs `BEDROCK_MODEL_IDS` as described above. On 2026-12-03 the account could not call any Anthropic model (use-case form not submitted), and one Nova 2 Lite call answered the demo request (`docs/research/ideator-run-2026-12-03/`). Not built: `/ideate` and the history of rounds (ideator input 4); the UI of the rejections belongs to `web-client`.
+
 ### The safety stage
 
 `agents/safety/` is the safety gate's rule table (`docs/kiro-inputs/safety-gate.md`, requirements 1, 4, 5, 6 and 7). It calls no model. Built on 2026-12-01, and off the stand-in list since the same day, so it runs on every job, the demo included.
@@ -321,7 +327,7 @@ The rate limits count in Redis when `REDIS_URL` is set (the `throttle` cache), s
 
 ## Not built yet
 
-- One stage is a stand-in: `ideator`, which has no code. `safety` was a stand-in until 2026-12-01 ("The safety stage") and `researcher` until 2026-12-03 ("The Researcher"). A job that is not the demo passes `media` and then fails at `detector`: in replay mode no fixture exists for its request, and no live provider is set up.
+- No stage is a stand-in. `safety` was one until 2026-12-01 ("The safety stage"), and `researcher` ("The Researcher") and `ideator` ("The Ideator") until 2026-12-03. A job that is not the demo passes `media` and then fails at `detector`: in replay mode no fixture exists for its request, and no live provider is set up.
 - From `safety-gate`: the model pass (requirements 2 and 3), and the rest of "What it leaves out" under "The safety stage".
 - From `bpy-worker`'s runner contract: the `openshift-job` runner (the stage refuses that value). The `podman` runner is written and has never run against Podman, and the `local` runner's default `blender -b` command has never run; "The bpy worker stage" says what did. No job has gone from an uploaded video to its own model: the stages before this one stop it.
 - From `modeler`: requirement 4, the revision after the worker's report; the bpy worker stage raises the report (`WorkerFailed.part`), and nothing reads it yet.
@@ -329,7 +335,7 @@ The rate limits count in Redis when `REDIS_URL` is set (the `throttle` cache), s
 - From `researcher`: the identifier-to-VerifiedProduct cache (spec input requirement 8; the search cache is built), `reverse_image` and Tavily; the rerun on a mismatch and the UI thresholds belong to `orchestrator` and `web-client` (`.kiro/specs/researcher/requirements.md`, "Out of scope").
 - From `detector`: the rerun on a Researcher mismatch (6), and a check that every frame the answer cites was sent (the seeded demo answer cites frames the empty demo request does not hold).
 - From `teardown`: the Redis cache (2), the "none of these" path past its salvage rule (10), variant rules (11), the photo request (6), source priorities 3 and 4, and the live iFixit client with its guide search. The demo's guide records leave out the revision ids, every step and line id, the caution flags, and S2's steps and tools, which the repository does not hold, so in the demo the stage cannot check a line id or a step of S2.
-- `/ideate`, `/photo`, rewriting a blocked job's disposal card when its ZIP changes (`/zip` only stores the code), and media requirement 8 (reusing stored frames and OCR rows by hash).
+- `/ideate` and the Ideator's history of rounds, `/photo`, rewriting a blocked job's disposal card when its ZIP changes (`/zip` only stores the code), and media requirement 8 (reusing stored frames and OCR rows by hash).
 - `fixtures/demo/media/`: the demo video is not filmed yet, so the demo's Detector request carries no frames.
 - The generated Pydantic models in `contracts/` (`bash scripts/gen_contracts.sh`) are used only by the Detector so far; the rest validates with `jsonschema`.
 

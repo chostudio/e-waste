@@ -60,6 +60,31 @@ The smallest ROSA cluster with hosted control planes costs about **$1.14 an hour
 - **Test with one cheap call.** Make one Haiku call in week 1 (D6). Then check Billing → Credits for the Marketplace line within 48 hours.
 - **If the credits do not cover ROSA, skip the ROSA day,** or have the team agree to pay its fee (about $14) in cash. Nothing the rules require depends on ROSA.
 
+## Status: judges' VM, phase 1 (2026-12-03)
+
+Phase 1 is running. `scripts/vm-push.sh` and `scripts/vm-up.sh` ran unchanged: both images built on the instance and every unit started on the first run, so no script needed a fix.
+
+| Item | Value |
+|---|---|
+| URL | https://184-34-7-253.sslip.io (sslip.io name of the Elastic IP; Caddy gets its certificate on ports 80 and 443, so no domain is needed) |
+| Instance | `t3.xlarge`, AlmaLinux 9.9, 60 GiB gp3, us-west-2, IMDSv2 required, hop limit 2, no instance role |
+| Address | an Elastic IP; the URL above is built from it |
+| Security group | 80 and 443 open to the world, 22 from one /32 only |
+| Login | `ec2-user` with an SSH key kept outside the repository |
+| Tags | `Project=e-waste` |
+| Mode | `LLM_PROVIDER=replay`, `BLENDER_RUNNER=none`; the recorded demo job only |
+| Memory after start | 1.7 GiB used of 15.5 GiB with all eight containers up, so `t3.large` is likely enough (not measured under load) |
+| Cost | `t3.xlarge`, 60 GiB: about $4.27 a day, $256 for 1 December to 30 January, about $130 from 4 December to 29 January. `t3.large` is about half the compute. |
+
+Checks from outside, 2026-12-03:
+
+- `GET /` answered `200 text/html`.
+- `GET /api/health` answered `200 {"status":"ok"}`.
+- `POST /api/jobs/demo` created a job with `replay: true`. Polling it and posting the recorded inputs at each pause took it through `researching`, `awaiting_product_confirm`, `awaiting_build_choice` to `ready` in 13 s, with ten artifacts.
+- The on-host hourly check also passed: `reached ready in 16 s`.
+
+Not done: a reboot test, a phone test (iOS AR Quick Look, Android Scene Viewer), the Route 53 health check, the machine image of step 10 in `deploy/vm/README.md`, and a move to `t3.large`. Teardown on 2027-01-30 follows step 12 of that README, plus the security group and key pair.
+
 ## What runs where
 
 Three UBI images are written for OpenShift and the VM alike. None has been built yet, on any machine. The VM's phase 1 uses the first two and builds them itself (`scripts/vm-up.sh`):

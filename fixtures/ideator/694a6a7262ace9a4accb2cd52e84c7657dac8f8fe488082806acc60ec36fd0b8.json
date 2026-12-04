@@ -1,0 +1,375 @@
+{
+  "key": "694a6a7262ace9a4accb2cd52e84c7657dac8f8fe488082806acc60ec36fd0b8",
+  "model_id": null,
+  "prompt_version": 1,
+  "request": {
+    "effort": "medium",
+    "max_tokens": 16000,
+    "messages": [
+      {
+        "content": [
+          {
+            "text": "PartsList:\n{\n  \"device\": {\n    \"brand\": \"Western Digital\",\n    \"model\": \"WD5000AAKX\",\n    \"source_match\": \"family\"\n  },\n  \"fasteners\": [\n    {\n      \"count\": 7,\n      \"for\": \"lid\",\n      \"notes\": \"6 perimeter + 1 under label\",\n      \"source\": \"S1#step4,S2#step1-2\",\n      \"type\": \"Torx T8\"\n    },\n    {\n      \"count\": 4,\n      \"for\": \"pcb\",\n      \"source\": \"S1#step2\",\n      \"type\": \"Torx, size unverified\"\n    },\n    {\n      \"count\": 2,\n      \"for\": \"vcm_top_plate\",\n      \"source\": \"S1#step7\",\n      \"type\": \"Torx, size unverified\"\n    },\n    {\n      \"count\": 2,\n      \"for\": \"head_flex_block\",\n      \"source\": \"S1#step9\",\n      \"type\": \"Torx, size unverified\"\n    },\n    {\n      \"count\": 3,\n      \"for\": \"platter_clamp\",\n      \"source\": \"S1#step10\",\n      \"type\": \"Torx, size unverified\"\n    }\n  ],\n  \"hazards\": [\n    {\n      \"kind\": \"pinch\",\n      \"part\": \"vcm_magnet_bottom\",\n      \"severity\": \"medium\",\n      \"source\": \"T1\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"access_path\": [],\n      \"id\": \"pcb\",\n      \"name\": \"Controller PCB\",\n      \"qty\": 1,\n      \"reusable_as\": [\n        \"decor\"\n      ],\n      \"salvage_value\": \"low\",\n      \"source\": \"S1#step2\"\n    },\n    {\n      \"access_path\": [],\n      \"id\": \"lid\",\n      \"name\": \"Top cover\",\n      \"qty\": 1,\n      \"reusable_as\": [\n        \"clock backplate\"\n      ],\n      \"salvage_value\": \"medium\",\n      \"source\": \"S1#step4\"\n    },\n    {\n      \"access_path\": [\n        \"lid\"\n      ],\n      \"id\": \"head_dock\",\n      \"name\": \"Head parking ramp\",\n      \"qty\": 1,\n      \"reusable_as\": [],\n      \"salvage_value\": \"low\",\n      \"source\": \"S1#step6\"\n    },\n    {\n      \"access_path\": [\n        \"lid\"\n      ],\n      \"basis\": \"inference\",\n      \"id\": \"vcm_top_plate\",\n      \"name\": \"Upper magnet plate (guide: bridge)\",\n      \"qty\": 1,\n      \"reusable_as\": [\n        \"fridge magnet\"\n      ],\n      \"salvage_value\": \"high\",\n      \"source\": \"S1#step7\"\n    },\n    {\n      \"access_path\": [\n        \"lid\",\n        \"vcm_top_plate\"\n      ],\n      \"id\": \"head_flex_block\",\n      \"name\": \"Head contact block\",\n      \"qty\": 1,\n      \"reusable_as\": [],\n      \"salvage_value\": \"low\",\n      \"source\": \"S1#step9\"\n    },\n    {\n      \"access_path\": [\n        \"lid\",\n        \"head_dock\"\n      ],\n      \"id\": \"platter_clamp\",\n      \"name\": \"Platter clamp (guide: collar)\",\n      \"qty\": 1,\n      \"reusable_as\": [\n        \"bezel\"\n      ],\n      \"salvage_value\": \"medium\",\n      \"source\": \"S1#step10\"\n    },\n    {\n      \"access_path\": [\n        \"lid\",\n        \"head_dock\",\n        \"platter_clamp\"\n      ],\n      \"basis\": \"inference\",\n      \"id\": \"platter_1\",\n      \"name\": \"Platter\",\n      \"notes\": \"Platter count for this model is unverified.\",\n      \"qty\": 1,\n      \"reusable_as\": [\n        \"clock face\",\n        \"mirror\"\n      ],\n      \"salvage_value\": \"high\",\n      \"source\": \"S1#step11\"\n    },\n    {\n      \"access_path\": [\n        \"lid\",\n        \"head_dock\",\n        \"vcm_top_plate\",\n        \"head_flex_block\",\n        \"platter_clamp\",\n        \"platter_1\"\n      ],\n      \"id\": \"head_arm\",\n      \"name\": \"Actuator arm and heads\",\n      \"notes\": \"The head contact block comes out with it, still tied to it by the ribbon cable.\",\n      \"qty\": 1,\n      \"reusable_as\": [\n        \"display piece\"\n      ],\n      \"salvage_value\": \"medium\",\n      \"source\": \"S1#step12\"\n    },\n    {\n      \"access_path\": [\n        \"lid\",\n        \"head_dock\",\n        \"vcm_top_plate\",\n        \"head_flex_block\",\n        \"platter_clamp\",\n        \"platter_1\",\n        \"head_arm\"\n      ],\n      \"id\": \"vcm_magnet_bottom\",\n      \"name\": \"Lower voice-coil magnet\",\n      \"qty\": 1,\n      \"reusable_as\": [\n        \"fridge magnet\"\n      ],\n      \"salvage_value\": \"high\",\n      \"source\": \"S1#step14\"\n    },\n    {\n      \"access_path\": [\n        \"lid\",\n        \"head_dock\",\n        \"platter_clamp\",\n        \"platter_1\"\n      ],\n      \"basis\": \"template\",\n      \"id\": \"spindle_motor\",\n      \"name\": \"Spindle motor (BLDC)\",\n      \"qty\": 1,\n      \"reusable_as\": [\n        \"turntable, needs driver\"\n      ],\n      \"salvage_value\": \"medium\",\n      \"source\": \"T1\"\n    },\n    {\n      \"access_path\": [\n        \"pcb\",\n        \"lid\",\n        \"head_dock\",\n        \"vcm_top_plate\",\n        \"head_flex_block\",\n        \"platter_clamp\",\n        \"platter_1\",\n        \"head_arm\",\n        \"vcm_magnet_bottom\"\n      ],\n      \"basis\": \"template\",\n      \"id\": \"base\",\n      \"name\": \"Base casting\",\n      \"notes\": \"What is left once everything else is out; the spindle motor usually stays pressed into it.\",\n      \"qty\": 1,\n      \"reusable_as\": [\n        \"paperweight\",\n        \"desk clock stand\"\n      ],\n      \"salvage_value\": \"low\",\n      \"source\": \"T1\"\n    }\n  ],\n  \"sources\": [\n    {\n      \"authors\": [\n        \"Wieli\"\n      ],\n      \"community\": true,\n      \"guideid\": 159818,\n      \"id\": \"S1\",\n      \"kind\": \"ifixit_guide\",\n      \"license\": \"CC BY-NC-SA 3.0\",\n      \"url\": \"https://www.ifixit.com/Teardown/WD+Blue+Hard+Drive+Teardown/159818\"\n    },\n    {\n      \"authors\": [\n        \"gamer_Kat\"\n      ],\n      \"community\": true,\n      \"guideid\": 168938,\n      \"id\": \"S2\",\n      \"kind\": \"ifixit_guide\",\n      \"license\": \"CC BY-NC-SA 3.0\",\n      \"url\": \"https://www.ifixit.com/Guide/How+To+Open+A+Desktop+Hard+Drive/168938\"\n    },\n    {\n      \"id\": \"S3\",\n      \"kind\": \"web\",\n      \"url\": \"https://makezine.com/article/science/energy/salvage-neodymium-magnets-old-hard-drive/\"\n    },\n    {\n      \"id\": \"T1\",\n      \"kind\": \"template\",\n      \"ref\": \"templates/categories/hdd_35.json\"\n    }\n  ],\n  \"tools_required\": [\n    \"Torx T8\",\n    \"Torx T6\",\n    \"Torx T4\",\n    \"spudger\"\n  ]\n}",
+            "type": "text"
+          },
+          {
+            "text": "SafetyReport:\n{\n  \"findings\": [\n    {\n      \"hazard_class\": \"data_bearing_media\",\n      \"origin\": \"rule\",\n      \"outcome\": \"note\",\n      \"required_step\": \"If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable.\",\n      \"rule_id\": \"data_bearing_media\",\n      \"target\": \"device\"\n    },\n    {\n      \"hazard_class\": \"data_bearing_media\",\n      \"origin\": \"rule\",\n      \"outcome\": \"note\",\n      \"required_step\": \"Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart.\",\n      \"rule_id\": \"data_bearing_media\",\n      \"target\": \"platter_1\"\n    },\n    {\n      \"hazard_class\": \"magnets_sharp_glass\",\n      \"origin\": \"rule\",\n      \"outcome\": \"note\",\n      \"required_step\": \"Keep your fingers out of the gap as the magnet comes free, because it snaps onto nearby steel hard enough to pinch.\",\n      \"rule_id\": \"magnets_sharp_glass\",\n      \"target\": \"vcm_top_plate\"\n    },\n    {\n      \"hazard_class\": \"loose_magnets\",\n      \"origin\": \"rule\",\n      \"outcome\": \"warn\",\n      \"required_step\": \"Keep the salvaged magnets away from children, and 15 cm (6 in) from medical implants.\",\n      \"rule_id\": \"loose_magnets\",\n      \"target\": \"vcm_top_plate\"\n    },\n    {\n      \"hazard_class\": \"magnets_sharp_glass\",\n      \"origin\": \"rule\",\n      \"outcome\": \"note\",\n      \"required_step\": \"Keep your fingers out of the gap as the magnet comes free, because it snaps onto nearby steel hard enough to pinch.\",\n      \"rule_id\": \"magnets_sharp_glass\",\n      \"target\": \"vcm_magnet_bottom\"\n    },\n    {\n      \"hazard_class\": \"loose_magnets\",\n      \"origin\": \"rule\",\n      \"outcome\": \"warn\",\n      \"required_step\": \"Keep the salvaged magnets away from children, and 15 cm (6 in) from medical implants.\",\n      \"rule_id\": \"loose_magnets\",\n      \"target\": \"vcm_magnet_bottom\"\n    },\n    {\n      \"hazard_class\": \"magnets_sharp_glass\",\n      \"origin\": \"rule\",\n      \"outcome\": \"note\",\n      \"required_step\": \"Hold the arm by its thick body, not by the thin head tips, which have sharp edges.\",\n      \"rule_id\": \"magnets_sharp_glass\",\n      \"target\": \"head_arm\"\n    }\n  ],\n  \"forbidden_parts\": [],\n  \"job_outcome\": \"proceed\"\n}",
+            "type": "text"
+          },
+          {
+            "text": "UserInventory:\n{\n  \"constraints\": [\n    \"no drill\"\n  ],\n  \"extras\": [\n    {\n      \"id\": \"inv_clock_movement\",\n      \"name\": \"Quartz clock movement (from the clock kit)\",\n      \"qty\": 1,\n      \"spec\": \"Shaft thread M8; max dial thickness 6 mm; body 56 x 56 x 16 mm; comes with a hex nut and a hanger; runs on one AA battery (inv_aa_battery).\"\n    },\n    {\n      \"id\": \"inv_clock_hands\",\n      \"name\": \"Clock hands (from the same kit)\",\n      \"qty\": 1,\n      \"spec\": \"One set: hour, minute and second hand. They push onto the movement's shaft by hand, so no tool is needed.\"\n    },\n    {\n      \"id\": \"inv_fender_washers\",\n      \"name\": \"Large fender washers\",\n      \"qty\": 2,\n      \"spec\": \"Steel, M8: 8.4 mm hole, 40 mm outside diameter, 1.5 mm thick.\"\n    },\n    {\n      \"id\": \"inv_aa_battery\",\n      \"name\": \"AA alkaline battery, new\",\n      \"qty\": 1,\n      \"spec\": \"1.5 V AA cell, bought new; never a cell salvaged from a device.\"\n    }\n  ],\n  \"tools\": [\n    \"Torx T8\",\n    \"small Torx set\",\n    \"spudger\"\n  ]\n}",
+            "type": "text"
+          },
+          {
+            "text": "Worked out by code from the artifacts above:\n- Part ids an idea may list in parts_used: base, head_arm, head_dock, head_flex_block, lid, pcb, platter_1, platter_clamp, spindle_motor, vcm_magnet_bottom, vcm_top_plate\n- Inventory ids an idea may list in parts_used: inv_aa_battery, inv_clock_hands, inv_clock_movement, inv_fender_washers\n- Forbidden ids, never in parts_used: none\n- Parts of a high-voltage kind, never in a build: none\n- Parts that are a cell from the device, never a power source: none\n- Tools the user has: small torx set, spudger, torx t8",
+            "type": "text"
+          }
+        ],
+        "role": "user"
+      }
+    ],
+    "model": "sonnet-5.5",
+    "output_schema": {
+      "$defs": {
+        "Extra": {
+          "additionalProperties": false,
+          "properties": {
+            "est_cost_usd": {
+              "minimum": 0.0,
+              "title": "Est Cost Usd",
+              "type": "number"
+            },
+            "inventory_id": {
+              "anyOf": [
+                {
+                  "pattern": "^inv_[a-z0-9_]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The UserInventory id this extra corresponds to, when the user declared it. Lets code check that every inv_ id in parts_used is either an extra or a free item the user already owns.",
+              "title": "Inventory Id"
+            },
+            "name": {
+              "title": "Name",
+              "type": "string"
+            },
+            "qty": {
+              "minimum": 1,
+              "title": "Qty",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "name",
+            "qty",
+            "est_cost_usd"
+          ],
+          "title": "Extra",
+          "type": "object"
+        },
+        "Proposal": {
+          "additionalProperties": false,
+          "properties": {
+            "difficulty": {
+              "maximum": 5,
+              "minimum": 1,
+              "title": "Difficulty",
+              "type": "integer"
+            },
+            "extras": {
+              "items": {
+                "$ref": "#/$defs/Extra"
+              },
+              "title": "Extras",
+              "type": "array"
+            },
+            "hazard_flags": {
+              "items": {
+                "enum": [
+                  "weapon",
+                  "high_voltage",
+                  "salvaged_cell_power"
+                ],
+                "type": "string"
+              },
+              "title": "Hazard Flags",
+              "type": "array"
+            },
+            "idea_id": {
+              "pattern": "^idea_[0-9]+$",
+              "title": "Idea Id",
+              "type": "string"
+            },
+            "parts_used": {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Parts Used",
+              "type": "array"
+            },
+            "pitch": {
+              "maxLength": 140,
+              "title": "Pitch",
+              "type": "string"
+            },
+            "safety_notes": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Safety Notes"
+            },
+            "tier": {
+              "$ref": "#/$defs/Tier",
+              "description": "0 parts only; 1 plus at most 3 cheap extras; 2 needs a tool the user lacks."
+            },
+            "time_minutes": {
+              "minimum": 1,
+              "title": "Time Minutes",
+              "type": "integer"
+            },
+            "title": {
+              "title": "Title",
+              "type": "string"
+            },
+            "tools": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Tools",
+              "type": "array"
+            }
+          },
+          "required": [
+            "idea_id",
+            "tier",
+            "title",
+            "pitch",
+            "parts_used",
+            "extras",
+            "tools",
+            "difficulty",
+            "time_minutes"
+          ],
+          "title": "Proposal",
+          "type": "object"
+        },
+        "Tier": {
+          "enum": [
+            0,
+            1,
+            2
+          ],
+          "title": "Tier",
+          "type": "integer"
+        }
+      },
+      "properties": {
+        "proposals": {
+          "items": {
+            "$ref": "#/$defs/Proposal"
+          },
+          "minItems": 1,
+          "title": "Proposals",
+          "type": "array"
+        }
+      },
+      "required": [
+        "proposals"
+      ],
+      "title": "Ideator",
+      "type": "object"
+    },
+    "prompt_version": 1,
+    "stage": "ideator",
+    "system": "You propose build ideas for one salvage project: a dead device, taken apart, and rebuilt into something new using only the parts that came out of it. The reader is a first-time maker with basic hand tools. Code checks every idea you write and shows the user the ones it refuses, with the reason, so never stretch a rule.\n\nYou receive three things, as JSON, and a list that code worked out from them:\n- PartsList: the device's parts. Each has an id, a name, a salvage_value and reusable_as, which says what the part is good for.\n- SafetyReport: hazard findings. forbidden_parts never go into a build. A finding's required_step is a sentence the user must see.\n- UserInventory: what the user has. extras are items with ids that start with inv_; tools are the tools the user owns; constraints are things the user will not do, such as \"no drill\". Respect every constraint.\n\nAnswer with proposals: between 4 and 7 ideas, as raw JSON in the schema you are given. Give each idea an id idea_1, idea_2 and so on.\n\nTiers. Propose at least one idea in each tier.\n- Tier 0: parts only. parts_used holds part ids of the PartsList and nothing bought. extras is empty. Inventory items the user already has may appear in parts_used with no extra.\n- Tier 1: the parts plus at most 3 cheap bought extras. Each extra has a name, a qty and est_cost_usd in US dollars. An extra that is an inventory item the user declared carries its inventory_id, and that id is also in parts_used. An inventory item the user owns and that you do not need to buy is listed in parts_used and has no extra.\n- Tier 2: the idea needs a tool the user does not have. Name that tool in tools, as a short phrase. A tool the user owns is not a missing tool. Do not propose a tier 2 idea whose missing tool is ruled out by a constraint, unless it is the one honest way to do the idea and you say so in the pitch.\n\nClosed world. This is the rule the app is built on.\n- parts_used lists only ids from the code's \"Part ids\" and \"Inventory ids\" lists. Never invent a part. If an idea needs a speaker, a motor or a board that the device does not have, do not propose it.\n- Never list a forbidden id. Never use a part from the high-voltage or the cell list.\n- Never propose a weapon, a build that makes or switches high voltage (mains, a camera flash, a coil gun), or a build powered by a cell taken from the device. Power builds from a new cell the user buys or already has, or from nothing.\n- In hazard_flags, report evidence about the idea itself: \"weapon\", \"high_voltage\", or \"salvaged_cell_power\". Leave it empty when none applies. Report a flag whenever you are unsure; code, not you, decides what happens.\n\nEach idea\n- title: short, plain words.\n- pitch: one sentence, at most 140 characters, that says what it is and why it is good.\n- difficulty: 1 (no tools, no skill) to 5. time_minutes: the honest time for a first-timer.\n- safety_notes: copy, word for word, the required_step of every warn or warn_constrain finding that targets a part the idea uses, and of every finding whose target is \"device\". Add one short sentence of your own where the idea has a hazard the report does not name, such as drilling.\n- Spread the ideas: different kinds of object, not five clocks. Prefer ideas the user can finish in an evening. When the inventory holds a kit, such as a clock movement, at least one idea should use it, with its sizes from the inventory's spec.\n- Write in your own words, for someone holding a screwdriver for the first time.",
+    "thinking": "adaptive",
+    "tools": []
+  },
+  "response": {
+    "proposals": [
+      {
+        "difficulty": 1,
+        "extras": [],
+        "idea_id": "idea_1",
+        "parts_used": [
+          "platter_1",
+          "vcm_top_plate",
+          "vcm_magnet_bottom"
+        ],
+        "pitch": "Polish the platter into a small round mirror and turn the two voice-coil magnets into very strong fridge magnets.",
+        "safety_notes": [
+          "Keep the salvaged magnets away from children, and 15 cm (6 in) from medical implants.",
+          "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable.",
+          "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart."
+        ],
+        "tier": 0,
+        "time_minutes": 15,
+        "title": "Platter mirror and magnet set",
+        "tools": []
+      },
+      {
+        "difficulty": 2,
+        "extras": [
+          {
+            "est_cost_usd": 8.0,
+            "inventory_id": "inv_clock_movement",
+            "name": "Quartz clock movement kit",
+            "qty": 1
+          },
+          {
+            "est_cost_usd": 1.0,
+            "inventory_id": "inv_fender_washers",
+            "name": "M8 fender washer, 40 mm",
+            "qty": 2
+          },
+          {
+            "est_cost_usd": 0.5,
+            "inventory_id": "inv_aa_battery",
+            "name": "AA battery",
+            "qty": 1
+          }
+        ],
+        "idea_id": "idea_2",
+        "parts_used": [
+          "platter_1",
+          "inv_clock_movement",
+          "inv_clock_hands",
+          "inv_fender_washers",
+          "inv_aa_battery"
+        ],
+        "pitch": "Fit your clock kit through the platter's centre hole, centred by two fender washers: a mirror-finish wall clock, no drilling.",
+        "safety_notes": [
+          "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable.",
+          "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart."
+        ],
+        "tier": 1,
+        "time_minutes": 30,
+        "title": "Platter wall clock",
+        "tools": []
+      },
+      {
+        "difficulty": 3,
+        "extras": [
+          {
+            "est_cost_usd": 8.0,
+            "inventory_id": "inv_clock_movement",
+            "name": "Quartz clock movement kit",
+            "qty": 1
+          },
+          {
+            "est_cost_usd": 1.0,
+            "inventory_id": "inv_fender_washers",
+            "name": "M8 fender washer, 40 mm",
+            "qty": 2
+          },
+          {
+            "est_cost_usd": 0.5,
+            "inventory_id": "inv_aa_battery",
+            "name": "AA battery",
+            "qty": 1
+          }
+        ],
+        "idea_id": "idea_3",
+        "parts_used": [
+          "platter_1",
+          "lid",
+          "inv_clock_movement",
+          "inv_clock_hands",
+          "inv_fender_washers",
+          "inv_aa_battery"
+        ],
+        "pitch": "Drill through the lid's centre and mount the platter clock on it, so the brushed aluminium frames the mirror. Needs a drill.",
+        "safety_notes": [
+          "Clamp the lid to the bench and wear safety glasses while you drill.",
+          "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable.",
+          "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart."
+        ],
+        "tier": 2,
+        "time_minutes": 60,
+        "title": "Platter clock on the brushed lid",
+        "tools": [
+          "drill with a 10 mm bit"
+        ]
+      },
+      {
+        "difficulty": 3,
+        "extras": [],
+        "idea_id": "idea_4",
+        "parts_used": [
+          "base",
+          "lid",
+          "speaker_driver",
+          "amplifier_board"
+        ],
+        "pitch": "Turn the drive's shell into a small Bluetooth speaker, driven by the speaker and amplifier board from inside the drive.",
+        "tier": 0,
+        "time_minutes": 90,
+        "title": "Bluetooth speaker in the drive shell",
+        "tools": []
+      },
+      {
+        "difficulty": 3,
+        "extras": [
+          {
+            "est_cost_usd": 8.0,
+            "inventory_id": "inv_clock_movement",
+            "name": "Quartz clock movement kit",
+            "qty": 1
+          },
+          {
+            "est_cost_usd": 1.0,
+            "inventory_id": "inv_fender_washers",
+            "name": "M8 fender washer, 40 mm",
+            "qty": 2
+          },
+          {
+            "est_cost_usd": 0.5,
+            "inventory_id": "inv_aa_battery",
+            "name": "AA battery",
+            "qty": 1
+          },
+          {
+            "est_cost_usd": 6.0,
+            "name": "USB LED ring, 90 mm",
+            "qty": 1
+          },
+          {
+            "est_cost_usd": 3.0,
+            "name": "USB cable, 1 m",
+            "qty": 1
+          }
+        ],
+        "idea_id": "idea_5",
+        "parts_used": [
+          "platter_1",
+          "inv_clock_movement",
+          "inv_clock_hands",
+          "inv_fender_washers",
+          "inv_aa_battery"
+        ],
+        "pitch": "The platter clock with a ring of LEDs behind it, so the mirror face glows on the wall.",
+        "tier": 1,
+        "time_minutes": 60,
+        "title": "Backlit platter clock with an LED ring",
+        "tools": []
+      }
+    ]
+  },
+  "seeded": true,
+  "stage": "ideator",
+  "usage": null
+}

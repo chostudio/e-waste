@@ -172,8 +172,10 @@ def test_the_demo_drive_gets_its_template_match_at_the_confirm_pause__orchestrat
     ]
 
 
-def test_a_stand_in_stage_fails_a_job_that_is_not_the_demo__slice_s1():
-    # The Ideator is the stage that is still a stand-in. The job has what the stage reads.
+def test_a_stand_in_stage_fails_a_job_that_is_not_the_demo__slice_s1(monkeypatch):
+    # No stage is a stand-in by default since 2026-12-03, so the test names one.
+    # The job has what the stage reads.
+    monkeypatch.setattr(settings, "STAGE_STANDINS", frozenset({"ideator"}))
     job = Job.objects.create(status=State.SAFETY_REVIEW)
     for kind in (Kind.PARTS_LIST, Kind.SAFETY_REPORT, Kind.USER_INVENTORY):
         job.add_artifact(kind, demo.recorded_output(kind))
