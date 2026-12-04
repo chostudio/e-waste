@@ -1,0 +1,52 @@
+# Devpost form text: e-waste
+
+Categories: Resurrection, Best Student Project. Judges' site: https://184-34-7-253.sslip.io. Numbers and their sources are in `kiro-writeup.md`.
+
+## Inspiration
+
+In 2022 the world generated 62 billion kg of e-waste, and 22.3% of it was documented as collected and recycled. That is from the Global E-waste Monitor 2024. Most old gadgets end up in a drawer. We wanted to see whether a phone camera and an AI agent could turn one of them into something useful, and show how to take it apart safely.
+
+## What it does
+
+You film an old device. The app identifies the brand and model from the label, checks what parts are inside, and marks the risky ones (batteries, capacitors, mains parts). It then proposes a new build from those parts only, such as a speaker or a desk lamp. For the chosen build, it produces a 3D disassembly and assembly manual, which you can view on the web or in AR on a phone.
+
+The judges' site runs the recorded demo, a hard drive, from start to finish. The demo answers are recorded examples. They are not live model answers.
+
+## How we built it
+
+The backend is Django with one job queue. Each step is a stage: media, detector, researcher, ideator, safety gate, teardown, manual and modeler. Every stage writes its output as a typed JSON contract, and each contract has a schema. Model stages can call Amazon Nova or Claude, selected by a setting. The demo replays recorded answers, so the site needs no model access. The safety gate is a rule table in code.
+
+A headless Blender worker builds the 3D model from a scene plan. The web app is React with three.js for the 3D viewer. AR uses Apple Quick Look (a USDZ file) on iPhone and Scene Viewer (a GLB file) on Android. The app runs in containers under Podman, on one AlmaLinux server with Caddy for TLS.
+
+Kiro built three specs: the ideator, the manual order check and the researcher stage. Each spec has requirements, a design and tasks, and its tests are written from the requirements. The manual order check has 10 property-based tests. Most other code was written with Claude Code, and this write-up says so.
+
+## Challenges
+
+- The Researcher's web search returns unrelated pages for exact part numbers. On three test videos, no search result matched a product. PR #20 (open) filters out unrelated and unsafe results. A search API key is still needed for a proper search.
+- The Detector sometimes invents identifiers. The fix is planned, not built: drop a model name that OCR did not read on the same frame.
+- The label is often visible in only one or two frames. The frame sampler takes sharp frames, not the most useful ones.
+- The Claude models are not available on the team's AWS account yet, so the live runs use Amazon Nova 2 Lite.
+- We have not tested AR on a real phone.
+
+## Accomplishments
+
+- The judges' server runs the full recorded demo. Three replay runs reached `ready` in 1.6 to 3.0 seconds on 2026-12-04.
+- Three live Nova runs on public videos read the brand correctly on all three, and the cost was $0.094 in total.
+- The iOS AR file passes Apple's `usdchecker --arkit` check.
+- Kiro's specs are on `main`, and the manual order check has a property test that catches a swapped step.
+
+## What we learned
+
+A demo that replays recorded answers is useful for showing the flow, but it proves nothing about the model. Live runs on real videos showed where the pipeline fails: search, frame choice and identifier checks. We now measure each stage on real videos before we trust the demo.
+
+Keeping a record of which tool built which part mattered. Most of the code is not Kiro work, and the write-up lists each part.
+
+## What's next
+
+- Working web search with a search API key, and a label-aware frame choice.
+- A TRELLIS-based outer shell for the 3D model, on one GPU.
+- An instance role so the live Nova stages can run on the server.
+
+## Built with
+
+Kiro and Kiro Crew (specs, steering, hooks), Django, Celery, React, three.js, Blender (headless), Amazon Nova 2 Lite on Amazon Bedrock, RapidOCR, FFmpeg, Podman, Caddy, AlmaLinux, Apple Quick Look (USDZ), Android Scene Viewer (GLB).

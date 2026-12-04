@@ -2,6 +2,37 @@
 
 Sources: `docs/research/01-hackathon.md` (rules, read 2026-11-08) and `02-kiro.md`. Times are Pacific.
 
+## Status on 2026-12-04 (read 09:31–09:45 PST)
+
+**Live URL:** https://184-34-7-253.sslip.io (judges' site; one `t3.xlarge` instance, AlmaLinux 9, Podman, Caddy TLS). `/api/health` returned `{"status":"ok"}` at 09:31 PST.
+
+**Try it.** Open the URL and tap "Try the recorded demo". The manual opens when the job reaches `ready`. Replay runs took 1.6 s to 3.0 s on 2026-12-04 (see `kiro-writeup.md`, section 8).
+
+**View in AR** works on an iPhone (Safari, not an in-app browser) and on an Android phone with Scene Viewer and ARCore. It is not yet tried on a real phone; the steps are in `work/kiro/eval/ (git-ignored working notes, not in the repo) ar-audit.md`.
+
+### What is live vs recorded
+
+| Part | State on the judges' site | Evidence |
+|---|---|---|
+| Web app and API | Live | `/` 200, `/api/health` ok (09:31 PST) |
+| Demo job (replay) | Live, but the answers are recorded examples, not model answers | Replay runs at 09:34 and later; `replay: true` in the job document |
+| Model stages (Detector, Researcher, Ideator, Teardown, Manual, Modeler) | Replay: each returns its recorded answer for the demo | `LLM_PROVIDER=replay` (PR #17 body) |
+| Safety gate | Rule table runs as code (not a model) | PR #6 and the backend README |
+| Object store | Live (SeaweedFS on the instance, own keys) | PR #17 body |
+| Blender worker | Image built; a real job through the Podman runner has not run | PR #17 body |
+| Live model calls (Amazon Nova 2 Lite) | Run from a laptop on 3 public videos, not from the server | `work/kiro/eval/ (git-ignored working notes, not in the repo) stages-eval.md` |
+| Live model calls from the server | No. Needs an instance role with `bedrock:InvokeModel` | PR #17 body |
+| Web search for the Researcher | Not working for part numbers: the keyless search returns unrelated pages. PR #20 filters them out | PR #20 body; `stages-eval.md` |
+| AR (iOS USDZ and Android GLB) | Files served with the right types; iOS file passes `usdchecker --arkit` | `ar-audit.md` |
+
+### Known limits
+
+- Only the recorded demo drive runs on the judges' site. A judge's own video upload cannot produce a verified product until the Researcher finds sources.
+- Live Nova runs were checked on 3 videos, once each. Nova's run-to-run variance is not measured.
+- Drives rarely print an FCC or UPC code, so the code lookup cannot help for this device class.
+- The write-up's 3D model and Blender numbers are not verified on the server (see the Blender row above).
+- Not tested on a real iPhone or Android phone.
+
 ## Checklist
 
 Owners agreed on 2026-11-20. The Nov 10 gates were not done on time and moved to Nov 20–21.
