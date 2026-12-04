@@ -58,7 +58,7 @@ def step(
 # The example chain: its manifest was written by hand, so it is an independent answer to compare with.
 
 
-def test_the_demo_chain_gives_the_steps_and_cameras_of_the_hand_written_manifest__bpy_worker_5():
+def test_the_demo_chain_gives_the_steps_and_cameras_of_the_hand_written_manifest__modeler_13_1():
     files = {"glb_key": "model.glb", "exploded_glb_key": None, "usdz_key": None, "thumbnail_key": None}
     built = build_manifest(PLAN["parts"], STEPS, HAND_BOXES, files, [])
     assert built["steps"] == HAND_WRITTEN["steps"]
@@ -68,13 +68,13 @@ def test_the_demo_chain_gives_the_steps_and_cameras_of_the_hand_written_manifest
         assert built["cameras"][name]["target"] == pytest.approx(preset["target"], abs=1e-3), name
 
 
-def test_the_demo_chain_gives_the_explode_vectors_of_the_hand_written_manifest__bpy_worker_4():
+def test_the_demo_chain_gives_the_explode_vectors_of_the_hand_written_manifest__modeler_12_3():
     vectors = explode_vectors(PLAN["parts"], STEPS)
     for hand in HAND_WRITTEN["parts"]:
         assert vectors[hand["id"]] == pytest.approx(hand["explode_vector"], abs=1e-4), hand["id"]
 
 
-def test_every_part_appears_once_in_the_manifest_in_plan_order__bpy_worker_property():
+def test_every_part_appears_once_in_the_manifest_in_plan_order__modeler_12_1():
     files = {"glb_key": "model.glb"}
     built = build_manifest(PLAN["parts"], STEPS, HAND_BOXES, files, [{"asset": "a", "license": "CC0"}])
     assert [entry["id"] for entry in built["parts"]] == [entry["id"] for entry in PLAN["parts"]]
@@ -85,7 +85,7 @@ def test_every_part_appears_once_in_the_manifest_in_plan_order__bpy_worker_prope
 # Ids and parents
 
 
-def test_a_repeated_id_is_refused_by_name__bpy_worker_8():
+def test_a_repeated_id_is_refused_by_name__modeler_9_6():
     with pytest.raises(PlanError) as caught:
         check_unique_ids([part("lid"), part("pcb"), part("lid")])
     assert caught.value.as_json() == {
@@ -94,23 +94,23 @@ def test_a_repeated_id_is_refused_by_name__bpy_worker_8():
     }
 
 
-def test_distinct_ids_pass__bpy_worker_8():
+def test_distinct_ids_pass__modeler_9_6():
     check_unique_ids([part("lid"), part("pcb")])
 
 
-def test_a_parent_that_is_not_in_the_plan_is_refused__bpy_worker_1():
+def test_a_parent_that_is_not_in_the_plan_is_refused__modeler_9_6():
     with pytest.raises(PlanError) as caught:
         check_parents([part("lid"), part("clip", parent="hinge")])
     assert caught.value.part == "clip"
 
 
-def test_a_part_that_is_its_own_ancestor_is_refused__bpy_worker_1():
+def test_a_part_that_is_its_own_ancestor_is_refused__modeler_9_6():
     with pytest.raises(PlanError) as caught:
         check_parents([part("a", parent="b"), part("b", parent="a")])
     assert caught.value.part == "a"
 
 
-def test_a_chain_of_parents_passes__bpy_worker_1():
+def test_a_chain_of_parents_passes__modeler_9_6():
     check_parents([part("a"), part("b", parent="a"), part("c", parent="b")])
 
 
@@ -122,13 +122,13 @@ fractions = st.floats(min_value=0, max_value=1)
 far = st.floats(min_value=-5000, max_value=5000, allow_nan=False)
 
 
-def test_the_products_own_dimensions_come_first__bpy_worker_8():
+def test_the_products_own_dimensions_come_first__modeler_16_2():
     product = {"product": {"dimensions_mm": {"w": 147.0, "h": 101.6, "d": 26.1}}}
     assert envelope_of(product, {"envelope": {"x": 1, "y": 2, "z": 3}}) == (147.0, 101.6, 26.1)
 
 
 @pytest.mark.parametrize("product", [{}, {"product": None}, {"product": {"brand": "WD"}}])
-def test_the_dimension_table_is_the_fallback__bpy_worker_8(product):
+def test_the_dimension_table_is_the_fallback__modeler_16_2(product):
     assert envelope_of(product, {"envelope": {"x": 147.0, "y": 101.6, "z": 26.1}}) == (147.0, 101.6, 26.1)
     assert envelope_of(product, None) is None
     assert envelope_of(product, {"parts": {}}) is None
@@ -139,7 +139,7 @@ def test_the_dimension_table_is_the_fallback__bpy_worker_8(product):
     at=st.tuples(fractions, fractions, fractions),
     fill=st.tuples(fractions, fractions, fractions),
 )
-def test_a_part_inside_the_envelope_passes__bpy_worker_8(envelope, at, fill):
+def test_a_part_inside_the_envelope_passes__modeler_16_1(envelope, at, fill):
     w, h, d = envelope
     low, size = (-w / 2, -h / 2, 0.0), (w, h, d)
     lo = [low[i] + at[i] * size[i] for i in range(3)]
@@ -153,7 +153,7 @@ def test_a_part_inside_the_envelope_passes__bpy_worker_8(envelope, at, fill):
     beyond=st.floats(min_value=0.11, max_value=5),
     high_side=st.booleans(),
 )
-def test_a_device_part_more_than_a_tenth_outside_is_refused_by_name__bpy_worker_8(
+def test_a_device_part_more_than_a_tenth_outside_is_refused_by_name__modeler_16_1(
     envelope, axis, beyond, high_side
 ):
     w, h, d = envelope
@@ -176,7 +176,7 @@ def test_a_device_part_more_than_a_tenth_outside_is_refused_by_name__bpy_worker_
     within=st.floats(min_value=0, max_value=0.09),
     high_side=st.booleans(),
 )
-def test_less_than_a_tenth_outside_is_allowed__bpy_worker_8(envelope, axis, within, high_side):
+def test_less_than_a_tenth_outside_is_allowed__modeler_16_1(envelope, axis, within, high_side):
     w, h, d = envelope
     lo, hi = [-w / 2, -h / 2, 0.0], [w / 2, h / 2, d]
     if high_side:
@@ -187,7 +187,7 @@ def test_less_than_a_tenth_outside_is_allowed__bpy_worker_8(envelope, axis, with
 
 
 @given(envelope=envelopes, centre=st.tuples(far, far, far))
-def test_a_tool_or_a_build_extra_is_never_refused_wherever_it_sits__bpy_worker_8(envelope, centre):
+def test_a_tool_or_a_build_extra_is_never_refused_wherever_it_sits__modeler_16_1(envelope, centre):
     parts = [part("torx_screwdriver", shape="cached_asset"), part("inv_clock_hands")]
     check_envelope(parts, {"torx_screwdriver": box(centre), "inv_clock_hands": box(centre)}, envelope)
 
@@ -199,7 +199,7 @@ moves = st.tuples(components, components, components)
 
 
 @given(first=moves, later=moves, build=moves)
-def test_a_parts_vector_is_the_unit_of_its_first_teardown_translate__bpy_worker_4(first, later, build):
+def test_a_parts_vector_is_the_unit_of_its_first_teardown_translate__modeler_12_3(first, later, build):
     length = math.sqrt(sum(v * v for v in first))
     assume(length > 1e-3)
     steps = [
@@ -213,7 +213,7 @@ def test_a_parts_vector_is_the_unit_of_its_first_teardown_translate__bpy_worker_
     assert math.sqrt(sum(v * v for v in vector)) == pytest.approx(1.0, abs=1e-3)
 
 
-def test_a_part_removed_earlier_explodes_farther__bpy_worker_4():
+def test_a_part_removed_earlier_explodes_farther__modeler_12_4():
     """Parts that leave the same way would rise together and still cover each other. The length of a vector
     is the part's place in the teardown order: 1 for the first part out, 1/n for the last of n."""
     parts = [part("base"), part("platter"), part("lid"), part("clamp"), part("spudger", shape="cached_asset")]
@@ -233,7 +233,7 @@ def test_a_part_removed_earlier_explodes_farther__bpy_worker_4():
 
 
 @given(vectors=st.lists(moves, min_size=1, max_size=8))
-def test_explode_lengths_fall_evenly_from_one_in_teardown_order__bpy_worker_4(vectors):
+def test_explode_lengths_fall_evenly_from_one_in_teardown_order__modeler_12_4(vectors):
     assume(all(math.sqrt(sum(v * v for v in vector)) > 1e-3 for vector in vectors))
     ids = [f"part_{index}" for index in range(len(vectors))]
     steps = [step(f"t{index}", "teardown", ids[index], vector) for index, vector in enumerate(vectors)]
@@ -244,7 +244,7 @@ def test_explode_lengths_fall_evenly_from_one_in_teardown_order__bpy_worker_4(ve
     assert lengths == pytest.approx(expected, abs=1e-3)
 
 
-def test_a_teardown_translate_of_no_length_counts_as_no_move__bpy_worker_4():
+def test_a_teardown_translate_of_no_length_counts_as_no_move__modeler_12_3():
     steps = [step("t1", "teardown", "lid", (0, 0, 0)), step("t2", "teardown", "clamp", (0, 0, 5))]
     vectors = explode_vectors([part("lid"), part("clamp")], steps)
     assert vectors == {"lid": [0.0, 0.0, 0.0], "clamp": [0.0, 0.0, 1.0]}
@@ -254,7 +254,7 @@ def test_a_teardown_translate_of_no_length_counts_as_no_move__bpy_worker_4():
     assert vectors == {"lid": [0.0, 0.0, 0.5], "clamp": [0.0, 0.0, 1.0]}
 
 
-def test_a_child_ends_at_its_own_place_in_the_order_whatever_its_parent_does__bpy_worker_4():
+def test_a_child_ends_at_its_own_place_in_the_order_whatever_its_parent_does__modeler_12_5():
     """The viewer and the exploded files add a parent's offset to its child's. So a child's own vector is
     what is left after its parent's travel; else a child taken out late would pass parts taken out earlier."""
     parts = [part("lid"), part("arm"), part("block", parent="arm"), part("label", parent="lid")]
@@ -274,7 +274,7 @@ def test_a_child_ends_at_its_own_place_in_the_order_whatever_its_parent_does__bp
 
 
 @given(move=moves)
-def test_bench_items_and_parts_no_teardown_step_translates_stay_put__bpy_worker_4(move):
+def test_bench_items_and_parts_no_teardown_step_translates_stay_put__modeler_12_2(move):
     parts = [part("torx_screwdriver", shape="cached_asset"), part("inv_washer"), part("base"), part("pcb")]
     steps = [
         step("t1", "teardown", "torx_screwdriver", move),
@@ -288,7 +288,7 @@ def test_bench_items_and_parts_no_teardown_step_translates_stay_put__bpy_worker_
 # Cameras
 
 
-def test_a_teardown_step_looks_at_the_part_before_it_moves_and_a_build_step_after__bpy_worker_5():
+def test_a_teardown_step_looks_at_the_part_before_it_moves_and_a_build_step_after__modeler_13_2():
     parts, boxes = [part("lid")], {"lid": box(centre=(10, 20, 30))}
     steps = [
         step("t1", "teardown", "lid", (0, 0, 100), angle="top"),
@@ -301,7 +301,7 @@ def test_a_teardown_step_looks_at_the_part_before_it_moves_and_a_build_step_afte
     assert cameras["build_front_lid"] == {"position": [15.0, -350.0, 70.0], "target": [15.0, -130.0, 40.0]}
 
 
-def test_a_child_is_looked_at_where_its_parent_carried_it__bpy_worker_5():
+def test_a_child_is_looked_at_where_its_parent_carried_it__modeler_13_2():
     parts = [part("arm"), part("flex", parent="arm")]
     boxes = {"arm": box(centre=(40, 30, 18)), "flex": box(centre=(60, 30, 7))}
     steps = [step("t1", "teardown", "arm", (25, 20, 30)), step("t2", "teardown", "flex", (0, 0, 5))]
@@ -310,7 +310,7 @@ def test_a_child_is_looked_at_where_its_parent_carried_it__bpy_worker_5():
     assert cameras["close_arm"]["target"] == [40.0, 30.0, 18.0]
 
 
-def test_the_same_view_of_a_part_that_has_moved_gets_its_own_preset__bpy_worker_5():
+def test_the_same_view_of_a_part_that_has_moved_gets_its_own_preset__modeler_13_2():
     parts, boxes = [part("lid")], {"lid": box()}
     steps = [
         step("b1", "build", "lid", (0, 0, 10)),
@@ -324,19 +324,19 @@ def test_the_same_view_of_a_part_that_has_moved_gets_its_own_preset__bpy_worker_
 
 
 @pytest.mark.parametrize("angle", sorted(CAMERA_OFFSETS_MM))
-def test_every_camera_angle_of_the_step_graph_has_a_place_to_stand__bpy_worker_5(angle):
+def test_every_camera_angle_of_the_step_graph_has_a_place_to_stand__modeler_13_3(angle):
     _, cameras = camera_presets([part("lid")], [step("t1", "teardown", "lid", angle=angle)], {"lid": box()})
     assert cameras[f"{angle}_lid"]["position"] == list(CAMERA_OFFSETS_MM[angle])
 
 
-def test_the_step_graph_schema_and_the_worker_know_the_same_angles__bpy_worker_5():
+def test_the_step_graph_schema_and_the_worker_know_the_same_angles__modeler_13_3():
     schema = json.loads((REPO / "schemas" / "step_graph.schema.json").read_text())
     angles = schema["properties"]["steps"]["items"]["properties"]["camera"]["properties"]["angle"]["enum"]
     assert sorted(angles) == sorted(CAMERA_OFFSETS_MM)
 
 
 @pytest.mark.parametrize(("target", "focus"), [("ghost", "lid"), ("lid", "ghost")])
-def test_a_step_about_a_part_the_plan_lacks_is_refused_by_name__bpy_worker_5(target, focus):
+def test_a_step_about_a_part_the_plan_lacks_is_refused_by_name__modeler_13_3(target, focus):
     with pytest.raises(PlanError) as caught:
         camera_presets([part("lid")], [step("t1", "teardown", target, focus=focus)], {"lid": box()})
     assert caught.value.part == "ghost"
@@ -356,7 +356,7 @@ def arm(pieces=None, **dims) -> dict:
     return made | ({"pieces": pieces} if pieces else {})
 
 
-def test_pieces_that_fill_their_parts_box_pass():
+def test_pieces_that_fill_their_parts_box_pass__modeler_9_5():
     check_shapes(
         [
             arm(
@@ -382,13 +382,13 @@ def test_pieces_that_fill_their_parts_box_pass():
         ({"shape": "box", "dims": {"x": 10, "y": 7, "z": 2}, "offset": [0, 0, 1]}, "0.5 mm"),  # above it
     ],
 )
-def test_a_piece_outside_its_parts_own_box_stops_the_plan(piece, over):
+def test_a_piece_outside_its_parts_own_box_stops_the_plan__modeler_9_5(piece, over):
     with pytest.raises(PlanError, match=rf"'head_arm' piece 1 reaches {over} outside") as refused:
         check_shapes([arm([piece])])
     assert refused.value.part == "head_arm"
 
 
-def test_a_corner_radius_needs_a_box_wide_enough_for_it():
+def test_a_corner_radius_needs_a_box_wide_enough_for_it__modeler_9_4():
     check_shapes([arm(corner_radius=6)])  # exactly half the 12 mm side: a fully round end
     with pytest.raises(PlanError, match="corner_radius 6.5 needs a box or plate at least 13.0 mm wide"):
         check_shapes([arm(corner_radius=6.5)])
@@ -397,9 +397,51 @@ def test_a_corner_radius_needs_a_box_wide_enough_for_it():
         check_shapes([disc | {"position": [0, 0, 0]}])
 
 
-def test_a_piece_without_a_size_it_reads_and_pieces_on_an_asset_stop_the_plan():
+def test_a_piece_without_a_size_it_reads_and_pieces_on_an_asset_stop_the_plan__modeler_9_5():
     with pytest.raises(PlanError, match="'head_arm': a shape needs 'thickness' in its dims"):
         check_shapes([arm([{"shape": "cylinder", "dims": {"diameter": 12}}])])
     tool = {"id": "spudger", "shape": "cached_asset", "asset_ref": "spudger", "position": [0, 0, 0]}
     with pytest.raises(PlanError, match="'spudger' is a cached asset and cannot have pieces"):
         check_shapes([tool | {"pieces": [{"shape": "box", "dims": {"x": 1, "y": 1, "z": 1}}]}])
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Explode vectors over any tree of parents (modeler spec, requirements 12.2 to 12.5)
+
+
+@st.composite
+def teardowns(draw):
+    """Parts in a random forest, some of them tools or build extras, and teardown translates of any parts in
+    any order. Returns (parts, steps)."""
+    parts = []
+    for index in range(draw(st.integers(1, 9))):
+        kind = draw(st.sampled_from(["device", "device", "device", "tool", "extra"]))
+        made = part({"device": f"part_{index}", "tool": f"tool_{index}", "extra": f"inv_{index}"}[kind])
+        if kind == "tool":
+            made["shape"] = "cached_asset"
+        made["parent"] = draw(st.sampled_from([None, *(p["id"] for p in parts)]))
+        parts.append(made)
+    targets = draw(st.lists(st.sampled_from([p["id"] for p in parts]), max_size=12))
+    return parts, [step(f"t{n}", "teardown", target, draw(moves)) for n, target in enumerate(targets)]
+
+
+@given(case=teardowns())
+def test_a_parts_place_in_the_order_is_its_own_vector_plus_its_ancestors__modeler_12_2_to_12_5(case):
+    parts, steps = case
+    assume(all(math.sqrt(sum(v * v for v in s["anim"]["vector_mm"])) > 1e-2 for s in steps))
+    vectors = explode_vectors(parts, steps)
+    parent = {p["id"]: p["parent"] for p in parts}
+    first = {}  # the first teardown translate of each device part, in the order of the steps
+    for each in steps:
+        if each["anim"]["target"].startswith("part_"):
+            first.setdefault(each["anim"]["target"], each["anim"]["vector_mm"])
+    # Requirement 12.2: only a device part that a teardown step translates has a vector of its own.
+    assert {part_id for part_id, vector in vectors.items() if any(vector)} <= set(first)
+    for place, (part_id, move) in enumerate(first.items()):
+        travelled, current = [0.0, 0.0, 0.0], part_id
+        while current:  # the viewer and the exploded files add each ancestor's own vector to its child's
+            travelled = [a + b for a, b in zip(travelled, vectors[current], strict=True)]
+            current = parent[current]
+        length = math.sqrt(sum(v * v for v in move))
+        share = (len(first) - place) / len(first)  # requirements 12.3 and 12.4
+        assert travelled == pytest.approx([share * v / length for v in move], abs=1e-3)
