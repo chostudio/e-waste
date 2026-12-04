@@ -1,6 +1,6 @@
 // The job the client follows: start it, poll it every 2 seconds while it runs, post pause inputs, delete it.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError, deleteJob, getJob, postInput, startDemoJob } from "./client";
+import { ApiError, deleteJob, getJob, postInput, startDemoJob, startSampleJob } from "./client";
 import { nextPollDelay } from "./polling";
 import {
   canStartNew,
@@ -43,6 +43,7 @@ export interface JobHandle {
   busy: boolean;
   restoring: boolean;
   startDemo: () => Promise<void>;
+  startSample: (sample: string) => Promise<void>;
   /** Follow a job the upload has started. */
   follow: (job: StatusDocument) => void;
   send: (input: RecordedInput) => Promise<void>;
@@ -169,6 +170,15 @@ export function useJob(): JobHandle {
     await run(startDemoJob);
   }, [run, saved]);
 
+  /** Start the recorded replay of one sample video from the start screen's cards. */
+  const startSample = useCallback(
+    async (sample: string) => {
+      if (!canStartNew(saved)) return;
+      await run(() => startSampleJob(sample));
+    },
+    [run, saved],
+  );
+
   const follow = useCallback(
     (doc: StatusDocument) => {
       void run(async () => doc);
@@ -253,5 +263,5 @@ export function useJob(): JobHandle {
     return true;
   }, [saved]);
 
-  return { job, problem, busy, restoring, startDemo, follow, send, remove, leave, exit, saved, reopen, discardSaved };
+  return { job, problem, busy, restoring, startDemo, startSample, follow, send, remove, leave, exit, saved, reopen, discardSaved };
 }
