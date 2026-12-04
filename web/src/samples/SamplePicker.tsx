@@ -85,11 +85,18 @@ export function SamplePicker({
   samples,
   disabled,
   onPick,
+  problem = null,
 }: {
   samples: readonly Sample[];
   disabled: boolean;
   onPick: (id: string) => void;
+  /** Why the last start failed: shown here, by the cards the user clicked, and scrolled into view. */
+  problem?: string | null;
 }) {
+  const alert = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (problem) alert.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [problem]);
   return (
     <section className="samples" id="samples" aria-labelledby="samples-title">
       <header className="samples-head">
@@ -98,6 +105,11 @@ export function SamplePicker({
           Each one is a real video and a recorded run of the agents on it. Pick one and watch what they found.
         </p>
       </header>
+      {problem && (
+        <p className="problem" role="alert" ref={alert}>
+          {problem}
+        </p>
+      )}
       <ul className="sample-grid">
         {samples.map((sample) => (
           <SampleCard key={sample.id} sample={sample} disabled={disabled} onPick={() => onPick(sample.id)} />
