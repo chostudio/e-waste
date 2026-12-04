@@ -195,6 +195,8 @@ CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 # entry, the one Caddy writes; an address a client puts in front of it is ignored.
 DEMO_JOB_RATE = os.environ.get("DEMO_JOB_RATE", "20/hour")
 UPLOAD_JOB_RATE = os.environ.get("UPLOAD_JOB_RATE", "10/hour")
+# Live (upload) jobs per UTC day, all clients together: each calls Nova and costs money (jobs/throttles.py).
+LIVE_JOBS_PER_DAY = int(os.environ.get("LIVE_JOBS_PER_DAY", "40"))
 REST_FRAMEWORK["NUM_PROXIES"] = int(os.environ.get("NUM_PROXIES", "1"))
 # The throttle counts live in Redis when there is one, so every gunicorn worker sees the same count.
 CACHES = {

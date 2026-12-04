@@ -7,6 +7,7 @@ client may be able to use up that budget, and no call after the creation may be 
 import pytest
 from rest_framework.test import APIClient
 
+from jobs.models import Job
 from jobs.throttles import JobCreateThrottle
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -33,6 +34,15 @@ def test_uploads_have_a_limit_of_their_own__review_rate_limit(settings):
     api = APIClient(REMOTE_ADDR=VISITOR)
     assert [api.post("/api/jobs", {}, format="json").status_code for _ in range(2)] == [201, 429]
     assert demo(api) == 201
+
+
+def test_live_jobs_stop_at_a_daily_cap_for_all_clients_together__spend_cap(settings):
+    settings.LIVE_JOBS_PER_DAY = 2
+    answers = [APIClient(REMOTE_ADDR=f"203.0.113.{n}").post("/api/jobs", {}, format="json") for n in range(3)]
+    assert [a.status_code for a in answers] == [201, 201, 429]
+    assert "sample" in answers[2].json()["error"]
+    assert Job.objects.count() == 2
+    assert demo(APIClient(REMOTE_ADDR=VISITOR)) == 201, "the recorded demo is not part of the live cap"
 
 
 def test_a_client_over_its_limit_can_still_drive_the_job_it_has__review_rate_limit(settings):
