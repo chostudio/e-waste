@@ -4,6 +4,16 @@ Newest notes first. The `usage-log` hook appends one row to the table at the bot
 
 ## Notes
 
+### 2026-12-03: Researcher stage (spec `researcher`), built by Kiro Crew
+
+- Spec: `.kiro/specs/researcher/` (requirements in EARS, 11 requirements and 42 criteria; design with 7 correctness properties; tasks). `scripts/kiro/traceability.py`: every criterion covered.
+- Built: `backend/agents/researcher/`, `backend/agents/tools/{ssrf,htmltext,web}.py`. `researcher` left `DEFAULT_STANDINS`; the demo job still reaches `ready` (`jobs/tests/test_replay.py`).
+- Property tests: confidence range and "the model cannot set it", the budget caps, every blocked address range, grounding (an invented source, URL or pointer is always a problem), no frame means only `unclear`.
+- A catch worth telling: the first live answer (Nova, no frames in the demo) described "frames 3, 4 and 6" and scored all four visual features `match`. The model had never been shown a frame. That became requirement 8.1 and a rule in `rules.problems`; the next run scored all four `unclear` and the confidence came out 0.5.
+- A second catch: DuckDuckGo's lite page answered 200 once and 202 (a challenge) for the next three searches from one address. The search tool now falls back to Bing's results page; the limit is documented in `backend/README.md`.
+- Hypothesis found no counterexample in the new properties. Three early test failures came from my own expectations (a duplicate source id in a property, a mis-built feature list, a ranking tie). Two were fixed in the test. The ranking tie was a code change: a maker's own site now outranks a shop that names the model.
+- Live model calls: 3 runs on Amazon Nova 2 Lite, about $0.21. Claude was refused by Bedrock for this account (use case form not sent).
+
 ### 2026-12-03: ideator stage (spec `ideator`), built by Kiro Crew
 
 - Wrote the spec first, `.kiro/specs/ideator/` (requirements in EARS, design, tasks; the `spec-traceability` hook reports every criterion covered), then built `backend/agents/ideator/` from it: a pure validator for all six rejection reasons (invariants 1 and 2), the model request and prompt, the stage with output-model rules that trigger the repair retry, seeded demo fixture, 7 property and 11 stage tests. The `ideator` stand-in is gone; the demo job still reaches `ready` on replay. One live Nova 2 Lite call answered the demo request (`docs/research/ideator-run-2026-12-03/`); Anthropic models were not callable on the account. No property test has found a counterexample yet.

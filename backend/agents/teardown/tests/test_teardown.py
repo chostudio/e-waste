@@ -52,7 +52,12 @@ def test_the_demo_job_replays_the_seeded_example__teardown_1():
 def test_the_demo_guides_come_from_seeded_reference_records__teardown_1():
     found = find(Job(**DEMO_JOB), VERIFIED)
     assert (found.match, list(found.guides)) == ("family", [159818, 168938])
-    records = [json.loads(path.read_text()) for path in (COMMITTED / "tools").rglob("*.json")]
+    # The iFixit records only: the Researcher's tool records are recorded, not seeded.
+    records = [
+        json.loads(path.read_text())
+        for path in (COMMITTED / "tools").rglob("*.json")
+        if "ifixit" in path.parent.name
+    ]
     assert len(records) == 3 and all(record["seeded"] is True for record in records)
 
 

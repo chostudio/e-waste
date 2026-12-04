@@ -1,0 +1,77 @@
+{
+  "verdict": "match",
+  "candidate_index": 0,
+  "product": {
+    "brand": "Western Digital",
+    "model": "WD5000AAKX",
+    "category": "3.5in SATA hard drive",
+    "dimensions_mm": {
+      "w": 147.0,
+      "h": 101.6,
+      "d": 25.4
+    },
+    "specs": {
+      "Rotational Speed": "7200 RPM",
+      "Interface": "SATA 6 Gb/s",
+      "Buffer Size": "16 MB",
+      "Capacity": "500 GB"
+    }
+  },
+  "reference_images": [
+    {
+      "source": "S2#photo1"
+    },
+    {
+      "source": "S2#photo2"
+    },
+    {
+      "source": "S3#photo1"
+    }
+  ],
+  "feature_checks": [
+    {
+      "feature": "label_layout",
+      "result": "unclear",
+      "note": "User's device frames were not provided for comparison"
+    },
+    {
+      "feature": "connectors",
+      "result": "unclear",
+      "note": "User's device frames were not provided for comparison"
+    },
+    {
+      "feature": "logo_position",
+      "result": "unclear",
+      "note": "User's device frames were not provided for comparison"
+    },
+    {
+      "feature": "shape",
+      "result": "unclear",
+      "note": "User's device frames were not provided for comparison"
+    }
+  ],
+  "confidence_basis": [
+    "ocr_model_agree"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "kind": "web",
+      "url": "https://www.hdsentinel.com/storageinfo_details.php?lang=en&model=WDC+WD5000AAKX",
+      "title": "Hard Disk Sentinel technical details page"
+    },
+    {
+      "id": "S2",
+      "kind": "web",
+      "url": "https://www.datasheets.com/western-digital/wd5000aakx",
+      "title": "Western Digital datasheet page"
+    },
+    {
+      "id": "S3",
+      "kind": "web",
+      "url": "https://harddiskdirect.com/wd5000aakx-08u6aa0-wd-desktop-hard-drive.html",
+      "title": "Hard Disk Direct product page"
+    }
+  ],
+  "confidence": 0.5
+}

@@ -60,7 +60,8 @@ def test_a_failed_stage_records_when_it_stopped__orchestrator_5():
 
 
 def test_a_stage_taken_off_the_stand_in_list_runs_its_own_code__slice_s1(monkeypatch, settings):
-    settings.STAGE_STANDINS = settings.STAGE_STANDINS - {"detector"}
+    # The changed detection has no Researcher fixture, so the Researcher stays a stand-in here.
+    settings.STAGE_STANDINS = (settings.STAGE_STANDINS - {"detector"}) | {"researcher"}
     detection = demo.recorded_output(Kind.DETECTION_RESULT) | {
         "visible_condition": "Written by the real stage."
     }

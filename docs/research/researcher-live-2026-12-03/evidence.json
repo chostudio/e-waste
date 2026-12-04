@@ -1,0 +1,80 @@
+{
+  "candidates": [
+    {
+      "index": 0,
+      "searches": [
+        {
+          "query": "Western Digital WD5000AAKX",
+          "results": 8,
+          "error": null
+        },
+        {
+          "query": "WD5000AAKX site:westerndigital.com",
+          "results": 8,
+          "error": null
+        },
+        {
+          "query": "WD5000AAKX specifications datasheet",
+          "results": 8,
+          "error": null
+        },
+        {
+          "query": "Western Digital WD5000AAKX 3.5in SATA hard drive photos",
+          "results": 8,
+          "error": null
+        }
+      ],
+      "fetches": [
+        {
+          "url": "https://www.hdsentinel.com/storageinfo_details.php?lang=en&model=WDC+WD5000AAKX",
+          "error": null
+        },
+        {
+          "url": "https://www.datasheets.com/western-digital/wd5000aakx",
+          "error": null
+        },
+        {
+          "url": "https://harddiskdirect.com/wd5000aakx-08u6aa0-wd-desktop-hard-drive.html",
+          "error": null
+        },
+        {
+          "url": "https://www.newegg.com/Western-Digital-Blue-WD5000AAKX-500GB/p/N82E16822136769",
+          "error": null
+        }
+      ],
+      "pages": [
+        {
+          "id": "S1",
+          "kind": "web",
+          "url": "https://www.hdsentinel.com/storageinfo_details.php?lang=en&model=WDC+WD5000AAKX",
+          "images": []
+        },
+        {
+          "id": "S2",
+          "kind": "web",
+          "url": "https://www.datasheets.com/western-digital/wd5000aakx",
+          "images": [
+            "S2#photo1",
+            "S2#photo2"
+          ]
+        },
+        {
+          "id": "S3",
+          "kind": "web",
+          "url": "https://harddiskdirect.com/wd5000aakx-08u6aa0-wd-desktop-hard-drive.html",
+          "images": [
+            "S3#photo1"
+          ]
+        },
+        {
+          "id": "S4",
+          "kind": "web",
+          "url": "https://www.newegg.com/Western-Digital-Blue-WD5000AAKX-500GB/p/N82E16822136769",
+          "images": []
+        }
+      ],
+      "image_failures": []
+    }
+  ],
+  "lookups": []
+}

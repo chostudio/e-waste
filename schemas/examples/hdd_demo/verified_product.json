@@ -19,55 +19,59 @@
   },
   "reference_images": [
     {
-      "s3_key": "jobs/hdd_demo/reference/wd5000aakx_label.jpg",
       "source": "S2#photo1"
     },
     {
-      "s3_key": "jobs/hdd_demo/reference/wd5000aakx_connectors.jpg",
-      "source": "S2#photo3"
+      "source": "S2#photo2"
+    },
+    {
+      "source": "S3#photo1"
     }
   ],
   "feature_checks": [
     {
       "feature": "label_layout",
-      "result": "match",
-      "note": "Model string, brand line and barcode block sit where the label-side photo in S2 has them."
+      "result": "unclear",
+      "note": "User's device frames were not provided for comparison"
     },
     {
       "feature": "connectors",
-      "result": "match",
-      "note": "SATA data and power connectors on the short edge, as in the connector-edge photo in S2."
+      "result": "unclear",
+      "note": "User's device frames were not provided for comparison"
     },
     {
       "feature": "logo_position",
       "result": "unclear",
-      "note": "Glare covers the logo corner in every frame."
+      "note": "User's device frames were not provided for comparison"
     },
     {
       "feature": "shape",
-      "result": "match",
-      "note": "3.5-inch envelope with the lid screws around the edge."
+      "result": "unclear",
+      "note": "User's device frames were not provided for comparison"
     }
   ],
-  "confidence": 0.7,
-  "confidence_basis": ["ocr_model_agree", "visual_features_match"],
+  "confidence_basis": [
+    "ocr_model_agree"
+  ],
   "sources": [
     {
       "id": "S1",
-      "kind": "manufacturer_page",
-      "title": "Western Digital product page for WD5000AAKX, found by a search on the manufacturer's site. It was not opened, so no fact here rests on it. The drive has no FCC ID and no UPC was scanned, so those two lookups had nothing to check"
+      "kind": "web",
+      "url": "https://www.hdsentinel.com/storageinfo_details.php?lang=en&model=WDC+WD5000AAKX",
+      "title": "Hard Disk Sentinel technical details page"
     },
     {
       "id": "S2",
       "kind": "web",
-      "url": "https://www.disctech.com/Western-Digital-WD5000AAKX-SATA-Hard-Drive",
-      "title": "WD5000AAKX specifications (retailer listing: 26.1 x 147 x 101.6 mm, 0.69 kg; photo 1 shows the label side, photo 3 the connector edge)"
+      "url": "https://www.datasheets.com/western-digital/wd5000aakx",
+      "title": "Western Digital datasheet page"
     },
     {
       "id": "S3",
       "kind": "web",
-      "url": "https://git.applefritter.com/Macintosh-HW/Reference_Design_Library/raw/branch/main/3.5%20Hard%20Drive%2050-pin%20SCSI%20PCB/docs/references/SFF-8301-Specification-for-Form-Factor-of-3.5-Disk-Drives-v1.6-March-16-2010.pdf",
-      "title": "SFF-8301 Rev 1.6, form factor of 3.5-inch disk drives"
+      "url": "https://harddiskdirect.com/wd5000aakx-08u6aa0-wd-desktop-hard-drive.html",
+      "title": "Hard Disk Direct product page"
     }
-  ]
+  ],
+  "confidence": 0.5
 }

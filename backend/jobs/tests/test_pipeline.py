@@ -172,15 +172,18 @@ def test_the_demo_drive_gets_its_template_match_at_the_confirm_pause__orchestrat
     ]
 
 
-def test_a_stand_in_stage_fails_a_job_that_is_not_the_demo__slice_s1():
-    # The Researcher is the first stage that is still a stand-in. The job has what the stage reads.
-    job = Job.objects.create(status=State.DETECTING)
-    job.add_artifact(Kind.DETECTION_RESULT, demo.recorded_output(Kind.DETECTION_RESULT))
-    pipeline.run_stage(str(job.id), "researcher")
+def test_a_stand_in_stage_fails_a_job_that_is_not_the_demo__slice_s1(monkeypatch):
+    # No stage is a stand-in by default since 2026-12-03, so the test names one.
+    # The job has what the stage reads.
+    monkeypatch.setattr(settings, "STAGE_STANDINS", frozenset({"ideator"}))
+    job = Job.objects.create(status=State.SAFETY_REVIEW)
+    for kind in (Kind.PARTS_LIST, Kind.SAFETY_REPORT, Kind.USER_INVENTORY):
+        job.add_artifact(kind, demo.recorded_output(kind))
+    pipeline.run_stage(str(job.id), "ideator")
     job.refresh_from_db()
-    assert (job.status, job.error) == (State.FAILED, "stage researcher is not built yet")
-    assert job.stages["researcher"] == job.stages["researcher"] | {"status": "failed", "standin": True}
-    assert job.latest(Kind.VERIFIED_PRODUCT) is None
+    assert (job.status, job.error) == (State.FAILED, "stage ideator is not built yet")
+    assert job.stages["ideator"] == job.stages["ideator"] | {"status": "failed", "standin": True}
+    assert job.latest(Kind.BUILD_IDEAS) is None
 
 
 def test_an_output_that_breaks_its_schema_fails_the_job__orchestrator_2(monkeypatch):
