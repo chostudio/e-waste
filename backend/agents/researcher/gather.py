@@ -93,8 +93,8 @@ def research_candidate(
         record = web.fetch_page(url, replay=replay)
         fetches.append((url, record))
         taken.add(url)
-        if "error" in record:
-            continue
+        if "error" in record or plan.unsafe(record["final_url"], record["title"]):
+            continue  # a page that redirected somewhere unsafe is neither a source nor a source of images
         final = record["final_url"]
         kind = "manufacturer_page" if plan.is_brand_host(final, candidate.get("brand")) else "web"
         pages.append(Page(f"S{first_source + len(pages)}", kind, url, final, record["title"], record["text"]))

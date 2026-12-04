@@ -109,3 +109,75 @@ def test_images_are_tried_best_first_each_url_once_and_at_most_five__researcher_
     assert len(tries) == plan.MAX_IMAGE_TRIES == 5
     assert tries[0] == (0, "https://c.com/wd5000aakx.jpg")
     assert len({url for _, url in tries}) == 5
+
+
+# The relevance gate and the unsafe-page filter (search-guard)
+
+AC = {
+    "brand": "Western Digital",
+    "model": "AC28400-00RTT1",
+    "category": "2.5in IDE hard drive",
+    "evidence": ["x"],
+}
+
+
+def result(url: str, title: str, snippet: str = "") -> dict[str, str]:
+    return {"url": url, "title": title, "snippet": snippet}
+
+
+JUNK = [
+    result("https://en.wikipedia.org/wiki/Western_(genre)", "Western (genre) - Wikipedia"),
+    result("https://tubitv.com/category/western", "Free western movies | tubitv", "Watch"),
+    result("https://www.hotporn-videos.example/clip", "Hot XXX Western Digital girls"),
+    result("https://www.autotrader.com/cars/c3725s", "Used cars for sale", "SureStore"),
+]
+RELEVANT = [
+    result("https://www.example.org/caviar", "WD Caviar AC28400 - 8.4GB IDE"),
+    result("https://www.example.net/ac28400", "Western Digital AC28400-00RTT1 specs"),
+]
+
+
+def test_junk_results_for_a_part_number_are_never_picked__search_guard():
+    assert plan.pick_pages(JUNK, AC, plan.MAX_FETCHES) == []
+
+
+def test_a_relevant_result_is_kept_among_junk__search_guard():
+    picked = plan.pick_pages(JUNK + RELEVANT, AC, plan.MAX_FETCHES)
+    assert sorted(picked) == sorted(result["url"] for result in RELEVANT)
+
+
+def test_one_brand_word_alone_is_not_enough_for_a_two_word_brand__search_guard():
+    assert not plan.relevant({"url": "https://a.example/x", "title": "Digital cameras", "snippet": ""}, AC)
+    assert plan.relevant({"url": "https://a.example/x", "title": "Western Digital drives", "snippet": ""}, AC)
+
+
+def test_a_candidate_without_brand_or_model_is_gated_by_its_category__search_guard():
+    bare = {"brand": None, "model": None, "category": "USB wall charger", "evidence": ["x"]}
+    assert plan.relevant({"url": "https://a.example/x", "title": "USB charger teardown", "snippet": ""}, bare)
+    assert not plan.relevant({"url": "https://a.example/x", "title": "Cheap flights", "snippet": ""}, bare)
+
+
+def test_an_adult_result_is_unsafe_even_when_it_names_the_model__search_guard():
+    adult = {"url": "https://www.xvideos.example/v", "title": "Western Digital AC28400-00RTT1", "snippet": ""}
+    assert plan.unsafe(adult["url"], adult["title"])
+    assert plan.pick_pages([adult], AC, 3) == []
+
+
+def test_ordinary_words_that_contain_sex_are_not_unsafe__search_guard():
+    assert not plan.unsafe("https://www.essex.example/wd", "Western Digital, Essex warehouse")
+    assert plan.unsafe("https://casino.example/x", "")
+
+
+def test_an_unsafe_image_is_never_tried__search_guard():
+    pages = [
+        {
+            "final_url": "https://www.example.org/caviar",
+            "title": "WD Caviar",
+            "images": [
+                {"url": "https://cdn.example.org/xxx/a.jpg", "alt": ""},
+                {"url": "https://cdn.example.org/b.jpg", "alt": "nsfw"},
+                {"url": "https://cdn.example.org/c.jpg", "alt": "drive"},
+            ],
+        }
+    ]
+    assert plan.pick_images(pages, AC) == [(0, "https://cdn.example.org/c.jpg")]
