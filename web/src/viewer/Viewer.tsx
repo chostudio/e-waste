@@ -27,12 +27,24 @@ import {
 } from "three";
 import type { ModelManifest, Vec3 } from "../api/contracts";
 import { ACCENT, BACKGROUND, channels } from "../theme";
-import { enclose, FOV_DEG, frame, overviewCamera, partSphere, presetToScene, type Sphere } from "./camera";
+import {
+  enclose,
+  FINISHED_SIDE,
+  FOV_DEG,
+  focalShift,
+  frame,
+  openView,
+  overviewCamera,
+  partSphere,
+  presetToScene,
+  type Sphere,
+} from "./camera";
 import { buildStepClip, sceneTransform, TOOL_TIME_S, type ToolPlay, toolAway } from "./clip";
 import { fromScene, METRES_PER_MM, toScene } from "./coords";
 import { add, scale } from "./math";
 import {
   buildModel,
+  buildParts,
   centreOf,
   displayOpacity,
   explodeOffset,
@@ -79,7 +91,14 @@ export interface ViewerProps {
   /** StepGraph `tool` text per step id, for the tool table. Keep the object stable between renders. */
   toolTexts: Record<string, string | null | undefined>;
   onLoaded?: (missingParts: string[]) => void;
+  /** Pixels of the canvas's height that the step panel lies over; the camera frames the part above it. */
+  covered?: number;
+  /** After the last step: the finished build alone, everything else put away, seen from the front and turning. */
+  finished?: boolean;
 }
+
+/** How fast the finished build turns, in radians a second: once round in about 25 s. */
+const SPIN_RAD_PER_S = 0.25;
 
 function addStudio(state: RootState) {
   // Metal shows what is around it and is black with nothing there. The studio is built in code (studio.ts) and
@@ -143,7 +162,17 @@ function planTool(
   return { play: { ...play, work }, target: target.id, ball };
 }
 
-function StepPlayer({ manifest, glbUrl, stepIndex, playToken, explode, toolTexts, onLoaded }: ViewerProps) {
+function StepPlayer({
+  manifest,
+  glbUrl,
+  stepIndex,
+  playToken,
+  explode,
+  toolTexts,
+  onLoaded,
+  covered = 0,
+  finished = false,
+}: ViewerProps) {
   // No Draco: its decoder would come from a CDN. Meshopt's decoder ships in the bundle.
   const gltf = useGLTF(glbUrl, false, true);
   const [rig, undress] = useMemo(() => {
@@ -157,7 +186,15 @@ function StepPlayer({ manifest, glbUrl, stepIndex, playToken, explode, toolTexts
   const sceneRadius = useMemo(() => enclose(manifest.parts.map((part) => partSphere(part))).radius, [manifest]);
   const invalidate = useThree((state) => state.invalidate);
   const clock = useThree((state) => state.clock);
-  const aspect = useThree((state) => state.size.width / Math.max(1, state.size.height));
+  const width = useThree((state) => state.size.width);
+  const height = useThree((state) => state.size.height);
+  const open = useMemo(() => openView(width, height, covered), [width, height, covered]);
+  /** The finished build; a manual without build steps keeps the whole device. */
+  const kept = useMemo(() => {
+    const built = buildParts(model);
+    return built.size > 0 ? built : new Set(model.parts.keys());
+  }, [model]);
+  const still = useMemo(() => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches, []);
   const controls = useThree((state) => state.controls) as CameraControlsImpl | null;
   const action = useRef<AnimationAction | null>(null);
   const clip = useRef<AnimationClip | null>(null);
@@ -199,6 +236,20 @@ function StepPlayer({ manifest, glbUrl, stepIndex, playToken, explode, toolTexts
     clip.current = null;
     action.current = null;
 
+    if (finished) {
+      // Every step done: the build stands as the last step left it, and the rest of the bench is put away.
+      const end = poseAfter(model, model.steps.length);
+      for (const [id, part] of rig.parts) {
+        placePart(part, sceneTransform(part.home, end.rigid[id] ?? IDENTITY_RIGID));
+        setPartOpacity(part, kept.has(id) ? (end.opacity[id] ?? 1) : 0);
+        setPartGlow(part, false);
+        part.wrapper.position.set(...toScene(explodeOffset(model, id, exploded.current)));
+      }
+      clock.getDelta();
+      invalidate();
+      return;
+    }
+
     const step = model.steps[stepIndex];
     const pose = stepIndex >= 0 ? poseAfter(model, stepIndex) : initialPose(model);
     const ghosts = ghostedParts(model, stepIndex);
@@ -237,46 +288,60 @@ function StepPlayer({ manifest, glbUrl, stepIndex, playToken, explode, toolTexts
     }
     clock.getDelta(); // the next frame's delta must not include the idle time before this tap
     invalidate();
-  }, [rig, model, homes, mixer, tool, stepIndex, playToken, clock, invalidate]);
+  }, [rig, model, homes, mixer, tool, stepIndex, playToken, finished, kept, clock, invalidate]);
 
   // The camera frames what the step moves, from its start to its end, with the tool at work; the overview frames
-  // every part. Both follow the explode slider.
+  // every part, and the finish the finished build. All follow the explode slider, and all frame the part of the
+  // canvas the step panel leaves open.
   useEffect(() => {
     if (!controls) return;
     const offset = (id: string): Vec3 => explodeOffset(model, id, explode);
-    const step = manifest.steps[stepIndex];
+    const step = finished ? undefined : manifest.steps[stepIndex];
     let balls: Sphere[];
-    if (step && model.parts.has(step.anim.target)) {
-      const poses = [poseAfter(model, stepIndex), poseAfter(model, stepIndex + 1)];
+    let side = step ? manifest.cameras[step.camera] : undefined;
+    if (finished) {
+      const end = poseAfter(model, model.steps.length);
+      balls = manifest.parts
+        .filter((part) => kept.has(part.id))
+        .map((part) => ({ centre: add(centreOf(model, end, part.id), offset(part.id)), radius: partSphere(part).radius }));
+      side = FINISHED_SIDE;
+    } else if (step && model.parts.has(step.anim.target)) {
       balls = tool?.ball ? [{ centre: add(tool.ball.centre, offset(tool.target)), radius: tool.ball.radius }] : [];
-      for (const id of subtree(model, step.anim.target)) {
-        const part = manifest.parts.find((each) => each.id === id);
-        if (!part) continue;
+      // A teardown step frames the part from where it sits in the device to where it is put. A build step
+      // brings a part from the bench to the build: it frames where the part lands, with what is built so far,
+      // so the build stays in the middle and the part flies in from the side.
+      const building = model.steps[stepIndex]?.phase === "build";
+      const poses = building ? [poseAfter(model, stepIndex + 1)] : [poseAfter(model, stepIndex), poseAfter(model, stepIndex + 1)];
+      const subject = building ? buildParts(model, stepIndex) : new Set(subtree(model, step.anim.target));
+      for (const part of manifest.parts) {
+        if (!subject.has(part.id)) continue;
         const radius = partSphere(part).radius;
-        for (const pose of poses) balls.push({ centre: add(centreOf(model, pose, id), offset(id)), radius });
+        for (const pose of poses) balls.push({ centre: add(centreOf(model, pose, part.id), offset(part.id)), radius });
       }
     } else {
       balls = manifest.parts.map((part) => partSphere(part, offset(part.id)));
     }
     // A new step, or the same one played again, looks from its preset's side. A move of the slider or a turn
     // of the phone only refits the distance: the side the user has turned the view to stays.
-    const key = `${stepIndex}:${playToken}`;
+    const key = `${finished ? "finished" : stepIndex}:${playToken}`;
     const sameStep = framed.current === key;
-    let side = step ? manifest.cameras[step.camera] : undefined;
     if (sameStep) {
       const from = controls.getPosition(new Vector3());
       const to = controls.getTarget(new Vector3());
       side = { position: fromScene([from.x, from.y, from.z]), target: fromScene([to.x, to.y, to.z]) };
     }
-    const view = presetToScene(frame(balls, sceneRadius, aspect, side));
-    // Jump on the first placement, glide after that.
+    const view = presetToScene(frame(balls, sceneRadius, open.aspect, side, open.fovDeg));
+    const distance = Math.hypot(...view.position.map((each, axis) => each - view.target[axis]!));
+    // Jump on the first placement, glide after that. The orbit stays centred on the subject; the shift only
+    // moves the camera down, so the subject shows above the panel.
     void controls.setLookAt(...view.position, ...view.target, placed.current);
+    void controls.setFocalOffset(0, focalShift(open, distance), 0, placed.current);
     placed.current = true;
     framed.current = key;
     // Not on a move of the slider: resetting the clock on every tick would starve a clip that is playing.
     if (!sameStep) clock.getDelta();
     invalidate();
-  }, [controls, manifest, model, tool, sceneRadius, aspect, stepIndex, playToken, explode, clock, invalidate]);
+  }, [controls, manifest, model, tool, sceneRadius, open, stepIndex, playToken, finished, kept, explode, clock, invalidate]);
 
   // Explode slider: each part's wrapper moves by its explode offset (a child's adds its parent's).
   useEffect(() => {
@@ -288,6 +353,11 @@ function StepPlayer({ manifest, glbUrl, stepIndex, playToken, explode, toolTexts
   }, [rig, model, tool, explode, invalidate]);
 
   useFrame((_, delta) => {
+    // The finished build turns slowly on its own, unless the reader asked for less motion.
+    if (finished && controls && !still) {
+      void controls.rotate(Math.min(delta, MAX_FRAME_S) * SPIN_RAD_PER_S, 0, true);
+      invalidate();
+    }
     const running = action.current;
     if (!running) return;
     mixer.update(Math.min(delta, MAX_FRAME_S));
@@ -296,7 +366,7 @@ function StepPlayer({ manifest, glbUrl, stepIndex, playToken, explode, toolTexts
     else action.current = null;
   });
 
-  const target = model.steps[stepIndex]?.anim.target;
+  const target = finished ? undefined : model.steps[stepIndex]?.anim.target;
   // Every mesh of the target part, also when its node is a group of meshes.
   const outlined = target ? (rig.parts.get(target)?.meshes ?? []) : [];
   return (

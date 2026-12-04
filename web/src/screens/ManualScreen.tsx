@@ -16,6 +16,8 @@ import { autoplayHoldMs, ORIGIN_TEXT, partOrigin, toolLine } from "./steps";
 // Ascending, as react-modal-sheet 5 wants: closed, a peek with the step header, about half, full.
 const SNAP_POINTS = [0, 200, 0.6, 1];
 const PEEK_SNAP = 1;
+/** The 3D view stops this far above the screen's bottom edge, a little under the top of the panel at its peek. */
+const VIEWER_GAP_PX = 180;
 // A 1x1 transparent GIF: AR Quick Look needs an <img> inside the link even when the model has no thumbnail.
 const BLANK_IMAGE = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
@@ -234,9 +236,14 @@ export function ManualScreen({
   const [playToken, setPlayToken] = useState(0);
   const [explode, setExplode] = useState(0);
   const [missing, setMissing] = useState<string[]>([]);
+  const [snap, setSnap] = useState(PEEK_SNAP);
+  const sheet = useRef<SheetRef>(null);
+  // How much of the 3D view the panel lies over, for the camera: a snap point over 1 is in pixels, else a share
+  // of the screen; the view itself ends VIEWER_GAP_PX above the screen's bottom.
+  const point = SNAP_POINTS[snap] ?? 0;
+  const covered = Math.max(0, (point > 1 ? point : point * window.innerHeight) - VIEWER_GAP_PX);
   // "Play all": every step plays in turn, each held long enough to watch, until the finished build.
   const [autoplay, setAutoplay] = useState(false);
-  const sheet = useRef<SheetRef>(null);
   const manifestSteps = manifest?.steps;
   useEffect(() => {
     if (!autoplay || finished || !manifestSteps) return;
@@ -303,7 +310,7 @@ export function ManualScreen({
 
   return (
     <div className="manual">
-      <div className="viewer-area">
+      <div className="viewer-area" style={{ bottom: VIEWER_GAP_PX }}>
         {glbUrl ? (
           <ManualViewer
             manifest={manifest}
@@ -313,6 +320,8 @@ export function ManualScreen({
             explode={explode}
             toolTexts={toolTexts}
             onLoaded={setMissing}
+            covered={covered}
+            finished={finished}
           />
         ) : (
           <p className="viewer-message">The 3D model files are not available for this job.</p>
@@ -338,6 +347,7 @@ export function ManualScreen({
         onOpenEnd={() => sheet.current?.snapTo(PEEK_SNAP)}
         snapPoints={SNAP_POINTS}
         initialSnap={PEEK_SNAP}
+        onSnap={setSnap}
         disableDismiss
         disableScrollLocking
       >
