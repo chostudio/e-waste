@@ -90,10 +90,22 @@ Terms. The **index** is the media stage's `media_index.json`: the video hash, th
 3. WHEN an identifier typed `fcc_id` fails 8.1 or 8.2, THE settled answer SHALL type it `other` and keep its `value`, `frames` and `ocr_agrees`, so that a candidate whose model is that value stays valid and the answer does not fail; an identifier of any other type SHALL keep its type.
 4. THE Researcher SHALL run no FCC lookup for the retyped identifier, and SHALL still look up an FCC ID that has the shape.
 
+## Requirement 9: Cited frames are frame numbers
+
+**User story:** As the Researcher, I want the frame numbers an identifier cites to be frames of the media index, so that I see the user's frames (`work/kiro/eval/devices5-eval.md`, mouse: the model cited positions 1 to 7 and the Researcher saw no user frame).
+
+#### Acceptance criteria
+
+1. WHEN a live job's settled answer cites frames, and none of them is a frame number of the frames sent to the model, and all of them fit 1 to N or 0 to N-1 for the N frames sent, THE settling SHALL replace each cited number, in every identifier's `frames` and in `frames_used`, with the frame number at that position of the frames sent in ascending order.
+2. WHEN none of the cited numbers is a frame number of the frames sent and some fits no position, THE settling SHALL leave every cited number as it is and SHALL NOT raise, so a model that cites a number of no frame does not fail a job that passed without the renumbering.
+3. WHEN at least one cited number is a frame number of the frames sent, THE settling SHALL leave every cited number as it is.
+4. A replay job SHALL NOT be renumbered or rejected, so the demo's artifacts do not change.
+5. THE frames sent are the at most 8 sharpest frames of the index (`request.frames`), not every frame of the index, so a position counts only the frames the model was shown.
+
 ## Out of scope
 
 - The rerun of the Detector with the Researcher's `hint`, the next-sharpest unused frames and rotated crops (spec input requirement 6). It is not built: the Detector reads no artifact besides the media index, and the pipeline has no transition back to `detecting` (`docs/architecture.md`, "Re-identifying at the confirm pause"). The typed model of `identify-by-label` covers the case for now.
 - The 10-device evaluation with top-3 accuracy of at least 8 of 10: it needs live model calls, and tests run with no model call (`.kiro/steering/testing.md`). Its results are in `work/kiro/eval/`.
-- A check that a frame number the model cites was among the frames sent.
+- A check that every frame number the model cites was among the frames sent (requirement 9 covers only a whole answer of positions).
 - Web search, and confidence scoring, which the Researcher does in code.
 - Changing the prompt: any edit to it changes the request key of the demo's replay fixture.

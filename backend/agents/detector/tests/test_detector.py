@@ -12,6 +12,7 @@ from pydantic import ValidationError
 
 from agents import llm
 from agents.detector import request, rules
+from agents.detector import run as run_module
 from agents.detector.run import Detection, MediaNotReady, prompt_inputs, run
 from agents.llm import providers
 from agents.llm.canonical import MAX_IMAGE_BLOCKS, Call, Prompt, canonical_request
@@ -428,3 +429,57 @@ def test_an_fcc_id_with_its_shape_is_still_looked_up__detector_8_4(monkeypatch):
     settled = rules.settle(answer, [])
     assert gather.lookups(settled["identifiers"], [], first_source=1, replay=True)
     assert asked == ["2AB12-XYZ"]
+
+
+def _cited(frames, used=()):
+    return {
+        "candidates": [],
+        "label_found": True,
+        "frames_used": list(used),
+        "identifiers": [{"type": "model", "value": "M1", "frames": list(frames), "ocr_agrees": False}],
+    }
+
+
+def test_positions_become_frame_numbers__detector_9_1():
+    settled = rules.settle(_cited([1, 3], used=[1]), [], known_frames=[0, 4, 8, 12])
+    assert settled["identifiers"][0]["frames"] == [0, 8]
+    assert settled["frames_used"] == [0, 8]
+
+
+def test_zero_based_positions_become_frame_numbers__detector_9_1():
+    settled = rules.settle(_cited([0, 3]), [], known_frames=[10, 20, 30, 40])
+    assert settled["identifiers"][0]["frames"] == [10, 40]
+
+
+def test_cited_numbers_that_fit_nothing_are_kept__detector_9_2():
+    settled = rules.settle(_cited([2, 99], used=[2]), [], known_frames=[10, 20, 30])
+    assert settled["identifiers"][0]["frames"] == [2, 99]
+    assert settled["frames_used"] == [2, 99]
+
+
+def test_a_real_frame_number_keeps_every_cited_number__detector_9_3():
+    assert rules.settle(_cited([2, 10]), [], known_frames=[10, 20, 30])["identifiers"][0]["frames"] == [2, 10]
+
+
+def test_no_known_frames_changes_nothing__detector_9_4():
+    assert rules.settle(_cited([1, 2]), [])["identifiers"][0]["frames"] == [1, 2]
+
+
+def test_positions_count_the_frames_the_model_was_shown_not_the_whole_index__detector_9_5(monkeypatch):
+    # 12 frames, the 8 sharpest (100 to 107) are sent; position 9 is no frame the model saw.
+    frames = [
+        {"index": 100 + n, "t_seconds": 0.0, "bucket": 0, "sharpness": 100.0 - n, "key": f"f_{n}.jpg"}
+        for n in range(12)
+    ]
+    index = {"video_sha256": VIDEO, "ffmpeg_filter": FILTER, "frames": frames, "crops": [], "ocr": []}
+    monkeypatch.setattr(run_module, "media_index", lambda job: index)
+    monkeypatch.setattr(run_module, "_blocks", lambda job, index: [])
+
+    def cited_frames(*cited: int) -> list[int]:
+        answer = with_example()
+        answer["identifiers"][0]["frames"] = list(cited)
+        monkeypatch.setattr(run_module.llm, "run", lambda *args, **kwargs: Detection.model_validate(answer))
+        return run(Job(replay=False), {})["detection_result"]["identifiers"][0]["frames"]
+
+    assert cited_frames(1, 8, 9) == [1, 8, 9]
+    assert cited_frames(1, 8) == [100, 107]
