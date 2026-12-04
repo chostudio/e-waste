@@ -115,6 +115,17 @@ def test_the_status_says_where_to_fetch_each_model_file__slice_s1(api):
     assert types == {"glb": "model/gltf-binary", "usdz": "model/vnd.usdz+zip", "png": "image/png"}
 
 
+AR_FILES = [("model_exploded.usdz", "model/vnd.usdz+zip"), ("model_exploded.glb", "model/gltf-binary")]
+
+
+@pytest.mark.parametrize(("name", "content_type"), AR_FILES)
+def test_an_ar_model_file_answers_head_and_is_inline__slice_s1(api, name, content_type):
+    response = api.head(f"/api/demo/model/{name}")
+    assert response.status_code == 200
+    assert response["Content-Type"] == content_type
+    assert response["Content-Disposition"].startswith("inline")
+
+
 @pytest.mark.parametrize("name", ["inputs.json", "..", "no_such.glb"])
 def test_only_files_of_the_baked_model_are_served__slice_s1(api, name):
     assert api.get(f"/api/demo/model/{name}").status_code == 404
