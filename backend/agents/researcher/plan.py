@@ -192,10 +192,13 @@ def pick_pages(
     A result that is unsafe or does not name the maker or the model is never picked.
     """
     seen = set(taken)
+    first: dict[str, Mapping[str, Any]] = {}
+    for r in results:  # a URL is judged by its first result, as `gather` keeps it
+        first.setdefault(r["url"], r)
     ranked = sorted(
         enumerate(
             r
-            for r in results
+            for r in first.values()
             if r["url"] not in seen
             and not unsafe(r["url"], r.get("title", ""), r.get("snippet", ""))
             and relevant(r, candidate)

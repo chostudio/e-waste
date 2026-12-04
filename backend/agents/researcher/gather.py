@@ -77,7 +77,7 @@ def research_candidate(
     budget = plan.Budget()
     searches: list[tuple[str, dict[str, Any]]] = []
     results: dict[str, dict[str, Any]] = {}
-    for query in plan.queries(candidate, exact=not replay):
+    for query in plan.queries(candidate, exact=not web.replaying(replay)):
         if not budget.take("search"):
             break
         record = web.search(query, replay=replay)

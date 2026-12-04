@@ -17,6 +17,7 @@ Terms: a **tool** is `search`, `fetch_page`, `fetch_image`, `fcc_lookup` or `upc
 5. WHEN the verdict is `match`, THE product's model SHALL be the candidate's model, compared without case, spaces or punctuation.
 6. WHEN the candidate has a readable model, THE Researcher SHALL fetch only search results whose title, snippet or URL names that model, and SHALL NOT fetch a result that names only the brand. THE Researcher SHALL NOT fetch a sign-in, dictionary or disambiguation page.
 7. WHEN the job is not a replay and the model is readable, THE Researcher SHALL also search the model in quotes, within the 6-search budget. A replay job SHALL run only the recorded queries.
+8. WHEN a search returns the same URL more than once, THE Researcher SHALL judge it by its first result and fetch it at most once.
 
 ## Requirement 2: Tool budget
 

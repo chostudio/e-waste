@@ -223,6 +223,14 @@ def test_with_a_readable_model_every_picked_page_names_it__researcher_1_6(candid
         )
 
 
+def test_a_url_returned_twice_is_judged_by_its_first_result_and_picked_once__researcher_1_8():
+    tl = {"brand": "TP-Link", "model": "TL-WR840N", "category": "router", "evidence": ["x"]}
+    url = "https://shop.example/p/1"
+    first, second = result(url, "TL-WR840N router"), result(url, "Cheap flights")
+    assert plan.pick_pages([first, second], tl, plan.MAX_FETCHES) == [url]
+    assert plan.pick_pages([second, first], tl, plan.MAX_FETCHES) == []
+
+
 def test_a_live_run_also_searches_the_quoted_model_and_a_replay_run_does_not__researcher_1_7():
     tl = {"brand": "TP-Link", "model": "TL-WR840N", "category": "router", "evidence": ["x"]}
     assert '"TL-WR840N"' in plan.queries(tl, exact=True)
