@@ -369,7 +369,8 @@ export function ManualScreen({
                   Back
                 </button>
               )}
-              <div className="step-heading">
+              {/* Keyed by the step, so each new title comes in with its own short slide (style.css, step-in). */}
+              <div className={finished ? "step-heading step-heading-done" : "step-heading"} key={finished ? "done" : stepIndex}>
                 <span className="step-count">
                   {finished
                     ? `Done: ${steps.length} of ${steps.length} steps`
@@ -383,7 +384,7 @@ export function ManualScreen({
               </div>
               {finished ? (
                 <button className="primary" onClick={() => play(0)} aria-label="Start the manual again at step 1">
-                  Again
+                  Watch it again
                 </button>
               ) : autoplay ? (
                 <button className="primary" onClick={() => setAutoplay(false)} aria-label="Stop playing every step">
@@ -421,7 +422,6 @@ export function ManualScreen({
                       : "Every step is done."}{" "}
                     Take what is left of the drive to an e-waste drop-off.
                   </p>
-                  <button onClick={() => play(stepIndex)}>Play the last step again</button>
                   <UnderTheHood />
                 </section>
               ) : current ? (

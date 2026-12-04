@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { failureNote } from "../api/failure";
 import { backLabel } from "../api/saved";
-import { STAGE_LABELS, STATUS_LABELS, type StatusDocument } from "../api/status";
+import { STATUS_LABELS, type StatusDocument } from "../api/status";
 import { DeleteJobButton, ScreenHeader, StageList } from "./common";
-import { TICK_MS, tickerStages } from "./ticker";
+import { stageResults } from "./stageResult";
+import { TICK_MS, tickerLead, tickerStages } from "./ticker";
+import "./ticker.css";
 import { trailStep } from "./trail";
 
 export interface JobActions {
@@ -34,7 +36,7 @@ export function ProgressScreen({ job, onDelete, onRecordAgain, busy }: { job: St
       <ScreenHeader
         at={trailStep(job.status)}
         recorded={job.replay}
-        title="Working on your device"
+        title="Agents at work"
         lead={interrupted ? "The video upload did not finish." : (STATUS_LABELS[job.status] ?? job.status)}
         live
       />
@@ -64,18 +66,18 @@ export function AgentTicker({ job, queue, onDone }: { job: StatusDocument; queue
     const timer = window.setTimeout(step < queue.length ? () => setStep(step + 1) : onDone, TICK_MS);
     return () => window.clearTimeout(timer);
   }, [step, queue.length, onDone]);
-  const running = queue[Math.min(step, queue.length - 1)];
+  const results = useMemo(() => stageResults(job), [job]);
   return (
     <main className="page">
       <ScreenHeader
         at={trailStep(job.status)}
         recorded
-        title="Working on your device"
-        lead={running ? `${STAGE_LABELS[running] ?? running}...` : undefined}
+        title="Agents at work"
+        lead={tickerLead(queue, step)}
         live
       />
       <section className="card">
-        <StageList stages={tickerStages(job.stages, queue, step)} />
+        <StageList stages={tickerStages(job.stages, queue, step)} results={results} />
       </section>
     </main>
   );

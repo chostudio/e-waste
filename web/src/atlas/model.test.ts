@@ -11,6 +11,7 @@ import {
   realPath,
   type Source,
   sourcePath,
+  tileBackground,
   tileOf,
 } from "./model";
 
@@ -82,6 +83,22 @@ describe("tileOf", () => {
     expect(tileOf(0, tile)).toEqual({ sheet: 0, col: 0, row: 0 });
     expect(tileOf(13, tile)).toEqual({ sheet: 0, col: 1, row: 1 });
     expect(tileOf(264, tile)).toEqual({ sheet: 1, col: 0, row: 0 });
+  });
+});
+
+describe("tileBackground", () => {
+  it("shows the frame's tile of its sprite sheet at any drawn size", () => {
+    const tile: [number, number, number, number] = [160, 90, 12, 22];
+    // Frame 13 is column 1, row 1 of sheet 0: 1/11 and 1/21 of the way across the sheet.
+    expect(tileBackground(13, tile)).toEqual({
+      backgroundImage: "url(/atlas/sheet-0.webp)",
+      backgroundSize: "1200% 2200%",
+      backgroundPosition: `${100 / 11}% ${100 / 21}%`,
+    });
+    // The last tile of a sheet sits at the far corner; the next frame starts sheet 1.
+    expect(tileBackground(263, tile).backgroundPosition).toBe("100% 100%");
+    expect(tileBackground(264, tile).backgroundImage).toBe("url(/atlas/sheet-1.webp)");
+    expect(tileBackground(264, tile).backgroundPosition).toBe("0% 0%");
   });
 });
 

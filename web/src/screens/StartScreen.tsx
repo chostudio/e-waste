@@ -1,6 +1,8 @@
 import { Component, lazy, type ReactNode, Suspense, useEffect, useState } from "react";
 import { reopenLabel, type SavedJob } from "../api/saved";
 import { RecordedBadge } from "./common";
+import { SamplePicker } from "../samples/SamplePicker";
+import type { Sample } from "../samples/samples";
 import { DEMO_REPLAYS, OWN_UNAVAILABLE } from "./start";
 
 // three.js loads only for the live drive, after the page has painted, and only where the drive is shown.
@@ -151,7 +153,12 @@ export function StartScreen({
   saved,
   onReopen,
   onDiscardSaved,
+  samples = null,
+  onSample = () => undefined,
 }: {
+  /** The sample videos from GET /api/samples; null shows today's one "Try the recorded demo" button. */
+  samples?: readonly Sample[] | null;
+  onSample?: (id: string) => void;
   /** The VITE_LIVE_UPLOADS build flag (start.ts). Off: the recorded demo only, and one sentence about your own device. */
   liveUploads: boolean;
   onStart: () => void;
@@ -236,15 +243,28 @@ export function StartScreen({
                 </p>
               </div>
             )}
-            <div className="start-option">
-              <button className={liveUploads ? "big" : first} onClick={onStart} disabled={blocked}>
-                {busy && !saved ? "Starting..." : "Try the recorded demo"}
-              </button>
-              {problem && !saved && <p className="problem">{problem}</p>}
-              <p className="fine">
-                <RecordedBadge /> {DEMO_REPLAYS}
-              </p>
-            </div>
+            {samples ? (
+              // With sample videos the one demo button becomes a way down to them.
+              <div className="start-option">
+                <a className={`file-button ${liveUploads ? "big" : first}`} href="#samples">
+                  Pick a sample video
+                </a>
+                {/* With samples, a start error shows beside the cards (SamplePicker), where the click was. */}
+                <p className="fine">
+                  <RecordedBadge /> {samples.length} real videos, each with a recorded run of the agents.
+                </p>
+              </div>
+            ) : (
+              <div className="start-option">
+                <button className={liveUploads ? "big" : first} onClick={onStart} disabled={blocked}>
+                  {busy && !saved ? "Starting..." : "Try the recorded demo"}
+                </button>
+                {problem && !saved && <p className="problem">{problem}</p>}
+                <p className="fine">
+                  <RecordedBadge /> {DEMO_REPLAYS}
+                </p>
+              </div>
+            )}
             {!liveUploads && <p className="fine start-own">{OWN_UNAVAILABLE}</p>}
           </section>
         </div>
@@ -277,6 +297,9 @@ export function StartScreen({
           </div>
         </dl>
       </div>
+      {samples && (
+        <SamplePicker samples={samples} disabled={blocked} onPick={onSample} problem={saved ? null : problem} />
+      )}
     </main>
   );
 }

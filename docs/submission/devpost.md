@@ -2,7 +2,7 @@
 
 Category: Resurrection. Bonus: Best Student Project (Resurrection). The judges' URL, the video link and the
 student details go in the form itself, not in this file. Every number below has its command or PR in
-`kiro-writeup.md` or beside it; they were read on `main` at 8cc898c, 2026-12-04 around 12:00 PST.
+`kiro-writeup.md` or beside it; they were read on `main` at 9d888e1, 2026-12-04 at 12:31 PST.
 
 ## Inspiration
 
@@ -39,18 +39,19 @@ The Blender worker builds the 3D model from a scene plan of millimetre-sized par
 and Android and USDZ for iPhone Quick Look. The web app is React with three.js. Everything runs in Podman
 containers on one AlmaLinux server behind Caddy.
 
-**Kiro, spec first.** There are ten Kiro specs in `.kiro/specs/`: 84 requirements and 338 `SHALL`
+**Kiro, spec first.** There are ten Kiro specs in `.kiro/specs/`: 84 requirements and 342 `SHALL`
 criteria, mostly in EARS form. Each spec has a design that lists correctness properties, and a task list.
 
 - Kiro Crew built five features from their specs, requirements first and code last: the Ideator, the Manual
   order check, the Researcher stage, identify-by-label and label-aware frame choice.
 - For five stages that already existed (Detector, Media, Teardown, Safety gate, Modeler and Blender worker),
-  Kiro wrote the spec afterwards and tested the code against it. **Writing those specs and tests found 7 real
-  bugs, all fixed** (PRs #35, #36, #37, #39): a crop index that broke the 20-image limit, a raw ffmpeg command
+  Kiro wrote the spec afterwards and tested the code against it. **Writing those specs and tests found 6 real
+  bugs, and a live run found a 7th, all fixed** (PRs #35, #36, #37, #39): a crop index that broke the 20-image
+  limit (a Hypothesis property caught it), a raw ffmpeg command
   line leaking to the user, a wrong clip limit in an error message, a rounded upload limit, a blank safety step
   that a Hypothesis property caught, battery and drive variant rules that no code applied (found while tracing
   the spec), and a UL file number typed as an FCC ID (found by a live run, then written into the spec).
-- 174 Hypothesis property tests in the repo, many of them written by Kiro Crew, guard rules that must hold for
+- 176 Hypothesis property tests in the repo, many of them written by Kiro Crew, guard rules that must hold for
   every input: teardown step order, the closed-world idea check, blocked network ranges, the confidence range.
 
 **Steering, hooks, agents, power, MCP.** Nine steering files hold the rules (contracts, tests, safety,
@@ -62,8 +63,8 @@ agents: a read-only `contract-reviewer` that found 12 disagreements between spec
 the contract checks for reuse. On the last day a Kiro Crew conductor ran parallel subagents, each in its own
 git worktree, and chose a model per task.
 
-**Honest share.** Kiro Crew used 927.46 credits over 183 turns (`kirocrew usage --days 30`). By git trailers
-Kiro wrote 23 of 140 commits and 13.9% of the added lines overall, 34.4% in the last week. Most other code was
+**Honest share.** Kiro Crew used 1085.29 credits over 204 turns (`kirocrew usage --days 30`). By git trailers
+Kiro wrote 25 of 146 commits and 14.7% of the added lines overall, 35.2% in the last week. Most other code was
 written with Claude Code, and `kiro-writeup.md` lists which tool built what.
 
 ## Challenges
@@ -79,7 +80,8 @@ written with Claude Code, and `kiro-writeup.md` lists which tool built what.
 
 - The judges' site runs the whole recorded demo; replay jobs reach `ready` in 1.6 to 3.0 seconds.
 - Three live Nova runs on public videos read the brand right on all three, for $0.094 in total.
-- Spec-first Kiro work found and fixed 7 real bugs in code that already had tests.
+- Kiro specs and tests written after the code found 6 real bugs in code that already had tests, and a live run
+  found a 7th; all 7 are fixed.
 - The 3D teardown keeps every part at its real size in millimetres, and a fit check (`blender/fit.py`) measures
   overhang and clash between the parts of a scene plan.
 
