@@ -58,12 +58,9 @@ def test_the_category_and_model_line_outranks_the_specs__teardown_11_5():
     # This asserted HARD_DRIVE_ONLY before: it let an "SSD cache" spec turn a hard drive into an SSD and
     # drop its platters, heads and motor (requirement 11.5 replaces it).
     assert gone("drive_25", category="2.5in SATA hard drive", note="SSD cache") == variants.SSD_ONLY
-    assert gone("drive_25", category="2.5in SATA SSD", note="no platters, 5400 rpm class") == (
-        variants.HARD_DRIVE_ONLY
-    )
-    assert gone("drive_25", category="2.5in SATA drive", model="WD Blue SSD", rpm="5400 rpm") == (
-        variants.HARD_DRIVE_ONLY
-    )  # the line decides, so its SSD word counts and the rpm in the specs does not
+    # An SSD line with a spindle speed in the specs is a disagreement: drop nothing (requirement 11.7).
+    assert gone("drive_25", category="2.5in SATA SSD", note="no platters, 5400 rpm class") == set()
+    assert gone("drive_25", category="2.5in SATA drive", model="WD Blue SSD", rpm="5400 rpm") == set()
     assert gone("drive_25", category="2.5in SATA drive", model="WD", note="SSD cache") == (
         variants.HARD_DRIVE_ONLY
     )  # neither word on the line: the specs decide
@@ -154,11 +151,49 @@ def test_a_mouse_model_name_drops_no_cell__teardown_11_6(model):
     assert gone("wireless_mouse", category=f"wireless mouse {model}", model=model, bluetooth="5.0") == set()
 
 
-def test_the_specs_alone_drop_a_mouse_cell_even_when_the_name_says_otherwise__teardown_11_6():
-    assert gone("wireless_mouse", category="wireless mouse", model="CR2032 Pro", power="1 AA") == {
+@pytest.mark.parametrize(
+    ("model", "power"),
+    [("CR2032 Pro", "1 AA"), ("Rechargeable Mouse R1", "AA"), ("Mouse", "AA and rechargeable")],
+)
+def test_a_mouse_whose_name_and_specs_name_other_power_sources_drops_nothing__teardown_11_7(model, power):
+    assert gone("wireless_mouse", category="wireless mouse", model=model, power=power) == set()
+
+
+@pytest.mark.parametrize("text", ["AA-size", "AA-type", "AA-sized cell"])
+def test_aa_with_a_hyphen_and_no_model_code_is_an_aa__teardown_11_8(text):
+    assert gone("wireless_mouse", category="wireless mouse", power=text) == {"coin_cell", "rechargeable_cell"}
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["1 x AA-size 14500 Li-ion", "AA lithium cell", "AAA LiPo", "AA 18650", "rechargeable Li-ion", "14500"],
+)
+def test_a_mouse_whose_specs_name_lithium_drops_no_cell__teardown_11_9(text):
+    assert gone("wireless_mouse", category="wireless mouse", power=text) == set()
+
+
+def test_a_negated_lithium_mention_still_lets_an_aa_mouse_drop_the_other_cells__teardown_11_9():
+    assert gone("wireless_mouse", category="wireless mouse", power="1 AA, no lithium") == {
         "coin_cell",
         "rechargeable_cell",
     }
+
+
+@hypothesis_settings(max_examples=100, deadline=None)
+@given(
+    power=st.sampled_from(["AA", "AAA", "CR2032", "coin cell", "rechargeable", "usb charging"]),
+    lithium=st.sampled_from(["lithium", "Li-ion", "LiPo", "14500", "18650", "Li-Po"]),
+    before=st.booleans(),
+)
+def test_a_mouse_never_drops_the_lithium_part_when_its_specs_name_lithium__teardown_11_9(
+    power, lithium, before
+):
+    text = f"{lithium} {power}" if before else f"{power} {lithium}"
+    assert "rechargeable_cell" not in gone("wireless_mouse", category="wireless mouse", power=text)
+
+
+def test_an_ssd_line_with_a_spindle_speed_drops_nothing__teardown_11_7():
+    assert gone("drive_25", category="2.5in SATA SSD", spindle="7200 rpm") == set()
 
 
 def test_a_template_with_no_variant_rule_drops_nothing__teardown_11_3():

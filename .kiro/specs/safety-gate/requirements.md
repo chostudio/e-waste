@@ -21,6 +21,7 @@ Terms: a **target** is a PartsList part id or `device`. A **finding** is one ent
 7. ANY target classed `lithium_cell` or `damaged_lithium` SHALL have the outcome `warn_constrain` or `block_job`, never a lower one, and every part whose name says lithium SHALL be classed so.
 8. THE gate SHALL return a valid SafetyReport for every PartsList and template hazard list, SHALL NOT change them, and SHALL return the same report for the same input.
 9. Adding a part, a PartsList hazard or a template hazard SHALL NOT unblock a job, free a forbidden part or lower the most severe outcome of any target.
+10. WHEN a `lithium_cell` finding is on a part whose `basis` is `template` or `inference`, and no name, note or hazard kind of that part names a lithium chemistry or cell size, THE gate SHALL keep the finding and its outcome (1.7) and SHALL mark it as a possible cell: its `required_step` starts with "Possible lithium cell, not confirmed for this device: check before you open it." and its `rule_id` is `lithium_cell_unconfirmed`. A `cited` part, a named chemistry and a damaged cell (`damaged_lithium`) SHALL keep the plain finding. The gate SHALL NOT drop a lithium finding for lack of evidence.
 
 ## Requirement 2: Model findings are merged by code
 

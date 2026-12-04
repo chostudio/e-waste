@@ -8,8 +8,10 @@ and hazard that names one. The notes are the source of the rules; test_variants.
 `RULES` disagree.
 
 Two rules keep the rules safe. A part that carries a battery hazard is never dropped on a guess, so the mouse
-rule reads the specs only, never the model name. The drive rule reads the category and model line before the
-specs, and skips a mention that a negator precedes ("not a hybrid", "faster than any HDD").
+rule reads the specs, and drops nothing when the model line names another power source, or when the specs name
+a lithium cell. When the name and the specs disagree, no rule drops anything. The drive rule reads the
+category and model line before the specs, and skips a mention that a negator precedes ("not a hybrid",
+"faster than any HDD").
 
 shortcut: a rule is written in code for each template, so a new variant rule needs an entry here; upgrade to a
 structured field in category_template.schema.json when a fourth template needs one.
@@ -80,6 +82,8 @@ def _drive(text: str, specs: Mapping[str, str]) -> set[str]:
     # is a hard drive. The specs decide only when that line says neither.
     category_and_model, _, spec_lines = text.partition("\n")
     kind = _kind(category_and_model) or _kind(spec_lines)
+    if _kind(category_and_model) == "ssd" and _kind(spec_lines) == "hard":
+        return set()  # an SSD whose specs give a spindle speed: the two disagree, so drop nothing
     return {"hard": SSD_ONLY, "ssd": HARD_DRIVE_ONLY}.get(kind or "", set())
 
 
@@ -103,17 +107,30 @@ def _router_antennas(text: str, specs: Mapping[str, str]) -> set[str]:
     )
 
 
-def _mouse(text: str, specs: Mapping[str, str]) -> set[str]:
-    # The specs only: a model name such as "AA-100" is a name, and a wrong drop of a cell would hide its
-    # warning. An AA that a hyphen or a digit follows is a name too.
-    text = "\n".join(text.split("\n")[1:])
+# A lithium cell in the specs: bare "lithium", a chemistry, or the lithium cell sizes (as in safety/rules.py).
+_LITHIUM = r"\blithium\b|\bli[- ]?(ion|po|poly)\b|\blipo\b|\b(14500|18650)\b"
+
+
+def _power_kinds(text: str) -> list[str]:
+    # An AA that a digit, or a hyphen and a word with a digit, follows is a name ("AA-100"); "AA-size" is not.
     kinds = {
-        "batteries": _says(r"\baaa?\b(?![-\d])", text),
+        "batteries": _says(r"\baaa?\b(?!\d|-\w*\d)", text),
         "coin_cell": _says(r"\bcr\d{4}\b|\bcoin[- ]cell\b|\bbutton[- ]cell\b", text),
         "rechargeable_cell": _says(r"\brechargeable\b|\bbuilt-in battery\b|\busb charging\b", text),
     }
-    named = [kind for kind, present in kinds.items() if present]
-    return MOUSE_POWER - set(named) if len(named) == 1 else set()
+    return [kind for kind, present in kinds.items() if present]
+
+
+def _mouse(text: str, specs: Mapping[str, str]) -> set[str]:
+    # The specs decide, but a model line that names another power source disagrees with them, and then nothing
+    # is dropped: a wrong drop of a cell would hide its warning (the model name "AA-100" names no source).
+    name, _, spec_lines = text.partition("\n")
+    if _says(_LITHIUM, spec_lines):
+        return set()  # rechargeable_cell is the only lithium_cell part: keep every cell
+    named = _power_kinds(spec_lines)
+    if len(named) != 1 or _power_kinds(name) not in ([], named):
+        return set()
+    return MOUSE_POWER - set(named)
 
 
 def _router(text: str, specs: Mapping[str, str]) -> set[str]:

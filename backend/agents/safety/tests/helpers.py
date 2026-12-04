@@ -50,7 +50,7 @@ def part(part_id: str, name: str) -> dict[str, Any]:
         "reusable_as": [],
         "access_path": [],
         "source": "S1",
-        "basis": "inference",
+        "basis": "cited",
     }
 
 
