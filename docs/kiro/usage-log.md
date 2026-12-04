@@ -48,3 +48,5 @@ Newest notes first. The `usage-log` hook appends one row to the table at the bot
 | 2026-12-04T18:41Z | kiro/kiro-depth | 1 | - |
 | 2026-12-04T18:42Z | kiro/kiro-depth | 2 | - |
 | 2026-12-04T18:42Z | kiro/kiro-depth | 4 | - |
+| 2026-12-04T19:36Z | kiro/contract-fixes | 1 | - |
+| 2026-12-04T19:48Z | kiro/contract-fixes | 2 | - |

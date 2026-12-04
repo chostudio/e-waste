@@ -139,7 +139,7 @@ The demo drive's result, copied from [`schemas/examples/hdd_demo/detection_resul
 |---|---|
 | OCR and the model agree on the model string | +0.5 |
 | A lookup validates an identifier | +0.3 |
-| The same brand and model are read by OCR on at least 2 distinct frames (`label_read_consistent`) | +0.3 |
+| The model is read by OCR on at least 2 distinct frames, and the brand, when the candidate has one, on at least one of them (`label_read_consistent`) | +0.3 |
 | The user typed the model from the label (`user_typed`) | +0.3 |
 | At least 3 of the 4 visual features match | +0.2 |
 | An identifier conflicts | −0.4 |
