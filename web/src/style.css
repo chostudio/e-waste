@@ -1492,6 +1492,29 @@ button.quiet {
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  animation: step-in 220ms ease-out backwards;
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    translate: 6px 0;
+  }
+}
+
+/* The finish is the end of the story: its line is lettered larger, and its count in the accent. */
+.step-heading-done strong {
+  font-size: var(--fs-head);
+}
+
+.step-heading-done .step-count {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-heading {
+    animation: none;
+  }
 }
 
 /* The step's title is lettered like every other title: condensed capitals. */
