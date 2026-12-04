@@ -191,6 +191,29 @@ def test_each_glb_has_one_node_per_part_named_by_its_id__bpy_worker_1_2(demo, ke
     assert "animations" not in document
 
 
+def test_the_exploded_glb_carries_the_textures_and_model_glb_none__bpy_worker_1(demo):
+    bake = demo[0]
+    plain, exploded = (glb_json(bake.out_dir / name) for name in ("model.glb", "model_exploded.glb"))
+    by_name = {entry["name"]: entry for entry in exploded["materials"]}
+    assert "baseColorTexture" in by_name["pcb_green"]["pbrMetallicRoughness"]
+    assert "metallicRoughnessTexture" in by_name["aluminium_brushed"]["pbrMetallicRoughness"]
+    assert "clearcoat" in str(by_name["pcb_green"]["extensions"]).lower()
+    # The web viewer textures only a mesh that has no coordinates (viewer/finish.ts).
+    for entry in plain["materials"]:
+        if entry["name"] in ("aluminium_brushed", "pcb_green"):  # the tools' own materials keep theirs
+            assert "Texture" not in str(entry["pbrMetallicRoughness"]), entry["name"]
+        # finish.ts never resets a coat, so model.glb carries none.
+        assert "clearcoat" not in str(entry.get("extensions", {})).lower(), entry["name"]
+    assert (bake.out_dir / "model.glb").stat().st_size < 1_500_000
+    assert (bake.out_dir / "model_exploded.usdz").stat().st_size < 2_000_000
+
+
+def test_the_thumbnail_is_640_by_480__bpy_worker_7(demo):
+    bake = demo[0]
+    width, height = struct.unpack(">II", (bake.out_dir / "thumbnail.png").read_bytes()[16:24])
+    assert (width, height) == (640, 480)
+
+
 def test_every_part_sits_at_its_plan_position_and_a_child_under_its_parent__bpy_worker_1(demo):
     bake = demo[0]
     document = glb_json(bake.out_dir / "model.glb")
