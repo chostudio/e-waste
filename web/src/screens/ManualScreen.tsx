@@ -276,12 +276,17 @@ export function ManualScreen({
     setStepIndex(index);
     setPlayToken((token) => token + 1);
   };
+  // The panel goes down to its peek, so the model is in view while the steps play.
   const playAll = () => {
     play(0);
     setAutoplay(true);
+    sheet.current?.snapTo(PEEK_SNAP);
   };
-  const allSeconds = Math.round(
-    steps.reduce((sum, step) => sum + autoplayHoldMs(step.anim?.duration_s, Boolean(toolTexts[step.id])), 0) / 1000,
+  const allMinutes = Math.max(
+    1,
+    Math.round(
+      steps.reduce((sum, step) => sum + autoplayHoldMs(step.anim?.duration_s, Boolean(toolTexts[step.id])), 0) / 60000,
+    ),
   );
   const last = stepIndex >= steps.length - 1 && steps.length > 0;
   const current = steps[stepIndex];
@@ -328,6 +333,9 @@ export function ManualScreen({
         ref={sheet}
         isOpen
         onClose={() => sheet.current?.snapTo(PEEK_SNAP)}
+        // The opening animation sometimes ends at full height, before the sheet knows its own height; the
+        // manual starts with the model in view, so it goes back to its peek.
+        onOpenEnd={() => sheet.current?.snapTo(PEEK_SNAP)}
         snapPoints={SNAP_POINTS}
         initialSnap={PEEK_SNAP}
         disableDismiss
@@ -337,9 +345,20 @@ export function ManualScreen({
           <Sheet.Header className="sheet-header">
             <div className="drag-handle" aria-hidden="true" />
             <div className="step-nav">
-              <button onClick={() => play(stepIndex - 1)} disabled={stepIndex <= -1} aria-label="Previous step">
-                Back
-              </button>
+              {/* Before step 1 there is nothing to go back to: that place starts "Play all" instead. */}
+              {stepIndex < 0 && !finished ? (
+                <button
+                  className="play-all"
+                  onClick={playAll}
+                  aria-label={`Play all ${steps.length} steps, about ${allMinutes} min`}
+                >
+                  Play all
+                </button>
+              ) : (
+                <button onClick={() => play(stepIndex - 1)} disabled={stepIndex <= -1} aria-label="Previous step">
+                  Back
+                </button>
+              )}
               <div className="step-heading">
                 <span className="step-count">
                   {finished
@@ -403,12 +422,9 @@ export function ManualScreen({
               ) : (
                 <>
                   {chosen && <WhatYouNeed idea={chosen.idea} names={names} extraIds={extraIds} />}
-                  <button className="play-all" onClick={playAll}>
-                    Play all {steps.length} steps, about {Math.max(1, Math.round(allSeconds / 60))} min
-                  </button>
                   <p>
-                    Tap Start to play step 1. Each step shows what moves; parts you already dealt with turn see-through.
-                    Pull this panel up for the full list.
+                    Tap Start to go step by step, or Play all to watch every step in turn. Each step shows what moves;
+                    parts you already dealt with turn see-through. Pull this panel up for the full list.
                   </p>
                 </>
               )}

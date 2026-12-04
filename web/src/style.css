@@ -1600,12 +1600,6 @@ button.quiet {
   margin-bottom: var(--s2);
 }
 
-/* "Play all" on the manual's first panel: a full-width second action under the parts list. */
-.play-all {
-  width: 100%;
-  margin: var(--s3) 0 var(--s2);
-}
-
 /* Links to the code and the Kiro specs, under the finished build. */
 .under-hood {
   border-top: 1px solid var(--line);
