@@ -30,6 +30,19 @@ class VideoError(ValueError):
     """The video cannot be used; the message is shown to the user."""
 
 
+class TooLong(VideoError):
+    """The decoded frames run past the limit the container's header claimed to respect."""
+
+
+def _ffmpeg(command: list[str]) -> subprocess.CompletedProcess[str]:
+    """Run ffmpeg. A timeout becomes a sentence for the client: the exception's own text names the command
+    and the worker's temporary folder."""
+    try:
+        return subprocess.run(command, capture_output=True, text=True, timeout=TIMEOUT_SECONDS, check=False)
+    except subprocess.TimeoutExpired as error:
+        raise VideoError("The video took too long to process. Record a shorter clip.") from error
+
+
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -40,13 +53,7 @@ def sha256(path: Path) -> str:
 
 def duration_seconds(ffmpeg: str, video: Path) -> float:
     """The container's duration, read from `ffmpeg -i`, which prints it and exits without an output file."""
-    probe = subprocess.run(
-        [ffmpeg, "-hide_banner", "-nostdin", "-i", str(video)],
-        capture_output=True,
-        text=True,
-        timeout=TIMEOUT_SECONDS,
-        check=False,
-    )
+    probe = _ffmpeg([ffmpeg, "-hide_banner", "-nostdin", "-i", str(video)])
     found = _DURATION.search(probe.stderr)
     if found is None:
         raise VideoError("The video could not be read. Record it again with the phone's camera app.")
@@ -72,12 +79,12 @@ def decode(ffmpeg: str, video: Path, out_dir: Path, *, max_seconds: float | None
     if max_seconds is not None:
         command += ["-t", f"{max_seconds + 1:g}"]  # an input option: it limits what is read
     command += ["-i", str(video), "-vf", FFMPEG_FILTER, "-q:v", "2", str(out_dir / "f_%03d.jpg")]
-    result = subprocess.run(command, capture_output=True, text=True, timeout=TIMEOUT_SECONDS, check=False)
+    result = _ffmpeg(command)
     frames = ordered_frames(out_dir)
     if result.returncode != 0 or not frames:
         raise VideoError("The video could not be decoded. Record it again with the phone's camera app.")
     if max_seconds is not None and len(frames) > FRAMES_PER_SECOND * max_seconds + 1:
-        raise VideoError(f"The video is longer than the {max_seconds:g}-second limit. Record a shorter clip.")
+        raise TooLong(f"The video is longer than the {max_seconds:g}-second limit. Record a shorter clip.")
     return frames
 
 

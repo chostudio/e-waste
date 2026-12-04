@@ -1,11 +1,14 @@
 """Duration and size limits and their messages (media spec, requirements 1 and 2)."""
 
 import re
+import subprocess
 
+import pytest
 from hypothesis import example, given
 from hypothesis import strategies as st
 
 from agents.media import run as media
+from agents.media import video
 
 LIMIT = media.MAX_SECONDS + media.TOLERANCE_SECONDS
 lengths = st.one_of(st.floats(0, 3600, allow_nan=False), st.sampled_from([30.0, 30.03, LIMIT, LIMIT + 1e-6]))
@@ -45,3 +48,33 @@ def test_the_size_in_the_message_never_states_more_than_the_limit__media_1_4(lim
 def test_the_size_limit_is_named_in_whole_megabytes_when_it_is_whole__media_1_4():
     assert media.megabytes(300 * 1000 * 1000) == "300"
     assert media.megabytes(2_500_000) == "2.5"
+
+
+@pytest.mark.parametrize("call", ["duration", "decode"])
+def test_an_ffmpeg_timeout_is_a_plain_sentence_without_the_command__media_2_5(monkeypatch, tmp_path, call):
+    def hang(command, **kwargs):
+        raise subprocess.TimeoutExpired(command, kwargs["timeout"])
+
+    monkeypatch.setattr(video.subprocess, "run", hang)
+    with pytest.raises(video.VideoError) as caught:
+        if call == "duration":
+            video.duration_seconds("/opt/ffmpeg", tmp_path / "video")
+        else:
+            video.decode("/opt/ffmpeg", tmp_path / "video", tmp_path / "frames")
+    message = str(caught.value)
+    assert "Record a shorter clip" in message
+    assert "/" not in message and "ffmpeg" not in message
+
+
+def test_ffmpeg_runs_without_stdin_and_with_a_time_limit__media_2_5(monkeypatch, tmp_path):
+    seen: list[tuple[list[str], float]] = []
+
+    def record(command, **kwargs):
+        seen.append((command, kwargs["timeout"]))
+        return subprocess.CompletedProcess(command, 1, "", "")
+
+    monkeypatch.setattr(video.subprocess, "run", record)
+    with pytest.raises(video.VideoError):
+        video.decode("ffmpeg", tmp_path / "video", tmp_path / "frames")
+    command, timeout = seen[0]
+    assert "-nostdin" in command and timeout == video.TIMEOUT_SECONDS == 300

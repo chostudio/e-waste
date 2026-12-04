@@ -113,7 +113,13 @@ def process(prefix: str, video_key: str, workdir: Path, *, etag: str = "") -> di
     if too_long:
         raise MediaError(too_long)
 
-    paths = video.decode(ffmpeg, source, workdir / "frames", max_seconds=MAX_SECONDS + TOLERANCE_SECONDS)
+    try:
+        paths = video.decode(ffmpeg, source, workdir / "frames", max_seconds=MAX_SECONDS + TOLERANCE_SECONDS)
+    except video.TooLong as error:
+        # decode counts the tolerance as part of its limit; the client is told the limit, 30 seconds.
+        raise MediaError(
+            f"The video is longer than the {MAX_SECONDS}-second limit. Record a shorter clip."
+        ) from error
     # The raw video is not needed again: drop its copy now, so a worker killed during OCR leaves none.
     video_sha256 = video.sha256(source)
     source.unlink()
