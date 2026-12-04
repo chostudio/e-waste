@@ -42,6 +42,18 @@ BRAND_HOSTS = {
     "seagate": ("seagate.com",),
     "toshiba": ("toshiba.com", "toshiba-storage.com"),
 }
+# Words that make a page unsafe to fetch, show or store. A keyword check, not a classifier: a net for the
+# obvious cases that keyless search returns for part-number queries. Stems match inside a word ("pornhub");
+# WORDS match only a whole word or its start ("sex", "sexcams", but not "Essex").
+UNSAFE_STEMS = (
+    "porn", "xxx", "nsfw", "escort", "casino", "hentai", "xvideos", "xnxx", "xhamster", "onlyfans",
+)  # fmt: skip
+UNSAFE_WORDS = ("sex",)
+# Words that carry no product meaning, and corporate suffixes that no page repeats.
+STOPWORDS = frozenset(
+    "the and for with from you your are not all new buy used sale free best price shop store online home "
+    "page com www http https html inc ltd llc corp corporation company electronics technologies group".split()
+)
 
 
 def norm(text: str) -> str:
@@ -62,6 +74,53 @@ def is_brand_host(url: str, brand: str | None) -> bool:
         return True
     squeezed = norm(name)
     return len(squeezed) >= 4 and squeezed in norm(host.removeprefix("www."))
+
+
+def tokens(text: str) -> list[str]:
+    """Meaningful lowercase words: letters and digits, at least 3 long, not a stopword."""
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    return [word for word in words if len(word) >= 3 and word not in STOPWORDS]
+
+
+def unsafe(*texts: str) -> bool:
+    """Whether a URL, title, snippet or image description holds an adult or junk keyword."""
+    words = re.findall(r"[a-z0-9]+", " ".join(texts).lower())
+    return any(
+        any(stem in word for stem in UNSAFE_STEMS) or any(word.startswith(bad) for bad in UNSAFE_WORDS)
+        for word in words
+    )
+
+
+def _brand_names(brand: str) -> list[str]:
+    """The brand and its known short names ("Western Digital" is also "WD"), each as a lowercase string."""
+    sites = BRAND_HOSTS.get(brand.lower())
+    return [brand.lower()] + [name for name, other in BRAND_HOSTS.items() if sites and other == sites]
+
+
+def relevant(result: Mapping[str, Any], candidate: Mapping[str, Any]) -> bool:
+    """Whether a search result can be about this product: its title, snippet or URL names the maker or model.
+
+    The model counts by its alphanumeric core or by any of its parts ("AC28400-00RTT1" or "ac28400"). The
+    maker counts when all its words appear (one word of "Western Digital" is a film genre) or by a short
+    name. A candidate with neither is judged by its category words.
+    """
+    text = f"{result.get('title', '')} {result.get('snippet', '')} {result['url']}"
+    squeezed, words = norm(text), set(tokens(text))
+    model = candidate.get("model") or ""
+    if "?" not in model and (
+        (len(norm(model)) >= 4 and norm(model) in squeezed) or any(part in words for part in tokens(model))
+    ):
+        return True
+    brand = (candidate.get("brand") or "").strip()
+    if brand:
+        for name in _brand_names(brand):
+            parts = tokens(name) or [name]
+            if all(part in words for part in parts) or (len(norm(name)) >= 4 and norm(name) in squeezed):
+                return True
+        return False
+    if model:
+        return False
+    return any(word in words for word in tokens(candidate["category"]))
 
 
 def queries(candidate: Mapping[str, Any]) -> list[str]:
@@ -111,10 +170,19 @@ def score(result: Mapping[str, Any], candidate: Mapping[str, Any]) -> int:
 def pick_pages(
     results: Iterable[Mapping[str, Any]], candidate: Mapping[str, Any], limit: int, taken: Iterable[str] = ()
 ) -> list[str]:
-    """The URLs to fetch for a candidate: the best `limit`, one per host first, never one in `taken`."""
+    """The URLs to fetch for a candidate: the best `limit`, one per host first, never one in `taken`.
+
+    A result that is unsafe or does not name the maker or the model is never picked.
+    """
     seen = set(taken)
     ranked = sorted(
-        enumerate(r for r in results if r["url"] not in seen),
+        enumerate(
+            r
+            for r in results
+            if r["url"] not in seen
+            and not unsafe(r["url"], r.get("title", ""), r.get("snippet", ""))
+            and relevant(r, candidate)
+        ),
         key=lambda item: (-score(item[1], candidate), item[0]),
     )
     picked: list[str] = []
@@ -145,6 +213,7 @@ def pick_images(pages: Sequence[Mapping[str, Any]], candidate: Mapping[str, Any]
         (-image_rank(image, candidate), page_number, order, image["url"])
         for page_number, page in enumerate(pages)
         for order, image in enumerate(page.get("images", []))
+        if not unsafe(image["url"], image.get("alt", ""))
     ]
     seen: set[str] = set()
     tries = []

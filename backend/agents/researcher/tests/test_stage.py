@@ -368,3 +368,28 @@ def test_fcc_and_upc_lookups_run_once_and_a_found_fcc_page_is_a_source__research
         ("fcc_lookup", True, False, "S3"),
         ("upc_lookup", False, True, None),  # the UPC's brand is not any candidate's brand
     ]
+
+
+def test_junk_and_adult_results_are_never_fetched_or_stored__search_guard(live, monkeypatch):
+    junk = [
+        {"title": "Western (genre) - Wikipedia", "url": "https://en.wikipedia.org/wiki/Western_(genre)"},
+        {"title": "Hot xxx Western Digital WD5000AAKX", "url": "https://tube.example.com/clip"},
+    ]
+    good = {"title": "WD5000AAKX", "url": "https://shop.example.com/wd5000aakx", "snippet": "x"}
+    monkeypatch.setattr(web, "search", lambda query, *, replay=False: {"results": junk + [good]})
+    evidence = gather.gather(DETECTION, job_id="j", replay=True)
+    assert live.fetches == [good["url"]]
+    assert [page.final_url for page in evidence.candidates[0].pages] == [good["url"]]
+    assert set(evidence.offered.sources) == {"S1"}
+
+
+def test_a_page_that_redirects_to_an_unsafe_host_is_dropped_with_its_images__search_guard(live, monkeypatch):
+    def fetch_page(url, *, replay=False):
+        return page(url, images=("https://img.example.com/a.jpg",)) | {
+            "final_url": "https://porn.example.com/x"
+        }
+
+    monkeypatch.setattr(web, "fetch_page", fetch_page)
+    evidence = gather.gather(DETECTION, job_id="j", replay=True)
+    assert evidence.candidates[0].pages == () and evidence.offered.sources == {}
+    assert live.images == []
