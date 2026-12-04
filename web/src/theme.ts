@@ -2,10 +2,10 @@
 // style.css; theme.test.ts reads the stylesheet and fails when they drift apart.
 
 /** --bg, the blue paper. The manual's backdrop has this colour in its middle (viewer/Viewer.tsx). */
-export const BACKGROUND = "#0d3276";
+export const BACKGROUND = "#f0f0ef";
 
 /** --accent, the yellow mark. The outline and the faint tint of the part a step is about. */
-export const ACCENT = "#ffd23f";
+export const ACCENT = "#b83b00";
 
 /** A "#rrggbb" colour as its three 0..255 channels. */
 export function channels(hex: string): [number, number, number] {

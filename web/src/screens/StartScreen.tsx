@@ -187,6 +187,54 @@ export function StartScreen({
   // One accent-coloured action per state: while a saved job waits, its Reopen button is that action, and the
   // start actions below it, disabled until it is dealt with, are plain.
   const first = saved ? "big" : "primary big";
+  if (samples) {
+    // With sample videos the screen is about any dead gadget: what the app does, then the devices to pick from.
+    // No device is drawn large here; each sample shows its own frame.
+    return (
+      <main className="page start start-samples">
+        <header className="start-hero">
+          <h1 className="display">what's inside your dead gadget?</h1>
+          <p className="lead">
+            Pick a broken device. Agents find out what it is, what inside it is dangerous, and what you can build
+            from its parts, then show you every step.
+          </p>
+        </header>
+        {saved && (
+          <section className="card">
+            <h2>Your earlier job</h2>
+            <p>A job of yours is still stored in this tab. Reopen it, or delete it, before you start another.</p>
+            <div className="actions">
+              <button className="primary big" onClick={onReopen} disabled={busy}>
+                {reopenLabel(saved.failed)}
+              </button>
+              <button className="danger" onClick={onDiscardSaved} disabled={busy}>
+                Delete it
+              </button>
+            </div>
+            {problem && <p className="problem">{problem}</p>}
+          </section>
+        )}
+        <ol className="start-steps" aria-label="What the app does with a device">
+          {WHAT_IT_DOES.map((line, index) => (
+            <li key={line}>
+              <span className="start-step-number">{index + 1}</span>
+              {line}
+            </li>
+          ))}
+        </ol>
+        <SamplePicker samples={samples} disabled={blocked} onPick={onSample} problem={saved ? null : problem} />
+        {liveUploads ? (
+          <div className="start-own-device">
+            <button className={first} onClick={onOwn} disabled={blocked}>
+              Film your own device
+            </button>
+          </div>
+        ) : (
+          <p className="fine start-own">{OWN_UNAVAILABLE}</p>
+        )}
+      </main>
+    );
+  }
   return (
     <main className="page start">
       <div className="drawing">
@@ -243,28 +291,15 @@ export function StartScreen({
                 </p>
               </div>
             )}
-            {samples ? (
-              // With sample videos the one demo button becomes a way down to them.
-              <div className="start-option">
-                <a className={`file-button ${liveUploads ? "big" : first}`} href="#samples">
-                  Pick a sample video
-                </a>
-                {/* With samples, a start error shows beside the cards (SamplePicker), where the click was. */}
-                <p className="fine">
-                  <RecordedBadge /> {samples.length} real videos, each with a recorded run of the agents.
-                </p>
-              </div>
-            ) : (
-              <div className="start-option">
-                <button className={liveUploads ? "big" : first} onClick={onStart} disabled={blocked}>
-                  {busy && !saved ? "Starting..." : "Try the recorded demo"}
-                </button>
-                {problem && !saved && <p className="problem">{problem}</p>}
-                <p className="fine">
-                  <RecordedBadge /> {DEMO_REPLAYS}
-                </p>
-              </div>
-            )}
+            <div className="start-option">
+              <button className={liveUploads ? "big" : first} onClick={onStart} disabled={blocked}>
+                {busy && !saved ? "Starting..." : "Try the recorded demo"}
+              </button>
+              {problem && !saved && <p className="problem">{problem}</p>}
+              <p className="fine">
+                <RecordedBadge /> {DEMO_REPLAYS}
+              </p>
+            </div>
             {!liveUploads && <p className="fine start-own">{OWN_UNAVAILABLE}</p>}
           </section>
         </div>
@@ -297,9 +332,6 @@ export function StartScreen({
           </div>
         </dl>
       </div>
-      {samples && (
-        <SamplePicker samples={samples} disabled={blocked} onPick={onSample} problem={saved ? null : problem} />
-      )}
     </main>
   );
 }

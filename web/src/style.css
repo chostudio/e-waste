@@ -20,32 +20,32 @@
  * both from theme.ts (BACKGROUND, ACCENT), and theme.test.ts fails when they differ from the tokens here.
  */
 :root {
-  --bg: #0d3276;
-  --surface: #0a2a66;
-  --surface-2: #143c82;
-  --surface-3: #1c4a94;
-  --line: rgb(234 242 255 / 28%);
-  --line-strong: rgb(234 242 255 / 60%);
-  --grid: rgb(234 242 255 / 8.5%);
-  --grid-fine: rgb(234 242 255 / 4%);
-  --text: #eaf2ff;
-  --muted: #b3c5e6;
-  --accent: #ffd23f;
-  --accent-hover: #ffe17a;
-  --accent-text: #0a2a66;
-  --accent-soft: rgb(255 210 63 / 12%);
-  --accent-line: rgb(255 210 63 / 50%);
-  --good: #6fdc96;
-  --warn: #ffa86c;
-  --warn-soft: #273967;
-  --bad: #ffa3c3;
-  --bad-soft: #273971;
-  --bad-line: rgb(255 163 195 / 50%);
+  /* Light, quiet, one object at a time (after teenage engineering's product pages): warm grey paper, white
+     panels, near-black ink, one orange for the next action. */
+  --bg: #f0f0ef;
+  --surface: #ffffff;
+  --surface-2: #e7e7e5;
+  --surface-3: #dcdcda;
+  --line: rgb(15 14 18 / 12%);
+  --line-strong: rgb(15 14 18 / 50%);
+  --grid: rgb(15 14 18 / 0%);
+  --grid-fine: rgb(15 14 18 / 0%);
+  --text: #0f0e12;
+  --muted: #5c5c60;
+  --accent: #b83b00;
+  --accent-hover: #cf4a0a;
+  --accent-text: #ffffff;
+  --accent-soft: rgb(184 59 0 / 9%);
+  --accent-line: rgb(184 59 0 / 50%);
+  --good: #17703c;
+  --warn: #6b5a00;
+  --warn-soft: #fff2df;
+  --bad: #b3203a;
+  --bad-soft: #fde9ed;
+  --bad-line: rgb(179 32 58 / 45%);
 
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-cond:
-    "IBM Plex Sans Condensed", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif-condensed,
-    Arial, sans-serif;
+  --font-body: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --font-cond: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Roboto Mono", monospace;
 
   --fs-meta: 0.875rem;
@@ -67,7 +67,7 @@
   --r-lg: 6px;
   --tap: 48px;
 
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 * {
@@ -1979,4 +1979,122 @@ button[aria-disabled="true"] {
 .sample-credit {
   color: var(--muted);
   font-size: 0.75rem;
+}
+
+/* Light and quiet, after teenage engineering's product pages: titles in a light sans, sentence case, slightly
+   tight; buttons and labels without capitals; photos in their own colour. These rules come last on purpose. */
+h1,
+h2,
+h3,
+h1.display,
+.disclosure > summary,
+.view-value,
+.title-block dd,
+button,
+.file-button,
+.sample-device,
+.step-heading strong {
+  font-family: var(--font-body);
+  text-transform: none;
+  letter-spacing: -0.01em;
+}
+
+h1,
+h1.display {
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+
+h2,
+h3 {
+  font-weight: 500;
+}
+
+button,
+.file-button {
+  font-weight: 500;
+  border-radius: 999px;
+}
+
+.card {
+  border-color: var(--line);
+  box-shadow: 0 1px 2px rgb(15 14 18 / 4%);
+}
+
+.sample-media img {
+  filter: none;
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+
+.sample-card:hover .sample-media img,
+.sample-card:focus-visible .sample-media img {
+  transform: scale(1.02);
+}
+
+.sample-media img {
+  transition: transform 300ms ease;
+}
+
+.sample-flag {
+  color: var(--accent-text);
+}
+
+/* The start screen with sample videos: a quiet headline, the five things the app does as one row, then the
+   devices. Lowercase headline, as on a product page. */
+.page.start-samples {
+  max-width: 1200px;
+  gap: var(--s6);
+  padding-top: clamp(var(--s6), 8vh, 96px);
+}
+
+.start-hero {
+  display: grid;
+  gap: var(--s3);
+  justify-items: center;
+  text-align: center;
+}
+
+.start-hero h1.display {
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  line-height: 1.02;
+}
+
+.start-hero .lead {
+  max-width: 34em;
+  color: var(--muted);
+  font-size: 1.125rem;
+}
+
+.start-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--s3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.start-steps li {
+  display: grid;
+  gap: var(--s1);
+  margin: 0;
+  padding: var(--s3) 0;
+  border-top: 1px solid var(--text);
+  font-size: var(--fs-meta);
+}
+
+.start-step-number {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.start-samples .samples {
+  margin-top: 0;
+}
+
+.start-samples .start-own,
+.start-own-device {
+  justify-self: center;
+  text-align: center;
 }
