@@ -54,6 +54,14 @@ if [ "$provider" != replay ] && [ -z "$role" ]; then
   die "PROVIDER=$provider needs an instance role with bedrock:InvokeModel; this instance has none"
 fi
 say "Model provider: $provider${role:+ (instance role $role)}"
+# LIVE_UPLOADS=1 lets visitors upload their own video, capped by LIVE_JOBS_PER_DAY (default 40) in the backend.
+live_uploads="${LIVE_UPLOADS:-}"
+case "$live_uploads" in
+  "" | 0) live_uploads="" ;;
+  1) [ "$provider" != replay ] || die "LIVE_UPLOADS=1 needs a live model provider, and this host replays" ;;
+  *) die "LIVE_UPLOADS must be 1 or unset, not $live_uploads" ;;
+esac
+if [ -n "$live_uploads" ]; then say "Visitor uploads: on"; else say "Visitor uploads: off"; fi
 
 say "Object store keys"
 s3_key=$(kept "$live_env" S3_ACCESS_KEY_ID)
@@ -96,6 +104,7 @@ for name in $app_names; do
     echo "EnvironmentFile=$live_env"
     if [ -f "$keys_env" ]; then echo "EnvironmentFile=$keys_env"; fi
     echo "Environment=LLM_PROVIDER=$provider"
+    if [ -n "$live_uploads" ]; then echo "Environment=LIVE_UPLOADS=1"; fi
     if [ "$name" = worker-modeling ]; then
       echo "Environment=BLENDER_RUNNER=podman"
       echo "Environment=CONTAINER_HOST=unix:///run/podman/podman.sock"

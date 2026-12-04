@@ -52,7 +52,8 @@ build() {
 }
 build "$app_image" deploy/containers/Containerfile.app \
   --build-arg "FFMPEG_URL=$ffmpeg_url" --build-arg "FFMPEG_SHA256=$ffmpeg_sha"
-build "$web_image" deploy/containers/Containerfile.web
+# LIVE_UPLOADS=1 shows the upload button; the backend half is set by vm-live.sh. Unset: the recorded demo only.
+build "$web_image" deploy/containers/Containerfile.web --build-arg "VITE_LIVE_UPLOADS=${LIVE_UPLOADS:-}"
 
 say "Checking the images against what the units start"
 # curl is the API unit's health command; gunicorn and celery are what the units run.
