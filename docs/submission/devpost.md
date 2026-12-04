@@ -20,7 +20,11 @@ The backend is Django with one job queue. Each step is a stage: media, detector,
 
 A headless Blender worker builds the 3D model from a scene plan. The web app is React with three.js for the 3D viewer. For AR the app serves a USDZ file for Apple Quick Look on iPhone and a GLB file for Scene Viewer on Android; neither has been tried on a real phone yet. The app runs in containers under Podman, on one AlmaLinux server with Caddy for TLS.
 
-Kiro built three specs: the ideator, the manual order check and the researcher stage. Each spec has requirements, a design and tasks, and its tests are written from the requirements. The manual order check has 10 property-based tests. Most other code was written with Claude Code, and this write-up says so.
+We used Kiro spec-first. Kiro Crew wrote three specs and built from them: the ideator, the manual order check and the researcher stage. A fourth spec, identify-by-label, is also on `main`. Each spec has requirements in EARS form (4, 4, 11 and 5 requirements), a design with correctness properties, and a task list. Tests are written from the requirements, and each test name cites a requirement id. Kiro-written code carries 26 property-based tests (Hypothesis), for example one that swaps two dependent teardown steps and must be caught. None of them found a bug in our code; they guard the rules against later edits.
+
+Nine steering files hold the rules (contracts, tests, safety, deploy), and six hooks run schema checks, stage tests and a secrets guard. Whether the hooks fired inside the Kiro IDE is not logged, so we do not claim it.
+
+On the last day a Kiro Crew conductor ran parallel subagents, each in its own git worktree, and chose a model for each task. Evaluation agents ran the pipeline on three public videos before we trusted the demo. That showed the web search failed, and it led to a fix and to the identify-by-label spec. Kiro Crew used 446.87 credits over 143 turns in 30 days (`kirocrew usage --days 30`, 10:15 PST on 2026-12-04). By git trailers, Kiro wrote 8.8% of added lines. Most other code was written with Claude Code and does not count as Kiro work. `kiro-writeup.md` has every number and its command.
 
 ## Challenges
 
@@ -35,7 +39,7 @@ Kiro built three specs: the ideator, the manual order check and the researcher s
 - The judges' server runs the full recorded demo. Three replay runs reached `ready` in 1.6 to 3.0 seconds on 2026-12-04.
 - Three live Nova runs on public videos read the brand correctly on all three, for $0.094 in total. The category was right on one of three, and the web check verified none.
 - The iOS AR file passes Apple's `usdchecker --arkit` check.
-- Kiro's specs are on `main`, and the manual order check has a property test that catches a swapped step.
+- Kiro's four specs are on `main`, and the manual order check has a property test that catches a swapped step.
 
 ## What we learned
 
