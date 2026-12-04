@@ -36,7 +36,7 @@ export function ProgressScreen({ job, onDelete, onRecordAgain, busy }: { job: St
       <ScreenHeader
         at={trailStep(job.status)}
         recorded={job.replay}
-        title="Working on your device"
+        title="Agents at work"
         lead={interrupted ? "The video upload did not finish." : (STATUS_LABELS[job.status] ?? job.status)}
         live
       />
@@ -72,7 +72,7 @@ export function AgentTicker({ job, queue, onDone }: { job: StatusDocument; queue
       <ScreenHeader
         at={trailStep(job.status)}
         recorded
-        title="Working on your device"
+        title="Agents at work"
         lead={tickerLead(queue, step)}
         live
       />

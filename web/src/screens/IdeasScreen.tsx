@@ -97,7 +97,7 @@ export function IdeasScreen({
       <ScreenHeader
         at={1}
         title="What do you want to build?"
-        lead={job.replay && chosenId ? "In the demo drive only the recorded choice can be built." : undefined}
+        lead={job.replay && chosenTitle ? `The replay builds the ${chosenTitle.toLowerCase()}.` : undefined}
       />
       {job.replay && <DemoNote />}
       {!ideas && <p className="problem">The job has no build ideas.</p>}
