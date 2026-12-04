@@ -82,12 +82,12 @@ def test_an_uploaded_video_passes_media_and_deleting_the_job_leaves_nothing__orc
     assert not Job.objects.filter(pk=doc["id"]).exists()
 
 
-def test_a_video_longer_than_30_seconds_fails_the_job_with_a_reason__media_1(api, ffmpeg, tmp_path):
+def test_a_video_well_over_30_seconds_fails_the_job_with_a_reason__media_1(api, ffmpeg, tmp_path):
     doc = create(api)
-    put_video(doc, make_clip(ffmpeg, tmp_path / "long.mp4", seconds=31, size="64x48", rate=1).read_bytes())
+    put_video(doc, make_clip(ffmpeg, tmp_path / "long.mp4", seconds=32, size="64x48", rate=1).read_bytes())
     after = api.post(f"/api/jobs/{doc['id']}/uploaded", {}, format="json").json()
     assert after["status"] == "failed"
-    assert after["error"].startswith("The video is 31.0 seconds long; the limit is 30 seconds.")
+    assert after["error"].startswith("The video is 32.0 seconds long; the limit is 30 seconds.")
     assert after["stages"][0]["status"] == "failed"
 
 

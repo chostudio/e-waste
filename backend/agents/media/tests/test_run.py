@@ -83,12 +83,31 @@ def test_the_same_video_gives_the_same_index__media_7(ffmpeg, s3, tmp_path, monk
     assert indexes[0] == indexes[1]
 
 
-def test_a_video_longer_than_30_seconds_stops_the_stage_with_a_reason__media_1(ffmpeg, s3, tmp_path):
+def test_a_video_well_over_30_seconds_stops_the_stage_with_a_reason__media_1(ffmpeg, s3, tmp_path):
     job = Job.objects.create()
-    upload(job, make_clip(ffmpeg, tmp_path / "long.mp4", seconds=31, size="64x48", rate=1))
-    with pytest.raises(media.MediaError, match=r"31\.0 seconds long; the limit is 30 seconds"):
+    upload(job, make_clip(ffmpeg, tmp_path / "long.mp4", seconds=32, size="64x48", rate=1))
+    with pytest.raises(media.MediaError, match=r"32\.0 seconds long; the limit is 30 seconds"):
         media.run(job, {})
     assert keys_under(storage.job_prefix(job.id)) == [storage.video_key(job.id)]
+
+
+def test_a_30_second_clip_that_measures_a_hair_over_passes__media_1(ffmpeg, s3, tmp_path, monkeypatch):
+    monkeypatch.setattr(media, "ocr_engine", lambda: one_label)
+    monkeypatch.setattr(media.video, "duration_seconds", lambda ffmpeg, source: 30.03)
+    job = Job.objects.create()
+    upload(job, make_clip(ffmpeg, tmp_path / "clip.mp4", seconds=2))
+    media.run(job, {})
+    assert storage.job_prefix(job.id) + INDEX_KEY in keys_under(storage.job_prefix(job.id))
+
+
+def test_a_clip_31_and_a_half_seconds_long_is_refused_with_one_decimal__media_1(
+    ffmpeg, s3, tmp_path, monkeypatch
+):
+    monkeypatch.setattr(media.video, "duration_seconds", lambda ffmpeg, source: 31.5)
+    job = Job.objects.create()
+    upload(job, make_clip(ffmpeg, tmp_path / "clip.mp4", seconds=2))
+    with pytest.raises(media.MediaError, match=r"31\.5 seconds long; the limit is 30 seconds"):
+        media.run(job, {})
 
 
 def test_a_job_without_a_video_stops_the_stage_with_a_reason__orchestrator_2(s3):
@@ -153,7 +172,7 @@ def test_a_header_that_understates_the_length_does_not_get_the_video_through__me
     monkeypatch.setattr(media.video, "duration_seconds", lambda ffmpeg, source: 5.0)
     job = Job.objects.create()
     upload(job, make_clip(ffmpeg, tmp_path / "long.mp4", seconds=45, size="64x48", rate=1))
-    with pytest.raises(media.video.VideoError, match="longer than the 30-second limit"):
+    with pytest.raises(media.video.VideoError, match="longer than the 31-second limit"):
         media.run(job, {})
 
 

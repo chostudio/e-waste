@@ -24,6 +24,8 @@ from .ocr import OcrEngine, rapid_ocr, read_upright
 from .selection import select_frames
 
 MAX_SECONDS = 30
+# A phone clip stopped at "0:30" measures 30.0x s; refuse only what is clearly longer.
+TOLERANCE_SECONDS = 1.0
 CONTENT_TYPES = {".json": "application/json", ".jpg": "image/jpeg", ".png": "image/png"}
 
 
@@ -83,13 +85,13 @@ def process(prefix: str, video_key: str, workdir: Path, *, etag: str = "") -> di
         message = f"The video is over the {limit / 1e6:.0f} MB limit. Record a shorter clip."
         raise MediaError(message) from error
     seconds = video.duration_seconds(ffmpeg, source)
-    if seconds > MAX_SECONDS:
+    if seconds > MAX_SECONDS + TOLERANCE_SECONDS:
         raise MediaError(
             f"The video is {seconds:.1f} seconds long; the limit is {MAX_SECONDS} seconds. "
             "Record a shorter clip."
         )
 
-    paths = video.decode(ffmpeg, source, workdir / "frames", max_seconds=MAX_SECONDS)
+    paths = video.decode(ffmpeg, source, workdir / "frames", max_seconds=MAX_SECONDS + TOLERANCE_SECONDS)
     # The raw video is not needed again: drop its copy now, so a worker killed during OCR leaves none.
     video_sha256 = video.sha256(source)
     source.unlink()
