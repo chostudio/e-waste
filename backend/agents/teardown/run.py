@@ -23,7 +23,7 @@ from agents.tools import ifixit
 from agents.tools.template_match import load_templates, match_template
 from contracts.parts_list_schema import PartsList
 from jobs.models import Job, Kind
-from jobs.validation import validate
+from jobs.validation import validate, without_forbidden_nulls
 
 from . import request, rules
 
@@ -103,5 +103,6 @@ def run(job: Job, inputs: dict[str, Any]) -> dict[str, Any]:
     finally:
         _found.reset(token)
     payload = rules.settle(answer.model_dump(mode="json", by_alias=True, exclude_unset=True), found)
+    payload = without_forbidden_nulls(Kind.PARTS_LIST, payload)
     validate(Kind.PARTS_LIST, payload)
     return {Kind.PARTS_LIST: payload}
