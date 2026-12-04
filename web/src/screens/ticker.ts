@@ -23,8 +23,9 @@ export function tickerStages(stages: readonly StageStatus[], queue: readonly str
 }
 
 /** The lead line once `step` stages of `queue` have played: the running stage, then a closing line at the end. */
-export function tickerLead(queue: readonly string[], step: number): string {
+export function tickerLead(queue: readonly string[], step: number, stages: readonly StageStatus[] = []): string {
   const running = queue[step];
-  if (running === undefined) return "Done. Opening the result...";
-  return `${STAGE_LABELS[running] ?? running}...`;
+  if (running !== undefined) return `${STAGE_LABELS[running] ?? running}...`;
+  // The run pauses for the user (confirm, choose) with agents still waiting: say "Done" only when it is.
+  return stages.every((stage) => stage.status === "done") ? "Done. Opening the result..." : "Your turn. Opening the next step...";
 }

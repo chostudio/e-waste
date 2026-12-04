@@ -22,12 +22,13 @@ from . import demo, housekeeping, storage
 from .models import Job, Kind, State
 from .pipeline import STAGES
 from .tasks import start_segment
-from .throttles import DemoJobThrottle, UploadJobThrottle
+from .throttles import DemoJobThrottle, UploadJobThrottle, within_daily_cap
 from .validation import ContractError
 
 logger = logging.getLogger(__name__)
 STORAGE_DOWN = "File storage is not reachable right now. Try again in a minute."
 UPLOADS_OFF = "This site runs the recorded demo only; uploading your own video is turned off."
+DAILY_CAP = "Today's live runs are used up. Pick one of the sample videos, or come back tomorrow."
 # ASCII digits only: `\d` would also take the digits of other scripts.
 ZIP_CODE = re.compile(r"([0-9]{5})?")
 
@@ -102,7 +103,30 @@ def health(request: Request) -> Response:
 @api_view(["POST"])
 @throttle_classes([DemoJobThrottle])
 def create_demo_job(request: Request) -> Response:
-    """Start the recorded demo-drive job. This is the only request that sets `replay` (requirement 11)."""
+    """Start the recorded demo-drive job. Only this and a listed sample set `replay` (requirement 11)."""
+    return start_demo()
+
+
+# The sample videos the start screen offers (web/src/samples). Only samples with a recorded run are listed, so
+# a card always starts a job that runs to its end; today that is the recorded hard-drive demo alone.
+SAMPLES: tuple[dict[str, str], ...] = (
+    {
+        "id": "hdd35",
+        "title": "Hard drive into a wall clock",
+        "device": "WD5000AAKX hard drive",
+        "depth": "manual",
+    },
+)
+UNKNOWN_SAMPLE = "There is no sample with that id. GET /api/samples lists them."
+
+
+@api_view(["GET"])
+def list_samples(request: Request) -> Response:
+    """The sample videos with a recorded run, the hard-drive demo first."""
+    return Response(list(SAMPLES))
+
+
+def start_demo() -> Response:
     job = Job.objects.create(replay=True)
     start_segment(str(job.id), 1)
     job.refresh_from_db()
@@ -114,12 +138,21 @@ def create_demo_job(request: Request) -> Response:
 def create_job(request: Request) -> Response:
     """Start a job for the user's own video and say where to PUT it; POST /uploaded then starts segment 1.
 
-    The body is ignored, so nothing a client sends here can set `replay` (requirement 11). `delete_after` is
-    set now as well, so a video that arrives but is never confirmed is still swept 24 hours later. A host
-    without LIVE_UPLOADS refuses before it makes anything.
+    A body of `{"sample": id}` starts that sample's recorded run instead, on any host; an id that
+    `SAMPLES` does not list is refused, so a client can set `replay` only for a run the server holds
+    (requirement 11). Every other field is ignored. `delete_after` is set now as well, so a video that
+    arrives but is never confirmed is still swept 24 hours later. A host without LIVE_UPLOADS refuses an
+    upload before it makes anything.
     """
+    sample = request.data.get("sample") if isinstance(request.data, dict) else None
+    if sample is not None:
+        if not any(entry["id"] == sample for entry in SAMPLES):
+            return Response({"error": UNKNOWN_SAMPLE}, status=400)
+        return start_demo()
     if not settings.LIVE_UPLOADS:
         return Response({"error": UPLOADS_OFF}, status=403)
+    if not within_daily_cap():
+        return Response({"error": DAILY_CAP}, status=429)
     job = Job.objects.create(delete_after=timezone.now() + housekeeping.KEEP_FOR)
     seconds = settings.UPLOAD_URL_SECONDS
     try:

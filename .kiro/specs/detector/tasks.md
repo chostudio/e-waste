@@ -10,6 +10,7 @@ The code was written before this spec (`docs/kiro-inputs/detector.md`); the spec
 - [x] 6. The stage (`run.py`): `Detection` validator with the repair retry, replay of the demo job, `MediaNotReady`, validation against the JSON Schema. _Requirements: 1.1, 1.2, 1.4, 1.5_
 - [x] 7. The prompt (`prompt.md`): copy exactly, `?`, no inference, nothing extracted. Tested by its text. _Requirements: 2.3, 5.3_
 - [x] 8. Images as base64, none over 5 MiB (`llm/providers.py`), tested through the Detector's request. _Requirements: 6.4_
+- [x] 12. Cited positions become frame numbers (`rules.renumber`, `settle(known_frames=)`). _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5_
 - [ ] 9. Rerun with the Researcher's hint, the next-sharpest frames and rotated crops (spec input requirement 6). Not built; see "Out of scope" in `requirements.md`.
 - [ ] 10. Check cited frame numbers against the frames sent (design, "Decisions and limits").
 - [ ] 11. The 10-device evaluation (top-3 at least 8 of 10) as a live check with the stage's current prompt.

@@ -62,7 +62,8 @@ const text = (value: unknown): string | undefined =>
 
 /**
  * The samples from an API answer, keeping only well-formed entries; null when the answer is not a list (no
- * endpoint yet), so the start screen falls back to its one "Try the recorded demo" button.
+ * endpoint yet) or holds fewer than two samples, so the start screen falls back to its one "Try the recorded
+ * demo" button: a picker with one card is that button with more words.
  */
 export function parseSamples(data: unknown): Sample[] | null {
   if (!Array.isArray(data)) return null;
@@ -84,5 +85,5 @@ export function parseSamples(data: unknown): Sample[] | null {
       depth: entry.depth === "manual" ? "manual" : "ideas",
     });
   }
-  return samples.length > 0 ? samples : null;
+  return samples.length > 1 ? samples : null;
 }

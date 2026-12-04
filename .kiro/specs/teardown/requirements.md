@@ -115,6 +115,14 @@ Terms: a **guide** is an iFixit guide; the client returns its **record**, which 
 8. AN "AA" or "AAA" that a hyphen follows is a name only when a digit comes in the word after the hyphen ("AA-100"); "AA-size" and "AA-type" name a cell.
 9. WHEN the specs of a mouse name lithium, Li-ion, LiPo, 14500 or 18650 (not negated), THE Teardown SHALL drop nothing: the `rechargeable_cell` part carries the only `lithium_cell` hazard, and an "AA-size 14500 Li-ion" cell would lose its warning if it went.
 
+## Requirement 12: Live output ceiling
+
+**User story:** As the operator, I want a live Teardown answer not to be cut off, without moving the recorded demo.
+
+1. WHEN the live provider is Nova, THE Teardown call SHALL allow 32000 output tokens.
+2. THE ceiling raise SHALL NOT change the canonical request or its replay key; `max_tokens` in `prompt.md` stays 16000.
+3. THE ceiling of every other stage SHALL stay the prompt's own `max_tokens`.
+
 ## Out of scope (not built yet, listed in `backend/README.md`)
 
 - The live iFixit client: the API key on every call, the guide search that walks `ancestors` and `children`, and the Redis cache of raw responses for at most 24 hours (spec input requirements 1 and 2). Only replay reads a record today; a live job fails with `LiveIfixitNotBuilt`.

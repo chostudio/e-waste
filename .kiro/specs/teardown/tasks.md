@@ -17,3 +17,4 @@ The Teardown was written before this spec. Tasks 1 to 9 name what exists and the
 - [x] 14. Game controller template: the alias "gaming controller" settles the template. _Requirements: 9.5_
 - [x] 15. Confirm screen template picker for live jobs (`liveConfirmBody`). _Requirements: 9.6_
 - [x] 10d. Mouse rule keeps the cells when the specs name lithium, Li-ion, LiPo, 14500 or 18650 (an "AA-size 14500 Li-ion" cell kept its warning in no case before). Property test for it. _Requirements: 11.9_
+- [x] 16. Nova-only output ceiling for the Teardown (`llm/nova.py`, `NOVA_MAX_TOKENS`), outside the keyed request; tests that the key is unchanged and other stages keep their ceiling. _Requirements: 12.1, 12.2, 12.3_

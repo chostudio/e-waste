@@ -46,8 +46,21 @@ describe("the lead line while the ticker plays", () => {
     expect(tickerLead(queue, 1)).toBe("Identify the device...");
   });
 
-  it("says the run is done once the whole queue has played, instead of the last stage", () => {
-    expect(tickerLead(queue, 2)).toBe("Done. Opening the result...");
-    expect(tickerLead([], 0)).toBe("Done. Opening the result...");
+  it("says the run is done once the whole queue has played and every stage is done", () => {
+    const allDone = [
+      { name: "media", status: "done" },
+      { name: "detector", status: "done" },
+    ] as StageStatus[];
+    expect(tickerLead(queue, 2, allDone)).toBe("Done. Opening the result...");
+    expect(tickerLead([], 0, allDone)).toBe("Done. Opening the result...");
+  });
+
+  it("never says done while agents still wait (the run pauses for the user)", () => {
+    const paused = [
+      { name: "media", status: "done" },
+      { name: "detector", status: "done" },
+      { name: "teardown", status: "pending" },
+    ] as StageStatus[];
+    expect(tickerLead(queue, 2, paused)).toBe("Your turn. Opening the next step...");
   });
 });
