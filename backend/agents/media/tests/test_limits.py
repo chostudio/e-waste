@@ -29,7 +29,9 @@ def test_the_length_check_is_one_threshold_and_never_lets_a_longer_clip_pass__me
 def test_the_length_in_the_message_is_rounded_to_a_tenth_and_is_over_the_limit__media_1_1(seconds):
     message = media.duration_error(seconds)
     assert message is not None
-    shown = float(re.search(r"is (\d+\.\d) seconds long; the limit is 30 seconds", message).group(1))
+    found = re.search(r"is (\d+\.\d) seconds long; the limit is 30 seconds", message)
+    assert found is not None
+    shown = float(found.group(1))
     assert abs(shown - seconds) <= 0.05 + 1e-9
     assert shown > media.MAX_SECONDS
 

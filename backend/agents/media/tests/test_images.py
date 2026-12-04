@@ -66,4 +66,5 @@ def test_a_stored_image_is_under_5_megabytes_even_when_it_is_all_noise__media_6_
     """The worst case for JPEG: no two pixels alike, at the largest size a crop may have."""
     data = video.jpeg(noise(seed, *size))
     assert len(data) < video.MAX_IMAGE_BYTES
-    assert cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR).shape[:2] == size
+    decoded = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+    assert decoded is not None and decoded.shape[:2] == size
