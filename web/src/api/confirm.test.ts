@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Candidate } from "./confirm";
-import { candidatesToShow, confidenceWord, needsLabelHelp } from "./confirm";
+import { candidatesToShow, confidenceWord, liveConfirmBody, needsLabelHelp } from "./confirm";
 import { readJson } from "../test/fixtures";
 import type { DetectionResult } from "./contracts";
 
@@ -37,5 +37,29 @@ describe("the confidence as a word", () => {
     expect(confidenceWord(0.5)).toBe("medium");
     expect(confidenceWord(0.49)).toBe("low");
     expect(confidenceWord(undefined)).toBe("low");
+  });
+});
+
+describe("the live confirmation body (teardown requirement 9.6)", () => {
+  const options = [{ category: "game_controller", label: "Game controller" }];
+  const match = (kind: "unique" | "tie" | "none", template: string | null = null) => ({
+    candidate_index: 1,
+    category: "x",
+    match: kind,
+    template_category: template,
+    options,
+  });
+
+  it("posts the candidate alone on a unique match", () => {
+    expect(liveConfirmBody(match("unique", "game_controller"), 1, null)).toEqual({ candidate_index: 1 });
+  });
+
+  it("needs a pick on a tie or no match, and posts it with the candidate", () => {
+    expect(liveConfirmBody(match("none"), 1, null)).toBeNull();
+    expect(liveConfirmBody(match("tie"), 1, "none")).toEqual({ candidate_index: 1, template_category: "none" });
+  });
+
+  it("posts nothing without the matcher's answer", () => {
+    expect(liveConfirmBody(undefined, 0, null)).toBeNull();
   });
 });
