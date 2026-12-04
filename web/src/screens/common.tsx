@@ -172,7 +172,7 @@ export function SourceList({ sources }: { sources: readonly SourceRef[] }) {
 export function InventoryView({ inventory }: { inventory: UserInventory }) {
   return (
     <div className="inventory">
-      <h4>Extras you have or will buy</h4>
+      <h4>From your drawer</h4>
       {inventory.extras.length === 0 ? (
         <p className="fine">None.</p>
       ) : (
@@ -197,10 +197,7 @@ export function InventoryView({ inventory }: { inventory: UserInventory }) {
 
 export function DemoNote() {
   return (
-    <p className="note">
-      <strong>Recorded demo.</strong> This job replays a recorded run, so nothing here is a live model answer. Your
-      answers are already filled in.
-    </p>
+    <p className="note">A replay of one real run. Your answers are already filled in.</p>
   );
 }
 

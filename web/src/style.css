@@ -138,14 +138,12 @@ h3 {
 }
 
 /* A small label above a group: section labels inside cards, the tier number, "Your own device". */
+/* Written as a person would label it: sentence case, the body face. Capitals are kept for titles only. */
 h4,
 .eyebrow {
-  font-family: var(--font-mono);
   font-size: var(--fs-meta);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.4;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -925,8 +923,12 @@ button.quiet {
 }
 
 /* A card that opens: the whole summary row is the tap target. */
+/* A fold is a ruled line on the sheet, not a filled, framed card: the page has one card per decision, not five. */
 .disclosure {
   padding-block: 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
+  background: none;
 }
 
 .disclosure > summary {
@@ -938,11 +940,8 @@ button.quiet {
   margin: 0 calc(-1 * var(--s4));
   padding: 0 var(--s4);
   border-radius: var(--r-lg);
-  font-family: var(--font-cond);
-  font-size: var(--fs-title);
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  font-size: var(--fs-body);
+  font-weight: 600;
   list-style: none;
   cursor: pointer;
 }
@@ -1009,7 +1008,11 @@ button.quiet {
   background: var(--surface-2);
 }
 
+/* A note is a quiet ruled line, not one more filled box. */
 .note {
+  padding-block: 2px;
+  border-radius: 0;
+  background: none;
   color: var(--muted);
   font-size: var(--fs-meta);
 }
@@ -1041,12 +1044,9 @@ button.quiet {
   border-radius: var(--r-sm);
   background: var(--surface-2);
   color: var(--text);
-  font-family: var(--font-mono);
   font-size: var(--fs-meta);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -1427,9 +1427,8 @@ button.quiet {
 
 .need-head {
   margin: 0;
-  font-family: var(--font-mono);
   font-size: var(--fs-meta);
-  text-transform: uppercase;
+  font-weight: 600;
 }
 
 .finish {
