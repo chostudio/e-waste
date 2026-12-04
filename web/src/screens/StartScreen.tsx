@@ -249,7 +249,7 @@ export function StartScreen({
                 <a className={`file-button ${liveUploads ? "big" : first}`} href="#samples">
                   Pick a sample video
                 </a>
-                {problem && !saved && <p className="problem">{problem}</p>}
+                {/* With samples, a start error shows beside the cards (SamplePicker), where the click was. */}
                 <p className="fine">
                   <RecordedBadge /> {samples.length} real videos, each with a recorded run of the agents.
                 </p>
@@ -297,7 +297,9 @@ export function StartScreen({
           </div>
         </dl>
       </div>
-      {samples && <SamplePicker samples={samples} disabled={blocked} onPick={onSample} />}
+      {samples && (
+        <SamplePicker samples={samples} disabled={blocked} onPick={onSample} problem={saved ? null : problem} />
+      )}
     </main>
   );
 }
