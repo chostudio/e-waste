@@ -1,0 +1,39 @@
+{
+  "note": "Stage spans set by hand: the real clip from its contact sheets (boundaries about +-10 s), the film from evolution/04-cameras/steps.json (24 fps). 'other' frames (intro, outro, black, text cut-aways) stay on the map but take no part in the scores.",
+  "stages": [
+    {"id": "sealed", "name": "Sealed drive"},
+    {"id": "lid", "name": "Lid off"},
+    {"id": "arm", "name": "Head arm and magnets"},
+    {"id": "platter", "name": "Platter out"},
+    {"id": "board", "name": "Board and base"},
+    {"id": "build", "name": "Clock build"},
+    {"id": "clock", "name": "Finished clock"}
+  ],
+  "real": {
+    "fps": 1,
+    "spans": [
+      [0, 19, "other"],
+      [20, 227, "sealed"],
+      [228, 248, "other"],
+      [249, 300, "lid"],
+      [301, 359, "arm"],
+      [360, 504, "platter"],
+      [505, 644, "board"],
+      [645, 664, "other"]
+    ]
+  },
+  "film": {
+    "fps": 2,
+    "source_fps": 24,
+    "steps": [
+      [1, 90, "sealed"],
+      [91, 321, "lid"],
+      [322, 509, "arm"],
+      [510, 699, "platter"],
+      [700, 888, "arm"],
+      [889, 1261, "board"],
+      [1262, 2029, "build"],
+      [2030, 2390, "clock"]
+    ]
+  }
+}
