@@ -87,6 +87,8 @@ Terms: a **guide** is an iFixit guide; the client returns its **record**, which 
 2. WHEN a template was settled, `PartsList.sources` SHALL hold exactly one `kind: "template"` entry, and its `ref` SHALL be `templates/categories/<category>.json`.
 3. THE request SHALL carry the settled template under the source id `T1` as our own wording, without its aliases.
 4. WHEN the job has no `template_category`, THE Teardown SHALL use the matcher's unique result for the confirmed product's category, and "none" when the matcher gives none.
+5. THE category template of a wireless game controller SHALL match a Detector category that says "gaming controller" or "gaming gamepad" as well as "game controller" or "gamepad".
+6. WHEN a live job's confirmed candidate matches no template or several, THE confirm screen SHALL offer the matcher's options and "none of these", and its confirmation SHALL post the candidate index with the picked `template_category`; WHEN the match is unique it SHALL post the candidate index alone, and a demo job SHALL keep posting only its recorded inputs.
 
 ## Requirement 10: "None of these"
 

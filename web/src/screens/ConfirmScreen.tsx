@@ -1,7 +1,7 @@
 // Decision 1: confirm the product (web-client requirements 4 and 15). The template pick for a tie or no match
 // is deferred (docs/kiro-inputs/SLICE.md), so this screen only shows the match.
 import { type FormEvent, type ReactNode, useId, useState } from "react";
-import { ONE_CANDIDATE_AT, candidatesToShow, confidenceWord, needsLabelHelp } from "../api/confirm";
+import { ONE_CANDIDATE_AT, candidatesToShow, confidenceWord, liveConfirmBody, needsLabelHelp } from "../api/confirm";
 import type { UserInventory, VerifiedProduct } from "../api/contracts";
 import { MODEL_HINT, MODEL_PLACEHOLDER, MODEL_TEXT_MAX, identifyInput, modelTextProblem } from "../api/identify";
 import { nextRecordedInput } from "../api/recorded";
@@ -172,6 +172,11 @@ export function ConfirmScreen({
   const recordedConfirm = job.recorded_inputs?.find((entry) => entry.endpoint === "/confirm");
   const sentInventory = job.artifacts.user_inventory?.payload;
   const shown = detection ? candidatesToShow(detection.candidates, verified?.confidence, verified?.candidate_index) : [];
+  // A live job has no recorded inputs: the confirmation is built from the candidate and the template pick.
+  const [picked, setPicked] = useState<string | null>(null);
+  const liveIndex = shown[0]?.index ?? 0;
+  const liveMatch = job.template_matches?.find((match) => match.candidate_index === liveIndex);
+  const liveBody = job.replay ? null : liveConfirmBody(liveMatch, liveIndex, picked);
   const confirmIndex = typeof recordedConfirm?.body.candidate_index === "number" ? recordedConfirm.body.candidate_index : null;
 
   return (
@@ -214,6 +219,24 @@ export function ConfirmScreen({
         )}
       </Card>
 
+      {!job.replay && liveMatch && liveMatch.match !== "unique" && (
+        <Card title="Which category fits?">
+          <div role="radiogroup" aria-label="Category">
+            {[...liveMatch.options, { category: "none", label: "None of these" }].map((option) => (
+              <label key={option.category} className="fine">
+                <input
+                  type="radio"
+                  name="template-category"
+                  checked={picked === option.category}
+                  onChange={() => setPicked(option.category)}
+                />{" "}
+                {option.label}
+              </label>
+            ))}
+          </div>
+        </Card>
+      )}
+
       {verified && <ProductCard product={verified} />}
 
       <div id={INVENTORY_ID} className="anchor">
@@ -240,9 +263,14 @@ export function ConfirmScreen({
             and App sends the confirmation once the job has taken the inventory (api/recorded.ts, confirmFollowUp). */}
         <button
           className="primary big"
-          disabled={busy || confirming || (next?.endpoint !== "/confirm" && next?.endpoint !== "/inventory")}
+          disabled={
+            busy ||
+            confirming ||
+            (next ? next.endpoint !== "/confirm" && next.endpoint !== "/inventory" : liveBody === null)
+          }
           onClick={() => {
             if (next) onSend(next, next.endpoint === "/inventory");
+            else if (liveBody) onSend({ endpoint: "/confirm", body: liveBody });
           }}
         >
           {busy || confirming ? "Sending..." : "Yes, this is my device"}
