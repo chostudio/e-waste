@@ -23,7 +23,7 @@ def run(listed: dict, zip_code: str = "") -> dict:
 # run(job, inputs)
 
 
-def test_the_swollen_power_bank_is_blocked_and_gets_its_card__safety_4():
+def test_the_swollen_power_bank_is_blocked_and_gets_its_card__safety_4_2():
     written = example("swollen_power_bank", "safety_report")
     outputs = run(example("swollen_power_bank", "parts_list"), "97331")
     assert set(outputs) == {Kind.SAFETY_REPORT, Kind.DISPOSAL_HANDOFF}
@@ -38,13 +38,13 @@ def test_the_swollen_power_bank_is_blocked_and_gets_its_card__safety_4():
     assert "Lithium-ion cell pack" in card["reason"]
 
 
-def test_a_blocked_job_without_a_zip_still_gets_a_card__safety_4():
+def test_a_blocked_job_without_a_zip_still_gets_a_card__safety_7_3():
     card = run(example("swollen_power_bank", "parts_list"))[Kind.DISPOSAL_HANDOFF]
     validate(Kind.DISPOSAL_HANDOFF, card)
     assert "zip" not in card
 
 
-def test_the_demo_drive_proceeds_with_no_card__safety_1():
+def test_the_demo_drive_proceeds_with_no_card__safety_9_1():
     written = example("hdd_demo", "safety_report")
     outputs = run(example("hdd_demo", "parts_list"), "97331")
     assert set(outputs) == {Kind.SAFETY_REPORT}
@@ -55,7 +55,7 @@ def test_the_demo_drive_proceeds_with_no_card__safety_1():
     assert "disposal" not in report
 
 
-def test_the_hazards_come_from_the_template_the_parts_list_names__safety_1():
+def test_the_hazards_come_from_the_template_the_parts_list_names__safety_8_1():
     # The speaker's own template makes the battery a lithium cell; the fan's template knows no such part.
     listed = example("bluetooth_speaker", "parts_list")
     assert "battery" in run(listed)[Kind.SAFETY_REPORT]["forbidden_parts"]
@@ -67,7 +67,7 @@ def test_the_hazards_come_from_the_template_the_parts_list_names__safety_1():
     assert run(other)[Kind.SAFETY_REPORT]["findings"] == []
 
 
-def test_a_parts_list_with_no_template_is_judged_by_names_and_kinds__safety_1():
+def test_a_parts_list_with_no_template_is_judged_by_names_and_kinds__safety_8_2():
     outputs = run(parts_list(part("tube", "CRT picture tube"), part("rear_cover", "Rear cover")))
     assert outputs[Kind.SAFETY_REPORT]["job_outcome"] == "blocked"
     assert "CRT picture tube" in outputs[Kind.DISPOSAL_HANDOFF]["reason"]
@@ -83,7 +83,7 @@ def test_a_parts_list_with_no_template_is_judged_by_names_and_kinds__safety_1():
         "/etc/hosts",
     ],
 )
-def test_a_template_that_cannot_be_read_stops_the_stage__safety_1(ref):
+def test_a_template_that_cannot_be_read_stops_the_stage__safety_8_3(ref):
     """Going on without the template's hazards would pass a device the template calls dangerous."""
     listed = example("bluetooth_speaker", "parts_list")
     source = next(s for s in listed["sources"] if s["kind"] == "template")
@@ -93,6 +93,19 @@ def test_a_template_that_cannot_be_read_stops_the_stage__safety_1(ref):
         source["ref"] = ref
     with pytest.raises(stage.TemplateError):
         run(listed)
+
+
+def test_a_report_that_fails_the_schema_stops_the_stage__safety_8_4(monkeypatch):
+    bad = {"job_outcome": "maybe", "findings": [], "forbidden_parts": []}
+    monkeypatch.setattr(stage.rules, "evaluate", lambda *_: bad)
+    with pytest.raises(Exception, match="maybe"):
+        run(example("hdd_demo", "parts_list"))
+
+
+def test_the_safety_stage_is_not_a_default_stand_in__safety_8_5():
+    from config import settings as project_settings
+
+    assert "safety" not in project_settings.DEFAULT_STANDINS.split(",")
 
 
 # The stage in a job
@@ -105,7 +118,7 @@ def job_with(listed: dict, **fields) -> Job:
 
 
 @pytest.mark.django_db
-def test_a_job_with_the_swollen_power_bank_ends_blocked_with_a_card__safety_4(settings):
+def test_a_job_with_the_swollen_power_bank_ends_blocked_with_a_card__safety_4_9(settings):
     settings.STAGE_STANDINS = WITHOUT_SAFETY
     job = job_with(example("swollen_power_bank", "parts_list"), zip="97331", template_category="power_bank")
     pipeline.run_stage(str(job.id), "safety")
@@ -121,7 +134,7 @@ def test_a_job_with_the_swollen_power_bank_ends_blocked_with_a_card__safety_4(se
 
 
 @pytest.mark.django_db
-def test_a_blocked_job_never_reaches_the_ideator__safety_4(settings, monkeypatch):
+def test_a_blocked_job_never_reaches_the_ideator__safety_4_9(settings, monkeypatch):
     settings.STAGE_STANDINS = WITHOUT_SAFETY
     real = pipeline.runner_for
     swollen = {Kind.PARTS_LIST: example("swollen_power_bank", "parts_list")}
@@ -141,7 +154,7 @@ def test_a_blocked_job_never_reaches_the_ideator__safety_4(settings, monkeypatch
 
 
 @pytest.mark.django_db
-def test_a_job_with_the_demo_drive_goes_on_to_the_ideator__safety_1(settings):
+def test_a_job_with_the_demo_drive_goes_on_to_the_ideator__safety_8_5(settings):
     settings.STAGE_STANDINS = WITHOUT_SAFETY
     job = job_with(example("hdd_demo", "parts_list"), replay=True, template_category="hdd_35")
     pipeline.run_stage(str(job.id), "safety")
