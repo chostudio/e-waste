@@ -117,7 +117,7 @@ Terms. A **device part** is a ScenePlan part that is not a bench item. A **bench
 #### Acceptance criteria
 
 1. THE worker SHALL export a static GLB of the assembled device with no animations, and write its key to `glb_key`.
-2. THE conversion of a position from the plan's millimetres, Z up, to glTF's metres, Y up, SHALL be exact: (x, y, z) mm becomes (x/1000, z/1000, -y/1000) m, and a rotation is the same basis change; for a part with no rotation, the glTF geometry bounds, converted back, SHALL equal the manifest's `bbox_mm`.
+2. THE conversion from the plan's millimetres, Z up, to glTF's metres, Y up, SHALL be exact: (x, y, z) mm becomes (x/1000, z/1000, -y/1000) m, and a rotation is the same basis change; a node's world position and orientation, composed down the hierarchy and converted back, SHALL equal the plan's, and for a part with no rotation the glTF geometry bounds, converted back, SHALL equal the manifest's `bbox_mm`, each to within 0.005 mm (the exporter writes a translation under about 0.003 mm as zero).
 
 ## Requirement 12: Bounding boxes and explode vectors
 

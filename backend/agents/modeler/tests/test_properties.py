@@ -154,11 +154,13 @@ def test_the_envelope_is_the_products_then_the_tables_then_none__modeler_4_4(own
 def test_a_part_the_table_lists_keeps_its_sizes_unchanged__modeler_3_2(name, at, key, factor):
     artifacts = chain(name)
     inputs = inputs_of(artifacts)
+    table = inputs.dimensions
+    assert table is not None  # every example chain names a dimension table
     listed = [
         p
         for p in artifacts["scene_plan"]["parts"]
         if p["shape"] != "cached_asset"
-        and (entry := rules.table_entry(inputs.dimensions, p["id"])) is not None
+        and (entry := rules.table_entry(table, p["id"])) is not None
         and key in entry
         and key in p["dims"]
     ]

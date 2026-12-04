@@ -27,6 +27,9 @@ np = pytest.importorskip("numpy")
 REPO = next(folder for folder in Path(__file__).resolve().parents if (folder / "schemas").is_dir())
 WORKER = REPO / "blender" / "worker.py"
 EXPLODE_MM = 80.0
+# The glTF exporter writes a translation under about 0.003 mm (2e-6 m) as zero, so a part's world position and
+# geometry bounds come back within this, which is half of the worker's own check (POSITION_TOLERANCE_MM).
+EXPORT_MM = 0.005
 BAKES = settings(max_examples=10, deadline=None, suppress_health_check=list(HealthCheck))
 
 ids = st.from_regex(r"[a-z][a-z0-9_]{0,40}", fullmatch=True)
@@ -195,7 +198,8 @@ def test_the_conversion_to_metres_and_y_up_is_exact__modeler_9_3_11_2(scene):
     by_id = {p["id"]: p for p in plan["parts"]}
     for name, (rotation, translation) in placed.items():
         part = by_id[name]
-        assert plan_position_mm((rotation, translation)) == pytest.approx(part["position"], abs=1e-3), name
+        at = plan_position_mm((rotation, translation))
+        assert at == pytest.approx(part["position"], abs=EXPORT_MM), name
         expected = BASIS.T @ euler_xyz(part["rotation_deg"]) @ BASIS  # the same turn, seen in Y up
         assert rotation == pytest.approx(expected, abs=1e-5), name
     for node in document["nodes"]:
@@ -213,10 +217,10 @@ def test_the_conversion_to_metres_and_y_up_is_exact__modeler_9_3_11_2(scene):
         high = placed[node["name"]][1] + np.array(accessor["max"])
         # Y up to Z up: the box's low corner in z is the low of y, and its low in y is the high of -z.
         assert [low[0] * 1000, -high[2] * 1000, low[1] * 1000] == pytest.approx(
-            boxes[node["name"]]["min"], abs=1e-3
+            boxes[node["name"]]["min"], abs=EXPORT_MM
         )
         assert [high[0] * 1000, -low[2] * 1000, high[1] * 1000] == pytest.approx(
-            boxes[node["name"]]["max"], abs=1e-3
+            boxes[node["name"]]["max"], abs=EXPORT_MM
         )
 
 
