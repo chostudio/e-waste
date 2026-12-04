@@ -6,8 +6,9 @@ validation error, so a live answer gets the repair retry. Without the inputs onl
 run, which is how seed_fixture checks the example.
 
 A part comes out in a teardown step whose anim targets it with a translate, or with a fade_out when it leaves
-the scene. Requirement 7 (the order check) and invariant 5 of contracts.md (each required step on the first
-step that touches its part) are not here: they belong to checks.py, which is written separately.
+the scene. Requirement 7 (the order check) and invariants 4 and 5 of contracts.md (the order, and each
+required step on the first step that touches its part) are not here: they belong to checks.py, which
+run.py calls beside this module.
 """
 
 import re
