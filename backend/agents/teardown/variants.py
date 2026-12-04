@@ -1,11 +1,15 @@
 """Variant rules: the parts of a category template that one device does not have (teardown requirement 11).
 
-Some template parts carry a note that starts with "Variant rule". The note says which parts a device drops and
+Some template parts carry a note with a "Variant rule" in it. The note says which parts a device drops and
 what evidence decides it: the VerifiedProduct's category, model name and specs, never a photo. `RULES` holds
 one function for each template that has such notes; each returns the ids to drop, or an empty set when the
 evidence supports no rule or two that disagree. `apply` removes them, and every access_path entry, fastener
 and hazard that names one. The notes are the source of the rules; test_variants.py fails when a note and
 `RULES` disagree.
+
+Two rules keep the rules safe. A part that carries a battery hazard is never dropped on a guess, so the mouse
+rule reads the specs only, never the model name. The drive rule reads the category and model line before the
+specs, and skips a mention that a negator precedes ("not a hybrid", "faster than any HDD").
 
 shortcut: a rule is written in code for each template, so a new variant rule needs an entry here; upgrade to a
 structured field in category_template.schema.json when a fourth template needs one.
@@ -40,14 +44,43 @@ def _has(pattern: str, text: str) -> bool:
     return re.search(pattern, text) is not None
 
 
+# A word that turns the next few words of its clause into a denial or a comparison: "not a hybrid", "faster
+# than any HDD", "non-rechargeable", "no platters".
+_NEGATOR = re.compile(r"\b(not|no|never|without|than|unlike|except|instead of)\b|\bnon-?$")
+
+
+def _says(pattern: str, text: str) -> bool:
+    """True when some line of `text` has a match of `pattern` that no negator precedes in its clause.
+
+    shortcut: the clause is cut at punctuation and only its last four words are read; a denial that is worded
+    some other way ("lacks", "replaces") still counts as a mention. Upgrade when a real spec shows one.
+    """
+    for line in text.splitlines():
+        for found in re.finditer(pattern, line):
+            clause = re.split(r"[,;:.()]", line[: found.start()])[-1]
+            if not _NEGATOR.search(" ".join(clause.split()[-4:])):
+                return True
+    return False
+
+
+def _kind(text: str) -> str | None:
+    """ "hard" or "ssd" when the lines of `text` say so, else None. A spindle speed or a hard drive word beats
+    SSD, and the plain phrase "hard drive" comes last."""
+    if _says(r"\d\s*rpm\b|\brpm\b|\b(hdd|sshd|hybrid|platters?)\b", text):
+        return "hard"
+    if _says(r"\bssd\b|\bsolid[- ]state\b|\bnand\b", text):
+        return "ssd"
+    if _says(r"\bhard (drive|disk)\b", text):
+        return "hard"
+    return None
+
+
 def _drive(text: str, specs: Mapping[str, str]) -> set[str]:
-    if _has(r"\d\s*rpm\b|\brpm\b|\b(hdd|sshd|hybrid|platters?)\b", text):
-        return SSD_ONLY
-    if _has(r"\bssd\b|\bsolid[- ]state\b|\bnand\b", text):
-        return HARD_DRIVE_ONLY
-    if _has(r"\bhard (drive|disk)\b", text):
-        return SSD_ONLY
-    return set()
+    # The category and model line outranks the specs: a "2.5in SATA hard drive" with "SSD cache" in its specs
+    # is a hard drive. The specs decide only when that line says neither.
+    category_and_model, _, spec_lines = text.partition("\n")
+    kind = _kind(category_and_model) or _kind(spec_lines)
+    return {"hard": SSD_ONLY, "ssd": HARD_DRIVE_ONLY}.get(kind or "", set())
 
 
 def _dc_adapter(specs: Mapping[str, str]) -> bool:
@@ -71,10 +104,13 @@ def _router_antennas(text: str, specs: Mapping[str, str]) -> set[str]:
 
 
 def _mouse(text: str, specs: Mapping[str, str]) -> set[str]:
+    # The specs only: a model name such as "AA-100" is a name, and a wrong drop of a cell would hide its
+    # warning. An AA that a hyphen or a digit follows is a name too.
+    text = "\n".join(text.split("\n")[1:])
     kinds = {
-        "batteries": _has(r"\baaa?\b", text),
-        "coin_cell": _has(r"\bcr\d{4}\b|\bcoin[- ]cell\b|\bbutton[- ]cell\b", text),
-        "rechargeable_cell": _has(r"\brechargeable\b|\bbuilt-in battery\b|\busb charging\b", text),
+        "batteries": _says(r"\baaa?\b(?![-\d])", text),
+        "coin_cell": _says(r"\bcr\d{4}\b|\bcoin[- ]cell\b|\bbutton[- ]cell\b", text),
+        "rechargeable_cell": _says(r"\brechargeable\b|\bbuilt-in battery\b|\busb charging\b", text),
     }
     named = [kind for kind, present in kinds.items() if present]
     return MOUSE_POWER - set(named) if len(named) == 1 else set()
@@ -98,7 +134,7 @@ def evidence(product: Mapping[str, Any]) -> tuple[str, Mapping[str, str]]:
     specs."""
     specs = product.get("specs") or {}
     lines = [f"{product['category']} {product['model']}", *(f"{key} {value}" for key, value in specs.items())]
-    return "\n".join(lines).lower(), specs
+    return "\n".join(" ".join(line.split()) for line in lines).lower(), specs
 
 
 def dropped(template: Mapping[str, Any] | None, product: Mapping[str, Any] | None) -> set[str]:

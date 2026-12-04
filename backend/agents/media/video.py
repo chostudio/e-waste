@@ -91,7 +91,7 @@ def decode(ffmpeg: str, video: Path, out_dir: Path, *, max_seconds: float | None
 def read(path: Path) -> Image:
     image = cv2.imread(str(path), cv2.IMREAD_COLOR)
     if image is None:
-        raise VideoError(f"could not read the decoded frame {path.name}")
+        raise VideoError("A frame of the video could not be read. Record it again with the phone's camera.")
     return image
 
 

@@ -265,35 +265,29 @@ def _report(kept: list[Payload]) -> Payload:
 def merge_model_findings(report: Payload, model_findings: Sequence[Payload]) -> Payload:
     """The report with the model pass's findings added (requirements 2 and 3), as a new dict.
 
-    A model finding is dropped when it repeats a (target, class) already in the report, or when its outcome is
-    lower than the most severe outcome a rule set for its target. Its outcome is its class's row outcome,
-    whatever the model wrote: a model cannot clear a lithium cell, or block a job with a class that has no
-    card. A model `damaged_lithium` replaces a `lithium_cell` on its target, as a rule one does.
-    `model_findings` must be valid findings (hazard class from the contract). A report that becomes blocked
-    still needs its `disposal` card (handoff.py).
+    A model finding is dropped only when it repeats a (target, class) already in the report. Its outcome and
+    its `required_step` are its class's row, whatever the model wrote: a model cannot clear a lithium cell,
+    block a job with a class that has no card, or pass a blank or weaker step. A finding of a class the target
+    does not have yet is added next to the rule findings, even when its row is below theirs (a lithium cell
+    and loose magnets on one part keeps both). A model `damaged_lithium` replaces a `lithium_cell` on its
+    target, as a rule one does. `model_findings` must be valid findings (hazard class from the contract). A
+    report that becomes blocked still needs its `disposal` card (handoff.py).
     """
     kept = [dict(finding) for finding in report["findings"]]
-    rule_rank: dict[str, int] = {}
-    for finding in kept:
-        if finding["origin"] == "rule":
-            rank = SEVERITY.index(finding["outcome"])
-            rule_rank[finding["target"]] = min(rank, rule_rank.get(finding["target"], rank))
     for model in model_findings:
         target, name = model["target"], model["hazard_class"]
-        outcome = ROWS[name].outcome
-        if SEVERITY.index(outcome) > rule_rank.get(target, len(SEVERITY)):
-            continue
         have = {entry["hazard_class"] for entry in kept if entry["target"] == target}
         if name in have or (name == LITHIUM_CELL and DAMAGED_LITHIUM in have):
             continue
         if name == DAMAGED_LITHIUM:
             kept = [e for e in kept if (e["target"], e["hazard_class"]) != (target, LITHIUM_CELL)]
+        row = ROWS[name]
         kept.append(
             {
                 "target": target,
                 "hazard_class": name,
-                "outcome": outcome,
-                "required_step": model["required_step"],
+                "outcome": row.outcome,
+                "required_step": row.required_step,
                 "origin": "model",
             }
         )

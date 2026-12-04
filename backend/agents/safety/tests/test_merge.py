@@ -2,6 +2,7 @@
 SafetyReport contract's "never lowers an outcome set by a rule"). The model call itself is not built, so the
 findings here are drawn, not asked for."""
 
+import pytest
 from hypothesis import given
 from hypothesis import settings as hypothesis_settings
 from hypothesis import strategies as st
@@ -46,9 +47,6 @@ def test_a_model_finding_never_lowers_the_outcome_a_rule_set__safety_3_1(case, m
     strongest: dict[str, int] = {}
     for entry in report["findings"]:
         strongest[entry["target"]] = min(rank(entry), strongest.get(entry["target"], rank(entry)))
-    for entry in after["findings"]:
-        if entry["origin"] == "model" and entry["target"] in strongest:
-            assert rank(entry) <= strongest[entry["target"]]
     # What a target's most severe outcome was, it still is, or more.
     for target, was in strongest.items():
         assert min(rank(e) for e in after["findings"] if e["target"] == target) <= was
@@ -78,6 +76,15 @@ def test_a_model_finding_has_its_rows_outcome_whatever_the_model_wrote__safety_3
 
 @hypothesis_settings(max_examples=300)
 @given(case=cases(), model=model_findings())
+def test_a_model_finding_has_its_rows_step_whatever_the_model_wrote__safety_3_5(case, model):
+    _, after = merged(case, model)
+    for entry in after["findings"]:
+        if entry["origin"] == "model":
+            assert entry["required_step"] == rules.ROWS[entry["hazard_class"]].required_step
+
+
+@hypothesis_settings(max_examples=300)
+@given(case=cases(), model=model_findings())
 def test_model_findings_join_the_report_once_for_each_target_and_class__safety_2_1(case, model):
     report, after = merged(case, model)
     keys = [(e["target"], e["hazard_class"]) for e in after["findings"]]
@@ -89,9 +96,7 @@ def test_model_findings_join_the_report_once_for_each_target_and_class__safety_2
     old = {(e["target"], e["hazard_class"]) for e in report["findings"]}
     for entry in model:
         key = (entry["target"], entry["hazard_class"])
-        ranks = [rank(e) for e in report["findings"] if e["target"] == entry["target"]]
-        lower = ranks and min(ranks) < SEVERITY.index(rules.ROWS[entry["hazard_class"]].outcome)
-        if key not in old and not lower and entry["hazard_class"] != "lithium_cell":
+        if key not in old and entry["hazard_class"] != "lithium_cell":
             assert key in keys
 
 
@@ -108,11 +113,37 @@ def test_the_merged_report_keeps_the_outcome_and_forbidden_rules__safety_2_2(cas
     assert len(after["forbidden_parts"]) == len(constrained)
 
 
-def test_a_model_note_does_not_lower_a_rules_block_part__safety_3_1():
+def test_a_model_note_beside_a_rules_block_part_keeps_both__safety_3_1_3_4():
     listed = parts_list(part("supply", "Mains power supply board"))
     report = rules.evaluate(listed)
     note = finding("supply", "lead_solder", "note", "Wash hands.") | {"origin": "model"}
-    assert rules.merge_model_findings(report, [note]) == report
+    after = rules.merge_model_findings(report, [note])
+    assert [(e["hazard_class"], e["origin"]) for e in after["findings"]] == [
+        ("mains_psu_internal", "rule"),
+        ("lead_solder", "model"),
+    ]
+    assert after["forbidden_parts"] == ["supply"]
+
+
+def test_a_model_loose_magnets_beside_a_rules_lithium_cell_keeps_both__safety_3_4():
+    report = rules.evaluate(parts_list(part("cell", "Lithium-ion cell")))
+    magnets = finding("cell", "loose_magnets", "warn", "x") | {"origin": "model"}
+    after = rules.merge_model_findings(report, [magnets])
+    assert [(e["hazard_class"], e["origin"]) for e in after["findings"]] == [
+        ("lithium_cell", "rule"),
+        ("loose_magnets", "model"),
+    ]
+    assert after["findings"][1]["required_step"] == rules.ROWS["loose_magnets"].required_step
+    assert after["forbidden_parts"] == ["cell"]
+
+
+@pytest.mark.parametrize("text", ["", "   ", "Mind it.", "Be careful."])
+def test_a_model_finding_carries_its_rows_step_not_its_own_text__safety_3_5(text):
+    report = rules.evaluate(parts_list(part("lid", "Top cover")))
+    for name in ("lithium_cell", "damaged_lithium", "lead_solder"):
+        model = finding("lid", name, "note", text) | {"origin": "model"}
+        after = rules.merge_model_findings(report, [model])
+        assert [e["required_step"] for e in after["findings"]] == [rules.ROWS[name].required_step]
 
 
 def test_a_model_finding_for_a_part_the_rules_passed_is_added__safety_2_1():
@@ -120,7 +151,8 @@ def test_a_model_finding_for_a_part_the_rules_passed_is_added__safety_2_1():
     note = finding("lid", "lead_solder", "note", "Wash hands.") | {"origin": "model"}
     del note["rule_id"]
     after = rules.merge_model_findings(report, [note])
-    assert after["findings"] == [note]
+    # The step is the row's (3.5); this test kept the model's own text before 3.5 existed.
+    assert after["findings"] == [note | {"required_step": rules.ROWS["lead_solder"].required_step}]
     assert report["findings"] == []
 
 

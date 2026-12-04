@@ -9,14 +9,17 @@ written to storage anywhere but its own key (requirement 10).
 """
 
 import json
+import logging
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
+from celery.exceptions import SoftTimeLimitExceeded
 from django.conf import settings
 
 from jobs import storage
 from jobs.models import Job
+from jobs.storage import megabytes
 
 from . import labels, video
 from .index import INDEX_KEY, Region, TextBox, build_index, crop_key, frame_key, label_regions, plan_crops
@@ -24,10 +27,15 @@ from .ocr import OcrEngine, rapid_ocr, read_upright
 from .selection import select_frames
 from .video import Image
 
+logger = logging.getLogger(__name__)
+
 MAX_SECONDS = 30
 # A phone clip stopped at "0:30" measures 30.0x s; refuse only what is clearly longer.
 TOLERANCE_SECONDS = 1.0
 CONTENT_TYPES = {".json": "application/json", ".jpg": "image/jpeg", ".png": "image/png"}
+UNEXPECTED_FAILURE = (
+    "The video could not be processed. Try again, or record it again with the phone's camera app."
+)
 
 
 class MediaError(ValueError):
@@ -43,12 +51,6 @@ def duration_error(seconds: float) -> str | None:
     )
 
 
-def megabytes(limit: int) -> str:
-    """A byte limit in megabytes, cut down to a tenth: a file over `limit` is then over the figure shown too.
-    Rounding to the nearest whole megabyte named 2 MB as the limit of 2.5 MB."""
-    return f"{limit // 100_000 / 10:g}"
-
-
 def ocr_engine() -> OcrEngine:
     return rapid_ocr()
 
@@ -62,8 +64,14 @@ def run(job: Job, inputs: dict[str, Any]) -> dict[str, Any]:
     if job.replay:
         store_recorded(prefix)
     else:
-        with TemporaryDirectory(prefix="media-") as workdir:
-            process(prefix, storage.video_key(job.id), Path(workdir), etag=job.upload_etag)
+        try:
+            with TemporaryDirectory(prefix="media-") as workdir:
+                process(prefix, storage.video_key(job.id), Path(workdir), etag=job.upload_etag)
+        except (ValueError, SoftTimeLimitExceeded):
+            raise  # a sentence written for the client, or the time limit, which the orchestrator words itself
+        except Exception as error:  # noqa: BLE001 - any other text could hold a path or a command line
+            logger.exception("job %s: the media stage failed", job.id)
+            raise MediaError(UNEXPECTED_FAILURE) from error
     return {}
 
 

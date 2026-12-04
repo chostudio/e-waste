@@ -190,7 +190,8 @@ def _size_refusal(size: int) -> str:
         return "The uploaded video is empty. Upload it again."
     limit = settings.UPLOAD_MAX_BYTES
     if size > limit:
-        return f"The video is {size / 1e6:.0f} MB; the limit is {limit / 1e6:.0f} MB. Record a shorter clip."
+        shown = storage.megabytes(limit)
+        return f"The video is {size / 1e6:.0f} MB; the limit is {shown} MB. Record a shorter clip."
     return ""
 
 
