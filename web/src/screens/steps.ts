@@ -1,5 +1,6 @@
 // Small texts the manual derives from a StepGraph step. No React, so they are tested on their own.
 import type { GraphStep } from "../api/contracts";
+import { DEFAULT_DURATION_S, TOOL_TIME_S } from "../viewer/clip";
 
 /** The step's tool and screw count in one short line, for the header of the manual's panel. */
 export function toolLine(step: Pick<GraphStep, "tool" | "fasteners">): string {
@@ -22,3 +23,14 @@ export function partOrigin(id: string, extraIds: ReadonlySet<string>): Origin {
 }
 
 export const ORIGIN_TEXT: Record<Origin, string> = { device: "from the drive", drawer: "from your drawer" };
+
+/** How long "Play all" stays on a step after it moves, so the eye can follow, in seconds. */
+export const HOLD_AFTER_S = 1.5;
+
+/**
+ * How long "Play all" spends on one step: the tool's lead when the step takes a tool, the part's own move, then
+ * a short hold.
+ */
+export function autoplayHoldMs(durationS: number | undefined, hasTool: boolean): number {
+  return Math.round(((hasTool ? TOOL_TIME_S : 0) + (durationS ?? DEFAULT_DURATION_S) + HOLD_AFTER_S) * 1000);
+}

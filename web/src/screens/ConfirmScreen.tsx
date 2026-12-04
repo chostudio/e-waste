@@ -1,7 +1,7 @@
 // Decision 1: confirm the product (web-client requirements 4 and 15). The template pick for a tie or no match
 // is deferred (docs/kiro-inputs/SLICE.md), so this screen only shows the match.
-import type { ReactNode } from "react";
-import { candidatesToShow, needsLabelHelp } from "../api/confirm";
+import { type ReactNode, useEffect, useState } from "react";
+import { candidatesToShow, confidenceWord, needsLabelHelp } from "../api/confirm";
 import type { UserInventory, VerifiedProduct } from "../api/contracts";
 import { nextRecordedInput } from "../api/recorded";
 import type { RecordedInput, StatusDocument, TemplateMatch } from "../api/status";
@@ -46,19 +46,19 @@ function Fact({ term, children }: { term: string; children: ReactNode }) {
   );
 }
 
+/** What the Researcher checked, folded: the summary line carries the verdict, the rest opens on demand. */
 function ProductCard({ product }: { product: VerifiedProduct }) {
   const confidence = product.confidence;
+  // A check that could not run says nothing about the device; list only the ones that did.
+  const checks = product.feature_checks.filter((check) => check.result !== "unclear");
+  const sources = product.sources.length;
   return (
-    <Card title="What we checked">
-      <p>
-        Verdict: <strong>{product.verdict}</strong>
-        {confidence !== undefined && (
-          <>
-            {" "}
-            with <strong>{Math.round(confidence * 100)}%</strong> confidence
-          </>
-        )}
-      </p>
+    <details className="card disclosure">
+      <summary>
+        What we checked: <strong>{product.verdict}</strong>
+        {confidence !== undefined && <>, {confidenceWord(confidence)} confidence</>}
+        {sources > 0 && <>, {sources} {sources === 1 ? "source" : "sources"}</>}
+      </summary>
       {product.confidence_basis && product.confidence_basis.length > 0 && (
         <p className="fine">Confidence comes from: {product.confidence_basis.map((b) => BASIS_TEXT[b]).join("; ")}.</p>
       )}
@@ -81,11 +81,11 @@ function ProductCard({ product }: { product: VerifiedProduct }) {
         </dl>
       )}
       {product.hint && <p className="problem">{product.hint}</p>}
-      {product.feature_checks.length > 0 && (
+      {checks.length > 0 && (
         <>
           <h4>Compared with reference photos</h4>
           <ul className="checks">
-            {product.feature_checks.map((check) => (
+            {checks.map((check) => (
               <li key={check.feature}>
                 <span className={`check check-${check.result}`}>{check.result}</span>
                 <span>
@@ -99,7 +99,7 @@ function ProductCard({ product }: { product: VerifiedProduct }) {
       )}
       <h4>Sources</h4>
       <SourceList sources={product.sources} />
-    </Card>
+    </details>
   );
 }
 
@@ -124,6 +124,15 @@ export function ConfirmScreen({
   const sentInventory = job.artifacts.user_inventory?.payload;
   const shown = detection ? candidatesToShow(detection.candidates, verified?.confidence, verified?.candidate_index) : [];
   const confirmIndex = typeof recordedConfirm?.body.candidate_index === "number" ? recordedConfirm.body.candidate_index : null;
+  // Set while the one tap is between its two sends: the inventory went, the confirmation follows.
+  const [confirming, setConfirming] = useState(false);
+  useEffect(() => {
+    if (!confirming || busy) return;
+    setConfirming(false);
+    // The job took the inventory: send the confirmation. Anything else means the first send failed, and the
+    // banner already says why; the button is free again.
+    if (next?.endpoint === "/confirm") onSend(next);
+  }, [confirming, busy, next, onSend]);
 
   return (
     <main className="page">
@@ -138,12 +147,14 @@ export function ConfirmScreen({
             </p>
             <p className="candidate-category">{candidate.category}</p>
             <TemplateLine match={job.template_matches?.find((match) => match.candidate_index === index)} />
-            <h4>Evidence</h4>
-            <ul className="plain-list">
-              {candidate.evidence.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
+            <details className="evidence">
+              <summary>How we know: {candidate.evidence.length} clues from the video</summary>
+              <ul className="plain-list">
+                {candidate.evidence.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </details>
           </div>
         ))}
         {detection?.visible_condition && <p className="fine">Condition: {detection.visible_condition}</p>}
@@ -169,16 +180,7 @@ export function ConfirmScreen({
               <p className="sent">Sent.</p>
             </>
           ) : recordedInventory ? (
-            <>
-              <InventoryView inventory={recordedInventory.body as unknown as UserInventory} />
-              <button
-                className="primary big"
-                disabled={busy || next?.endpoint !== "/inventory"}
-                onClick={() => onSend(recordedInventory)}
-              >
-                Send this inventory
-              </button>
-            </>
+            <InventoryView inventory={recordedInventory.body as unknown as UserInventory} />
           ) : (
             <p className="fine">Editing the inventory comes in a later version.</p>
           )}
@@ -186,20 +188,19 @@ export function ConfirmScreen({
       </div>
 
       <div className="actions sticky-actions">
-        {next?.endpoint === "/confirm" ? (
-          <button className="primary big" disabled={busy} onClick={() => onSend(next)}>
-            {busy ? "Sending..." : "Yes, this is my device"}
-          </button>
-        ) : (
-          // The demo sends its recorded inventory first, and that card is two screens down: take the user there.
-          <button
-            className="primary big"
-            disabled={next?.endpoint !== "/inventory"}
-            onClick={() => document.getElementById(INVENTORY_ID)?.scrollIntoView({ behavior: "smooth", block: "start" })}
-          >
-            {next?.endpoint === "/inventory" ? "Next: send the inventory" : "Yes, this is my device"}
-          </button>
-        )}
+        {/* One answer for the user. The demo's recorded path sends the inventory first; the same tap sends it,
+            and the effect above sends the confirmation once the job has taken the inventory. */}
+        <button
+          className="primary big"
+          disabled={busy || confirming || (next?.endpoint !== "/confirm" && next?.endpoint !== "/inventory")}
+          onClick={() => {
+            if (!next) return;
+            if (next.endpoint === "/inventory") setConfirming(true);
+            onSend(next);
+          }}
+        >
+          {busy || confirming ? "Sending..." : "Yes, this is my device"}
+        </button>
       </div>
       <StagesDisclosure stages={job.stages} />
       <DeleteJobButton job={job} screen="confirm" onDelete={onDelete} busy={busy} own />

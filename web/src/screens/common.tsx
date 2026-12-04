@@ -184,8 +184,8 @@ export function InventoryView({ inventory }: { inventory: UserInventory }) {
 export function DemoNote() {
   return (
     <p className="note">
-      <strong>Recorded demo.</strong> This job replays a recorded run: nothing on this screen is a live model
-      answer. Your answers are filled in for you, so tap the button to send each one.
+      <strong>Recorded demo.</strong> This job replays a recorded run, so nothing here is a live model answer. Your
+      answers are already filled in.
     </p>
   );
 }

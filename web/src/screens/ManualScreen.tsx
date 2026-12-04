@@ -1,6 +1,6 @@
 // The manual: the 3D viewer fills the screen, and the steps live in a bottom sheet with snap points that leaves
 // the canvas usable (web-client requirement 9). Teardown first, then the build.
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Sheet, type SheetRef } from "react-modal-sheet";
 import type { ChosenBuild, GraphStep, ModelManifest, SourceRef } from "../api/contracts";
 import { nameOf, partNames } from "../api/names";
@@ -11,7 +11,7 @@ import { phaseOf } from "../viewer/pose";
 import { ManualViewer } from "../viewer/Viewer";
 import { AttributionCard } from "./AttributionCard";
 import { DeleteJobButton, RecordedBadge, ScreenHeader } from "./common";
-import { ORIGIN_TEXT, partOrigin, toolLine } from "./steps";
+import { autoplayHoldMs, ORIGIN_TEXT, partOrigin, toolLine } from "./steps";
 
 // Ascending, as react-modal-sheet 5 wants: closed, a peek with the step header, about half, full.
 const SNAP_POINTS = [0, 200, 0.6, 1];
@@ -176,6 +176,31 @@ function ArButton({ manifest, files }: { manifest: ModelManifest; files: Record<
   );
 }
 
+const REPO = "https://github.com/chostudio/e-waste";
+
+/** Where the finished manual leads someone who wants to see how the app is made. */
+function UnderTheHood() {
+  const links = [
+    { href: REPO, text: "Source code" },
+    { href: `${REPO}/tree/main/.kiro/specs`, text: "Kiro specs" },
+    { href: `${REPO}/blob/main/docs/submission/kiro-writeup.md`, text: "How we built it with Kiro" },
+  ];
+  return (
+    <nav className="under-hood" aria-label="Under the hood">
+      <h3>Under the hood</h3>
+      <ul>
+        {links.map((link) => (
+          <li key={link.href}>
+            <a href={link.href} target="_blank" rel="noopener noreferrer">
+              {link.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 export function ManualScreen({
   job,
   onLeave,
@@ -209,7 +234,25 @@ export function ManualScreen({
   const [playToken, setPlayToken] = useState(0);
   const [explode, setExplode] = useState(0);
   const [missing, setMissing] = useState<string[]>([]);
+  // "Play all": every step plays in turn, each held long enough to watch, until the finished build.
+  const [autoplay, setAutoplay] = useState(false);
   const sheet = useRef<SheetRef>(null);
+  const manifestSteps = manifest?.steps;
+  useEffect(() => {
+    if (!autoplay || finished || !manifestSteps) return;
+    const step = manifestSteps[stepIndex];
+    if (!step) return;
+    const timer = window.setTimeout(() => {
+      if (stepIndex >= manifestSteps.length - 1) {
+        setAutoplay(false);
+        setFinished(true);
+      } else {
+        setStepIndex(stepIndex + 1);
+        setPlayToken((token) => token + 1);
+      }
+    }, autoplayHoldMs(step.anim?.duration_s, Boolean(toolTexts[step.id])));
+    return () => window.clearTimeout(timer);
+  }, [autoplay, finished, manifestSteps, stepIndex, toolTexts]);
 
   if (!manifest) {
     return (
@@ -226,11 +269,20 @@ export function ManualScreen({
 
   const steps = manifest.steps;
   const glbUrl = files[manifest.glb_key];
+  // Every tap on a step takes the manual back from "Play all".
   const play = (index: number) => {
+    setAutoplay(false);
     setFinished(false);
     setStepIndex(index);
     setPlayToken((token) => token + 1);
   };
+  const playAll = () => {
+    play(0);
+    setAutoplay(true);
+  };
+  const allSeconds = Math.round(
+    steps.reduce((sum, step) => sum + autoplayHoldMs(step.anim?.duration_s, Boolean(toolTexts[step.id])), 0) / 1000,
+  );
   const last = stepIndex >= steps.length - 1 && steps.length > 0;
   const current = steps[stepIndex];
   const currentText = current ? graphSteps.get(current.id) : undefined;
@@ -304,6 +356,10 @@ export function ManualScreen({
                 <button className="primary" onClick={() => play(0)} aria-label="Start the manual again at step 1">
                   Again
                 </button>
+              ) : autoplay ? (
+                <button className="primary" onClick={() => setAutoplay(false)} aria-label="Stop playing every step">
+                  Pause
+                </button>
               ) : last ? (
                 <button className="primary" onClick={() => setFinished(true)} aria-label="Finish the manual">
                   Finish
@@ -337,6 +393,7 @@ export function ManualScreen({
                     Take what is left of the drive to an e-waste drop-off.
                   </p>
                   <button onClick={() => play(stepIndex)}>Play the last step again</button>
+                  <UnderTheHood />
                 </section>
               ) : current ? (
                 <>
@@ -346,6 +403,9 @@ export function ManualScreen({
               ) : (
                 <>
                   {chosen && <WhatYouNeed idea={chosen.idea} names={names} extraIds={extraIds} />}
+                  <button className="play-all" onClick={playAll}>
+                    Play all {steps.length} steps, about {Math.max(1, Math.round(allSeconds / 60))} min
+                  </button>
                   <p>
                     Tap Start to play step 1. Each step shows what moves; parts you already dealt with turn see-through.
                     Pull this panel up for the full list.

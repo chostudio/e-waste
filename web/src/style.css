@@ -1585,3 +1585,42 @@ button.quiet {
     background: var(--accent);
   }
 }
+
+/* The detector's clues, folded under one line on the confirm screen. */
+.evidence {
+  margin-top: var(--s3);
+}
+
+.evidence > summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.evidence[open] > summary {
+  margin-bottom: var(--s2);
+}
+
+/* "Play all" on the manual's first panel: a full-width second action under the parts list. */
+.play-all {
+  width: 100%;
+  margin: var(--s3) 0 var(--s2);
+}
+
+/* Links to the code and the Kiro specs, under the finished build. */
+.under-hood {
+  border-top: 1px solid var(--line);
+  padding-top: var(--s3);
+}
+
+.under-hood ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+  margin: var(--s2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.under-hood a {
+  color: var(--accent);
+}

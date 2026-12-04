@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { screenFor } from "./api/polling";
 import { useJob } from "./api/useJob";
 import { BlockedScreen } from "./screens/BlockedScreen";
@@ -6,9 +6,10 @@ import { CaptureScreen } from "./screens/CaptureScreen";
 import { ConfirmScreen } from "./screens/ConfirmScreen";
 import { ConsentScreen } from "./screens/ConsentScreen";
 import { IdeasScreen } from "./screens/IdeasScreen";
-import { FailedScreen, ProgressScreen } from "./screens/ProgressScreen";
+import { AgentTicker, FailedScreen, ProgressScreen } from "./screens/ProgressScreen";
 import { LIVE_UPLOADS, type OwnStep, ownStep } from "./screens/start";
 import { StartScreen } from "./screens/StartScreen";
+import { toPlay } from "./screens/ticker";
 import { UploadScreen } from "./screens/UploadScreen";
 import { useUpload } from "./upload/useUpload";
 
@@ -27,6 +28,18 @@ export default function App() {
   useEffect(() => {
     if (!problem) setDismissed(null);
   }, [problem]);
+  // The recorded demo's stages the ticker has already played, for the job they belong to (screens/ticker.ts).
+  const [played, setPlayed] = useState<{ id: string | null; names: ReadonlySet<string> }>({ id: null, names: new Set() });
+  const jobId = job?.id ?? null;
+  const queue = job?.replay ? toPlay(job.stages, played.id === jobId ? played.names : new Set()) : [];
+  const queueKey = queue.join(",");
+  const finishTicker = useCallback(() => {
+    if (!jobId) return;
+    setPlayed((old) => ({
+      id: jobId,
+      names: new Set([...(old.id === jobId ? old.names : []), ...queueKey.split(",")]),
+    }));
+  }, [jobId, queueKey]);
 
   if (restoring) return <main className="page wait"><p className="lead">Loading your job...</p></main>;
 
@@ -90,6 +103,17 @@ export default function App() {
         </button>
       </div>
     ) : null;
+
+  // A job that stopped shows why at once; only a job still on its way plays its stages.
+  const stopped = job.status === "failed" || job.status === "blocked";
+  if (queue.length > 0 && !stopped) {
+    return (
+      <>
+        {banner}
+        <AgentTicker job={job} queue={queue} onDone={finishTicker} />
+      </>
+    );
+  }
 
   switch (screenFor(job.status)) {
     case "manual":
