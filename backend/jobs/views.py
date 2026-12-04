@@ -22,12 +22,13 @@ from . import demo, housekeeping, storage
 from .models import Job, Kind, State
 from .pipeline import STAGES
 from .tasks import start_segment
-from .throttles import DemoJobThrottle, UploadJobThrottle
+from .throttles import DemoJobThrottle, UploadJobThrottle, within_daily_cap
 from .validation import ContractError
 
 logger = logging.getLogger(__name__)
 STORAGE_DOWN = "File storage is not reachable right now. Try again in a minute."
 UPLOADS_OFF = "This site runs the recorded demo only; uploading your own video is turned off."
+DAILY_CAP = "Today's live runs are used up. Pick one of the sample videos, or come back tomorrow."
 # ASCII digits only: `\d` would also take the digits of other scripts.
 ZIP_CODE = re.compile(r"([0-9]{5})?")
 
@@ -120,6 +121,8 @@ def create_job(request: Request) -> Response:
     """
     if not settings.LIVE_UPLOADS:
         return Response({"error": UPLOADS_OFF}, status=403)
+    if not within_daily_cap():
+        return Response({"error": DAILY_CAP}, status=429)
     job = Job.objects.create(delete_after=timezone.now() + housekeeping.KEEP_FOR)
     seconds = settings.UPLOAD_URL_SECONDS
     try:
