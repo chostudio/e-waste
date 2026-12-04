@@ -75,7 +75,7 @@ def test_the_budget_allows_exactly_six_searches_and_four_fetches__researcher_2_1
 
 def test_the_manufacturer_page_and_the_model_in_the_snippet_rank_first__researcher_1_1():
     shop = {"url": "https://shop.example.com/x", "title": "WD5000AAKX 500GB", "snippet": "buy"}
-    maker = {"url": "https://www.westerndigital.com/products/x", "title": "Drive", "snippet": ""}
+    maker = {"url": "https://www.westerndigital.com/products/wd5000aakx", "title": "Drive", "snippet": ""}
     amazon = {"url": "https://www.amazon.com/dp/1", "title": "WD5000AAKX", "snippet": "x"}
     assert plan.pick_pages([amazon, shop, maker], WD, 3) == [maker["url"], shop["url"], amazon["url"]]
     assert plan.is_brand_host(maker["url"], "Western Digital")
@@ -147,8 +147,13 @@ def test_a_relevant_result_is_kept_among_junk__search_guard():
 
 
 def test_one_brand_word_alone_is_not_enough_for_a_two_word_brand__search_guard():
-    assert not plan.relevant({"url": "https://a.example/x", "title": "Digital cameras", "snippet": ""}, AC)
-    assert plan.relevant({"url": "https://a.example/x", "title": "Western Digital drives", "snippet": ""}, AC)
+    nomodel = {**AC, "model": None}
+    assert not plan.relevant(
+        {"url": "https://a.example/x", "title": "Digital cameras", "snippet": ""}, nomodel
+    )
+    assert plan.relevant(
+        {"url": "https://a.example/x", "title": "Western Digital drives", "snippet": ""}, nomodel
+    )
 
 
 def test_a_candidate_without_brand_or_model_is_gated_by_its_category__search_guard():
@@ -181,3 +186,61 @@ def test_an_unsafe_image_is_never_tried__search_guard():
         }
     ]
     assert plan.pick_images(pages, AC) == [(0, "https://cdn.example.org/c.jpg")]
+
+
+def test_a_brand_only_page_is_not_fetched_when_the_model_is_readable__researcher_1_6():
+    home = result("https://www.tp-link.com/us/", "TP-Link: Your Smart Home, Simplified")
+    tl = {"brand": "TP-Link", "model": "TL-WR840N", "category": "router", "evidence": ["x"]}
+    assert not plan.relevant(home, tl)
+    assert plan.pick_pages([home], tl, plan.MAX_FETCHES) == []
+    assert plan.relevant(
+        result("https://www.tp-link.com/us/home-networking/wifi-router/tl-wr840n/", "TL-WR840N"), tl
+    )
+
+
+def test_sign_in_dictionary_and_disambiguation_pages_are_never_fetched__researcher_1_6():
+    for title, url in [
+        ("Samsung Account sign in ST250LM004", "https://account.samsung.com/"),
+        ("OPTICAL Definition & Meaning B170", "https://www.merriam-webster.com/dictionary/b170"),
+        ("B170 (disambiguation) - Wikipedia", "https://en.wikipedia.org/wiki/B170"),
+        ("B170 mouse", "https://shop.example/login"),
+    ]:
+        assert not plan.relevant(
+            result(url, title), {"brand": None, "model": "B170", "category": "m", "evidence": ["x"]}
+        )
+
+
+@given(candidates, results)
+def test_with_a_readable_model_every_picked_page_names_it__researcher_1_6(candidate, found):
+    model = candidate.get("model") or ""
+    if not model or "?" in model:
+        return
+    for url in plan.pick_pages(found, candidate, plan.MAX_FETCHES):
+        hit = next(r for r in found if r["url"] == url)
+        text = f"{hit['title']} {hit['snippet']} {url}"
+        assert plan.norm(model) in plan.norm(text) or any(
+            p in set(plan.tokens(text)) for p in plan.tokens(model)
+        )
+
+
+def test_a_url_returned_twice_is_judged_by_its_first_result_and_picked_once__researcher_1_8():
+    tl = {"brand": "TP-Link", "model": "TL-WR840N", "category": "router", "evidence": ["x"]}
+    url = "https://shop.example/p/1"
+    first, second = result(url, "TL-WR840N router"), result(url, "Cheap flights")
+    assert plan.pick_pages([first, second], tl, plan.MAX_FETCHES) == [url]
+    assert plan.pick_pages([second, first], tl, plan.MAX_FETCHES) == []
+
+
+def test_a_live_run_also_searches_the_quoted_model_and_a_replay_run_does_not__researcher_1_7():
+    tl = {"brand": "TP-Link", "model": "TL-WR840N", "category": "router", "evidence": ["x"]}
+    assert '"TL-WR840N"' in plan.queries(tl, exact=True)
+    assert '"TL-WR840N"' not in plan.queries(tl)
+    assert len(plan.queries(tl, exact=True)) <= plan.MAX_SEARCHES
+
+
+@given(candidates)
+def test_the_quoted_query_never_breaks_the_search_budget__researcher_1_7(candidate):
+    assert len(plan.queries(candidate, exact=True)) <= plan.MAX_SEARCHES
+    assert plan.queries(candidate) == [
+        q for q in plan.queries(candidate, exact=True) if not q.startswith('"')
+    ]

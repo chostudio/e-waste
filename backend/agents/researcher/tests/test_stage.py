@@ -243,6 +243,15 @@ def test_three_candidates_fetch_each_url_once_and_each_get_their_own_budget__res
     assert len(live.searches) <= 3 * plan.MAX_SEARCHES
 
 
+def test_a_provider_replay_runs_no_quoted_search_even_without_the_flag__researcher_1_7(live, settings):
+    gather.gather(DETECTION, job_id="j", replay=False)
+    assert any(query.startswith('"') for query in live.searches)  # a live run does search the quoted model
+    live.searches.clear()
+    settings.LLM_PROVIDER = "replay"
+    gather.gather(DETECTION, job_id="j", replay=False)
+    assert live.searches and not any(query.startswith('"') for query in live.searches)
+
+
 def test_a_rule_break_gets_one_repair_retry__researcher_3_1(live, monkeypatch):
     broken = good_answer(verdict="ambiguous")  # no hint
     client = ask(monkeypatch, json.dumps(broken), json.dumps(good_answer()))
