@@ -392,7 +392,9 @@ def test_a_report_is_always_a_safety_report__safety_1_8(case):
     keys = [(entry["target"], entry["hazard_class"]) for entry in report["findings"]]
     assert len(keys) == len(set(keys))
     assert all(entry["origin"] == "rule" for entry in report["findings"])
-    assert all(entry["rule_id"] == entry["hazard_class"] for entry in report["findings"])
+    assert all(
+        entry["rule_id"] in (entry["hazard_class"], rules.UNCONFIRMED_RULE_ID) for entry in report["findings"]
+    )
 
 
 @hypothesis_settings(max_examples=200)
@@ -610,3 +612,47 @@ def test_a_template_step_that_is_blank_gives_the_rows_text__safety_1_3(blank, ha
     assert [entry["required_step"] for entry in report["findings"]] == [
         rules.ROWS[hazard_class].required_step
     ]
+
+
+# A battery that nothing supports is a possible one (requirement 1.10)
+
+
+def _with_basis(basis: str, name: str = "Battery pack", **extra: str) -> dict:
+    return parts_list(part("battery_pack", name) | {"basis": basis} | extra)
+
+
+def _lithium(report: dict) -> list[dict]:
+    return [entry for entry in report["findings"] if entry["hazard_class"] == "lithium_cell"]
+
+
+@pytest.mark.parametrize("basis", ["template", "inference"])
+def test_a_battery_from_a_template_or_a_guess_is_possible_not_dropped__safety_1_10(basis):
+    report = rules.evaluate(_with_basis(basis))
+    (found,) = _lithium(report)
+    assert found["outcome"] == "warn_constrain" and found["rule_id"] == rules.UNCONFIRMED_RULE_ID
+    assert found["required_step"].startswith("Possible lithium cell")
+    assert found["required_step"].endswith(rules.ROWS["lithium_cell"].required_step)
+    assert report["forbidden_parts"] == ["battery_pack"]
+
+
+def test_a_cited_battery_or_one_with_a_named_chemistry_stays_a_plain_finding__safety_1_10():
+    for listed in (_with_basis("cited"), _with_basis("inference", "Li-ion battery pack")):
+        (found,) = _lithium(rules.evaluate(listed))
+        assert found["rule_id"] == "lithium_cell"
+        assert found["required_step"] == rules.ROWS["lithium_cell"].required_step
+
+
+def test_a_damaged_guessed_battery_is_still_damaged_lithium__safety_1_10():
+    report = rules.evaluate(_with_basis("inference", "Swollen battery pack"))
+    assert [entry["hazard_class"] for entry in report["findings"]] == ["damaged_lithium"]
+    assert report["job_outcome"] == "blocked"
+
+
+@given(case=cases())
+def test_a_guess_never_removes_a_lithium_finding__safety_1_10(case):
+    listed, hazards = case
+    sure = copy.deepcopy(listed)
+    for entry in sure["parts"]:
+        entry["basis"] = "cited"
+    keys = lambda report: {(f["target"], f["hazard_class"]) for f in report["findings"]}  # noqa: E731
+    assert keys(rules.evaluate(listed, hazards)) == keys(rules.evaluate(sure, hazards))

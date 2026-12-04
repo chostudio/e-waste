@@ -13,7 +13,10 @@ rule fires in three places, in this order:
 3. a part's name.
 
 One finding is kept per target and hazard class, the first that fired, so a template's own `required_step`
-wins over the row's text. A cell that a hazard kind or a part name calls swollen, punctured, leaking or hot is
+wins over the row's text. A lithium cell on a part whose basis is template or inference, with no
+lithium chemistry in what the PartsList says of it, keeps its outcome (requirement 1.7) but says "Possible
+... check" in its step and has rule_id `lithium_cell_unconfirmed`; it is never dropped. A cell that a hazard
+kind or a part name calls swollen, punctured, leaking or hot is
 `damaged_lithium`, which replaces `lithium_cell` on that target.
 
 The patterns below are a short list of plain names. They err towards a finding: a word about damage beside a
@@ -202,16 +205,41 @@ def names_battery(text: str) -> bool:
     return bool(_BATTERY.search(text) or _names_lithium(text))
 
 
-def _finding(target: str, hazard_class: str, own_step: str | None) -> Payload:
-    row = ROWS[hazard_class]
+UNCONFIRMED_RULE_ID = "lithium_cell_unconfirmed"
+UNCONFIRMED_PREFIX = "Possible lithium cell, not confirmed for this device: check before you open it. "
+
+
+def _unconfirmed_lithium(parts_list: Payload) -> set[str]:
+    """The parts whose battery is a guess: it came from a template or an inference (basis), and nothing the
+    PartsList says about the part (name, notes, hazard kinds) names a lithium chemistry or cell size.
+
+    shortcut: the evidence is the PartsList's own text; the specs and label text of the product are not an
+    input of the stage yet. Upgrade when the stage reads the VerifiedProduct.
+    """
+    said: dict[str, list[str]] = {}
+    for part in parts_list["parts"]:
+        said.setdefault(part["id"], []).extend([part["name"], part.get("notes", "")])
+    for hazard in parts_list["hazards"]:
+        said.setdefault(hazard["part"], []).append(hazard["kind"])
     return {
+        part["id"]
+        for part in parts_list["parts"]
+        if part.get("basis") in ("template", "inference") and not _LITHIUM.search(" ".join(said[part["id"]]))
+    }
+
+
+def _finding(target: str, hazard_class: str, own_step: str | None, unconfirmed: bool = False) -> Payload:
+    row = ROWS[hazard_class]
+    step = own_step if own_step and own_step.strip() else row.required_step
+    finding = {
         "target": target,
         "hazard_class": hazard_class,
         "outcome": row.outcome,
-        "required_step": own_step if own_step and own_step.strip() else row.required_step,
+        "required_step": UNCONFIRMED_PREFIX + step if unconfirmed else step,
         "origin": "rule",
-        "rule_id": hazard_class,
+        "rule_id": UNCONFIRMED_RULE_ID if unconfirmed else hazard_class,
     }
+    return finding
 
 
 def evaluate(parts_list: Payload, template_hazards: Sequence[Payload] | None = None) -> Payload:
@@ -240,6 +268,7 @@ def evaluate(parts_list: Payload, template_hazards: Sequence[Payload] | None = N
 
     # On a damaged target, lithium_cell becomes damaged_lithium where it stood. The intact cell's step tells
     # the user to work around the cell, so it is dropped with the class.
+    guessed = _unconfirmed_lithium(parts_list)
     damaged_step: dict[str, str | None] = {}
     for target, name, step in fired:
         if name == DAMAGED_LITHIUM:
@@ -248,7 +277,8 @@ def evaluate(parts_list: Payload, template_hazards: Sequence[Payload] | None = N
     for target, name, step in fired:
         if target in damaged_step and name in (LITHIUM_CELL, DAMAGED_LITHIUM):
             name, step = DAMAGED_LITHIUM, damaged_step[target]
-        findings.setdefault((target, name), _finding(target, name, step))
+        guess = name == LITHIUM_CELL and target in guessed
+        findings.setdefault((target, name), _finding(target, name, step, guess))
 
     return _report(list(findings.values()))
 

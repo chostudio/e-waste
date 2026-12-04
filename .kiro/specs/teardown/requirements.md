@@ -109,6 +109,8 @@ Terms: a **guide** is an iFixit guide; the client returns its **record**, which 
 4. EVERY variant rule that a template part carries SHALL have a rule in code that names the same parts.
 5. THE drive rule SHALL read the category and model line before the specs, and read the specs only WHEN that line says neither a hard drive nor an SSD; a mention that a negator precedes in its clause ("not a hybrid", "faster than any HDD", "no platters") SHALL NOT count. A "2.5in SATA hard drive" whose specs say "SSD cache" is a hard drive.
 6. THE Teardown SHALL NOT drop a part that carries a battery hazard (a template hazard of class `lithium_cell`, `button_cell` or `damaged_lithium`) on a guess: the mouse rule SHALL read the specs only, never the model name, and an AA or AAA that a hyphen or digit follows ("AA-100") is a name, not a cell. With no specs, no such part is dropped.
+7. WHEN the model line and the specs disagree, THE Teardown SHALL drop nothing: a mouse whose model line names a power source that its specs do not ("Rechargeable Mouse R1" with an AA), and an SSD line whose specs give a spindle speed. This replaces the part of 6 that read the specs alone.
+8. AN "AA" or "AAA" that a hyphen follows is a name only when a digit comes in the word after the hyphen ("AA-100"); "AA-size" and "AA-type" name a cell.
 
 ## Out of scope (not built yet, listed in `backend/README.md`)
 
