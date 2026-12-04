@@ -2,7 +2,7 @@
 // the canvas usable (web-client requirement 9). Teardown first, then the build.
 import { useMemo, useRef, useState } from "react";
 import { Sheet, type SheetRef } from "react-modal-sheet";
-import type { GraphStep, ModelManifest, SourceRef } from "../api/contracts";
+import type { ChosenBuild, GraphStep, ModelManifest, SourceRef } from "../api/contracts";
 import { nameOf, partNames } from "../api/names";
 import { findSource, parsePointer, safeUrl, sourceLabel } from "../api/sources";
 import type { StatusDocument } from "../api/status";
@@ -11,7 +11,7 @@ import { phaseOf } from "../viewer/pose";
 import { ManualViewer } from "../viewer/Viewer";
 import { AttributionCard } from "./AttributionCard";
 import { DeleteJobButton, RecordedBadge, ScreenHeader } from "./common";
-import { toolLine } from "./steps";
+import { ORIGIN_TEXT, partOrigin, toolLine } from "./steps";
 
 // Ascending, as react-modal-sheet 5 wants: closed, a peek with the step header, about half, full.
 const SNAP_POINTS = [0, 200, 0.6, 1];
@@ -20,6 +20,8 @@ const PEEK_SNAP = 1;
 const BLANK_IMAGE = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
 const PHASE_TEXT = { teardown: "Take it apart", build: "Build it" } as const;
+
+type ChosenIdea = ChosenBuild["idea"];
 
 function StepSource({ pointer, sources }: { pointer: string | undefined; sources: readonly SourceRef[] }) {
   const source = findSource(pointer, sources);
@@ -42,14 +44,77 @@ function StepSource({ pointer, sources }: { pointer: string | undefined; sources
   );
 }
 
+/** A step's parts, each marked with where it comes from, so the drive's parts and the user's own read apart. */
+function PartList({ ids, names, extraIds }: { ids: readonly string[]; names: Record<string, string>; extraIds: ReadonlySet<string> }) {
+  return (
+    <ul className="part-list">
+      {ids.map((id) => {
+        const origin = partOrigin(id, extraIds);
+        return (
+          <li key={id}>
+            <span>{nameOf(names, id)}</span>
+            <span className={`origin origin-${origin}`}>{ORIGIN_TEXT[origin]}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Before step 1: what the build takes, split by where it comes from (the drive, the user's drawer, tools). */
+function WhatYouNeed({
+  idea,
+  names,
+  extraIds,
+}: {
+  idea: ChosenIdea;
+  names: Record<string, string>;
+  extraIds: ReadonlySet<string>;
+}) {
+  // parts_used also names the user's own parts that the model places, so only the drive's are kept here.
+  const fromDevice = idea.parts_used.filter((id) => partOrigin(id, extraIds) === "device");
+  return (
+    <section className="need" aria-label="What you need">
+      <h3>What you need</h3>
+      <div className="need-columns">
+        <div>
+          <p className="need-head origin-device">
+            {ORIGIN_TEXT.device} · {fromDevice.length}
+          </p>
+          <ul>
+            {fromDevice.map((id) => (
+              <li key={id}>{nameOf(names, id)}</li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p className="need-head origin-drawer">
+            {ORIGIN_TEXT.drawer} · {idea.extras.length}
+          </p>
+          <ul>
+            {idea.extras.map((extra) => (
+              <li key={extra.name}>
+                {extra.qty} × {extra.name}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      {idea.tools.length > 0 && <p className="fine">Tools: {idea.tools.join(", ")}</p>}
+    </section>
+  );
+}
+
 function StepDetail({
   step,
   names,
   sources,
+  extraIds,
 }: {
   step: GraphStep | undefined;
   names: Record<string, string>;
   sources: readonly SourceRef[];
+  extraIds: ReadonlySet<string>;
 }) {
   if (!step) return <p className="fine">This step has no text in the manual.</p>;
   return (
@@ -73,11 +138,8 @@ function StepDetail({
             <dd>{step.fasteners}</dd>
           </div>
         )}
-        <div className="fact-row">
-          <dt>Parts</dt>
-          <dd>{step.parts.map((id) => nameOf(names, id)).join(", ")}</dd>
-        </div>
       </dl>
+      <PartList ids={step.parts} names={names} extraIds={extraIds} />
       <StepSource pointer={step.source} sources={sources} />
     </div>
   );
@@ -137,7 +199,13 @@ export function ManualScreen({
     () => Object.fromEntries((graph?.steps ?? []).map((step) => [step.id, step.tool ?? null])),
     [graph],
   );
+  const extraIds = useMemo(
+    () => new Set((chosen?.idea.extras ?? []).flatMap((extra) => (extra.inventory_id ? [extra.inventory_id] : []))),
+    [chosen],
+  );
   const [stepIndex, setStepIndex] = useState(-1);
+  // After the last step the panel shows the finished build instead of a Next that no longer goes anywhere.
+  const [finished, setFinished] = useState(false);
   const [playToken, setPlayToken] = useState(0);
   const [explode, setExplode] = useState(0);
   const [missing, setMissing] = useState<string[]>([]);
@@ -159,12 +227,22 @@ export function ManualScreen({
   const steps = manifest.steps;
   const glbUrl = files[manifest.glb_key];
   const play = (index: number) => {
+    setFinished(false);
     setStepIndex(index);
     setPlayToken((token) => token + 1);
   };
+  const last = stepIndex >= steps.length - 1 && steps.length > 0;
   const current = steps[stepIndex];
   const currentText = current ? graphSteps.get(current.id) : undefined;
-  const title = current ? (currentText?.title ?? current.id) : chosen ? `Manual: ${chosen.idea.title}` : "Manual";
+  const nextText = steps[stepIndex + 1] ? graphSteps.get(steps[stepIndex + 1]!.id) : undefined;
+  const buildName = chosen?.idea.title ?? "build";
+  const title = finished
+    ? `Your ${buildName.toLowerCase()} is done`
+    : current
+      ? (currentText?.title ?? current.id)
+      : chosen
+        ? `Manual: ${chosen.idea.title}`
+        : "Manual";
 
   return (
     <div className="manual">
@@ -212,22 +290,33 @@ export function ManualScreen({
               </button>
               <div className="step-heading">
                 <span className="step-count">
-                  {current
-                    ? `${PHASE_TEXT[phaseOf(current.id)]}: step ${stepIndex + 1} of ${steps.length}`
-                    : `${steps.length} steps`}
+                  {finished
+                    ? `Done: ${steps.length} of ${steps.length} steps`
+                    : current
+                      ? `${PHASE_TEXT[phaseOf(current.id)]}: step ${stepIndex + 1} of ${steps.length}`
+                      : `${steps.length} steps`}
                 </span>
                 <strong>{title}</strong>
                 {/* Visible with the panel down, so nobody has to pull it up to learn which tool the step takes. */}
-                {currentText && <span className="step-tool">{toolLine(currentText)}</span>}
+                {currentText && !finished && <span className="step-tool">{toolLine(currentText)}</span>}
               </div>
-              <button
-                className="primary"
-                onClick={() => play(stepIndex + 1)}
-                disabled={stepIndex >= steps.length - 1}
-                aria-label={stepIndex < 0 ? "Start at step 1" : "Next step"}
-              >
-                {stepIndex < 0 ? "Start" : "Next"}
-              </button>
+              {finished ? (
+                <button className="primary" onClick={() => play(0)} aria-label="Start the manual again at step 1">
+                  Again
+                </button>
+              ) : last ? (
+                <button className="primary" onClick={() => setFinished(true)} aria-label="Finish the manual">
+                  Finish
+                </button>
+              ) : (
+                <button
+                  className="primary"
+                  onClick={() => play(stepIndex + 1)}
+                  aria-label={stepIndex < 0 ? "Start at step 1" : `Next step: ${nextText?.title ?? ""}`}
+                >
+                  {stepIndex < 0 ? "Start" : "Next"}
+                </button>
+              )}
             </div>
             {/* How far through the manual this step is; the count above says the same in words. */}
             <div className="step-progress" aria-hidden="true">
@@ -236,16 +325,32 @@ export function ManualScreen({
           </Sheet.Header>
           <Sheet.Content className="sheet-content">
             <div className="sheet-body">
-              {current ? (
+              {finished ? (
+                <section className="finish" aria-label="Finished">
+                  <p>
+                    {chosen
+                      ? `From the dead drive: ${chosen.idea.parts_used
+                          .filter((id) => partOrigin(id, extraIds) === "device")
+                          .map((id) => nameOf(names, id).toLowerCase())
+                          .join(", ")}. From your drawer: ${chosen.idea.extras.map((extra) => extra.name).join(", ")}.`
+                      : "Every step is done."}{" "}
+                    Take what is left of the drive to an e-waste drop-off.
+                  </p>
+                  <button onClick={() => play(stepIndex)}>Play the last step again</button>
+                </section>
+              ) : current ? (
                 <>
-                  <StepDetail step={currentText} names={names} sources={teardownSources} />
+                  <StepDetail step={currentText} names={names} sources={teardownSources} extraIds={extraIds} />
                   <button onClick={() => play(stepIndex)}>Play this step again</button>
                 </>
               ) : (
-                <p>
-                  Tap Start to play step 1. Each step shows what moves; parts you already dealt with turn see-through.
-                  Pull this panel up for the full list.
-                </p>
+                <>
+                  {chosen && <WhatYouNeed idea={chosen.idea} names={names} extraIds={extraIds} />}
+                  <p>
+                    Tap Start to play step 1. Each step shows what moves; parts you already dealt with turn see-through.
+                    Pull this panel up for the full list.
+                  </p>
+                </>
               )}
 
               <div className="controls">
