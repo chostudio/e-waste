@@ -15,3 +15,4 @@ The Teardown was written before this spec. Tasks 1 to 9 name what exists and the
 - [x] 10b. Variant rules made safe: the drive rule reads the category and model line before the specs and skips negated mentions; the mouse rule reads the specs only, so a model name such as "AA-100" cannot drop a cell; property 15. `test_variants.py` asserted the old behaviour (an "SSD cache" spec turning a hard drive into an SSD); it is corrected. _Requirements: 11.5, 11.6_
 - [x] 14. Game controller template: the alias "gaming controller" settles the template. _Requirements: 9.5_
 - [x] 15. Confirm screen template picker for live jobs (`liveConfirmBody`). _Requirements: 9.6_
+- [x] 16. Nova-only output ceiling for the Teardown (`llm/nova.py`, `NOVA_MAX_TOKENS`), outside the keyed request; tests that the key is unchanged and other stages keep their ceiling. _Requirements: 12.1, 12.2, 12.3_
