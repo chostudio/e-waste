@@ -15,6 +15,8 @@ Terms: a **tool** is `search`, `fetch_page`, `fetch_image`, `fcc_lookup` or `upc
 3. THE model SHALL score the four features `label_layout`, `connectors`, `logo_position` and `shape`, each as `match`, `mismatch` or `unclear`, exactly once each.
 4. THE verdict `match` SHALL name at least 2 different reference images, and SHALL NOT stand when 2 or more of the four features are `mismatch`.
 5. WHEN the verdict is `match`, THE product's model SHALL be the candidate's model, compared without case, spaces or punctuation.
+6. WHEN the candidate has a readable model, THE Researcher SHALL fetch only search results whose title, snippet or URL names that model, and SHALL NOT fetch a result that names only the brand. THE Researcher SHALL NOT fetch a sign-in, dictionary or disambiguation page.
+7. WHEN the job is not a replay and the model is readable, THE Researcher SHALL also search the model in quotes, within the 6-search budget. A replay job SHALL run only the recorded queries.
 
 ## Requirement 2: Tool budget
 

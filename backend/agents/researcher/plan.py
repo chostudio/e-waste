@@ -91,6 +91,12 @@ def unsafe(*texts: str) -> bool:
     )
 
 
+# Titles and paths of pages that cannot describe a product: sign-in, dictionary and disambiguation pages.
+JUNK_PAGE = re.compile(
+    r"\b(sign[ -]?in|log[ -]?in|dictionary|disambiguation|definition|acronym)\b|/(login|signin)\b", re.I
+)
+
+
 def _brand_names(brand: str) -> list[str]:
     """The brand and its known short names ("Western Digital" is also "WD"), each as a lowercase string."""
     sites = BRAND_HOSTS.get(brand.lower())
@@ -106,11 +112,16 @@ def relevant(result: Mapping[str, Any], candidate: Mapping[str, Any]) -> bool:
     """
     text = f"{result.get('title', '')} {result.get('snippet', '')} {result['url']}"
     squeezed, words = norm(text), set(tokens(text))
+    if JUNK_PAGE.search(f"{result.get('title', '')} {urlsplit(result['url']).path}"):
+        return False
     model = candidate.get("model") or ""
-    if "?" not in model and (
+    readable = bool(model) and "?" not in model
+    if readable and (
         (len(norm(model)) >= 4 and norm(model) in squeezed) or any(part in words for part in tokens(model))
     ):
         return True
+    if readable:
+        return False  # researcher 1.6: a brand's home page says nothing about this model
     brand = (candidate.get("brand") or "").strip()
     if brand:
         for name in _brand_names(brand):
@@ -123,8 +134,12 @@ def relevant(result: Mapping[str, Any], candidate: Mapping[str, Any]) -> bool:
     return any(word in words for word in tokens(candidate["category"]))
 
 
-def queries(candidate: Mapping[str, Any]) -> list[str]:
-    """The searches for one candidate, best first: at most MAX_SEARCHES, no repeats."""
+def queries(candidate: Mapping[str, Any], *, exact: bool = False) -> list[str]:
+    """The searches for one candidate, best first: at most MAX_SEARCHES, no repeats.
+
+    `exact` (live runs only: a replay job has recorded answers for the plain queries) adds the quoted model,
+    which keyless search answers with the maker's product page where "brand model" gets the brand's home page.
+    """
     brand, model, category = (
         (candidate.get("brand") or "").strip(),
         (candidate.get("model") or "").strip(),
@@ -139,6 +154,8 @@ def queries(candidate: Mapping[str, Any]) -> list[str]:
         sites = BRAND_HOSTS.get(brand.lower())
         if sites:
             found.insert(1, f"{model} site:{sites[0]}")
+        if exact:
+            found.insert(1, f'"{model}"')
     elif model:
         # An unreadable character: the exact string would match nothing, so look for the family instead.
         found = [
