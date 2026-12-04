@@ -86,7 +86,7 @@ All numbers below were read on 2026-12-04.
   - Category: right on 1 of 3.
   - Web verification: 0 of 3 matches. The keyless search returned unrelated pages. PR #20 adds a relevance filter; a Brave key is not yet in place.
 - **Live model in the judges' site.** Not yet. The server runs `LLM_PROVIDER=replay`; PR #17 body says it needs an instance role with `bedrock:InvokeModel` before it can switch to Nova.
-- **Blender on the server.** PR #17 body says the Blender image is built, and that a real job through the Podman Blender runner has not run yet. The earlier figure of a 29-part build in 8 s is not verified and is left out.
+- **Blender on the server.** The Blender image is built on the server (PR #17). On 2026-12-04 the worker was run there by hand with `podman run` on the demo ScenePlan, StepGraph and VerifiedProduct (`schemas/examples/hdd_demo/`): it built 29 parts and 16 steps in 8 s and wrote `model.glb`, `model_exploded.glb`, `model_exploded.usdz` and `thumbnail.png`. A job through the Podman Blender runner has not run yet.
 - **AR.** The iOS USDZ file passes Apple `usdchecker --arkit` on the Mac ("Success!"). Android uses Scene Viewer with a GLB file. Neither has run on a real phone yet (`work/kiro/eval/ (git-ignored working notes, not in the repo) ar-audit.md`).
 - **Tests.** PR #20 body: full backend suite 1123 passed, 2 skipped, with ruff and pyright clean. The laptop was on battery when this write-up was made, so the suite was not rerun here.
 

@@ -19,7 +19,7 @@ Sources: `docs/research/01-hackathon.md` (rules, read 2026-11-08) and `02-kiro.m
 | Model stages (Detector, Researcher, Ideator, Teardown, Manual, Modeler) | Replay: each returns its recorded answer for the demo | `LLM_PROVIDER=replay` (PR #17 body) |
 | Safety gate | Rule table runs as code (not a model) | PR #6 and the backend README |
 | Object store | Live (SeaweedFS on the instance, own keys) | PR #17 body |
-| Blender worker | Image built; a real job through the Podman runner has not run | PR #17 body |
+| Blender worker | Image built on the server. The worker built the demo drive there by hand (`podman run` on the demo ScenePlan): 29 parts, 16 steps, 8 s, 2026-12-04. A job through the Podman runner has not run | PR #17 body; manual run on the server |
 | Live model calls (Amazon Nova 2 Lite) | Run from a laptop on 3 public videos, not from the server | `work/kiro/eval/ (git-ignored working notes, not in the repo) stages-eval.md` |
 | Live model calls from the server | No. Needs an instance role with `bedrock:InvokeModel` | PR #17 body |
 | Web search for the Researcher | Not working for part numbers: the keyless search returns unrelated pages. PR #20 filters them out | PR #20 body; `stages-eval.md` |
@@ -30,7 +30,7 @@ Sources: `docs/research/01-hackathon.md` (rules, read 2026-11-08) and `02-kiro.m
 - Only the recorded demo drive runs on the judges' site. A judge's own video upload cannot produce a verified product until the Researcher finds sources.
 - Live Nova runs were checked on 3 videos, once each. Nova's run-to-run variance is not measured.
 - Drives rarely print an FCC or UPC code, so the code lookup cannot help for this device class.
-- The write-up's 3D model and Blender numbers are not verified on the server (see the Blender row above).
+- Blender has built the demo model on the server only in a manual run, not inside a job (see the Blender row above).
 - Not tested on a real iPhone or Android phone.
 
 ## Checklist
