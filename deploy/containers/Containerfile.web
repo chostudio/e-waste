@@ -11,6 +11,8 @@ RUN npm ci
 # A local web/node_modules (compose's dev server installs one on Alpine, with musl binaries) must not replace the
 # one installed above, so the sources come in through a side directory without node_modules and dist.
 COPY --chown=1001:0 web/ /tmp/web/
+# The upload button is a build-time flag (web/src/screens/start.ts); vm-up.sh passes LIVE_UPLOADS through.
+ARG VITE_LIVE_UPLOADS=
 RUN rm -rf /tmp/web/node_modules /tmp/web/dist && cp -a /tmp/web/. ./ && rm -rf /tmp/web \
  && npm run build
 
