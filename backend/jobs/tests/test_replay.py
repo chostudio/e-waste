@@ -55,10 +55,10 @@ def test_the_demo_job_runs_the_real_detector_on_its_seeded_fixture__slice_s2(api
     assert final["status"] == "ready"
     assert stage(final, "detector")["standin"] is False
     assert final["artifacts"]["detection_result"] == {"version": 1, "payload": EXAMPLE}
-    # The status says which answers are seeded: the Detector's at the pause; the Teardown's, the Manual's
-    # and the Modeler's too at the end.
-    assert first["fixtures"] == {"replayed": 1, "seeded": 1}
-    assert final["fixtures"] == {"replayed": 4, "seeded": 4}
+    # The status says which answers are seeded: the Detector's and the Researcher's at the pause; the
+    # Teardown's, the Manual's and the Modeler's too at the end.
+    assert first["fixtures"] == {"replayed": 2, "seeded": 2}
+    assert final["fixtures"] == {"replayed": 5, "seeded": 5}
 
 
 def test_a_demo_job_counts_a_recorded_answer_as_not_seeded__slice_s2(api, settings, tmp_path):
@@ -126,7 +126,7 @@ def test_seed_fixture_never_replaces_a_recorded_fixture__slice_s2(settings, tmp_
     assert path.read_bytes() == before
 
 
-@pytest.mark.parametrize("name", ["media", "researcher", "no_such_stage"])
+@pytest.mark.parametrize("name", ["media", "no_such_stage"])
 def test_seed_fixture_takes_only_a_stage_that_calls_a_model__slice_s2(settings, tmp_path, name):
     settings.FIXTURES_ROOT = tmp_path
     with pytest.raises(CommandError, match="not a stage that calls a model; those are: detector"):
@@ -141,8 +141,9 @@ def test_each_stage_stores_how_many_of_its_replayed_answers_were_seeded__slice_s
     first, final = run_demo(api)
     stored = Job.objects.get(pk=final["id"]).stages
     assert stored["detector"]["fixtures"] == {"replayed": 1, "seeded": 1}
-    assert "fixtures" not in stored["researcher"]  # it calls no model
-    assert sum(entry.get("fixtures", {}).get("replayed", 0) for entry in stored.values()) == 4
+    assert stored["researcher"]["fixtures"] == {"replayed": 1, "seeded": 1}
+    assert "fixtures" not in stored["media"]  # it calls no model
+    assert sum(entry.get("fixtures", {}).get("replayed", 0) for entry in stored.values()) == 5
 
 
 def test_a_poll_does_not_recompute_the_demo_request__slice_s2(api, monkeypatch):
@@ -155,7 +156,7 @@ def test_a_poll_does_not_recompute_the_demo_request__slice_s2(api, monkeypatch):
 
     monkeypatch.setattr(demo, "model_request", changed)
     again = api.get(f"/api/jobs/{final['id']}").json()
-    assert again["fixtures"] == final["fixtures"] == {"replayed": 4, "seeded": 4}
+    assert again["fixtures"] == final["fixtures"] == {"replayed": 5, "seeded": 5}
 
 
 def test_a_seeded_answer_stays_seeded_when_its_fixture_file_is_gone_later__slice_s2(api, settings, tmp_path):
@@ -163,4 +164,4 @@ def test_a_seeded_answer_stays_seeded_when_its_fixture_file_is_gone_later__slice
     settings.FIXTURES_ROOT = tmp_path / "fixtures"
     first, final = run_demo(api)
     shutil.rmtree(tmp_path / "fixtures" / "detector")
-    assert api.get(f"/api/jobs/{final['id']}").json()["fixtures"] == {"replayed": 4, "seeded": 4}
+    assert api.get(f"/api/jobs/{final['id']}").json()["fixtures"] == {"replayed": 5, "seeded": 5}

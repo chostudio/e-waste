@@ -68,8 +68,9 @@ CELERY_TASK_ALWAYS_EAGER = os.environ.get("CELERY_TASK_ALWAYS_EAGER") == "1"
 # and fails any other job (docs/kiro-inputs/SLICE.md, S1). Removing a name switches that stage to
 # agents/<name>/run.py.
 # `safety` left the list on 2026-12-01: agents/safety/ runs the rule table on every job and calls no model
-# (backend/README.md, "The safety stage"). `researcher` and `ideator` have no code yet.
-DEFAULT_STANDINS = "researcher,ideator"
+# (backend/README.md, "The safety stage"). `researcher` left it on 2026-12-03 (agents/researcher/); `ideator`
+# has no code yet.
+DEFAULT_STANDINS = "ideator"
 STAGE_STANDINS = frozenset(_names(os.environ.get("STAGE_STANDINS", DEFAULT_STANDINS)))
 
 # Model calls (agents/llm/). bedrock and anthropic call Claude, nova calls Amazon Nova 2 Lite on Bedrock;
@@ -85,6 +86,10 @@ BEDROCK_MODEL_IDS = os.environ.get("BEDROCK_MODEL_IDS", "")
 BEDROCK_STANDIN_API_VERSION = os.environ.get("BEDROCK_STANDIN_API_VERSION", "")
 # 1: let `manage.py record_stage` store its successful live calls as fixtures. A job never records.
 LLM_RECORD = os.environ.get("LLM_RECORD") == "1"
+# The Researcher's web search (agents/tools/web.py): "duckduckgo" (no key; its lite page, which may ask for a
+# challenge from a busy address, then Bing) or "brave" (Brave Search API, needs BRAVE_API_KEY).
+SEARCH_PROVIDER = os.environ.get("SEARCH_PROVIDER", "duckduckgo")
+BRAVE_API_KEY = os.environ.get("BRAVE_API_KEY", "")
 # Replay fixtures (fixtures/<stage>/), tool records (fixtures/tools/<tool>/) and the demo's recorded media.
 FIXTURES_ROOT = DATA_ROOT / "fixtures"
 

@@ -62,5 +62,5 @@ exclude = ["**/migrations", ".venv"]
 # there the default DATA_ROOT would point at backend/.
 paths_to_mutate = ["jobs/", "agents/"]
 do_not_mutate = ["*/migrations/*", "*/tests/*"]
-tests_dir = ["jobs/tests/", "agents/tools/tests/", "agents/llm/tests/", "agents/detector/tests/", "agents/media/tests/"]
+tests_dir = ["jobs/tests/", "agents/tools/tests/", "agents/llm/tests/", "agents/detector/tests/", "agents/media/tests/", "agents/researcher/tests/"]
 also_copy = ["config/", "contracts/", "conftest.py", "manage.py"]
