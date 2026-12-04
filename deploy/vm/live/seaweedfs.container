@@ -1,0 +1,21 @@
+# Live mode only (scripts/vm-live.sh): the object store of a judge's own job, on this host. The same SeaweedFS
+# S3 gateway as compose.yaml, with one identity whose keys scripts/vm-live.sh generates (/etc/e-waste/s3.json).
+# Caddy serves it to browsers on s3.<SITE_HOST> (deploy/vm/live/Caddyfile.s3), so the presigned upload and the
+# model downloads go through TLS. Nothing here needs an AWS account.
+[Unit]
+Requires=ewaste-secrets.service
+After=ewaste-secrets.service
+
+[Container]
+ContainerName=s3
+Image=docker.io/chrislusf/seaweedfs:latest
+Network=ewaste.network
+Exec=server -s3 -s3.config=/etc/seaweedfs/s3.json -dir=/data -ip=0.0.0.0 -master.port=9333 -volume.port=8080 -s3.port=8333
+Volume=seaweedfs-data:/data
+Volume=/etc/e-waste/s3.json:/etc/seaweedfs/s3.json:ro,Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,25 @@
+
+# Live mode (scripts/vm-live.sh appends this to /etc/e-waste/Caddyfile, with S3_HOST and SITE_HOST filled in).
+# The browser reaches the object store here: the presigned PUT of a judge's video and the presigned GETs of
+# the 3D model. The store checks every signature itself (s3.json); Caddy adds TLS and the CORS answer for the
+# site's own origin, because SeaweedFS may not keep a bucket CORS rule.
+S3_HOST {
+	@preflight method OPTIONS
+	handle @preflight {
+		header Access-Control-Allow-Origin "https://SITE_HOST"
+		header Access-Control-Allow-Methods "GET, PUT"
+		header Access-Control-Allow-Headers "Content-Type"
+		header Access-Control-Max-Age "600"
+		respond 204
+	}
+	handle {
+		request_body {
+			max_size 300MB
+		}
+		# header_down replaces what the store sends, so the browser never sees two values.
+		reverse_proxy s3:8333 {
+			header_down Access-Control-Allow-Origin "https://SITE_HOST"
+			header_down Access-Control-Expose-Headers "ETag"
+		}
+	}
+}
