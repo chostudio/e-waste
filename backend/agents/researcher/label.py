@@ -109,9 +109,14 @@ def prepare(detection: Mapping[str, Any], rows: Sequence[Mapping[str, Any]]) -> 
     - A contested identifier is dropped, so no lookup runs for it and the model does not see it as read.
     - A candidate whose model rests only on contested identifiers loses its model.
     - The typed identifier gets `ocr_agrees` from the OCR table, as the Detector's `settle` does for its own.
+    - When the user typed a model, it is the only candidate the Researcher works on (requirement 4.6): the
+      user has already said which device it is, so the model may not pick a Detector guess instead.
     With no OCR rows nothing is contested, and the answer comes back as it was.
     """
     result = copy.deepcopy(dict(detection))
+    typed_at = typed_index(result["candidates"])
+    if typed_at is not None:
+        result["candidates"] = [result["candidates"][typed_at]]
     if not rows:
         return result
     identifiers = result.get("identifiers") or []

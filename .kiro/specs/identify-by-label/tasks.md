@@ -11,3 +11,4 @@ Branch `kiro/identify`, stacked on `kiro/search-guard` (PR #20). The test names 
 - [x] 7. Web client: form, hint, "None of these?" field, `identify` action, validation mirror and test. _Requirements: 5.1 to 5.6_
 - [x] 8. Docs: `docs/architecture.md` (weights, endpoint, "Still open"), `docs/demo-project.md`, `backend/README.md`. _Requirements: 1.5_
 - [x] 9. Checks: ruff, pyright, pytest (full suite on the dev box), migrations check, web test and build.
+- [x] 10. Fix found by the live eval: offer only the typed candidate when there is one (`label.prepare`), with a property test. _Requirements: 4.6_
