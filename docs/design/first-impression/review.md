@@ -1,6 +1,6 @@
 # Review
 
-Reviewed 11:33–11:40 PT against `~/Developer/e-waste-design` (HEAD `1556b7d`), `origin/main` (`9e242b6`), both detailed GLBs, the installed `node_modules`, and 11 source URLs. Nothing was written.
+Reviewed 11:33–11:40 PT against the design worktree (HEAD `1556b7d`), `origin/main` (`9e242b6`), both detailed GLBs, the installed `node_modules`, and 11 source URLs. Nothing was written.
 
 ## 1. Spot-checks of cited claims
 
@@ -54,7 +54,7 @@ The research quotes are reliable. The problems are in the plan's own facts and i
 
 1. **The video and gallery stills are not in "Build now".** Rule check 1 says they are the only things judges must look at. If the video is already recorded, this hero reaches only judges who click through. If it is not, the hero work competes with it for the same 2 hours. The plan never asks which is true.
 
-2. **The deploy path is not budgeted.** Judges see the hero only after: PR into main (owner's word, a teammate's repo), `/code-review`, an image rebuild on the VM, and a check of the live site. The handoff says the VM was still on an old main at 10:48 and Kiro does the deploy. B6 gives all of this 10 minutes.
+2. **The deploy path is not budgeted.** Judges see the hero only after: PR into main (owner's word, a teammate's repo), `/code-review`, an image rebuild on the VM, and a check of the live site. The handoff says the VM was still on an old main at 10:48 and the team does the deploy. B6 gives all of this 10 minutes.
 
 3. **Nobody has seen this model under the app's studio on the blue paper.** All research was text-only. The one existing render (`shot-detailed-ao.png`, grey background, another light rig) shows a matte white platter and a near-black base. That is good, but it is not premium yet. Two look risks have no tuning budget:
    - The mirror platter (roughness 0.04) will reflect the code-built studio.
@@ -62,14 +62,14 @@ The research quotes are reliable. The problems are in the plan's own facts and i
 
 4. **Coherence drop from hero to manual.** The hero shows a hand-modelled open drive. The manual then shows the pipeline's box-and-cylinder drive with a lid. The caption "(the demo's)" implies the hero is pipeline output. This team has been strict about honesty elsewhere, so the caption should say it is a hand-modelled illustration.
 
-5. **Power.** The battery is at 48% and discharging. Under the owner's rules, the build and the test suite cannot run locally, and mini-a adds a few minutes per check cycle. Plugging in removes this.
+5. **Check cycle.** The build and the test suite run on a separate machine, which adds a few minutes per check cycle.
 
 6. **The PCB is not worth a tag.** It is a 108-triangle slab with a white, fully rough metal material and no texture, hidden under the base. Drop it from O2.
 
 ## 4. Does it fit, and will it impress?
 
 **It does not fit as written.**
-- **Time left:** the build can start at about 11:50. The tail after the freeze is mini-a checks, review, merge, VM rebuild, live check, stills, upload and the form. That is 55–70 minutes, so the freeze at about 12:45 is right. That leaves about 55 minutes, not 75–90.
+- **Time left:** the build can start at about 11:50. The tail after the freeze is checks on a separate machine, review, merge, VM rebuild, live check, stills, upload and the form. That is 55–70 minutes, so the freeze at about 12:45 is right. That leaves about 55 minutes, not 75–90.
 - **Real cost:** my estimate for B1–B6 is 100–115 minutes.
   - B3 is closer to 45 than 30. It is a new scene with stagger, clamps, toggle, reduced motion, context loss and the ready signal, and it has to be tuned by eye.
   - B4 is closer to 30 than 20: a grid restructure at two breakpoints.
@@ -98,7 +98,7 @@ Owner decisions first (2 minutes):
 
 Final ordered build list:
 
-1. **Branch (11:50, 3 min).** In `e-waste-design`: fetch, then a new branch `feat/hero-drive` from `origin/main`. Copy `drive_detailed.glb` to `web/public/hero/drive.glb`.
+1. **Branch (11:50, 3 min).** In a worktree: fetch, then a new branch `feat/hero-drive` from `origin/main`. Copy `drive_detailed.glb` to `web/public/hero/drive.glb`.
 2. **Live drive on the sheet (20 min).** New `web/src/start/HeroScene.tsx`:
    - Default transparent Canvas, `onCreated={addStudio}`, the four lights inline, `ContactShadows`, `useGLTF("/hero/drive.glb", false, true)`.
    - Blender materials untouched, fixed three-quarter camera, slow spin.
@@ -116,11 +116,11 @@ Final ordered build list:
    - Headline and CTA text stay as they are unless the owner picks new ones.
 6. **Look pass (5–8 min).** Add a CSS radial glow behind the drive and tune the camera once. Take one look in Chrome and one in Safari at 1440x900, checking the first frame and the exploded frame.
 7. **Freeze at 12:45–12:50.**
-   - Run tsc, build and tests on mini-a or on AC power.
+   - Run tsc, build and tests on a separate machine.
    - Check the entry chunk has no `WebGLRenderer`.
    - Open the demo manual at step 1 and at the finish.
    - Commit, `/code-review`, `review-done`, push, then PR into main on the owner's word.
-8. **Deliverables (owner and Kiro, from 12:50).** Redeploy the VM from main and check the live start screen. Capture three stills (hero assembled, hero exploded, finished clock) for the Devpost gallery and the video's opening. Upload and submit by 13:45.
+8. **Deliverables (the team, from 12:50).** Redeploy the VM from main and check the live start screen. Capture three stills (hero assembled, hero exploded, finished clock) for the Devpost gallery and the video's opening. Upload and submit by 13:45.
 9. **Only if step 3 passed before 12:10:** capture `poster.webp` from the live canvas for phones and the link preview.
 
 Everything else in the plan's "Optional" and "After submission" lists stays after submission.

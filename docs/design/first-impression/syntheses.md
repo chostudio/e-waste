@@ -66,7 +66,7 @@ Local facts checked for this synthesis:
 - **Multi-scene WebGL film** (temrysh's four scenes, VEYL/NACRE's film archive): several hours of shader and choreography work, and a half-finished film looks worse than the current clean sheet.
 - **Copying Venus Aurelia's scroll-orbit camera literally:** A1 could not confirm how it works (the fetch returned text only). Only the Awwwards description supports it, so it stays at stretch level (item 7).
 - **Press-to-start loader gate** (the helm wheel): it adds a click between the judge and the product. Our assets are small enough to skip it.
-- **NASA (nasateamw.com) 3D-plus-photo pairing:** no content was verified, and a local network filter flagged the domain. Do not build on it, and do not open it on the demo laptop until it has been checked.
+- **NASA (nasateamw.com) 3D-plus-photo pairing:** no content was verified. Do not build on it.
 - **Exact fonts or easing from the references:** no lane saw font names or timings. Pick our own pairing: a large display face plus a mono for labels and balloon numbers, which keeps the engineering-drawing identity.
 - **The noscript fallback:** irrelevant for a React SPA. The WebGL check plus the drawing-sheet fallback covers the real risk.
 
@@ -296,7 +296,7 @@ So the "Blender look" values are already in the files. Anisotropy and baked AO h
 
 ## E. Scroll and explode animation in React
 
-Checked locally (read-only) in `~/Developer/e-waste-design/web`:
+Checked locally (read-only) in the design worktree's `web/`:
 - `@react-three/drei` 10.7.9 is installed and ships `node_modules/@react-three/drei/web/ScrollControls.js`, so a scroll scrub needs no new dependency.
 - `gsap` and `@gsap/react` are not installed.
 - `StartScreen.tsx` has no `<Canvas>` yet, so the hero canvas is new work.
@@ -422,7 +422,7 @@ So the plan is: keep what works, add a poster first, and reuse the viewer's sett
 
 ## G. Labels and callouts over 3D
 
-What the repo already has (checked in ~/Developer/e-waste-design/web, read-only):
+What the repo already has (checked in the design worktree's `web/`, read-only):
 - `src/viewer/Viewer.tsx` already imports drei `CameraControls` (line 473, `makeDefault`) and `Outlines`. It portals `<Outlines thickness={4} color={ACCENT} />` onto every mesh of the current step's target part (line 376).
 - There is no `EffectComposer` and no `<Html>` anywhere in `src/`.
 - Versions: drei 10.7.9, fiber 9.8.2, three 0.187.0. No zustand.
