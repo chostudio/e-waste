@@ -47,6 +47,7 @@ stateDiagram-v2
     researching --> detecting: mismatch (retry ≤ 2, hint plus new frames and crops)
     researching --> awaiting_product_confirm
     awaiting_product_confirm --> tearing_down: confirmed, template category settled
+    awaiting_product_confirm --> researching: typed model (POST /identify), the Researcher reruns
     tearing_down --> safety_review
     safety_review --> blocked: block_job finding
     safety_review --> ideating
@@ -138,10 +139,12 @@ The demo drive's result, copied from [`schemas/examples/hdd_demo/detection_resul
 |---|---|
 | OCR and the model agree on the model string | +0.5 |
 | A lookup validates an identifier | +0.3 |
+| The same brand and model are read by OCR on at least 2 distinct frames (`label_read_consistent`) | +0.3 |
+| The user typed the model from the label (`user_typed`) | +0.3 |
 | At least 3 of the 4 visual features match | +0.2 |
 | An identifier conflicts | −0.4 |
 
-At 0.8 or above the UI shows one candidate to confirm; from 0.5 to 0.8 it shows the top 3; below 0.5 it asks for a still photo of the label or a typed model number (the endpoint that takes that answer is still open).
+At 0.8 or above the UI shows one candidate to confirm; from 0.5 to 0.8 it shows the top 3; below 0.5 it asks for a typed model number, which `POST /api/jobs/{id}/identify` takes (see [`.kiro/specs/identify-by-label/`](../.kiro/specs/identify-by-label/design.md)). A clear label alone reaches 0.8 (0.5 + 0.3), and so does a typed model that OCR also read. An identifier that the Detector gave but OCR contradicts on a frame with text earns nothing and cannot be the only basis for a candidate's model. A still photo of the label is still open.
 
 ### 3 · Teardown
 
@@ -343,7 +346,7 @@ Still open:
   - `schemas/scene_plan.schema.json`: it calls the ScenePlan the bpy worker's only input, and names the envelope `VerifiedProduct.dimensions_mm`. The worker also reads the StepGraph, the envelope and the dimension table, and the envelope field is `VerifiedProduct.product.dimensions_mm` (`blender.md`, `bpy-worker.md`, `modeler.md`).
   - `schemas/parts_list.schema.json`: the top-level description says `access_path` sets the teardown order and the exploded-view direction. It sets only the teardown order: the worker reads no PartsList and takes explode directions from the StepGraph (section "3 · Teardown" above).
   - `schemas/common.schema.json`: `SourceRef.ref` gives `templates/hdd_35.json` as its example path. Templates live at `templates/categories/<category>.json`, as `docs/kiro-inputs/teardown.md` (requirement 9) and every example in `schemas/examples/` have it.
-- **Re-identifying at the confirm pause.** (Proposed fix: [`agentic-design.md`](agentic-design.md#4-asking-for-more-input-needs_input), a `POST /api/jobs/{id}/identify` back-edge.) `docs/kiro-inputs/researcher.md` (requirement 5) has the UI ask for a label photo or a typed model number when confidence is below 0.5, and a user may reject every candidate. `docs/kiro-inputs/orchestrator.md` defines no transition from `awaiting_product_confirm` back to `detecting` and no endpoint that takes a photo or a model number at that pause: its requirement 6 has `/confirm` carry only the confirmed product and the category. Add an orchestrator requirement for that back-edge and what it carries, then add the edge to the state diagram above.
+- **Re-identifying at the confirm pause.** Built for the typed model: `POST /api/jobs/{id}/identify` (`.kiro/specs/identify-by-label/`) adds the typed text as candidate 0 and reruns only the Researcher, up to 3 times per job. Still open: a label *photo* at this pause, and a rerun of the Detector with new frames, which would need a transition back to `detecting`.
 - **Raw video cleanup schedule.** `docs/kiro-inputs/orchestrator.md` sets `delete_after` to 24 hours after processing and runs the cleanup task daily, so a video can stay for up to about 48 hours. To keep report 10's "within 24 hours" and the consent screen's promise, run the cleanup at least hourly, or delete the video as soon as its keyframes are extracted.
 - **Blender cold start.** The image pull size and cold start are unmeasured; measure them in week 1. Report 06 suggests one warm Blender worker if a Job takes more than 30 seconds, and report 08 points out that this conflicts with one Job per model, the design on this page. The team picks one. A warm worker would not fit the fixed CLI as it stands, which takes one `<in_dir>` and `<out_dir>` per Blender process: it would need a loop that takes a new pair for each job, which changes the worker contract in `.kiro/steering/blender.md`. The demo plan's budget is 60 seconds on 2 vCPU (`docs/kiro-inputs/bpy-worker.md`, requirement 9), and the demo model is pre-baked either way.
 - **Developer Sandbox limits.** Do its CPU quota and Jobs fit our workloads, the Blender Job included? Test in week 1.
