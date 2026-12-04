@@ -1,0 +1,226 @@
+{
+  "model_id": "global.amazon.nova-2-lite-v1:0",
+  "usage": {
+    "input_tokens": 5173,
+    "output_tokens": 6946
+  },
+  "answer": {
+    "proposals": [
+      {
+        "idea_id": "idea_1",
+        "tier": 0,
+        "title": "Desk clock from hard drive lid",
+        "pitch": "Make a simple wall clock using the hard drive lid as the backplate and the base as a stand.",
+        "parts_used": [
+          "lid",
+          "base",
+          "inv_clock_movement",
+          "inv_clock_hands",
+          "inv_aa_battery"
+        ],
+        "extras": [],
+        "tools": [],
+        "difficulty": 1,
+        "time_minutes": 30,
+        "safety_notes": [
+          "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable."
+        ],
+        "hazard_flags": []
+      },
+      {
+        "idea_id": "idea_2",
+        "tier": 0,
+        "title": "Polished platter mirror",
+        "pitch": "Turn the hard drive platter into a sleek, compact mirror.",
+        "parts_used": [
+          "platter_1"
+        ],
+        "extras": [],
+        "tools": [],
+        "difficulty": 2,
+        "time_minutes": 60,
+        "safety_notes": [
+          "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable.",
+          "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart."
+        ],
+        "hazard_flags": []
+      },
+      {
+        "idea_id": "idea_3",
+        "tier": 0,
+        "title": "Fridge magnets from drive magnets",
+        "pitch": "Use the hard drive's magnets to make strong, stylish fridge magnets.",
+        "parts_used": [
+          "vcm_top_plate",
+          "vcm_magnet_bottom"
+        ],
+        "extras": [],
+        "tools": [],
+        "difficulty": 1,
+        "time_minutes": 15,
+        "safety_notes": [
+          "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable.",
+          "Keep your fingers out of the gap as the magnet comes free, because it snaps onto nearby steel hard enough to pinch.",
+          "Keep the salvaged magnets away from children, and 15 cm (6 in) from medical implants."
+        ],
+        "hazard_flags": []
+      },
+      {
+        "idea_id": "idea_4",
+        "tier": 1,
+        "title": "Keyring clock",
+        "pitch": "Build a portable clock you can hang on a keyring using the drive lid and a cheap loop.",
+        "parts_used": [
+          "lid",
+          "inv_clock_movement",
+          "inv_clock_hands",
+          "inv_aa_battery"
+        ],
+        "extras": [
+          {
+            "name": "keyring loop",
+            "qty": 1,
+            "est_cost_usd": 2.0
+          }
+        ],
+        "tools": [],
+        "difficulty": 2,
+        "time_minutes": 45,
+        "safety_notes": [
+          "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable."
+        ],
+        "hazard_flags": []
+      },
+      {
+        "idea_id": "idea_5",
+        "tier": 2,
+        "title": "Head-arm magnifier holder",
+        "pitch": "Mount the actuator arm as a decorative desk magnifier holder using a hot glue gun for strong bonds.",
+        "parts_used": [
+          "head_arm",
+          "base"
+        ],
+        "extras": [],
+        "tools": [
+          "hot glue gun"
+        ],
+        "difficulty": 3,
+        "time_minutes": 60,
+        "safety_notes": [
+          "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable.",
+          "Hold the arm by its thick body, not by the thin head tips, which have sharp edges.",
+          "Use care when applying hot glue to avoid burns."
+        ],
+        "hazard_flags": []
+      }
+    ]
+  },
+  "validated": {
+    "round": 1,
+    "ideas": [
+      {
+        "idea_id": "idea_1",
+        "tier": 0,
+        "title": "Desk clock from hard drive lid",
+        "pitch": "Make a simple wall clock using the hard drive lid as the backplate and the base as a stand.",
+        "parts_used": [
+          "lid",
+          "base",
+          "inv_clock_movement",
+          "inv_clock_hands",
+          "inv_aa_battery"
+        ],
+        "extras": [],
+        "tools": [],
+        "difficulty": 1,
+        "time_minutes": 30,
+        "safety_notes": [
+          "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable."
+        ]
+      },
+      {
+        "idea_id": "idea_2",
+        "tier": 0,
+        "title": "Polished platter mirror",
+        "pitch": "Turn the hard drive platter into a sleek, compact mirror.",
+        "parts_used": [
+          "platter_1"
+        ],
+        "extras": [],
+        "tools": [],
+        "difficulty": 2,
+        "time_minutes": 60,
+        "safety_notes": [
+          "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable.",
+          "Treat this platter as still holding the old drive's files, unless you overwrote the whole drive before you took it apart."
+        ]
+      },
+      {
+        "idea_id": "idea_3",
+        "tier": 0,
+        "title": "Fridge magnets from drive magnets",
+        "pitch": "Use the hard drive's magnets to make strong, stylish fridge magnets.",
+        "parts_used": [
+          "vcm_top_plate",
+          "vcm_magnet_bottom"
+        ],
+        "extras": [],
+        "tools": [],
+        "difficulty": 1,
+        "time_minutes": 15,
+        "safety_notes": [
+          "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable.",
+          "Keep your fingers out of the gap as the magnet comes free, because it snaps onto nearby steel hard enough to pinch.",
+          "Keep the salvaged magnets away from children, and 15 cm (6 in) from medical implants."
+        ]
+      },
+      {
+        "idea_id": "idea_4",
+        "tier": 1,
+        "title": "Keyring clock",
+        "pitch": "Build a portable clock you can hang on a keyring using the drive lid and a cheap loop.",
+        "parts_used": [
+          "lid",
+          "inv_clock_movement",
+          "inv_clock_hands",
+          "inv_aa_battery"
+        ],
+        "extras": [
+          {
+            "name": "keyring loop",
+            "qty": 1,
+            "est_cost_usd": 2.0
+          }
+        ],
+        "tools": [],
+        "difficulty": 2,
+        "time_minutes": 45,
+        "safety_notes": [
+          "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable."
+        ]
+      },
+      {
+        "idea_id": "idea_5",
+        "tier": 2,
+        "title": "Head-arm magnifier holder",
+        "pitch": "Mount the actuator arm as a decorative desk magnifier holder using a hot glue gun for strong bonds.",
+        "parts_used": [
+          "head_arm",
+          "base"
+        ],
+        "extras": [],
+        "tools": [
+          "hot glue gun"
+        ],
+        "difficulty": 3,
+        "time_minutes": 60,
+        "safety_notes": [
+          "If the drive still works, overwrite the whole drive with a disk-wipe program before you take it apart; deleting files or a quick format leaves the data readable.",
+          "Hold the arm by its thick body, not by the thin head tips, which have sharp edges.",
+          "Use care when applying hot glue to avoid burns."
+        ]
+      }
+    ],
+    "rejected": []
+  }
+}

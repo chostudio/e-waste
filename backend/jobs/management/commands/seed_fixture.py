@@ -30,10 +30,14 @@ class Command(BaseCommand):
             model_stages = ", ".join(stage for stage in STAGES if llm.calls_model(stage))
             raise CommandError(f"{name} is not a stage that calls a model; those are: {model_stages}")
         kind = STAGES[name].writes[0]
-        example = demo.recorded_output(kind)
+        module = import_module(f"agents.{name}.run")
+        # A stage whose model answer is not its artifact (the Ideator's is raw proposals) names its own.
+        demo_answer = getattr(module, "demo_answer", None)
+        example = demo_answer() if demo_answer else demo.recorded_output(kind)
         try:
-            import_module(f"agents.{name}.run").OUTPUT.model_validate(example)
-            validate(kind, example)
+            module.OUTPUT.model_validate(example)
+            if not demo_answer:
+                validate(kind, example)
         except (ValidationError, ContractError) as error:
             raise CommandError(f"the example {kind} does not fit stage {name}: {error}") from error
         try:

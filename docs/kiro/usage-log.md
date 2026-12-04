@@ -4,6 +4,10 @@ Newest notes first. The `usage-log` hook appends one row to the table at the bot
 
 ## Notes
 
+### 2026-12-03: ideator stage (spec `ideator`), built by Kiro Crew
+
+- Wrote the spec first, `.kiro/specs/ideator/` (requirements in EARS, design, tasks; the `spec-traceability` hook reports every criterion covered), then built `backend/agents/ideator/` from it: a pure validator for all six rejection reasons (invariants 1 and 2), the model request and prompt, the stage with output-model rules that trigger the repair retry, seeded demo fixture, 7 property and 11 stage tests. The `ideator` stand-in is gone; the demo job still reaches `ready` on replay. One live Nova 2 Lite call answered the demo request (`docs/research/ideator-run-2026-12-03/`); Anthropic models were not callable on the account. No property test has found a counterexample yet.
+
 ### 2026-12-03: manual order check (spec `manual-order-check`), built by Kiro Crew
 
 - **Spec first.** `.kiro/specs/manual-order-check/` holds `requirements.md` (EARS, 4 requirements, 13 acceptance criteria), `design.md` (3 components, 10 correctness properties and tests) and `tasks.md` (4 tasks, each citing criteria). The `spec-traceability` hook's script reports every criterion covered.
