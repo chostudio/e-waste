@@ -479,6 +479,7 @@ function Occlusion() {
   const camera = useThree((state) => state.camera);
   const size = useThree((state) => state.size);
   const dpr = useThree((state) => state.viewport.dpr);
+  const invalidate = useThree((state) => state.invalidate);
   const pass = useMemo(() => {
     const made = new GTAOPass(scene, camera);
     made.output = GTAOPass.OUTPUT.Off; // the pass only fills its own targets; the overlay draws the result
@@ -501,7 +502,12 @@ function Occlusion() {
   );
   // The pass's own buffers are all it writes; these two are only there to fill its signature.
   const unused = useMemo(() => new WebGLRenderTarget(1, 1), []);
-  useEffect(() => pass.setSize(size.width * dpr, size.height * dpr), [pass, size, dpr]);
+  useEffect(() => pass.setSize(Math.round(size.width * dpr), Math.round(size.height * dpr)), [pass, size, dpr]);
+  // Drawn on demand: redraw once when the occlusion comes on and once when it goes off.
+  useEffect(() => {
+    invalidate();
+    return () => invalidate();
+  }, [invalidate]);
   useEffect(() => () => pass.dispose(), [pass]);
   useEffect(
     () => () => {
@@ -521,8 +527,11 @@ function Occlusion() {
       if (object instanceof Mesh && !isSolid(object.material)) hidden.push(object);
     });
     for (const object of hidden) object.visible = false;
-    pass.render(gl, unused, unused, 0, false);
-    for (const object of hidden) object.visible = true;
+    try {
+      pass.render(gl, unused, unused, 0, false);
+    } finally {
+      for (const object of hidden) object.visible = true;
+    }
     (overlay.material as ShaderMaterial).uniforms.occlusion!.value = pass.pdRenderTarget.texture;
     gl.setRenderTarget(null);
     const autoClear = gl.autoClear;
