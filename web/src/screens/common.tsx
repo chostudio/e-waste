@@ -123,7 +123,7 @@ export function StageList({
 export function StagesDisclosure({ stages }: { stages: StageStatus[] }) {
   return (
     <details className="card disclosure">
-      <summary>Pipeline stages</summary>
+      <summary>How the agents got here</summary>
       <StageList stages={stages} />
     </details>
   );

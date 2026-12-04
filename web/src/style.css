@@ -420,7 +420,7 @@ button.quiet {
 .trail li {
   margin: 0;
   padding-top: var(--s2);
-  border-top: 3px solid var(--line-strong);
+  border-top: 3px solid var(--line);
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: var(--fs-meta);
@@ -429,8 +429,10 @@ button.quiet {
   text-transform: uppercase;
 }
 
+/* Done is green, as in the stage list; yellow stays "you are here"; what is ahead recedes. */
 .trail .trail-done {
-  border-top-color: var(--accent-line);
+  border-top-color: var(--good);
+  color: var(--text);
 }
 
 .trail .trail-now {
@@ -1533,10 +1535,18 @@ button.quiet {
   line-height: 1.4;
 }
 
+/* Ink, in mono: yellow is kept for progress, the step's part and the next action. */
 .step-tool {
-  color: var(--accent);
+  color: var(--text);
+  font-family: var(--font-mono);
   font-size: var(--fs-meta);
   line-height: 1.4;
+}
+
+/* An action that is not ready yet (the hero's button during its intro) looks it. */
+button[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: progress;
 }
 
 .step-progress {

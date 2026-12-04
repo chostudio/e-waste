@@ -269,7 +269,9 @@ function StepPlayer({
     const lit = new Set(step && model.parts.has(step.anim.target) ? subtree(model, step.anim.target) : []);
     for (const [id, part] of rig.parts) {
       placePart(part, sceneTransform(part.home, pose.rigid[id] ?? IDENTITY_RIGID));
-      setPartOpacity(part, displayOpacity(pose.opacity[id] ?? 1, ghosts.has(id)));
+      // In a build step the teardown's leftovers are put away entirely: their ghosts only clutter the new build.
+      const putAway = step?.phase === "build" && ghosts.has(id);
+      setPartOpacity(part, putAway ? 0 : displayOpacity(pose.opacity[id] ?? 1, ghosts.has(id)));
       setPartGlow(part, lit.has(id));
       // Also the tool of a step that was cut short: it goes back to its own offset.
       part.wrapper.position.set(...toScene(explodeOffset(model, id, exploded.current)));
