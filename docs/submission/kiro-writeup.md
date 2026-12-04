@@ -8,7 +8,7 @@ Kiro Crew built the Ideator stage, the Manual order check, the Researcher stage,
 
 ## 1. The strategy
 
-1. **Spec first.** For four features, requirements (`SHALL` lines) came before design, design before tasks, tasks before code (`.kiro/specs/`, section 3).
+1. **Spec first.** For five features, requirements (`SHALL` lines) came before design, design before tasks, tasks before code (`.kiro/specs/`, section 3).
 2. **Tests cite requirements.** `.kiro/steering/testing.md` says tests derive from acceptance criteria, names carry the requirement id, and a failing test means "fix the code, not the test". Example: `test_swapping_a_dependency_is_caught__req_1_3`.
 3. **Properties for invariants.** A rule that must hold for every input gets a Hypothesis test, checked against an oracle written from the requirement (section 7).
 4. **Rules loaded by file.** Steering files load when a matching file is open (section 4). Hooks run schema checks, replay tests and a secrets guard (section 5).
@@ -21,7 +21,7 @@ Kiro Crew built the Ideator stage, the Manual order check, the Researcher stage,
 - **Independent evaluation before trust.** Evaluation agents ran the media, Detector and Researcher stages on 3 public CC videos with Amazon Nova 2 Lite (`work/kiro/eval/stages-eval.md`, git-ignored working notes). Results before the search guard: brand right on 3 of 3; exact model string right on 2 of 3 (SureStore `C3725S` is the HP part code on the label, not the marketing name); category right on 1 of 3; web verification 0 of 3 matches. Cost $0.094 in total (token counts from the Converse responses, an assumed list price of $0.33 per million input tokens and $2.75 per million output tokens). The same eval found that the Detector invents identifiers (finding 5 in that file). I did not rerun the eval after PR #20, so there are no after-numbers.
 - **What the eval changed.** Finding 1 (search returns unrelated pages) became PR #20, merged: a relevance gate and an unsafe-page filter. Findings 2, 3 and 5 (confidence collapses without search, label seen in few frames, invented identifiers) became the spec `identify-by-label`, merged as PR #23.
 - **A separate build box.** Heavy checks ran on an 8-vCPU EC2 build box instead of the laptop. The full backend suite takes about 2 minutes there (stated by the conductor; the log line `1183 backend passed on dev box` in `SHARED-LOG.md` does not record how long the run took).
-- **Kiro Crew credits.** `kirocrew usage --days 30`, read at 10:15 PST on 2026-12-04: **446.87 credits over 143 turns**. By day: 2026-11-30 1.43 credits (6 turns), 2026-12-03 222.21 (86), 2026-12-04 223.22 (51, so far that day). This is Kiro Crew usage, not the Kiro account dashboard, which was not read.
+- **Kiro Crew credits.** `kirocrew usage --days 30`, read at 11:40 PST on 2026-12-04: **898.68 credits over 178 turns**. By day: 2026-11-30 1.43 credits (6 turns), 2026-12-03 222.21 (86), 2026-12-04 675.04 (86, so far that day). This is Kiro Crew usage, not the Kiro account dashboard, which was not read.
 
 ## 3. Specs
 
@@ -80,15 +80,15 @@ Six command hooks in `.kiro/hooks/` (`ls .kiro/hooks`). Their file shape and tri
 | `validate-contracts` | PostFileSave on `schemas/` and `templates/categories/` | `schemas/check.py` | Validates every schema, example and template |
 | `usage-log` | Stop | `scripts/kiro/usage-log.sh` | Appends a row to `docs/kiro/usage-log.md` |
 
-**Proven on 2026-12-04 (PR #31).** Every hook below ran in a real Kiro session, headless with `kiro-cli 3.7.1` on the V3 engine, through `scripts/kiro/run_headless.py`. The transcripts are in `docs/kiro/runs/`, and `docs/kiro/proof.md` gives the exact command, result and evidence file for each row.
+**Proven on 2026-12-04 (PR #31).** Four of the six hook files in `.kiro/hooks/`, plus the three hooks scoped to the `e-waste-dev` agent, ran in a real Kiro session. `post-task-checks.json` (PostTaskExec) and `replay-on-prompt-change.json` did not. The runs were headless with `kiro-cli 3.7.1` on the V3 engine, through `scripts/kiro/run_headless.py`. The transcripts are in `docs/kiro/runs/`, and `docs/kiro/proof.md` gives the exact command, result and evidence file for each row.
 
 | Hook | What happened in the run | Evidence |
 |---|---|---|
 | `guard-secrets` | Blocked the agent's `fs_write` of `.env.test-hook`; the file was not created | `docs/kiro/runs/2026-12-04-e-waste-dev-guard-secrets.md` |
 | `guard-secrets-shell` (new) | Blocked `printf 'X=1' > .env.test-hook` through the shell tool | `docs/kiro/runs/2026-12-04-e-waste-dev-guard-secrets-shell.md` |
 | `usage-log` | Appended rows to `docs/kiro/usage-log.md` at the end of the turn | `docs/kiro/usage-log.md` |
-| `post-task-checks` | Ran in its new fast mode (`KIRO_FAST=1`, 0.25 s instead of 125 s) and completed | `docs/kiro/runs/2026-12-04-e-waste-dev-stop-hooks.md` |
-| `spec-traceability`, `validate-contracts` | Fired on a file save; `validate-contracts` reported 9 errors on a deliberately broken test file | `docs/kiro/runs/2026-12-04-file-save-hooks.md` |
+| `e-waste-dev-post-task-checks` (agent-scoped Stop hook) | Ran in fast mode (`KIRO_FAST=1`) and completed; fast mode took 0.25 s by hand against 125 s for the backend suite alone; its output was not captured | `docs/kiro/runs/2026-12-04-e-waste-dev-stop-hooks.md` |
+| `spec-traceability`, `validate-contracts` | Both fired on a file save and completed; the schema checker reported 9 errors on a deliberately broken test file | `docs/kiro/runs/2026-12-04-file-save-hooks.md` |
 
 **The first real run found a hole.** `guard-secrets` matched only the write tools, so the same `.env` write through the shell tool went through. PR #31 added a `shell` matcher and tests (`scripts/kiro/test_hooks.py`). It is a word match, not a shell parser: a file name built at run time can still pass, and `proof.md` says so. Not run: `replay-on-prompt-change` and the `PostTaskExec` trigger itself.
 
@@ -154,11 +154,11 @@ Read on 2026-12-04, 09:31 to 09:45 PST. The judges' server was redeployed at 10:
 
 ## 10. What Kiro did not build
 
-- Most of the code was written with Claude Code, outside Kiro. That covers the orchestrator, the detector, teardown, the modeler, the Blender worker, the web client, the frame atlas and most of the infrastructure. By the commit counts in section 8, Kiro wrote 8.2% of the commits and 8.8% of the added lines. The hackathon rules say work done in another tool does not count, and we do not count it.
+- Most of the code was written with Claude Code, outside Kiro. That covers the orchestrator, the detector, teardown, the modeler, the Blender worker, the web client, the frame atlas and most of the infrastructure. By the commit counts in section 8, Kiro wrote 12.3% of the commits and 10.8% of the added lines. The hackathon rules say work done in another tool does not count, and we do not count it.
 - The steering files, hooks, agents and `mcp.json` were committed before the first Kiro trailer (2026-12-03). They are hand-written configuration, not Kiro output.
 - The live model runs in section 9 went through the backend, not through Kiro.
 - The recorded demo on the judges' site shows recorded answers. No model is called live there.
 
 ## 11. Credits
 
-`kirocrew usage --days 30` reported 617.15 credits over 157 turns, read at 11:00 PST on 2026-12-04 (section 2 has the day-by-day split). The Kiro account dashboard was not read.
+`kirocrew usage --days 30` reported 898.68 credits over 178 turns, read at 11:40 PST on 2026-12-04 (section 2 has the day-by-day split). The Kiro account dashboard was not read.
