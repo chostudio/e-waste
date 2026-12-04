@@ -147,7 +147,7 @@ export type SafetyReport = {
   disposal?: DisposalHandoff;
 };
 /**
- * Researcher output. 'confidence' is computed by code from confidence_basis, never by the model: +0.5 OCR and model agree on the model string, +0.3 a lookup validates an identifier, +0.2 three of four visual features match, -0.4 a conflicting identifier.
+ * Researcher output. 'confidence' is computed by code from confidence_basis, never by the model: +0.5 OCR and model agree on the model string, +0.3 a lookup validates an identifier, +0.3 the same brand and model are read by OCR on at least 2 distinct frames (label_read_consistent), +0.3 the user typed the model from the label (user_typed), +0.2 three of four visual features match, -0.4 a conflicting identifier.
  */
 export type VerifiedProduct = {
   verdict: "match" | "mismatch" | "ambiguous";
@@ -189,7 +189,14 @@ export type VerifiedProduct = {
    */
   hint?: string;
   confidence?: number;
-  confidence_basis?: ("ocr_model_agree" | "lookup_validated" | "visual_features_match" | "conflicting_identifier")[];
+  confidence_basis?: (
+    | "ocr_model_agree"
+    | "lookup_validated"
+    | "label_read_consistent"
+    | "user_typed"
+    | "visual_features_match"
+    | "conflicting_identifier"
+  )[];
   sources: SourceRef[];
 };
 
@@ -207,6 +214,7 @@ export interface Contracts {
   safety_report: SafetyReport;
   scene_plan: ScenePlan;
   step_graph: StepGraph;
+  user_identification: UserIdentification;
   user_inventory: UserInventory;
   verified_product: VerifiedProduct;
 }
@@ -986,6 +994,15 @@ export interface StepGraph {
       source?: string;
     }[]
   ];
+}
+/**
+ * The model number the user typed from the device label at the product-confirm pause (POST /api/jobs/{id}/identify). One version per answer. The Researcher searches with it as the strongest hint and records the basis item user_typed.
+ */
+export interface UserIdentification {
+  /**
+   * As typed, stripped of leading and trailing spaces; printable characters only.
+   */
+  model_text: string;
 }
 /**
  * Extra parts and tools the user says they have or will buy. Inventory items get ids prefixed 'inv_' so the Ideator validator can tell them apart from salvaged parts.

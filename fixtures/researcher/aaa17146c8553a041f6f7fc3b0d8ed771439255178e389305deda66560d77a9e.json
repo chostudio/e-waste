@@ -1,5 +1,5 @@
 {
-  "key": "5417c2abb48cafb1c7514df549a0d2580bf82908fac734de21c9b8094d9a555d",
+  "key": "aaa17146c8553a041f6f7fc3b0d8ed771439255178e389305deda66560d77a9e",
   "model_id": null,
   "prompt_version": 1,
   "request": {
@@ -103,6 +103,8 @@
           "enum": [
             "ocr_model_agree",
             "lookup_validated",
+            "label_read_consistent",
+            "user_typed",
             "visual_features_match",
             "conflicting_identifier"
           ],
