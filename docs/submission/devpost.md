@@ -45,8 +45,9 @@ criteria, mostly in EARS form. Each spec has a design that lists correctness pro
 - Kiro Crew built five features from their specs, requirements first and code last: the Ideator, the Manual
   order check, the Researcher stage, identify-by-label and label-aware frame choice.
 - For five stages that already existed (Detector, Media, Teardown, Safety gate, Modeler and Blender worker),
-  Kiro wrote the spec afterwards and tested the code against it. **Writing those specs and tests found 7 real
-  bugs, all fixed** (PRs #35, #36, #37, #39): a crop index that broke the 20-image limit, a raw ffmpeg command
+  Kiro wrote the spec afterwards and tested the code against it. **Writing those specs and tests found 6 real
+  bugs, and a live run found a 7th, all fixed** (PRs #35, #36, #37, #39): a crop index that broke the 20-image
+  limit (a Hypothesis property caught it), a raw ffmpeg command
   line leaking to the user, a wrong clip limit in an error message, a rounded upload limit, a blank safety step
   that a Hypothesis property caught, battery and drive variant rules that no code applied (found while tracing
   the spec), and a UL file number typed as an FCC ID (found by a live run, then written into the spec).
@@ -79,7 +80,8 @@ written with Claude Code, and `kiro-writeup.md` lists which tool built what.
 
 - The judges' site runs the whole recorded demo; replay jobs reach `ready` in 1.6 to 3.0 seconds.
 - Three live Nova runs on public videos read the brand right on all three, for $0.094 in total.
-- Spec-first Kiro work found and fixed 7 real bugs in code that already had tests.
+- Kiro specs and tests written after the code found 6 real bugs in code that already had tests, and a live run
+  found a 7th; all 7 are fixed.
 - The 3D teardown keeps every part at its real size in millimetres, and a fit check (`blender/fit.py`) measures
   overhang and clash between the parts of a scene plan.
 
