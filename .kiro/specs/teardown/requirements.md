@@ -110,6 +110,14 @@ Terms: a **guide** is an iFixit guide; the client returns its **record**, which 
 5. THE drive rule SHALL read the category and model line before the specs, and read the specs only WHEN that line says neither a hard drive nor an SSD; a mention that a negator precedes in its clause ("not a hybrid", "faster than any HDD", "no platters") SHALL NOT count. A "2.5in SATA hard drive" whose specs say "SSD cache" is a hard drive.
 6. THE Teardown SHALL NOT drop a part that carries a battery hazard (a template hazard of class `lithium_cell`, `button_cell` or `damaged_lithium`) on a guess: the mouse rule SHALL read the specs only, never the model name, and an AA or AAA that a hyphen or digit follows ("AA-100") is a name, not a cell. With no specs, no such part is dropped.
 
+## Requirement 12: Live output ceiling
+
+**User story:** As the operator, I want a live Teardown answer not to be cut off, without moving the recorded demo.
+
+1. WHEN the live provider is Nova, THE Teardown call SHALL allow 32000 output tokens.
+2. THE ceiling raise SHALL NOT change the canonical request or its replay key; `max_tokens` in `prompt.md` stays 16000.
+3. THE ceiling of every other stage SHALL stay the prompt's own `max_tokens`.
+
 ## Out of scope (not built yet, listed in `backend/README.md`)
 
 - The live iFixit client: the API key on every call, the guide search that walks `ancestors` and `children`, and the Redis cache of raw responses for at most 24 hours (spec input requirements 1 and 2). Only replay reads a record today; a live job fails with `LiveIfixitNotBuilt`.
