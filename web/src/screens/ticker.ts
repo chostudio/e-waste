@@ -1,6 +1,6 @@
 // The recorded demo arrives all at once: between two pauses every stage is already done. The ticker plays those
 // stages one after another, so the user sees the pipeline work. No React, so it is tested on its own.
-import type { StageStatus } from "../api/status";
+import { STAGE_LABELS, type StageStatus } from "../api/status";
 
 /** How long each stage shows as running, in milliseconds. */
 export const TICK_MS = 650;
@@ -20,4 +20,11 @@ export function tickerStages(stages: readonly StageStatus[], queue: readonly str
     if (at < 0) return stage;
     return { ...stage, status: at < step ? "done" : at === step ? "running" : "pending" };
   });
+}
+
+/** The lead line once `step` stages of `queue` have played: the running stage, then a closing line at the end. */
+export function tickerLead(queue: readonly string[], step: number): string {
+  const running = queue[step];
+  if (running === undefined) return "Done. Opening the result...";
+  return `${STAGE_LABELS[running] ?? running}...`;
 }
