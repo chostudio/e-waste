@@ -14,14 +14,35 @@
 {$SITE_HOST} {
 	encode zstd gzip
 
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		# shortcut: no CSP and a one-day HSTS, a stricter policy needs a pass over three.js blob and worker use.
+		Strict-Transport-Security "max-age=86400"
+	}
+
 	@backend path /api/* /admin/* /static/*
 	handle @backend {
 		reverse_proxy 127.0.0.1:18080
 	}
 
+	# Hashed build files never change under their name: cache them for good. A missing one is a plain 404, not the
+	# app's page (the fallback below would answer 200 with HTML, which a script tag then fails to parse), and the
+	# 404 is not cached.
+	handle /assets/* {
+		root * /srv/client
+		@found file
+		header @found Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# Everything else is revalidated on each visit (a 304 when unchanged), so a new build reaches a judge at once.
+	# A path without a file extension is an app route and gets index.html; one with an extension is a file or a 404.
 	handle {
 		root * /srv/client
-		try_files {path} /index.html
+		header Cache-Control "no-cache"
+		@route not path_regexp \.[A-Za-z0-9]+$
+		rewrite @route /index.html
 		file_server
 	}
 
