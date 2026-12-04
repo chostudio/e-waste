@@ -208,7 +208,7 @@ def _finding(target: str, hazard_class: str, own_step: str | None) -> Payload:
         "target": target,
         "hazard_class": hazard_class,
         "outcome": row.outcome,
-        "required_step": own_step or row.required_step,
+        "required_step": own_step if own_step and own_step.strip() else row.required_step,
         "origin": "rule",
         "rule_id": hazard_class,
     }
