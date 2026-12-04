@@ -1,8 +1,12 @@
 # First impression and detailed look: plan
 
-Written 2026-12-04 at 11:31 PT. Read-only checkout: `~/Developer/e-waste-design` (branch `feat/design-pass`, HEAD `1556b7d`). The submission is due at 14:00 PT. Synthesis C8 puts the visual freeze at about 12:45 PT, which leaves about 75 minutes of build. The "Build now" list below is about 75 minutes of required work, plus 15 minutes of optional items that are dropped first.
+Written 2026-12-04 at 11:31 PT. Read-only checkout: the design worktree (branch `feat/design-pass`, HEAD `1556b7d`). The submission is due at 14:00 PT. Synthesis C8 puts the visual freeze at about 12:45 PT, which leaves about 75 minutes of build. The "Build now" list below is about 75 minutes of required work, plus 15 minutes of optional items that are dropped first.
 
 ## What the code says (changes the syntheses)
+
+> **Superseded in part by `review.md` section 2.** Two statements below are false on `main`: `web/public/` already
+> exists (item 6), and `vA_pcb` carries a 180-degree rotation, so not every node has an identity transform
+> (item 1). The explode table in B2 is also replaced by the review's vertical-only table.
 
 1. **The detailed drive is an open drive with no lid.** `drive_detailed.glb` has 11 nodes: `vD_base`, `vD_base_detail`, `vD_head_flex_block`, `vD_head_arm`, `vD_head_dock`, `vA_pcb`, `vD_platter_1`, `vD_platter_clamp`, `vD_spindle_motor`, `vD_vcm_magnet_bottom`, `vD_vcm_top_plate`. Each one has an identity transform: positions are baked into the vertices, in metres with Y up, the same frame as `model.glb`. You see the platter, arm and magnets at once, so it is a good hero.
 2. **`kit_detailed.glb` is not a finished clock.** It is the kit laid out flat on a bench mat (`bench_mat_build` at z ≈ 0.19 m, hands lying flat beside it). Its names (`kit_*`) do not map onto the app's `inv_*` parts. Synthesis H1 ("show the finished clock live") would need assembled poses written by hand, so it moves to "After submission".
@@ -12,12 +16,12 @@ Written 2026-12-04 at 11:31 PT. Read-only checkout: `~/Developer/e-waste-design`
 6. **The entry chunk has no three.js today.** `App.tsx` loads `ManualScreen` lazily. `web/public/` does not exist, so the hero assets would be the first files in it. Caddy (`deploy/vm/Caddyfile`) serves `/srv/client` and already sets the type `model/gltf-binary` for `*.glb`.
 7. **The live-uploads flag is off by default** (`screens/start.ts`). So the only primary action on the judges' build is "Try the recorded demo", and it starts the replay, not the manual directly.
 8. **The old poster cannot be reused.** `shot-detailed-ao.png` is 1280x800 on a graphite `#10141c` background, from a different camera, so it would not crossfade cleanly. The poster has to be captured from the hero itself (item B5).
-9. **The laptop is on battery (49%, discharging).** Under the global rules, `vite build`, the test suites and any parallel agents need AC power. Otherwise run the checks on mini-a, which has uv and Node.
+9. **Heavy checks run on a separate machine.** `vite build` and the test suites run there, not on the laptop used for the demo.
 
 ## Build now (about 75 min required, plus 15 min optional)
 
 ### B1. Hero asset in the client (5 min)
-- **Files:** new `web/public/hero/drive.glb`, a copy of `~/Developer/e-waste/work/look/realtime/drive_detailed.glb` (486 KB). No fixture is touched.
+- **Files:** new `web/public/hero/drive.glb`, a copy of `work/look/realtime/drive_detailed.glb` (a git-ignored working folder) (486 KB). No fixture is touched.
 - **Libraries:** none.
 - **Acceptance:** after `npm run build`, `dist/hero/drive.glb` exists and its `shasum` matches the source.
 - **Sources:**
@@ -114,14 +118,14 @@ Written 2026-12-04 at 11:31 PT. Read-only checkout: `~/Developer/e-waste-design`
 - **Files:** new `web/public/hero/poster.webp`, plus one `<link rel="preload" as="image" href="/hero/poster.webp" fetchpriority="high">` in `web/index.html`.
 - **Capture:**
   - A dev-only query flag (`?poster`, read in `HeroScene`) holds progress at 0 (assembled, which is the intro's first frame, so the crossfade cannot be seen), turns the spin off and sets `preserveDrawingBuffer: true`.
-  - At 1440x900 in Chrome, take `canvas.toDataURL("image/png")` with alpha, decode it to PNG, then run `cwebp -q 82 -alpha_q 90` (cwebp is at `/opt/homebrew/bin/cwebp`).
+  - At 1440x900 in Chrome, take `canvas.toDataURL("image/png")` with alpha, decode it to PNG, then run `cwebp -q 82 -alpha_q 90`.
   - Target 60-200 KB.
 - **Acceptance:** with the network throttled, the poster and the live frame line up with no jump when the canvas fades in. The poster is transparent, so the grid shows through it as it does through the canvas.
 - **Sources:**
   - https://web.dev/articles/lcp
   - https://venusaurelia.com/en (`hero-sunset4k-desktop-poster.webp`)
 
-### B6. Checks, one look, review, push (about 10 min; needs AC power or mini-a)
+### B6. Checks, one look, review, push (about 10 min; runs on a separate machine)
 - `(cd web && npx tsc --noEmit && npm run build && npm test)`.
 - Entry chunk free of three.js: `grep -l WebGLRenderer web/dist/assets/index-*.js` must print nothing. `HeroScene` and `ManualScreen` must share one three.js chunk; check `dist/assets` names and sizes.
 - Look once at one small sheet: 1440x900 in Chrome and in Safari, the first frame and the exploded frame. Then, per the project rules: commit, `/code-review <level> 1556b7d..HEAD`, `review-done`, `git push`.
@@ -181,4 +185,4 @@ Written 2026-12-04 at 11:31 PT. Read-only checkout: `~/Developer/e-waste-design`
   - The poster is preloaded with `fetchpriority="high"`, the text is never faded, and the box is sized by `aspect-ratio`.
   - The canvas becomes visible only after its first drawn frame. With `frameloop="demand"` a missing `invalidate()` after load would leave the canvas empty, but it stays invisible over the poster rather than showing as a blank.
 - **Compression:** Caddy's `encode zstd gzip` may not compress `model/gltf-binary`. That is 486 KB at worst and it does not block anything. Check with `curl -sI -H 'Accept-Encoding: gzip'` on the VM after deploy.
-- **Time and power:** it is 11:31 PT now, with the freeze at about 12:45. If B3 is not rendering correctly by about 12:20, ship B4 with the poster only (still a big step up from the dashed outline) and keep the canvas behind a flag. The laptop is on battery: plug in before `npm run build` and the tests, or run them on mini-a.
+- **Time:** it is 11:31 PT now, with the freeze at about 12:45. If B3 is not rendering correctly by about 12:20, ship B4 with the poster only (still a big step up from the dashed outline) and keep the canvas behind a flag. Run `npm run build` and the tests on a separate machine.
