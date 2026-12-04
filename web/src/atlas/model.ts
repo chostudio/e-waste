@@ -141,6 +141,22 @@ export function tileOf(k: number, tile: Atlas["tile"]): { sheet: number; col: nu
   return { sheet: Math.floor(k / per), col: within % cols, row: Math.floor(within / cols) };
 }
 
+/** CSS that paints frame `k`'s tile from its sprite sheet, at whatever size the element is drawn. The sheets are
+ * already loaded for the map, so a picture shows this tile at once while its own preview file is still on the way. */
+export function tileBackground(
+  k: number,
+  tile: Atlas["tile"],
+): { backgroundImage: string; backgroundSize: string; backgroundPosition: string } {
+  const [, , cols, rows] = tile;
+  const { sheet, col, row } = tileOf(k, tile);
+  const at = (n: number, of: number) => (of > 1 ? (n * 100) / (of - 1) : 0);
+  return {
+    backgroundImage: `url(/atlas/sheet-${sheet}.webp)`,
+    backgroundSize: `${cols * 100}% ${rows * 100}%`,
+    backgroundPosition: `${at(col, cols)}% ${at(row, rows)}%`,
+  };
+}
+
 const FOLDERS: Record<Source, string> = { r: "real", f: "film", t: "top" };
 
 /** The preview picture of a frame. */
