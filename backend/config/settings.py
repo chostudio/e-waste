@@ -105,8 +105,12 @@ S3_PUBLIC_ENDPOINT_URL = os.environ.get("S3_PUBLIC_ENDPOINT_URL") or S3_ENDPOINT
 S3_BUCKET = os.environ.get("S3_BUCKET", "e-waste-dev")
 # Also the Bedrock client's region (agents/llm/providers.py).
 AWS_REGION = os.environ.get("AWS_REGION", "us-west-2")
-AWS_ACCESS_KEY_ID = os.environ.get("AWS_ACCESS_KEY_ID") or None
-AWS_SECRET_ACCESS_KEY = os.environ.get("AWS_SECRET_ACCESS_KEY") or None
+# The object store's own keys. S3_* wins, so a host with its own store (scripts/vm-live.sh) keeps the instance
+# role for Bedrock: the AWS_* names would also be read by boto3's credential chain for every other client.
+AWS_ACCESS_KEY_ID = os.environ.get("S3_ACCESS_KEY_ID") or os.environ.get("AWS_ACCESS_KEY_ID") or None
+AWS_SECRET_ACCESS_KEY = (
+    os.environ.get("S3_SECRET_ACCESS_KEY") or os.environ.get("AWS_SECRET_ACCESS_KEY") or None
+)
 # How long the presigned upload URL stays valid, and the largest video POST /uploaded accepts. A 30-second
 # 4K60 HEVC phone clip is about 220 MB.
 UPLOAD_URL_SECONDS = int(os.environ.get("UPLOAD_URL_SECONDS", "600"))

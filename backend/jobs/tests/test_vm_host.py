@@ -373,7 +373,13 @@ SHELL = sorted((ROOT / "scripts").glob("vm-*.sh")) + [VM / "ewaste-secrets", VM 
 
 
 def test_the_host_scripts_are_all_here():
-    assert [path.name for path in SHELL[:-2]] == ["vm-lib.sh", "vm-plan-z.sh", "vm-push.sh", "vm-up.sh"]
+    assert [path.name for path in SHELL[:-2]] == [
+        "vm-lib.sh",
+        "vm-live.sh",
+        "vm-plan-z.sh",
+        "vm-push.sh",
+        "vm-up.sh",
+    ]
 
 
 @pytest.mark.parametrize("path", SHELL, ids=lambda path: path.name)
@@ -384,7 +390,7 @@ def test_a_shell_script_parses_and_stops_on_the_first_error(path):
     assert "set -x" not in text and "xtrace" not in text, "a trace would print the secrets"
 
 
-@pytest.mark.parametrize("name", ["vm-up.sh", "vm-plan-z.sh", "vm-push.sh"])
+@pytest.mark.parametrize("name", ["vm-up.sh", "vm-live.sh", "vm-plan-z.sh", "vm-push.sh"])
 def test_every_repository_path_a_script_names_exists(name):
     text = (ROOT / "scripts" / name).read_text()
     named = set(re.findall(r"\b(?:deploy|scripts|fixtures|backend|web|schemas|templates)/[\w./-]*\w", text))
