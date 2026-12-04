@@ -428,3 +428,36 @@ def test_an_fcc_id_with_its_shape_is_still_looked_up__detector_8_4(monkeypatch):
     settled = rules.settle(answer, [])
     assert gather.lookups(settled["identifiers"], [], first_source=1, replay=True)
     assert asked == ["2AB12-XYZ"]
+
+
+def _cited(frames, used=()):
+    return {
+        "candidates": [],
+        "label_found": True,
+        "frames_used": list(used),
+        "identifiers": [{"type": "model", "value": "M1", "frames": list(frames), "ocr_agrees": False}],
+    }
+
+
+def test_positions_become_frame_numbers__detector_9_1():
+    settled = rules.settle(_cited([1, 3], used=[1]), [], known_frames=[0, 4, 8, 12])
+    assert settled["identifiers"][0]["frames"] == [0, 8]
+    assert settled["frames_used"] == [0, 8]
+
+
+def test_zero_based_positions_become_frame_numbers__detector_9_1():
+    settled = rules.settle(_cited([0, 3]), [], known_frames=[10, 20, 30, 40])
+    assert settled["identifiers"][0]["frames"] == [10, 40]
+
+
+def test_cited_numbers_that_fit_nothing_raise__detector_9_2():
+    with pytest.raises(ValueError):
+        rules.settle(_cited([2, 99]), [], known_frames=[10, 20, 30])
+
+
+def test_a_real_frame_number_keeps_every_cited_number__detector_9_3():
+    assert rules.settle(_cited([2, 10]), [], known_frames=[10, 20, 30])["identifiers"][0]["frames"] == [2, 10]
+
+
+def test_no_known_frames_changes_nothing__detector_9_4():
+    assert rules.settle(_cited([1, 2]), [])["identifiers"][0]["frames"] == [1, 2]

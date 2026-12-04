@@ -90,7 +90,10 @@ def run(job: Job, inputs: dict[str, Any]) -> dict[str, Any]:
     answer = llm.run(STAGE, _blocks(job, index), Detection, replay=job.replay)
     ocr_texts = [row["text"] for row in request.ocr_rows(index)]
     payload = rules.settle(
-        answer.model_dump(mode="json", by_alias=True, exclude_unset=True), ocr_texts, replay=job.replay
+        answer.model_dump(mode="json", by_alias=True, exclude_unset=True),
+        ocr_texts,
+        replay=job.replay,
+        known_frames=() if job.replay else [frame["index"] for frame in (index or {}).get("frames", [])],
     )
     validate(Kind.DETECTION_RESULT, payload)
     return {Kind.DETECTION_RESULT: payload}
