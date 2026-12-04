@@ -12,7 +12,10 @@ const HERO_MEDIA = "(min-width: 900px) and (hover: hover)";
 function canShowHero(): boolean {
   if (typeof window === "undefined" || !window.matchMedia(HERO_MEDIA).matches) return false;
   try {
-    return document.createElement("canvas").getContext("webgl2") !== null;
+    const probe = document.createElement("canvas").getContext("webgl2");
+    // Give the probe's context back at once: browsers cap how many a page may hold.
+    probe?.getExtension("WEBGL_lose_context")?.loseContext();
+    return probe !== null;
   } catch {
     return false;
   }
@@ -96,7 +99,14 @@ function DeviceView({ hero, setHero }: { hero: Hero; setHero: (next: Hero) => vo
       )}
       {hero.shown && (
         <div className="hero-controls">
-          <button type="button" disabled={!introDone} onClick={() => setTarget(open ? 0 : 1)}>
+          {/* aria-disabled, not disabled: the button keeps its focus and its name during the 2 s intro. */}
+          <button
+            type="button"
+            aria-disabled={!introDone}
+            onClick={() => {
+              if (introDone) setTarget(open ? 0 : 1);
+            }}
+          >
             {open ? "Close it up" : "Take it apart"}
           </button>
           <span className="hero-hint">Drag to turn</span>

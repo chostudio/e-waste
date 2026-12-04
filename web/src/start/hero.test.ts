@@ -8,7 +8,17 @@ import {
   OPEN_ORDER,
   partIdOf,
   partLiftMm,
+  restY,
 } from "./hero";
+
+describe("restY", () => {
+  it("keeps the rest height when a remount finds the node still lifted", () => {
+    const node = { position: { y: 0.004 }, userData: {} };
+    expect(restY(node)).toBe(0.004);
+    node.position.y = 0.004 + partLiftMm("platter_1", 1) / 1000; // the first visit left it open
+    expect(restY(node)).toBe(0.004);
+  });
+});
 
 // The node names of web/public/hero/drive.glb.
 const NODES = [

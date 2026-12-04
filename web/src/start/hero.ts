@@ -26,6 +26,21 @@ export const HERO_LIFT_MM: Readonly<Record<string, number>> = {
 /** The drive's lowest point in its own frame: the board's underside, in millimetres. */
 export const BOTTOM_MM = -1.6;
 
+/** The little of a three.js node that restY needs. */
+export interface Lifted {
+  position: { y: number };
+  userData: Record<string, unknown>;
+}
+
+/**
+ * A node's height at rest, recorded the first time it is asked for. useGLTF caches the scene, so a remounted
+ * start screen gets nodes the last visit left lifted; their position is no longer the rest height.
+ */
+export function restY(node: Lifted): number {
+  if (typeof node.userData.heroRestY !== "number") node.userData.heroRestY = node.position.y;
+  return node.userData.heroRestY as number;
+}
+
 /** A part's height offset at opening `s` (0 closed, 1 fully open), in millimetres. */
 export function partLiftMm(id: string, s: number): number {
   return (HERO_LIFT_MM[id] ?? 0) * s;

@@ -73,4 +73,10 @@ The web client's `/atlas` page (`web/public/atlas/`, made by `scripts/atlas/`) s
 | Our film, close-ups | stills of our film v1 | our own Blender scene | this repository's licence, except the generated pictures below |
 | Our scene from above | the same scene rendered again from one camera above the bench | our own Blender scene | the same |
 
+## The start screen's drive
+
+| File | What it is | Where it comes from | License |
+|---|---|---|---|
+| `web/public/hero/drive.glb` (486 kB, 20,240 triangles) | the open 3.5-inch drive shown live on the start screen | our own Blender model from the film (variant D), modelled by hand with a teardown video frame as reference; nothing generated or downloaded | this repository's licence |
+
 Generated pictures visible in our stills: the drive lid's label (Higgsfield `seedream_5_0_flash`) and the two tools of the table above. The page says so. No still from any other video is used: the reference frame of the clip `xDO8-BTKMlc`, which has no reuse licence, sits only in a hidden comparison collection of the Blender file, and `scripts/atlas/render_top.py` keeps that collection out of the render.

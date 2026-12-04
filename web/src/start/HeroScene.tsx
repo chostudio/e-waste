@@ -6,7 +6,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { type Group, MathUtils, type Object3D } from "three";
 import { addStudio } from "../viewer/Viewer";
-import { groupLiftMm, INTRO_END_S, introAt, partIdOf, partLiftMm, SPIN_RAD_PER_S, SPIN_S } from "./hero";
+import { groupLiftMm, INTRO_END_S, introAt, partIdOf, partLiftMm, restY, SPIN_RAD_PER_S, SPIN_S } from "./hero";
 
 export const HERO_URL = "/hero/drive.glb";
 useGLTF.preload(HERO_URL, false, true);
@@ -38,7 +38,7 @@ function Drive({ target, still, onReady, onIntroEnd }: Omit<HeroSceneProps, "onL
   const group = useRef<Group>(null);
   const parts = useMemo(() => {
     const found: { node: Object3D; id: string; base: number; opening: number }[] = [];
-    for (const node of scene.children) found.push({ node, id: partIdOf(node.name), base: node.position.y, opening: 0 });
+    for (const node of scene.children) found.push({ node, id: partIdOf(node.name), base: restY(node), opening: 0 });
     return found;
   }, [scene]);
   const clock = useRef(0);
