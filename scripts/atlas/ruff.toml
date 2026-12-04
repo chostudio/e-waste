@@ -1,0 +1,2 @@
+# The atlas scripts run outside the backend; same rules, wider lines.
+line-length = 120

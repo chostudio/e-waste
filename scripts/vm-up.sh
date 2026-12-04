@@ -141,3 +141,8 @@ public_check "$host" ewaste-daily-check.service ewaste-daily-check.timer caddy.s
 say "Phase 1 is up: https://$host"
 podman ps --format '{{.Names}}\t{{.Status}}'
 free -m | sed -n '1,2p'
+
+# A host in live mode stays in it: vm-up.sh put back the phase-1 Caddyfile, and vm-live.sh adds the store again.
+if [ -f "$etc_dir/live.env" ]; then
+  bash scripts/vm-live.sh
+fi
