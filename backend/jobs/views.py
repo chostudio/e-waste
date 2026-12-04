@@ -298,7 +298,8 @@ def pause_action(request: Request, job_id: UUID, action: str) -> Response:
     return Response(status_body(job))
 
 
-@api_view(["GET"])
+# HEAD is allowed because AR viewers and link checkers may probe a model URL before they fetch it.
+@api_view(["GET", "HEAD"])
 def demo_model_file(request: Request, name: str) -> FileResponse:
     """One file of the baked demo model: the GLB, the exploded GLB or USDZ, the thumbnail, the manifest."""
     path = demo.model_dir() / name
