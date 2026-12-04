@@ -29,6 +29,7 @@ fixtures/<stage>/         replay fixtures named by request SHA-256; fixtures/too
                           records; fixtures/demo/inputs.json holds the demo job's recorded pause inputs
 deploy/                   containers/, vm/ (Quadlet, Caddy), openshift/ (Kustomize base and overlays)
 scripts/kiro/             commands run by .kiro/hooks
+powers/e-waste-contracts/  Kiro Power (plugin.json, dev.kiro/, skills/): schema and spec-traceability checks; install: kiro-cli powers install ./powers/e-waste-contracts
 docs/                     architecture, research, kiro-inputs, kiro/usage-log.md
 ```
 
