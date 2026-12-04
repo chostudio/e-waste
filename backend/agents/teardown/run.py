@@ -85,7 +85,7 @@ def find(job: Job, verified: dict[str, Any]) -> rules.Found:
     template = None
     if name != NO_TEMPLATE:
         template = json.loads((templates_dir() / f"{name}.json").read_text(encoding="utf-8"))
-    return rules.Found(guides=guides, match=level, template=template)
+    return rules.Found(guides=guides, match=level, template=template, product=product)
 
 
 def prompt_inputs(job: Job, inputs: dict[str, Any]) -> list[Block]:
