@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+from celery.exceptions import SoftTimeLimitExceeded
 
 from agents.media import run as media
 from agents.media.index import INDEX_KEY
@@ -103,3 +104,45 @@ def test_a_video_replaced_after_the_upload_check_is_refused_before_decoding__med
     with pytest.raises(media.MediaError, match="changed after it was uploaded"):
         media.run(job, {})
     assert keys_under(storage.job_prefix(job.id)) == [storage.video_key(job.id)]
+
+
+def test_a_failure_with_a_path_in_it_reaches_the_client_as_a_plain_sentence__media_11_1(
+    ffmpeg, s3, tmp_path, monkeypatch
+):
+    def full_disk(prefix, video_key, workdir, **kwargs):
+        raise OSError(28, "No space left on device", str(workdir / "video"))
+
+    monkeypatch.setattr(media, "process", full_disk)
+    job = Job.objects.create()
+    with pytest.raises(ValueError) as caught:
+        media.run(job, {})
+    message = str(caught.value)
+    assert message == media.UNEXPECTED_FAILURE
+    assert "/" not in message and "media-" not in message and "No space" not in message
+    assert isinstance(caught.value.__cause__, OSError)  # the log keeps the real cause
+
+
+def test_a_sentence_for_the_client_and_the_time_limit_pass_through_unchanged__media_11_1(
+    ffmpeg, s3, monkeypatch
+):
+    def refuse(prefix, video_key, workdir, **kwargs):
+        raise media.MediaError("No video was uploaded for this job.")
+
+    monkeypatch.setattr(media, "process", refuse)
+    with pytest.raises(media.MediaError, match="No video was uploaded for this job."):
+        media.run(Job.objects.create(), {})
+
+    def slow(prefix, video_key, workdir, **kwargs):
+        raise SoftTimeLimitExceeded()
+
+    monkeypatch.setattr(media, "process", slow)
+    with pytest.raises(SoftTimeLimitExceeded):
+        media.run(Job.objects.create(), {})
+
+
+def test_an_unreadable_frame_is_named_without_its_file__media_11_1(tmp_path):
+    frame = tmp_path / "f_001.jpg"
+    frame.write_bytes(b"not a jpeg")
+    with pytest.raises(media.video.VideoError) as caught:
+        media.video.read(frame)
+    assert "f_001" not in str(caught.value) and "/" not in str(caught.value)

@@ -107,6 +107,8 @@ Terms: a **guide** is an iFixit guide; the client returns its **record**, which 
 2. DROPPING a part SHALL remove it from `parts`, from every `access_path`, and every fastener and hazard that names it; a hazard of another part SHALL stay.
 3. WHEN the evidence supports no rule, or supports two that disagree, THE Teardown SHALL drop nothing.
 4. EVERY variant rule that a template part carries SHALL have a rule in code that names the same parts.
+5. THE drive rule SHALL read the category and model line before the specs, and read the specs only WHEN that line says neither a hard drive nor an SSD; a mention that a negator precedes in its clause ("not a hybrid", "faster than any HDD", "no platters") SHALL NOT count. A "2.5in SATA hard drive" whose specs say "SSD cache" is a hard drive.
+6. THE Teardown SHALL NOT drop a part that carries a battery hazard (a template hazard of class `lithium_cell`, `button_cell` or `damaged_lithium`) on a guess: the mouse rule SHALL read the specs only, never the model name, and an AA or AAA that a hyphen or digit follows ("AA-100") is a name, not a cell. With no specs, no such part is dropped.
 
 ## Out of scope (not built yet, listed in `backend/README.md`)
 

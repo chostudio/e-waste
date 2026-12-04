@@ -50,7 +50,46 @@ def test_a_drive_that_says_ssd_and_has_no_hard_drive_word_is_an_ssd__teardown_11
 def test_a_hard_drive_word_outranks_ssd_and_the_plain_hard_drive_phrase_comes_last__teardown_11_1():
     assert gone("drive_25", category="hybrid SSD drive") == variants.SSD_ONLY
     assert gone("drive_25", category="2.5in SATA hard drive") == variants.SSD_ONLY
-    assert gone("drive_25", category="2.5in SATA hard drive", note="SSD cache") == variants.HARD_DRIVE_ONLY
+    # The plain phrase comes last among the words of one line or of the specs.
+    assert gone("drive_25", category="2.5in SATA drive", note="SSD, hard drive") == variants.HARD_DRIVE_ONLY
+
+
+def test_the_category_and_model_line_outranks_the_specs__teardown_11_5():
+    # This asserted HARD_DRIVE_ONLY before: it let an "SSD cache" spec turn a hard drive into an SSD and
+    # drop its platters, heads and motor (requirement 11.5 replaces it).
+    assert gone("drive_25", category="2.5in SATA hard drive", note="SSD cache") == variants.SSD_ONLY
+    assert gone("drive_25", category="2.5in SATA SSD", note="no platters, 5400 rpm class") == (
+        variants.HARD_DRIVE_ONLY
+    )
+    assert gone("drive_25", category="2.5in SATA drive", model="WD Blue SSD", rpm="5400 rpm") == (
+        variants.HARD_DRIVE_ONLY
+    )  # the line decides, so its SSD word counts and the rpm in the specs does not
+    assert gone("drive_25", category="2.5in SATA drive", model="WD", note="SSD cache") == (
+        variants.HARD_DRIVE_ONLY
+    )  # neither word on the line: the specs decide
+
+
+@pytest.mark.parametrize(
+    "spec",
+    [
+        {"speed": "faster than any HDD"},
+        {"type": "not a hybrid"},
+        {"note": "no platters"},
+        {"note": "without moving platters"},
+        {"note": "unlike a 5400 rpm drive"},
+    ],
+)
+def test_a_negated_hard_drive_word_does_not_make_a_hard_drive__teardown_11_5(spec):
+    assert gone("drive_25", category="2.5in SATA drive", flash="NAND", **spec) == variants.HARD_DRIVE_ONLY
+    # Alone it is no evidence either way.
+    assert gone("drive_25", category="2.5in SATA drive", **spec) == set()
+
+
+def test_a_denial_does_not_reach_across_a_clause__teardown_11_5():
+    assert gone("drive_25", category="2.5in SATA drive", note="not an SSD, 5400 rpm") == variants.SSD_ONLY
+    assert gone("drive_25", category="2.5in SATA drive", note="SSD (not a hybrid)") == (
+        variants.HARD_DRIVE_ONLY
+    )
 
 
 def test_a_drive_with_no_such_word_keeps_every_part__teardown_11_3():
@@ -94,6 +133,9 @@ def test_the_antennas_go_when_they_are_said_to_be_fixed__teardown_11_1_11_3(spec
     ("text", "expected"),
     [
         ("runs on 1 AA battery", {"coin_cell", "rechargeable_cell"}),
+        ("non-rechargeable, 1 AA", {"coin_cell", "rechargeable_cell"}),
+        ("CR2032 coin cell, not rechargeable", {"batteries", "rechargeable_cell"}),
+        ("AA-100 receiver", set()),
         ("2 AAA cells", {"coin_cell", "rechargeable_cell"}),
         ("CR2032 coin cell", {"batteries", "rechargeable_cell"}),
         ("built-in battery, USB charging", {"batteries", "coin_cell"}),
@@ -104,6 +146,19 @@ def test_the_antennas_go_when_they_are_said_to_be_fixed__teardown_11_1_11_3(spec
 )
 def test_a_mouse_keeps_the_one_power_source_it_names__teardown_11_1_11_3(text, expected):
     assert gone("wireless_mouse", category="wireless mouse", power=text) == expected
+
+
+@pytest.mark.parametrize("model", ["AA-100", "AAA2", "CR2032 Pro", "Rechargeable Max", "coin cell edition"])
+def test_a_mouse_model_name_drops_no_cell__teardown_11_6(model):
+    assert gone("wireless_mouse", category="wireless mouse", model=model) == set()
+    assert gone("wireless_mouse", category=f"wireless mouse {model}", model=model, bluetooth="5.0") == set()
+
+
+def test_the_specs_alone_drop_a_mouse_cell_even_when_the_name_says_otherwise__teardown_11_6():
+    assert gone("wireless_mouse", category="wireless mouse", model="CR2032 Pro", power="1 AA") == {
+        "coin_cell",
+        "rechargeable_cell",
+    }
 
 
 def test_a_template_with_no_variant_rule_drops_nothing__teardown_11_3():
@@ -157,6 +212,22 @@ WORDS = [
     "mah",
     "wireless mouse",
 ]
+
+
+def battery_parts(category: str) -> set[str]:
+    kinds = {"lithium_cell", "button_cell", "damaged_lithium"}
+    return {entry["part"] for entry in template(category)["hazards"] if entry["hazard_class"] in kinds}
+
+
+@hypothesis_settings(max_examples=200, deadline=None)
+@given(
+    category=st.sampled_from(sorted(variants.RULES)),
+    name=st.lists(st.sampled_from(WORDS), max_size=8).map(" ".join),
+)
+def test_no_part_with_a_battery_hazard_is_dropped_by_a_name_alone__teardown_11_6(category, name):
+    # No specs at all: only the category and model say anything, and that is a guess.
+    names = variants.dropped(template(category), product("device " + name, model=name))
+    assert not names & battery_parts(category)
 
 
 @hypothesis_settings(max_examples=150, deadline=None)

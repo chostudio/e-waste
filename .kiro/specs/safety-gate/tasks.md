@@ -9,7 +9,7 @@ The gate was written first and specified second. Each task names the code that b
 - [x] 5. Damaged lithium replaces lithium cell, step included; hot glue and hot air are not heat. Property 5. _Requirements: 1.6_
 - [x] 6. A lithium cell is never below `warn_constrain`. Property 6. _Requirements: 1.7_
 - [x] 7. A valid, pure, deterministic report; order of parts and hazards does not matter; more evidence never lowers a target. Properties 4, 7 and 8. _Requirements: 1.8, 1.9_
-- [x] 8. Merge of model findings (`rules.merge_model_findings`, tests in `test_merge.py`): repeats dropped, outcome from the row, nothing below a rule, a damaged cell replaces an intact one, outcome and forbidden parts recomputed. Properties 12 to 16. _Requirements: 2.1, 2.2, 3.1, 3.2, 3.3_
+- [x] 8. Merge of model findings (`rules.merge_model_findings`, tests in `test_merge.py`): only repeats dropped, outcome and step from the row, a weaker class beside a stronger rule kept, a damaged cell replaces an intact one, outcome and forbidden parts recomputed. Properties 12 to 16. _Requirements: 2.1, 2.2, 3.1, 3.2, 3.3, 3.4, 3.5_
 - [x] 9. Blocked job and card (`handoff.card`, tests in `test_handoff.py`): reason, do now, do not, one card for each `block_job` class, most urgent first, manufacturer contact for damaged lithium only, no card without a block. Properties 9 and 17. _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.10_
 - [x] 10. A blocked job ends `blocked` and never reaches the Ideator (`test_stage.py`, with the pipeline). _Requirements: 4.9_
 - [x] 11. Forbidden parts equal the `block_part` and `warn_constrain` targets, once each. Property 10. _Requirements: 5.1, 5.2_

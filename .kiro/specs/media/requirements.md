@@ -119,5 +119,5 @@ Not built: input requirement 8 (reuse stored frames and OCR rows when the video 
 
 #### Acceptance criteria
 
-1. EVERY failure of this stage on a user's video SHALL raise a `ValueError` whose message is a plain sentence for the client: no command line, no path, no ffmpeg output.
+1. EVERY failure of this stage on a user's video SHALL raise a `ValueError` whose message is a plain sentence for the client: no command line, no path, no ffmpeg output, no frame file name. Any other exception that the stage raises on a user's video (an OSError, say) SHALL reach the client as one fixed plain sentence, with the real cause in the log only; the time limit is worded by the orchestrator.
 2. WHEN the stage fails before it stores images, THE job prefix SHALL hold nothing but the video.

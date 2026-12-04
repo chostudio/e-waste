@@ -37,9 +37,11 @@ Terms: a **target** is a PartsList part id or `device`. A **finding** is one ent
 
 #### Acceptance criteria
 
-1. A model finding SHALL be dropped WHEN its outcome is lower than the most severe outcome that a rule set for the same target.
+1. A model finding SHALL NOT lower the most severe outcome of its target: the merge only adds findings, and the one change to a rule finding is the replacement in 3.2.
 2. A model finding SHALL NOT remove or change a rule finding, except that a model `damaged_lithium` replaces a rule `lithium_cell` on the same target (1.6).
 3. A model finding's outcome SHALL be the outcome of its hazard class's row, whatever outcome the model wrote, so that a model cannot clear a lithium cell (1.7) and cannot block a job with a class that has no disposal card (4.10).
+4. A model finding SHALL be dropped only WHEN it repeats a hazard class already on its target (or is an intact `lithium_cell` beside a `damaged_lithium`); it SHALL NOT be dropped because its row is below the target's most severe outcome, so that a `lithium_cell` rule finding and a model `loose_magnets` finding on one part both stay.
+5. A model finding's `required_step` SHALL be the `required_step` of its class's row, whatever text the model wrote, so that a blank or weaker step cannot reach the report.
 
 ## Requirement 4: A blocked job ends with a disposal card
 
