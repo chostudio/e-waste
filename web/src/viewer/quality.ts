@@ -49,3 +49,12 @@ export function nextQuality(quality: Quality, report: Report, deviceRatio: numbe
   }
   return { ratio: report === "up" ? maxPixelRatio(deviceRatio) : 1, last: report, swings, settled: false };
 }
+
+/**
+ * Whether the viewer draws ambient occlusion (the darkening in corners and under parts). It costs one more depth
+ * and normal pass a frame, so it goes off with the first "down" report and comes back with an "up". Once the
+ * ratio has settled, the report that settled it decides.
+ */
+export function occlusionOn(quality: Quality): boolean {
+  return quality.last !== "down";
+}

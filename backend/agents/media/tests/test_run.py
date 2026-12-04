@@ -172,7 +172,7 @@ def test_a_header_that_understates_the_length_does_not_get_the_video_through__me
     monkeypatch.setattr(media.video, "duration_seconds", lambda ffmpeg, source: 5.0)
     job = Job.objects.create()
     upload(job, make_clip(ffmpeg, tmp_path / "long.mp4", seconds=45, size="64x48", rate=1))
-    with pytest.raises(media.video.VideoError, match="longer than the 31-second limit"):
+    with pytest.raises(media.MediaError, match="longer than the 30-second limit"):
         media.run(job, {})
 
 

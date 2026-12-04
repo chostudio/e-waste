@@ -43,7 +43,7 @@ hooks:
       type: command
       command: bash scripts/kiro/usage-log.sh
     timeout: 15
-  # Fast mode: schema check and ruff only, about 2 s. The full suite stays in the PostTaskExec hook.
+  # Fast mode: schema check and ruff only, 0.25 s by hand. The full suite stays in the PostTaskExec hook.
   - name: e-waste-dev-post-task-checks
     trigger: Stop
     action:

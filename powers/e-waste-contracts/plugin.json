@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "e-waste-contracts",
+  "version": "1.0.0",
+  "description": "Keep the e-waste JSON Schema contracts, their examples and the Kiro specs consistent: run the schema check and the spec traceability check, with the stage order and the eight invariants at hand",
+  "author": {
+    "name": "e-waste team"
+  },
+  "keywords": [
+    "schema", "schemas", "contract", "contracts", "json schema", "invariant", "traceability",
+    "PartsList", "ScenePlan", "StepGraph", "SafetyReport", "BuildIdeas", "VerifiedProduct",
+    "DetectionResult", "ModelManifest", "ChosenBuild", "UserInventory", "stage handoff"
+  ],
+  "repository": "https://github.com/chostudio/e-waste",
+  "license": "MIT"
+}

@@ -74,14 +74,14 @@ def texts(artifacts: dict[str, Any]) -> list[str]:
 # The demo job and the request
 
 
-def test_the_demo_job_replays_the_seeded_example__modeler_1():
+def test_the_demo_job_replays_the_seeded_example__modeler_6_4():
     """The committed seeded fixture (`seed_fixture modeler`) is the demo's answer."""
     artifacts = chain()
     expected = artifacts.pop("scene_plan")
     assert run(Job(replay=True), artifacts) == {"scene_plan": expected}
 
 
-def test_the_committed_fixture_is_the_one_seed_fixture_writes__modeler_1(settings, tmp_path):
+def test_the_committed_fixture_is_the_one_seed_fixture_writes__modeler_6_4(settings, tmp_path):
     """Rerun `seed_fixture modeler` after a change to the prompt, the output model or the demo's inputs."""
     committed = Path(settings.FIXTURES_ROOT)
     settings.FIXTURES_ROOT = tmp_path
@@ -92,7 +92,7 @@ def test_the_committed_fixture_is_the_one_seed_fixture_writes__modeler_1(setting
     assert path.read_bytes() == (committed / "modeler" / path.name).read_bytes()
 
 
-def test_the_dimension_table_is_the_one_the_template_names__modeler_1():
+def test_the_dimension_table_is_the_one_the_template_names__modeler_3_3():
     """The pc_fan template names pc_fan_120.json: the file name is never guessed from the category."""
     tables = settings.DATA_ROOT / "templates" / "dimensions"
     for name, file in (("hdd_demo", "hdd_35.json"), ("pc_fan", "pc_fan_120.json")):
@@ -100,7 +100,7 @@ def test_the_dimension_table_is_the_one_the_template_names__modeler_1():
         assert (ref, table) == (f"templates/dimensions/{file}", json.loads((tables / file).read_text()))
 
 
-def test_no_template_or_a_template_without_a_table_gives_no_table__modeler_1():
+def test_no_template_or_a_template_without_a_table_gives_no_table__modeler_3_3():
     parts_list = chain()["parts_list"]
     template = next(source for source in parts_list["sources"] if source["kind"] == "template")
     template["ref"] = "templates/categories/usb_charger.json"  # its dimensions_ref is null
@@ -113,14 +113,14 @@ def test_no_template_or_a_template_without_a_table_gives_no_table__modeler_1():
     "ref",
     ["schemas/examples/hdd_demo/parts_list.json", "templates/categories/../../fixtures/demo/inputs.json"],
 )
-def test_a_template_outside_templates_is_refused__modeler_1(ref):
+def test_a_template_outside_templates_is_refused__modeler_3_3(ref):
     parts_list = chain()["parts_list"]
     next(source for source in parts_list["sources"] if source["kind"] == "template")["ref"] = ref
     with pytest.raises(TemplateError, match="is not a file in templates/categories/"):
         dimension_table(parts_list)
 
 
-def test_the_request_names_what_the_plan_holds__modeler_1():
+def test_the_request_names_what_the_plan_holds__modeler_6_3():
     lines = texts(chain())[-1].splitlines()
     assert lines[1:] == [
         "- One part for each PartsList part the steps use, with its PartsList id: pcb, lid, head_dock, "
@@ -134,7 +134,7 @@ def test_the_request_names_what_the_plan_holds__modeler_1():
     ]
 
 
-def test_the_envelope_falls_back_to_the_table_and_may_be_missing__modeler_2():
+def test_the_envelope_falls_back_to_the_table_and_may_be_missing__modeler_4_4():
     artifacts = chain()
     del artifacts["verified_product"]["product"]["dimensions_mm"]
     assert texts(artifacts)[-1].splitlines()[-1] == (
@@ -146,7 +146,7 @@ def test_the_envelope_falls_back_to_the_table_and_may_be_missing__modeler_2():
     assert request.envelope_text(inputs).startswith("- No envelope applies")
 
 
-def test_rewording_the_manual_keeps_the_request__modeler_1():
+def test_rewording_the_manual_keeps_the_request__modeler_6_3():
     artifacts = chain()
     before = texts(artifacts)
     for each in artifacts["step_graph"]["steps"]:
@@ -157,7 +157,7 @@ def test_rewording_the_manual_keeps_the_request__modeler_1():
     assert texts(artifacts) != before
 
 
-def test_the_step_graph_the_manual_stores_gives_the_demo_request__modeler_1():
+def test_the_step_graph_the_manual_stores_gives_the_demo_request__modeler_6_3():
     """The Manual's output model stores [0, 0, 100] as [0.0, 0.0, 100.0]; the request must not change."""
     artifacts = chain()
     stored = Manual.model_validate(artifacts["step_graph"]).model_dump(mode="json", exclude_unset=True)
@@ -171,7 +171,7 @@ def test_the_step_graph_the_manual_stores_gives_the_demo_request__modeler_1():
 
 
 @pytest.mark.parametrize("name", CHAINS)
-def test_every_example_plan_passes_every_rule__modeler_1_2_3(name):
+def test_every_example_plan_passes_every_rule__modeler_6_5(name):
     artifacts = chain(name)
     assert problems(artifacts) == []
     assert rules.tidy(artifacts["scene_plan"]) == artifacts["scene_plan"]
@@ -181,14 +181,14 @@ def test_every_example_plan_passes_every_rule__modeler_1_2_3(name):
 # Requirement 1: what the plan holds
 
 
-def test_a_part_the_steps_animate_must_be_in_the_plan__modeler_1():
+def test_a_part_the_steps_animate_must_be_in_the_plan__modeler_1_1_1_4():
     found = problems(without(chain(), "lid"))
     # The worker's wording (blender/scene_rules.py, camera_presets).
     assert "step 'teardown_01': anim target 'lid' is not a part of the scene plan" in found
     assert "step 'teardown_01': camera focus 'lid' is not a part of the scene plan" in found
 
 
-def test_a_part_a_step_lists_must_be_in_the_plan__modeler_1():
+def test_a_part_a_step_lists_must_be_in_the_plan__modeler_1_1():
     artifacts = chain()
     artifacts["step_graph"]["steps"][2]["parts"].append("spindle_motor")
     assert "step 'teardown_03': part 'spindle_motor' is not a part of the scene plan" in problems(
@@ -196,7 +196,7 @@ def test_a_part_a_step_lists_must_be_in_the_plan__modeler_1():
     )
 
 
-def test_static_context_parts_are_optional__modeler_1():
+def test_static_context_parts_are_optional__modeler_1_3():
     artifacts = chain()
     plan = artifacts["scene_plan"]
     moved = {step["anim"]["target"] for step in artifacts["step_graph"]["steps"]}
@@ -210,7 +210,7 @@ def test_static_context_parts_are_optional__modeler_1():
     assert problems(artifacts) == []
 
 
-def test_each_mapped_tool_is_in_the_plan_and_no_other__modeler_1():
+def test_each_mapped_tool_is_in_the_plan_and_no_other__modeler_2_2_2_3():
     found = problems(without(chain(), "torx_screwdriver"))
     assert any("tool part 'torx_screwdriver' in the plan" in problem for problem in found)
     fan = chain("pc_fan")
@@ -218,7 +218,7 @@ def test_each_mapped_tool_is_in_the_plan_and_no_other__modeler_1():
     assert "tool part 'spudger' is in the plan, but no step maps to it in the tool table" in problems(fan)
 
 
-def test_an_inventory_item_no_step_uses_is_not_in_the_plan__modeler_1():
+def test_an_inventory_item_no_step_uses_is_not_in_the_plan__modeler_1_2():
     artifacts = chain()
     extra = copy.deepcopy(part(artifacts, "inv_aa_battery")) | {"id": "inv_spare_battery"}
     artifacts["scene_plan"]["parts"].append(extra)
@@ -227,7 +227,7 @@ def test_an_inventory_item_no_step_uses_is_not_in_the_plan__modeler_1():
     )
 
 
-def test_device_parts_are_shapes_and_tools_are_cached_assets__modeler_1():
+def test_device_parts_are_shapes_and_tools_are_cached_assets__modeler_2_4():
     artifacts = chain()
     lid = part(artifacts, "lid")
     lid.update(shape="cached_asset", asset_ref="lid")
@@ -242,7 +242,7 @@ def test_device_parts_are_shapes_and_tools_are_cached_assets__modeler_1():
     assert "tool part 'spudger' is a cached_asset whose asset_ref is 'spudger'" in found
 
 
-def test_a_shape_needs_the_dims_it_reads__modeler_1():
+def test_a_shape_needs_the_dims_it_reads__modeler_3_1():
     artifacts = chain()
     del part(artifacts, "platter_1")["dims"]["inner_diameter"]
     assert "part 'platter_1': shape 'ring' needs 'inner_diameter' in its dims" in rules.problems(
@@ -250,7 +250,7 @@ def test_a_shape_needs_the_dims_it_reads__modeler_1():
     )
 
 
-def test_sizes_come_from_the_dimension_table__modeler_1():
+def test_sizes_come_from_the_dimension_table__modeler_3_2():
     artifacts = chain()
     part(artifacts, "platter_1")["dims"]["diameter"] = 97.0
     part(artifacts, "inv_fender_washers")["dims"]["thickness"] = 1.5
@@ -266,7 +266,7 @@ def test_sizes_come_from_the_dimension_table__modeler_1():
     assert any("is drawn as a disc, but the dimension table" in problem for problem in problems(speaker))
 
 
-def test_a_parts_pieces_stay_inside_its_own_shape__modeler_1():
+def test_a_parts_pieces_stay_inside_its_own_shape__modeler_3_5():
     artifacts = chain()
     arm = part(artifacts, "head_arm")  # a 60 x 12 x 3 box
     arm["pieces"] = [
@@ -284,7 +284,7 @@ def test_a_parts_pieces_stay_inside_its_own_shape__modeler_1():
     ]
 
 
-def test_a_rounded_corner_fits_its_box_and_a_piece_has_the_dims_it_reads__modeler_1():
+def test_a_rounded_corner_fits_its_box_and_a_piece_has_the_dims_it_reads__modeler_3_4_3_5():
     artifacts = chain()
     part(artifacts, "vcm_top_plate")["dims"]["corner_radius"] = 15.5  # the plate is 40 x 30
     part(artifacts, "spindle_motor")["dims"]["corner_radius"] = 2.0
@@ -298,7 +298,7 @@ def test_a_rounded_corner_fits_its_box_and_a_piece_has_the_dims_it_reads__modele
     ]
 
 
-def test_tidy_drops_the_nulls_of_a_piece__modeler_1():
+def test_tidy_drops_the_nulls_of_a_piece__modeler_6_2():
     plan = chain()["scene_plan"]
     part({"scene_plan": plan}, "head_arm")["pieces"] = [
         {"shape": "box", "dims": {"x": 60.0, "y": 12.0, "z": 3.0, "diameter": None}, "offset": None}
@@ -314,7 +314,7 @@ def test_tidy_drops_the_nulls_of_a_piece__modeler_1():
 # Requirement 2: the envelope
 
 
-def test_a_device_part_outside_the_envelope_is_reported__modeler_2():
+def test_a_device_part_outside_the_envelope_is_reported__modeler_4_1():
     artifacts = chain()
     part(artifacts, "lid")["position"] = [0, 0, 30.0]
     # The worker's wording (blender/scene_rules.py, check_envelope).
@@ -330,7 +330,7 @@ BAKED = json.loads((Path(settings.FIXTURES_ROOT) / "demo" / "model" / "manifest.
 @pytest.mark.parametrize(
     "baked", [entry for entry in BAKED["parts"] if entry["id"] not in rules.TOOL_PARTS], ids=lambda e: e["id"]
 )
-def test_a_part_is_measured_as_blender_measured_the_demo__modeler_2(baked):
+def test_a_part_is_measured_as_blender_measured_the_demo__modeler_4_1(baked):
     """The boxes in the baked demo manifest come from Blender (fixtures/demo/model/). They include the arm
     turned 25 degrees about Z, the clock movement turned -20 degrees and the battery laid on its side."""
     box = rules.bounding_box(part(chain(), baked["id"]))
@@ -338,7 +338,7 @@ def test_a_part_is_measured_as_blender_measured_the_demo__modeler_2(baked):
         assert box[end] == pytest.approx(baked["bbox_mm"][end], abs=1e-3)
 
 
-def test_a_part_turned_out_of_the_envelope_is_reported__modeler_2():
+def test_a_part_turned_out_of_the_envelope_is_reported__modeler_4_1():
     """Turned 90 degrees about X, the arm's 12 mm width stands up: still inside. About Y, its 60 mm length
     stands up and leaves the 26.1 mm deep drive."""
     artifacts = chain()
@@ -350,7 +350,7 @@ def test_a_part_turned_out_of_the_envelope_is_reported__modeler_2():
     )
 
 
-def test_tools_and_inventory_items_on_the_bench_are_exempt__modeler_2():
+def test_tools_and_inventory_items_on_the_bench_are_exempt__modeler_4_3():
     artifacts = chain()
     part(artifacts, "inv_clock_movement")["position"] = [400, -400, 8]
     part(artifacts, "torx_screwdriver")["position"] = [-400, 0, 13.5]
@@ -361,7 +361,7 @@ def test_tools_and_inventory_items_on_the_bench_are_exempt__modeler_2():
 
 
 @pytest.mark.parametrize("bad", ["Lid", "lid-plate", "2lid", "l" * 64, "lid plate"])
-def test_a_part_id_that_cannot_be_a_node_name_is_reported__modeler_3(bad):
+def test_a_part_id_that_cannot_be_a_node_name_is_reported__modeler_5_2(bad):
     artifacts = chain()
     part(artifacts, "base")["id"] = bad
     assert any(
@@ -369,7 +369,7 @@ def test_a_part_id_that_cannot_be_a_node_name_is_reported__modeler_3(bad):
     )
 
 
-def test_a_repeated_id_and_a_broken_parent_are_reported_in_the_workers_words__modeler_3():
+def test_a_repeated_id_and_a_broken_parent_are_reported_in_the_workers_words__modeler_5_1_5_3():
     artifacts = chain()
     artifacts["scene_plan"]["parts"].append(copy.deepcopy(part(artifacts, "base")))
     part(artifacts, "head_flex_block")["parent"] = "head_rail"
@@ -384,7 +384,7 @@ def test_a_repeated_id_and_a_broken_parent_are_reported_in_the_workers_words__mo
 # Requirement 5: the pre-baked demo scene
 
 
-def test_the_demo_scene_is_baked_with_the_demo_fixtures__modeler_5():
+def test_the_demo_scene_is_baked_with_the_demo_fixtures__modeler_8_1():
     """Invariant 8: every plan part appears exactly once in the manifest, and every step appears in it."""
     model = Path(settings.FIXTURES_ROOT) / "demo" / "model"
     manifest = json.loads((model / "manifest.json").read_text())
@@ -402,7 +402,7 @@ def test_the_demo_scene_is_baked_with_the_demo_fixtures__modeler_5():
 # A broken answer: replayed, it fails the stage; live, it gets the repair retry
 
 
-def test_a_replayed_answer_that_breaks_a_rule_fails_the_stage__modeler_1(settings, tmp_path):
+def test_a_replayed_answer_that_breaks_a_rule_fails_the_stage__modeler_6_1(settings, tmp_path):
     settings.FIXTURES_ROOT = tmp_path
     artifacts = chain()
     broken = without(copy.deepcopy(artifacts), "lid").pop("scene_plan")
@@ -435,7 +435,7 @@ class ParsingClient:
         return Response()
 
 
-def test_a_live_answer_that_breaks_a_rule_gets_the_repair_retry__modeler_1(settings, monkeypatch):
+def test_a_live_answer_that_breaks_a_rule_gets_the_repair_retry__modeler_6_1(settings, monkeypatch):
     artifacts = chain()
     expected = artifacts.pop("scene_plan")
     broken = copy.deepcopy(expected)
@@ -462,7 +462,7 @@ optional_nulls = st.lists(
     picks=st.lists(st.tuples(st.integers(0, 30), optional_nulls), max_size=6),
     export=st.lists(st.sampled_from(rules.EXPORT_NOT_NULL)),
 )
-def test_tidy_drops_only_the_nulls_the_schema_forbids__modeler_1(name, picks, export):
+def test_tidy_drops_only_the_nulls_the_schema_forbids__modeler_6_2(name, picks, export):
     example = chain(name)["scene_plan"]
     answer = copy.deepcopy(example)
     for index, fields in picks:
@@ -479,7 +479,7 @@ def test_tidy_drops_only_the_nulls_the_schema_forbids__modeler_1(name, picks, ex
 
 @hypothesis_settings(max_examples=40, deadline=None)
 @given(name=st.sampled_from(CHAINS), at=st.integers(0, 30))
-def test_every_part_id_is_unique__modeler_1(name, at):
+def test_every_part_id_is_unique__modeler_5_1(name, at):
     artifacts = chain(name)
     parts = artifacts["scene_plan"]["parts"]
     repeated = copy.deepcopy(parts[at % len(parts)])
@@ -502,7 +502,7 @@ used_ids = [
 
 @hypothesis_settings(max_examples=40, deadline=None)
 @given(pick=st.sampled_from(used_ids))
-def test_every_anim_target_is_in_the_plan__modeler_1(pick):
+def test_every_anim_target_is_in_the_plan__modeler_1_4(pick):
     name, part_id = pick
     artifacts = without(chain(name), part_id)
     assert any(
@@ -518,7 +518,7 @@ def test_every_anim_target_is_in_the_plan__modeler_1(pick):
     key=st.sampled_from(rules.SIZE_KEYS),
     value=st.floats(max_value=0, allow_nan=False),
 )
-def test_every_dims_is_positive__modeler_1(name, at, key, value):
+def test_every_dims_is_positive__modeler_3_1(name, at, key, value):
     artifacts = chain(name)
     shaped = [each for each in artifacts["scene_plan"]["parts"] if "dims" in each]
     shaped[at % len(shaped)]["dims"][key] = value
@@ -531,7 +531,7 @@ directions = st.tuples(*[st.floats(-1, 1, allow_nan=False)] * 3).filter(lambda v
 
 @hypothesis_settings(max_examples=60, deadline=None)
 @given(name=st.sampled_from(CHAINS), at=st.integers(0, 30), direction=directions, bench=st.booleans())
-def test_a_device_part_moved_far_away_leaves_the_envelope_and_a_bench_item_never__modeler_2(
+def test_a_device_part_moved_far_away_leaves_the_envelope_and_a_bench_item_never__modeler_4_1_4_3(
     name, at, direction, bench
 ):
     """A move of three times the envelope's largest side takes any device part out of it."""
@@ -565,14 +565,14 @@ TOOL_CASES = [
 
 
 @pytest.mark.parametrize(("tool_anim", "tool", "expected"), TOOL_CASES)
-def test_the_tool_table__modeler_1(tool_anim, tool, expected):
+def test_the_tool_table__modeler_2_1(tool_anim, tool, expected):
     anim = {"target": "lid", "type": "none"} | ({"tool_anim": tool_anim} if tool_anim else {})
     assert rules.tool_part({"tool": tool, "anim": anim}) == expected
 
 
 @hypothesis_settings(max_examples=60, deadline=None)
 @given(name=st.sampled_from(CHAINS), at=st.integers(0, 30), case=st.sampled_from(TOOL_CASES))
-def test_a_mapped_tool_is_always_in_the_plan_and_an_unmapped_one_never__modeler_1(name, at, case):
+def test_a_mapped_tool_is_always_in_the_plan_and_an_unmapped_one_never__modeler_2_2_2_3(name, at, case):
     tool_anim, tool, expected = case
     artifacts = chain(name)
     steps = artifacts["step_graph"]["steps"]
@@ -593,7 +593,7 @@ def test_a_mapped_tool_is_always_in_the_plan_and_an_unmapped_one_never__modeler_
 
 @hypothesis_settings(max_examples=60, deadline=None)
 @given(bad=st.text(min_size=1, max_size=70).filter(lambda text: not rules.NODE_NAME.fullmatch(text)))
-def test_an_id_that_is_not_a_node_name_is_always_reported__modeler_3(bad):
+def test_an_id_that_is_not_a_node_name_is_always_reported__modeler_5_2(bad):
     artifacts = chain()
     part(artifacts, "base")["id"] = bad
     assert any(

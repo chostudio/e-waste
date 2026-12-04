@@ -34,6 +34,21 @@ class MediaError(ValueError):
     """The video cannot be used; the message is shown to the user."""
 
 
+def duration_error(seconds: float) -> str | None:
+    """The reason a clip of this length is refused, or None. The limit is 30 seconds plus the tolerance."""
+    if seconds <= MAX_SECONDS + TOLERANCE_SECONDS:
+        return None
+    return (
+        f"The video is {seconds:.1f} seconds long; the limit is {MAX_SECONDS} seconds. Record a shorter clip."
+    )
+
+
+def megabytes(limit: int) -> str:
+    """A byte limit in megabytes, cut down to a tenth: a file over `limit` is then over the figure shown too.
+    Rounding to the nearest whole megabyte named 2 MB as the limit of 2.5 MB."""
+    return f"{limit // 100_000 / 10:g}"
+
+
 def ocr_engine() -> OcrEngine:
     return rapid_ocr()
 
@@ -92,16 +107,19 @@ def process(prefix: str, video_key: str, workdir: Path, *, etag: str = "") -> di
     except storage.ObjectChanged as error:
         raise MediaError("The video changed after it was uploaded. Upload it again.") from error
     except storage.ObjectTooLarge as error:
-        message = f"The video is over the {limit / 1e6:.0f} MB limit. Record a shorter clip."
+        message = f"The video is over the {megabytes(limit)} MB limit. Record a shorter clip."
         raise MediaError(message) from error
-    seconds = video.duration_seconds(ffmpeg, source)
-    if seconds > MAX_SECONDS + TOLERANCE_SECONDS:
-        raise MediaError(
-            f"The video is {seconds:.1f} seconds long; the limit is {MAX_SECONDS} seconds. "
-            "Record a shorter clip."
-        )
+    too_long = duration_error(video.duration_seconds(ffmpeg, source))
+    if too_long:
+        raise MediaError(too_long)
 
-    paths = video.decode(ffmpeg, source, workdir / "frames", max_seconds=MAX_SECONDS + TOLERANCE_SECONDS)
+    try:
+        paths = video.decode(ffmpeg, source, workdir / "frames", max_seconds=MAX_SECONDS + TOLERANCE_SECONDS)
+    except video.TooLong as error:
+        # decode counts the tolerance as part of its limit; the client is told the limit, 30 seconds.
+        raise MediaError(
+            f"The video is longer than the {MAX_SECONDS}-second limit. Record a shorter clip."
+        ) from error
     # The raw video is not needed again: drop its copy now, so a worker killed during OCR leaves none.
     video_sha256 = video.sha256(source)
     source.unlink()
