@@ -13,7 +13,7 @@ model answer -> Manual validator -> rules.problems (requirements 1-6, existing)
 ## Components
 
 - `_dependencies(steps)`: unknown ids, then a cycle (iterative three-colour search, no recursion limit), then the list order of each dependency. Covers requirement 1.
-- `_access_order(steps, parts)`: finds the removing step of each part (the first teardown step with a `translate` of that part), then compares list positions along each `access_path`. Covers requirement 2.
+- `_access_order(steps, parts)`: finds the removing step of each part (the first teardown step with a `translate` or `fade_out` of that part), then compares list positions along each `access_path`. Covers requirement 2.
 - `_required_steps(steps, findings)`: for each finding with a part target, finds the first step that lists the part and checks its warnings. Covers requirement 3.
 
 A problem reads like `step 'teardown_03' (access order): 'pcb' comes out before 'shield', which is on its access_path`, so the repair retry and a person both see the step and the rule.

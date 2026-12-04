@@ -6,7 +6,7 @@ Source: `docs/kiro-inputs/manual.md` (requirement 7 and "Slice scope: the second
 
 The Manual stage asks a model for a StepGraph. A model can answer with steps in an impossible order, with a dependency loop, or with a step that leaves out a safety sentence the SafetyReport requires. This feature adds a pure, deterministic check that runs on the model's StepGraph before the stage returns it. Code decides; the model only reports evidence (tenet 3).
 
-Terms: a part *comes out* in the first teardown step whose `anim.target` is that part and whose `anim.type` is `translate`. A step *touches* a part when the part is in the step's `parts` list. A *problem* is one string that names the step and the rule it breaks.
+Terms: a part *comes out* in the first teardown step whose `anim.target` is that part and whose `anim.type` is `translate` or `fade_out` (a part that leaves the scene without moving, as in invariant 4 of `contracts.md`). A step *touches* a part when the part is in the step's `parts` list. A *problem* is one string that names the step and the rule it breaks.
 
 ### Requirement 1: Dependencies form a DAG
 

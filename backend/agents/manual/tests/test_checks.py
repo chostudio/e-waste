@@ -140,6 +140,18 @@ def test_an_empty_access_path_and_an_inventory_target_are_not_flagged__req_2_4()
     assert check(steps, [{"id": "part_0", "access_path": []}]) == []
 
 
+def test_a_part_that_fades_out_comes_out_too__req_2_1_and_2_2() -> None:
+    parts = chain_parts(2)
+    early, late = make_step(1, "part_1"), make_step(2, "part_0")
+    late["anim"] = {"target": "part_0", "type": "fade_out"}
+    assert any("before" in p and "part_0" in p for p in check([early, late], parts))  # req 2.1
+    late["anim"] = {"target": "part_0", "type": "none"}
+    assert any("part_0" in p for p in check([early, late], parts))  # req 2.2: a blocker that stays
+    early["anim"] = {"target": "part_1", "type": "fade_out"}
+    late["anim"] = {"target": "part_0", "type": "translate", "vector_mm": [0, 0, 10]}
+    assert any("part_1" in p for p in check([early, late], parts))
+
+
 def finding(target: str, sentence: str = "Tape the cell.") -> dict[str, Any]:
     return {"target": target, "required_step": sentence}
 
