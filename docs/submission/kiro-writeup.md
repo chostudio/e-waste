@@ -1,83 +1,95 @@
 # How we used Kiro (Devpost "How we used Kiro")
 
-Draft of 2026-12-03. Counts come from the repository at the commit named in section 1; rerun `bash scripts/kiro/usage-stats.sh` and the `ls`/`grep` commands under each number before pasting. Anything marked `<!-- add -->` is waiting for a spec that another Kiro Crew worker is writing on a branch.
+Numbers were read on 2026-12-04 between 09:31 and 10:45 PST. Each number has the command or file that produced it beside it. Rerun the command before pasting a new number, because the counts move when the open PRs merge.
 
 ## Short and honest version
 
-Most of this product was written with Claude Code, outside Kiro, and the hackathon rules say that does not count. What was built in Kiro (through Kiro Crew) is small and was added in the last two days: one finished spec with a property-tested module (the Manual's order check), two more specs in progress, the Kiro configuration in `.kiro/`, and the scripts the hooks run. The repository shows the split commit by commit, so a judge can check every claim below.
+Most of this product was written with Claude Code, outside Kiro, and the hackathon rules say that does not count. What Kiro built, through Kiro Crew, is smaller: three specs, each with a stage or check built from it and tests written from its requirements (the Ideator stage, the Manual order check and the Researcher stage, all on `main`), a judges' server and a live-mode script for it (the site still serves recorded answers: no model is called live there), an AR fix, and a search filter. The repository shows the split commit by commit.
 
 ## 1. Kiro by the numbers
 
 | What | Count | Where / how to check |
 |---|---|---|
-| Specs | 1 finished, plus 2 in progress <!-- add: ideator and researcher spec names, once merged --> | `ls .kiro/specs` |
-| Steering files | 9: 3 `always` (`product`, `structure`, `tech`), 5 `fileMatch` (`blender`, `contracts`, `deploy`, `safety-policy`, `testing`), 1 `manual` (`demo-script`) | `head -4 .kiro/steering/*.md` |
-| Agent hooks | 6, all command actions (no credits): `guard-secrets` (PreToolUse), `post-task-checks` (PostTaskExec), `replay-on-prompt-change`, `spec-traceability`, `validate-contracts` (PostFileSave), `usage-log` (Stop) | `ls .kiro/hooks` |
-| Custom agents | 2: `blender-dev` (edits, local only), `contract-reviewer` (read-only) | `ls .kiro/agents` |
-| MCP servers | 3 in `.kiro/settings/mcp.json`: `context7` and `aws-docs` enabled, `blender` disabled by default (the `blender-dev` agent loads it for local work) | `.kiro/settings/mcp.json` |
-| Property tests (Hypothesis) | 77 `@given` tests in the repository, 10 of them written in Kiro Crew (`backend/agents/manual/tests/test_checks.py`) <!-- add: ideator and researcher property tests --> | `grep -rE "^\s*@given\(" backend blender --include='*.py' \| wc -l` |
-| Real counterexamples found by a property | 0 so far in Kiro-built code. One deliberate counterexample test, kept for the video (section 6) | `docs/kiro/usage-log.md` |
-| Credits used | not recorded: Kiro Crew does not report credits to the repository <!-- add: number from the Kiro usage dashboard --> | Kiro Settings, "Account & plan" |
+| Specs | 3: `ideator`, `manual-order-check`, `researcher`. All three are on `main` | `ls .kiro/specs` |
+| Requirements in the specs | `ideator` 4 requirements, 24 `SHALL` lines; `manual-order-check` 4 requirements, 15 `SHALL` lines; `researcher` 11 requirements, 42 `SHALL` lines | `grep -cE '^#+ Requirement [0-9]' .kiro/specs/<name>/requirements.md` and `grep -c SHALL .kiro/specs/<name>/requirements.md` |
+| Steering files | 9: `blender`, `contracts`, `demo-script`, `deploy`, `product`, `safety-policy`, `structure`, `tech`, `testing` | `ls .kiro/steering` |
+| Agent hooks | 6: `guard-secrets`, `post-task-checks`, `replay-on-prompt-change`, `spec-traceability`, `usage-log`, `validate-contracts` | `ls .kiro/hooks` |
+| Custom agents | 2: `blender-dev`, `contract-reviewer` | `ls .kiro/agents` |
+| MCP servers | 3 in `.kiro/settings/mcp.json`. `context7` and `aws-docs` enabled; `blender` disabled by default | `cat .kiro/settings/mcp.json` |
+| Property tests (Hypothesis `@given`) | 90 in `backend/` and `blender/`. 10 of them in `backend/agents/manual/tests/test_checks.py` | `grep -rE "^\s*@given\(" backend blender --include='*.py' \| wc -l` (run on the `kiro/submission` worktree at 09:45 PST) |
+| Kiro commits on `main` | 7 commits with the trailer `Built-with: Kiro Crew` (PR #11, #12, #13, #14, #17, #19, #20), read at 10:45 PST on `main` 758a9cd | `git log origin/main --grep='Built-with: Kiro' --format='%h %s'` |
+| Kiro commits on open PRs | PR #21 (`kiro/submission`, this write-up) and #22 (`kiro/blender-look`) | `git log origin/<branch> --not origin/main --format='%h %s %(trailers:key=Built-with,valueonly)'` |
+| Kiro Crew usage | 288.27 credits over 117 turns, last 30 days (Kiro Crew usage, not the Kiro account dashboard) | `kirocrew usage --days 30`, read at 09:31 PST on 2026-12-04 |
 
-**Kiro versus other tools, from git history.** A commit counts as Kiro when its message ends with the trailer `Built-with: Kiro` or `Built-with: Kiro Crew`; every other commit counts as other. Output of `bash scripts/kiro/usage-stats.sh` on branch `feat/manual-order-check` after its second commit, merges excluded:
+**Kiro versus other work, from git history.** A commit counts as Kiro when its message ends with the trailer `Built-with: Kiro` or `Built-with: Kiro Crew`. Output of `bash scripts/kiro/usage-stats.sh origin/main` on commit 758a9cd (10:45 PST), merges excluded:
 
 | Window | Kiro commits | Other commits | Kiro added / removed lines | Other added / removed lines | Kiro share (commits / added lines) |
 |---|---|---|---|---|---|
-| All history | 2 | 107 | 493 / 12 | 82,364 / 3,876 | 1.8% / 0.6% |
-| Last 7 days | 2 | 33 | 493 / 12 | 20,709 / 1,428 | 5.7% / 2.3% |
+| All history | 7 | 109 | 6,878 / 90 | 85,781 / 4,002 | 6.0% / 7.4% |
+| Last 7 days | 7 | 35 | 6,878 / 90 | 24,126 / 1,554 | 16.7% / 22.2% |
 
-These numbers are small on purpose: the trailer exists only from 2026-12-03, and everything before it, including work that Claude Code did, counts as other. The numbers will rise when the other two specs merge; rerun the script then. <!-- add: final numbers after the ideator and researcher branches merge -->
+Rerun the script after PR #21 and #22 merge.
 
 ## 2. Specs
 
-- **`manual-order-check`** (`.kiro/specs/manual-order-check/`): requirements in EARS form (4 requirements, 13 acceptance criteria), a design with 10 correctness properties, and 4 tasks that cite the criteria. The requirement text started as hand-written input in `docs/kiro-inputs/manual.md`; Kiro Crew turned it into the spec, the code (`backend/agents/manual/checks.py`) and the tests. The rule that shaped the design most: *a part comes out in the first teardown step that translates it, and that step must be listed after the steps that take out every part of its `access_path`.* It is one pure function, so the properties need no database.
-- **`ideator`** <!-- add: one paragraph, the closed-world validator spec, written on feat/ideator-stage -->
-- **`researcher`** <!-- add: one paragraph, written on feat/researcher-stage -->
-
-Where vibe mode was used: nowhere in the specs above; each started from a spec.
+- **`manual-order-check`** (`.kiro/specs/manual-order-check/`). The order of teardown steps must respect dependencies: a part comes out in the first step that translates it, and that step must come after the steps that remove every part of its access path. The check is one pure function (`backend/agents/manual/checks.py`), so its properties need no database. Merged in PR #11.
+- **`ideator`** (`.kiro/specs/ideator/`). The model proposes build ideas; a closed-world validator accepts only ideas that use parts from the verified inventory. Merged in PR #12.
+- **`researcher`** (`.kiro/specs/researcher/`). The stage that looks up the product on the web. The spec was written first, then the code and tests (real search tools, an SSRF guard). Merged in PR #14.
 
 ## 3. Steering
 
-Nine files, written before any spec (hand-written, per `docs/kiro-inputs/README.md`). Three always load (`product`, `structure`, `tech`), so every session knows the stack and the tenets. Five load only when the agent touches matching files, for example `contracts.md` for `schemas/**` and `backend/agents/**`. `demo-script.md` is manual. The rule that changed the agent's behaviour most is in `testing.md`: *fix the code, not the test*, and cite a requirement id in each test name. The new tests follow it (for example `test_swapping_a_dependency_is_caught__req_1_3`).
+Nine files in `.kiro/steering/`. Three load in every session (`product`, `structure`, `tech`). The `testing.md` file sets the rule "fix the code, not the test" and asks that each test name cite a requirement id, for example `test_swapping_a_dependency_is_caught__req_1_3`.
 
 ## 4. Hooks
 
-All six are command hooks, so they cost no credits. On 2026-12-03 each file was checked against the current Kiro hook documentation (https://kiro.dev/docs/hooks/): the file shape (`version: "v1"`, `hooks[]` with `name`, `trigger`, `matcher`, `action`, `timeout`) and the trigger names (`PreToolUse`, `PostFileSave`, `PostTaskExec`, `Stop`) match it, so no file needed a change. Their scripts have 49 passing tests.
+All six are command hooks. Their trigger names and file shape match the Kiro hook format. Check each hook's own script by running its tests. Whether the hooks fired inside a Kiro IDE session is not recorded: the usage-log hook has written no rows yet, so this write-up does not claim that any hook fired by itself.
 
-| Hook | Trigger | What it does | What it has caught |
-|---|---|---|---|
-| `guard-secrets` | PreToolUse, `write` | Blocks writes to `.env`, kubeconfig, credentials, `.gitignore` (exit 2) | Tested: a write to `.env` is blocked. No real block recorded yet |
-| `post-task-checks` | PostTaskExec | Schema check, then backend and web checks in replay mode | Nothing recorded yet |
-| `replay-on-prompt-change` | PostFileSave on `backend/agents/<stage>/prompt.md` | Reruns that stage's tests, so a changed prompt that breaks a fixture names its hash | Nothing recorded yet |
-| `spec-traceability` | PostFileSave on `.kiro/specs/**.md` | Reports acceptance criteria that no task or property cites | Ran by hand on `manual-order-check`: every criterion covered |
-| `validate-contracts` | PostFileSave on `schemas/` and `templates/categories/` | Validates every schema, example and template | Ran by hand: 13 schemas, 46 data files, 0 errors |
-| `usage-log` | Stop | Appends a row to `docs/kiro/usage-log.md` per turn that changed files | No row yet: the hook has not fired inside a Kiro session |
-
-We did not see these hooks fire inside the Kiro IDE; the table says what each does and what was run by hand.
+| Hook | Trigger | What it does |
+|---|---|---|
+| `guard-secrets` | PreToolUse, `write` | Blocks writes to `.env`, kubeconfig, credentials and `.gitignore` |
+| `post-task-checks` | PostTaskExec | Schema check, then backend and web checks in replay mode |
+| `replay-on-prompt-change` | PostFileSave on a stage prompt | Reruns that stage's tests |
+| `spec-traceability` | PostFileSave on `.kiro/specs/**.md` | Reports acceptance criteria that no task or property cites |
+| `validate-contracts` | PostFileSave on `schemas/` and `templates/categories/` | Validates every schema, example and template |
+| `usage-log` | Stop | Appends a row to `docs/kiro/usage-log.md` |
 
 ## 5. MCP and custom agents
 
-- `context7` is meant to stop invented library calls, and `aws-docs` to ground Bedrock and STS questions. Neither has a recorded catch in the repository. <!-- add: a real catch, if one happens before submission -->
-- `blender` (MCP for Blender) is disabled by default and only loads in the `blender-dev` agent, on a laptop with Blender open. It cannot run in the cloud, and the worker in `blender/` never runs model-written code.
-- `contract-reviewer` is read-only and checks specs against the JSON Schemas. <!-- add: whether it was run on the ideator and researcher specs, and what it reported -->
+- `context7` and `aws-docs` are enabled in `mcp.json`. No catch by either server is recorded in the repository.
+- `blender` is disabled by default. It only loads in the `blender-dev` agent, on a laptop with Blender open. The Blender worker on the server does not run model-written code.
+- `contract-reviewer` is read-only. Its use on the three specs is not recorded.
 
 ## 6. Property-based testing
 
-Requirement → property → counterexample.
+Requirement, property, counterexample:
 
-- Requirement 1.3: *when a step is listed before a step it depends on, the check reports a problem that names the step.*
-- Property (`test_swapping_a_dependency_is_caught__req_1_3`): for any random dependency graph listed in a valid order, swapping a step with one it depends on is reported, and the message names one of the two.
-- Counterexample (`test_counterexample_demo_drive_with_two_steps_swapped__req_1_3`, for the video): the demo drive's first two teardown steps swapped gives `step 'teardown_02' (dependencies): it is listed before 'teardown_01', which it depends on`.
+- Requirement 1.3 of `manual-order-check`: when a step is listed before a step it depends on, the check reports the problem and names the step.
+- Property (`test_swapping_a_dependency_is_caught__req_1_3`): for any random dependency graph in valid order, swapping a step with one it depends on is reported.
+- Counterexample (`test_counterexample_demo_drive_with_two_steps_swapped__req_1_3`): the demo drive with its first two teardown steps swapped gives `step 'teardown_02' (dependencies): it is listed before 'teardown_01', which it depends on`.
 
-Honest caveat: no property found a bug in the code while it was written, so this counterexample is a deliberate mutation of a valid graph. The check is also wired into `backend/agents/manual/run.py`, so a model's answer with a bad order gets one repair retry. The three example chains (`hdd_demo`, `bluetooth_speaker`, `pc_fan`) pass with no problems, and the recorded demo job still reaches `ready` (the full backend suite passes: 995 passed, 2 skipped).
+Caveat: no property found a bug in the code while it was written. The counterexample is a deliberate change to a valid graph. PR #11's body reports 16 tests, 10 of them properties, and a backend suite of 995 passed and 2 skipped.
 
-## 7. What failed, and what Kiro did not build
+## 7. What Kiro did not build
 
-- The 9 steering files, 6 hooks, 2 agents and `mcp.json` were committed before 2026-12-03 and are not tagged as Kiro work; `docs/kiro-inputs/README.md` calls them hand-written, and no Kiro run is recorded for them. The first commit with the Kiro trailer is from 2026-12-03.
-- Until that day `.kiro/specs/` did not exist. `docs/kiro-inputs/README.md` says so, and `docs/kiro-inputs/REBUILD.md` records the plan to rebuild modules in Kiro; only the Manual's order check was reached.
-- The safety rule table, the orchestrator, `llm-replay`, the detector, teardown, manual, modeler, the bpy worker and the web client were built with Claude Code. None of that counts as Kiro work.
-- The `agents/`, hooks and MCP files list fields that "no Kiro run has loaded" (comments in the agent files); we have not seen them load.
+- Most of the code was written with Claude Code, outside Kiro. That covers the orchestrator, the detector, teardown, the modeler, the Blender worker, the web client, the frame atlas and most of the infrastructure. It does not count as Kiro work.
+- The steering files, hooks, agents and `mcp.json` were committed before the first Kiro trailer (2026-12-03). They are hand-written configuration, not Kiro output.
+- The live model runs in section 8 were made through the backend, not through Kiro.
 
-## 8. Credits
+## 8. Live runs and checks
 
-Not measured in the repository. <!-- add: credits used per spec from the Kiro dashboard -->
+All numbers below were read on 2026-12-04.
+
+- **Judges' site.** `https://184-34-7-253.sslip.io` answered `200` on `/`, and `/api/health` returned `{"status":"ok"}` (`curl -s https://184-34-7-253.sslip.io/api/health`, 09:31 PST). The server is one `t3.xlarge` instance running AlmaLinux 9 with Podman and Caddy (PR #13 body).
+- **Replay timing.** Three recorded demo jobs, from creation to `ready`: 3.0 s, 1.6 s and 2.3 s. Command: `python3 t5_demo_timing.py` (a script that posts the recorded inputs in order; kept in the Kiro Crew scratch folder, not in the repository). These are replay runs with no human pacing. Earlier notes gave 13 s (PR #13 body) and 17 s (PR #17 body) for the same flow.
+- **Live model, Amazon Nova 2 Lite.** Three public CC videos, one run each, through the media, Detector and Researcher stages. Cost $0.094 in total, token counts from the Converse responses, dollar amounts at an assumed list price of $0.33 per million input tokens and $2.75 per million output tokens (time and cost table in `work/kiro/eval/stages-eval.md`, git-ignored working notes kept outside the repository).
+  - Brand: right on all 3 videos.
+  - Category: right on 1 of 3.
+  - Web verification: 0 of 3 matches. The keyless search returned unrelated pages. PR #20 adds a relevance filter; a Brave key is not yet in place.
+- **Live model in the judges' site.** Not yet. The server runs `LLM_PROVIDER=replay`; PR #17 body says it needs an instance role with `bedrock:InvokeModel` before it can switch to Nova.
+- **Blender on the server.** The Blender image is built on the server (PR #17). On 2026-12-04 the worker was run there by hand with `podman run` on the demo ScenePlan, StepGraph and VerifiedProduct (`schemas/examples/hdd_demo/`): it built 29 parts and 16 steps in 8 s and wrote `model.glb`, `model_exploded.glb`, `model_exploded.usdz` and `thumbnail.png`. A job through the Podman Blender runner has not run yet.
+- **AR.** The iOS USDZ file passes Apple `usdchecker --arkit` on the Mac ("Success!"). Android uses Scene Viewer with a GLB file. Neither has run on a real phone yet (`work/kiro/eval/ar-audit.md`, git-ignored working notes kept outside the repository).
+- **Tests.** PR #20 body: full backend suite 1123 passed, 2 skipped, with ruff and pyright clean. The laptop was on battery when this write-up was made, so the suite was not rerun here.
+
+## 9. Credits
+
+`kirocrew usage --days 30` reported 288.27 credits over 117 turns (of which 222.21 on 2026-12-03 and 64.63 on 2026-12-04), read at 09:31 PST on 2026-12-04. The Kiro account dashboard was not read.
