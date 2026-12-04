@@ -14,7 +14,7 @@ from agents.llm import providers
 from agents.llm.blocks import Image, Text, ToolOutput
 from agents.llm.canonical import canonical_request
 from agents.llm.tests.helpers import FakeClient
-from agents.researcher import gather, plan, rules
+from agents.researcher import gather, label, plan, rules
 from agents.researcher.run import Verification, media_index, prompt_inputs, run
 from agents.tools import web
 from agents.tools.records import MissingToolRecord
@@ -393,3 +393,54 @@ def test_a_page_that_redirects_to_an_unsafe_host_is_dropped_with_its_images__sea
     evidence = gather.gather(DETECTION, job_id="j", replay=True)
     assert evidence.candidates[0].pages == () and evidence.offered.sources == {}
     assert live.images == []
+
+
+def test_a_typed_model_the_label_confirms_reaches_full_confidence__identify_4_1__4_2__4_4(live, monkeypatch):
+    job = Job(replay=False)
+    index = {
+        "video_sha256": "5" * 64,
+        "ffmpeg_filter": "f",
+        "frames": [],
+        "ocr": [
+            {"frame": 2, "text": "WD5000AAKX", "box": [0, 0, 1, 1], "confidence": 0.9},
+            {"frame": 7, "text": "P/N WD5000AAKX", "box": [0, 0, 1, 1], "confidence": 0.9},
+        ],
+    }
+    storage.put(
+        storage.job_prefix(job.id) + "media/media_index.json", json.dumps(index).encode(), "text/plain"
+    )
+    detection = label.with_typed_candidate(DETECTION, "WD5000AAKX")
+    client = ask(monkeypatch, json.dumps(good_answer()))
+    (stored,) = run(job, {"detection_result": detection}).values()
+    assert set(stored["confidence_basis"]) == {"ocr_model_agree", "user_typed", "label_read_consistent"}
+    assert stored["confidence"] == 1.0
+    assert any("WD5000AAKX" in query for query in live.searches)
+    sent = client.calls[0]["messages"][0]["content"][0]["text"]
+    assert f"evidence: {label.TYPED_EVIDENCE}" in sent
+
+
+def test_a_model_that_ocr_contradicts_is_not_searched__identify_2_2(live, monkeypatch):
+    job = Job(replay=False)
+    index = {
+        "video_sha256": "5" * 64,
+        "ffmpeg_filter": "f",
+        "frames": [],
+        "ocr": [{"frame": 1, "text": "B", "box": [0, 0, 1, 1], "confidence": 0.9}],
+    }
+    storage.put(
+        storage.job_prefix(job.id) + "media/media_index.json", json.dumps(index).encode(), "text/plain"
+    )
+    wrong = DETECTION | {
+        "candidates": [DETECTION["candidates"][0] | {"brand": None, "model": "P 350"}],
+        "identifiers": [{"type": "model_number", "value": "P 350", "frames": [1], "ocr_agrees": False}],
+    }
+    unsure = {
+        "verdict": "ambiguous",
+        "candidate_index": 0,
+        "feature_checks": [{"feature": name, "result": "unclear"} for name in rules.FEATURES],
+        "hint": "Film the label closer.",
+        "sources": [],
+    }
+    ask(monkeypatch, json.dumps(unsure))
+    run(job, {"detection_result": wrong})
+    assert live.searches and not any("P 350" in query for query in live.searches)

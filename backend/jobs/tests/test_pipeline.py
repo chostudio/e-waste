@@ -15,7 +15,8 @@ from jobs.validation import ContractError
 
 pytestmark = pytest.mark.django_db
 
-DEMO_KINDS = sorted(set(Kind.values) - {Kind.DISPOSAL_HANDOFF})
+# The demo records no typed answer: it takes only its recorded inputs, and /identify is not one of them.
+DEMO_KINDS = sorted(set(Kind.values) - {Kind.DISPOSAL_HANDOFF, Kind.USER_IDENTIFICATION})
 SWOLLEN = settings.DATA_ROOT / "schemas" / "examples" / "swollen_power_bank"
 
 

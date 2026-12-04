@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "verified_product.schema.json",
   "title": "VerifiedProduct",
-  "description": "Researcher output. 'confidence' is computed by code from confidence_basis, never by the model: +0.5 OCR and model agree on the model string, +0.3 a lookup validates an identifier, +0.2 three of four visual features match, -0.4 a conflicting identifier.",
+  "description": "Researcher output. 'confidence' is computed by code from confidence_basis, never by the model: +0.5 OCR and model agree on the model string, +0.3 a lookup validates an identifier, +0.3 the same brand and model are read by OCR on at least 2 distinct frames (label_read_consistent), +0.3 the user typed the model from the label (user_typed), +0.2 three of four visual features match, -0.4 a conflicting identifier.",
   "type": "object",
   "required": ["verdict", "candidate_index", "feature_checks", "sources"],
   "additionalProperties": false,
@@ -64,7 +64,7 @@
     },
     "hint": { "type": "string", "description": "For the Detector retry, e.g. \"the label says Seagate, not WD\"." },
     "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
-    "confidence_basis": { "type": "array", "items": { "enum": ["ocr_model_agree", "lookup_validated", "visual_features_match", "conflicting_identifier"] } },
+    "confidence_basis": { "type": "array", "items": { "enum": ["ocr_model_agree", "lookup_validated", "label_read_consistent", "user_typed", "visual_features_match", "conflicting_identifier"] } },
     "sources": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/SourceRef" } }
   }
 }

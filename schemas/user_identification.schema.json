@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "user_identification.schema.json",
+  "title": "UserIdentification",
+  "description": "The model number the user typed from the device label at the product-confirm pause (POST /api/jobs/{id}/identify). One version per answer. The Researcher searches with it as the strongest hint and records the basis item user_typed.",
+  "type": "object",
+  "required": ["model_text"],
+  "additionalProperties": false,
+  "properties": {
+    "model_text": { "type": "string", "minLength": 3, "maxLength": 80, "description": "As typed, stripped of leading and trailing spaces; printable characters only." }
+  }
+}

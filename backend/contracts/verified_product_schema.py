@@ -73,6 +73,8 @@ class FeatureCheck(BaseModel):
 class ConfidenceBasi(Enum):
     ocr_model_agree = "ocr_model_agree"
     lookup_validated = "lookup_validated"
+    label_read_consistent = "label_read_consistent"
+    user_typed = "user_typed"
     visual_features_match = "visual_features_match"
     conflicting_identifier = "conflicting_identifier"
 

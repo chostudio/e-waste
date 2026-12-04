@@ -1,8 +1,9 @@
 // Decision 1: confirm the product (web-client requirements 4 and 15). The template pick for a tie or no match
 // is deferred (docs/kiro-inputs/SLICE.md), so this screen only shows the match.
-import type { ReactNode } from "react";
-import { candidatesToShow, confidenceWord, needsLabelHelp } from "../api/confirm";
+import { type FormEvent, type ReactNode, useId, useState } from "react";
+import { ONE_CANDIDATE_AT, candidatesToShow, confidenceWord, needsLabelHelp } from "../api/confirm";
 import type { UserInventory, VerifiedProduct } from "../api/contracts";
+import { MODEL_HINT, MODEL_PLACEHOLDER, MODEL_TEXT_MAX, identifyInput, modelTextProblem } from "../api/identify";
 import { nextRecordedInput } from "../api/recorded";
 import type { RecordedInput, StatusDocument, TemplateMatch } from "../api/status";
 import { Card, DeleteJobButton, DemoNote, InventoryView, ScreenHeader, SourceList, StagesDisclosure } from "./common";
@@ -17,6 +18,8 @@ const FEATURE_TEXT: Record<VerifiedProduct["feature_checks"][number]["feature"],
 const BASIS_TEXT: Record<NonNullable<VerifiedProduct["confidence_basis"]>[number], string> = {
   ocr_model_agree: "the text reader and the model read the same model number",
   lookup_validated: "a lookup confirmed an identifier",
+  label_read_consistent: "the label was read the same way in more than one frame",
+  user_typed: "you typed the model",
   visual_features_match: "the visual features match",
   conflicting_identifier: "an identifier conflicts",
 };
@@ -103,6 +106,48 @@ function ProductCard({ product }: { product: VerifiedProduct }) {
   );
 }
 
+// Identify by label, requirement 5: the user types the model when the camera could not settle it.
+function TypeModelForm({
+  heading,
+  onSend,
+  busy,
+}: {
+  heading: string;
+  onSend: (input: RecordedInput) => void;
+  busy: boolean;
+}) {
+  const id = useId();
+  const [text, setText] = useState("");
+  const problem = modelTextProblem(text);
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!problem && !busy) onSend(identifyInput(text));
+  };
+  return (
+    <form className="identify-form" onSubmit={submit}>
+      <label htmlFor={id}>{heading}</label>
+      <input
+        id={id}
+        type="text"
+        value={text}
+        maxLength={MODEL_TEXT_MAX}
+        placeholder={MODEL_PLACEHOLDER}
+        autoComplete="off"
+        autoCapitalize="none"
+        spellCheck={false}
+        aria-describedby={`${id}-hint`}
+        onChange={(event) => setText(event.target.value)}
+      />
+      <p id={`${id}-hint`} className="fine">
+        {MODEL_HINT}
+      </p>
+      <button type="submit" className="primary" disabled={busy || problem !== null}>
+        {busy ? "Sending..." : "Check this model"}
+      </button>
+    </form>
+  );
+}
+
 const INVENTORY_ID = "confirm-inventory";
 
 export function ConfirmScreen({
@@ -153,11 +198,19 @@ export function ConfirmScreen({
           </div>
         ))}
         {detection?.visible_condition && <p className="fine">Condition: {detection.visible_condition}</p>}
-        {needsLabelHelp(verified?.confidence) && (
-          <p className="problem">
-            We are not sure. A label photo or a typed model number would settle it; that step comes in a later
-            version.
-          </p>
+        {needsLabelHelp(verified?.confidence) ? (
+          <>
+            <p className="problem">We are not sure what this device is. The model number on its label would settle it.</p>
+            {!job.replay && <TypeModelForm heading="Type the model from the label" onSend={onSend} busy={busy} />}
+          </>
+        ) : (
+          !job.replay &&
+          (shown.length > 1 || (verified?.confidence ?? 0) < ONE_CANDIDATE_AT) && (
+            <details className="identify-more">
+              <summary>None of these? Type the model</summary>
+              <TypeModelForm heading="Type the model from the label" onSend={onSend} busy={busy} />
+            </details>
+          )
         )}
       </Card>
 

@@ -99,6 +99,8 @@ def test_each_stage_is_queued_on_its_own_queue__orchestrator_1_8(monkeypatch):
             ("run_stage", "bpy_worker"),
             ("finish_segment", 3),
         ],
+        # POST /identify: the Researcher alone, back to the pause.
+        [("run_stage", "researcher"), ("finish_segment", 4)],
     ]
     assert all(step.args[0] == "some-job" for steps in queued for step in steps)
     queues = {step.args[1]: step.options["queue"] for steps in queued for step in steps[:-1]}
