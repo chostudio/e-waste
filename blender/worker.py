@@ -47,10 +47,10 @@ from scene_rules import (
 MM = 0.001  # Blender and glTF work in metres; the plan is in millimetres.
 SEGMENTS = 64
 CORNER_SEGMENTS = 8  # steps in a quarter turn of a box's rounded upright corner (dims.corner_radius)
-# Edge rounding of the parametric shapes (soften): at most this wide, at most this share of the thinnest
-# side, in this many steps, on edges whose faces meet at more than this angle (radians).
 THUMBNAIL_PX = (640, 480)
 THUMBNAIL_SAMPLES = 64
+# Edge rounding of the parametric shapes (soften): at most this wide, at most this share of the thinnest
+# side, in this many steps, on edges whose faces meet at more than this angle (radians).
 BEVEL_MM = 0.5
 BEVEL_SHARE = 0.22
 BEVEL_SEGMENTS = 2
@@ -104,16 +104,13 @@ def assets_dir() -> Path:
 def material(name: str) -> bpy.types.Material:
     if name in bpy.data.materials:
         return bpy.data.materials[name]
-    color, metallic, roughness, coat = MATERIALS[name]
+    color, metallic, roughness, _coat = MATERIALS[name]  # the coat goes on in dress_for_ar
     made = bpy.data.materials.new(name)
     made.use_nodes = True
     shader = made.node_tree.nodes["Principled BSDF"]
     shader.inputs["Base Color"].default_value = color
     shader.inputs["Metallic"].default_value = metallic
     shader.inputs["Roughness"].default_value = roughness
-    if coat:
-        shader.inputs["Coat Weight"].default_value = coat  # glTF: KHR_materials_clearcoat
-        shader.inputs["Coat Roughness"].default_value = 0.1
     return made
 
 
@@ -202,12 +199,23 @@ def box_uv(obj: bpy.types.Object) -> None:
 
 
 def dress_for_ar(objects: dict) -> None:
-    """Give the brushed aluminium a roughness map and the board a colour map (AR files, thumbnail).
+    """Give the brushed aluminium a roughness map, the board a colour map, and the coated materials their
+    clear coat (AR files, thumbnail).
 
     Not for model.glb: the web viewer finds no texture coordinates in it and lays out its own
-    (viewer/finish.ts),
-    and with ours it would skip that.
+    (viewer/finish.ts), and with ours it would skip that. It sets only colour, metalness and roughness, so a
+    coat in model.glb would stay on in the viewer.
     """
+    coated = set()
+    for obj in objects.values():
+        if obj.type == "MESH" and obj.data.materials and obj.data.materials[0].name not in coated:
+            made = obj.data.materials[0]
+            coat = MATERIALS[made.name][3] if made.name in MATERIALS else 0
+            if coat:
+                shader = next(node for node in made.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
+                shader.inputs["Coat Weight"].default_value = coat  # glTF: KHR_materials_clearcoat
+                shader.inputs["Coat Roughness"].default_value = 0.1
+            coated.add(made.name)
     textured = {}
     for obj in objects.values():
         if (

@@ -202,6 +202,8 @@ def test_the_exploded_glb_carries_the_textures_and_model_glb_none__bpy_worker_1(
     for entry in plain["materials"]:
         if entry["name"] in ("aluminium_brushed", "pcb_green"):  # the tools' own materials keep theirs
             assert "Texture" not in str(entry["pbrMetallicRoughness"]), entry["name"]
+        # finish.ts never resets a coat, so model.glb carries none.
+        assert "clearcoat" not in str(entry.get("extensions", {})).lower(), entry["name"]
     assert (bake.out_dir / "model.glb").stat().st_size < 1_500_000
     assert (bake.out_dir / "model_exploded.usdz").stat().st_size < 2_000_000
 
