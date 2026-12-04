@@ -67,10 +67,10 @@ Phase 1 is running. `scripts/vm-push.sh` and `scripts/vm-up.sh` ran unchanged: b
 | Item | Value |
 |---|---|
 | URL | https://184-34-7-253.sslip.io (sslip.io name of the Elastic IP; Caddy gets its certificate on ports 80 and 443, so no domain is needed) |
-| Instance | `i-0a7a91f02a8854052`, `t3.xlarge`, AlmaLinux 9.9 (`ami-0a55be06d6c77718e`), 60 GiB gp3, us-west-2, IMDSv2 required, hop limit 2, no instance role |
-| Address | Elastic IP `184.34.7.253` |
-| Security group | `sg-0794d835dfba56a29`: 80 and 443 open to the world, 22 from one /32 only |
-| Login | `ec2-user` with the `e-waste-judges` key |
+| Instance | `t3.xlarge`, AlmaLinux 9.9, 60 GiB gp3, us-west-2, IMDSv2 required, hop limit 2, no instance role |
+| Address | an Elastic IP; the URL above is built from it |
+| Security group | 80 and 443 open to the world, 22 from one /32 only |
+| Login | `ec2-user` with an SSH key kept outside the repository |
 | Tags | `Project=e-waste` |
 | Mode | `LLM_PROVIDER=replay`, `BLENDER_RUNNER=none`; the recorded demo job only |
 | Memory after start | 1.7 GiB used of 15.5 GiB with all eight containers up, so `t3.large` is likely enough (not measured under load) |
