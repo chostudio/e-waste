@@ -3,7 +3,7 @@
 // VITE_LIVE_UPLOADS is a build-time flag, read by Vite when the bundle is built (or when the dev server starts):
 //   unset, empty, 0, false   off, the default. The site serves the recorded demo only: the start screen's one
 //                            primary action is "Try the recorded demo", and it says in one sentence that filming
-//                            your own device is not available yet. The consent, capture and upload screens cannot
+//                            your own device comes in a later version. The consent, capture and upload screens cannot
 //                            be reached.
 //   1, true                  on. "Film your own device" becomes the primary action, and the recorded demo stays
 //                            beside it as a second button.
@@ -22,8 +22,7 @@ export function liveUploads(env: { VITE_LIVE_UPLOADS?: string }): boolean {
 export const LIVE_UPLOADS = liveUploads(import.meta.env);
 
 /** One sentence, shown in place of the "Film your own device" action while the flag is off. */
-export const OWN_UNAVAILABLE =
-  "Filming your own device is not available yet: parts of the pipeline are still stand-ins, so a job from your own video cannot finish.";
+export const OWN_UNAVAILABLE = "Filming your own device comes in the next version.";
 
 /**
  * One sentence beside "Try the recorded demo", next to the "Recorded demo" badge: the start screen draws no

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { recordedInputs, statusDoc } from "../test/fixtures";
-import { jsonEqual, nextRecordedInput } from "./recorded";
+import { confirmFollowUp, jsonEqual, nextRecordedInput } from "./recorded";
 
 const [inventory, confirm, choose] = recordedInputs();
 
@@ -47,6 +47,28 @@ describe("the demo's recorded inputs", () => {
     const job = statusDoc("awaiting_product_confirm", []);
     delete job.recorded_inputs;
     expect(nextRecordedInput(job)).toBeNull();
+  });
+});
+
+describe("the confirmation that follows the one-tap inventory", () => {
+  it("is sent once the job holds the inventory and waits at the product pause", () => {
+    const job = statusDoc("awaiting_product_confirm", ["detection_result", "verified_product", "user_inventory"]);
+    expect(confirmFollowUp(job)).toBe("send");
+  });
+
+  it("waits while the job is still working before the product pause", () => {
+    expect(confirmFollowUp(statusDoc("researching", ["detection_result"]))).toBe("wait");
+  });
+
+  it("is dropped when the inventory did not go: the job still asks for it", () => {
+    const job = statusDoc("awaiting_product_confirm", ["detection_result", "verified_product"]);
+    expect(confirmFollowUp(job)).toBe("drop");
+  });
+
+  it("is dropped when the job stopped or is already past the product pause", () => {
+    expect(confirmFollowUp(statusDoc("failed", ["detection_result"]))).toBe("drop");
+    expect(confirmFollowUp(statusDoc("blocked", ["detection_result"]))).toBe("drop");
+    expect(confirmFollowUp(statusDoc("awaiting_build_choice", ["user_inventory", "build_ideas"]))).toBe("drop");
   });
 });
 

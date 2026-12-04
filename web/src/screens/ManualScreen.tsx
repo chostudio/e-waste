@@ -1,8 +1,8 @@
 // The manual: the 3D viewer fills the screen, and the steps live in a bottom sheet with snap points that leaves
 // the canvas usable (web-client requirement 9). Teardown first, then the build.
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Sheet, type SheetRef } from "react-modal-sheet";
-import type { GraphStep, ModelManifest, SourceRef } from "../api/contracts";
+import type { ChosenBuild, GraphStep, ModelManifest, SourceRef } from "../api/contracts";
 import { nameOf, partNames } from "../api/names";
 import { findSource, parsePointer, safeUrl, sourceLabel } from "../api/sources";
 import type { StatusDocument } from "../api/status";
@@ -11,15 +11,19 @@ import { phaseOf } from "../viewer/pose";
 import { ManualViewer } from "../viewer/Viewer";
 import { AttributionCard } from "./AttributionCard";
 import { DeleteJobButton, RecordedBadge, ScreenHeader } from "./common";
-import { toolLine } from "./steps";
+import { autoplayHoldMs, ORIGIN_TEXT, partOrigin, toolLine } from "./steps";
 
 // Ascending, as react-modal-sheet 5 wants: closed, a peek with the step header, about half, full.
 const SNAP_POINTS = [0, 200, 0.6, 1];
 const PEEK_SNAP = 1;
+/** The 3D view stops this far above the screen's bottom edge, a little under the top of the panel at its peek. */
+const VIEWER_GAP_PX = 180;
 // A 1x1 transparent GIF: AR Quick Look needs an <img> inside the link even when the model has no thumbnail.
 const BLANK_IMAGE = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
 const PHASE_TEXT = { teardown: "Take it apart", build: "Build it" } as const;
+
+type ChosenIdea = ChosenBuild["idea"];
 
 function StepSource({ pointer, sources }: { pointer: string | undefined; sources: readonly SourceRef[] }) {
   const source = findSource(pointer, sources);
@@ -42,14 +46,77 @@ function StepSource({ pointer, sources }: { pointer: string | undefined; sources
   );
 }
 
+/** A step's parts, each marked with where it comes from, so the drive's parts and the user's own read apart. */
+function PartList({ ids, names, extraIds }: { ids: readonly string[]; names: Record<string, string>; extraIds: ReadonlySet<string> }) {
+  return (
+    <ul className="part-list">
+      {ids.map((id) => {
+        const origin = partOrigin(id, extraIds);
+        return (
+          <li key={id}>
+            <span>{nameOf(names, id)}</span>
+            <span className={`origin origin-${origin}`}>{ORIGIN_TEXT[origin]}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Before step 1: what the build takes, split by where it comes from (the drive, the user's drawer, tools). */
+function WhatYouNeed({
+  idea,
+  names,
+  extraIds,
+}: {
+  idea: ChosenIdea;
+  names: Record<string, string>;
+  extraIds: ReadonlySet<string>;
+}) {
+  // parts_used also names the user's own parts that the model places, so only the drive's are kept here.
+  const fromDevice = idea.parts_used.filter((id) => partOrigin(id, extraIds) === "device");
+  return (
+    <section className="need" aria-label="What you need">
+      <h3>What you need</h3>
+      <div className="need-columns">
+        <div>
+          <p className="need-head origin-device">
+            {ORIGIN_TEXT.device} · {fromDevice.length}
+          </p>
+          <ul>
+            {fromDevice.map((id) => (
+              <li key={id}>{nameOf(names, id)}</li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p className="need-head origin-drawer">
+            {ORIGIN_TEXT.drawer} · {idea.extras.length}
+          </p>
+          <ul>
+            {idea.extras.map((extra) => (
+              <li key={extra.name}>
+                {extra.qty} × {extra.name}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      {idea.tools.length > 0 && <p className="fine">Tools: {idea.tools.join(", ")}</p>}
+    </section>
+  );
+}
+
 function StepDetail({
   step,
   names,
   sources,
+  extraIds,
 }: {
   step: GraphStep | undefined;
   names: Record<string, string>;
   sources: readonly SourceRef[];
+  extraIds: ReadonlySet<string>;
 }) {
   if (!step) return <p className="fine">This step has no text in the manual.</p>;
   return (
@@ -73,11 +140,8 @@ function StepDetail({
             <dd>{step.fasteners}</dd>
           </div>
         )}
-        <div className="fact-row">
-          <dt>Parts</dt>
-          <dd>{step.parts.map((id) => nameOf(names, id)).join(", ")}</dd>
-        </div>
       </dl>
+      <PartList ids={step.parts} names={names} extraIds={extraIds} />
       <StepSource pointer={step.source} sources={sources} />
     </div>
   );
@@ -114,6 +178,31 @@ function ArButton({ manifest, files }: { manifest: ModelManifest; files: Record<
   );
 }
 
+const REPO = "https://github.com/chostudio/e-waste";
+
+/** Where the finished manual leads someone who wants to see how the app is made. */
+function UnderTheHood() {
+  const links = [
+    { href: REPO, text: "Source code" },
+    { href: `${REPO}/tree/main/.kiro/specs`, text: "Kiro specs" },
+    { href: `${REPO}/blob/main/docs/submission/kiro-writeup.md`, text: "How we built it with Kiro" },
+  ];
+  return (
+    <nav className="under-hood" aria-label="Under the hood">
+      <h3>Under the hood</h3>
+      <ul>
+        {links.map((link) => (
+          <li key={link.href}>
+            <a href={link.href} target="_blank" rel="noopener noreferrer">
+              {link.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 export function ManualScreen({
   job,
   onLeave,
@@ -137,11 +226,40 @@ export function ManualScreen({
     () => Object.fromEntries((graph?.steps ?? []).map((step) => [step.id, step.tool ?? null])),
     [graph],
   );
+  const extraIds = useMemo(
+    () => new Set((chosen?.idea.extras ?? []).flatMap((extra) => (extra.inventory_id ? [extra.inventory_id] : []))),
+    [chosen],
+  );
   const [stepIndex, setStepIndex] = useState(-1);
+  // After the last step the panel shows the finished build instead of a Next that no longer goes anywhere.
+  const [finished, setFinished] = useState(false);
   const [playToken, setPlayToken] = useState(0);
   const [explode, setExplode] = useState(0);
   const [missing, setMissing] = useState<string[]>([]);
+  const [snap, setSnap] = useState(PEEK_SNAP);
   const sheet = useRef<SheetRef>(null);
+  // How much of the 3D view the panel lies over, for the camera: a snap point over 1 is in pixels, else a share
+  // of the screen; the view itself ends VIEWER_GAP_PX above the screen's bottom.
+  const point = SNAP_POINTS[snap] ?? 0;
+  const covered = Math.max(0, (point > 1 ? point : point * window.innerHeight) - VIEWER_GAP_PX);
+  // "Play all": every step plays in turn, each held long enough to watch, until the finished build.
+  const [autoplay, setAutoplay] = useState(false);
+  const manifestSteps = manifest?.steps;
+  useEffect(() => {
+    if (!autoplay || finished || !manifestSteps) return;
+    const step = manifestSteps[stepIndex];
+    if (!step) return;
+    const timer = window.setTimeout(() => {
+      if (stepIndex >= manifestSteps.length - 1) {
+        setAutoplay(false);
+        setFinished(true);
+      } else {
+        setStepIndex(stepIndex + 1);
+        setPlayToken((token) => token + 1);
+      }
+    }, autoplayHoldMs(step.anim?.duration_s, Boolean(toolTexts[step.id])));
+    return () => window.clearTimeout(timer);
+  }, [autoplay, finished, manifestSteps, stepIndex, toolTexts]);
 
   if (!manifest) {
     return (
@@ -158,17 +276,41 @@ export function ManualScreen({
 
   const steps = manifest.steps;
   const glbUrl = files[manifest.glb_key];
+  // Every tap on a step takes the manual back from "Play all".
   const play = (index: number) => {
+    setAutoplay(false);
+    setFinished(false);
     setStepIndex(index);
     setPlayToken((token) => token + 1);
   };
+  // The panel goes down to its peek, so the model is in view while the steps play.
+  const playAll = () => {
+    play(0);
+    setAutoplay(true);
+    sheet.current?.snapTo(PEEK_SNAP);
+  };
+  const allMinutes = Math.max(
+    1,
+    Math.round(
+      steps.reduce((sum, step) => sum + autoplayHoldMs(step.anim?.duration_s, Boolean(toolTexts[step.id])), 0) / 60000,
+    ),
+  );
+  const last = stepIndex >= steps.length - 1 && steps.length > 0;
   const current = steps[stepIndex];
   const currentText = current ? graphSteps.get(current.id) : undefined;
-  const title = current ? (currentText?.title ?? current.id) : chosen ? `Manual: ${chosen.idea.title}` : "Manual";
+  const nextText = steps[stepIndex + 1] ? graphSteps.get(steps[stepIndex + 1]!.id) : undefined;
+  const buildName = chosen?.idea.title ?? "build";
+  const title = finished
+    ? `Your ${buildName.toLowerCase()} is done`
+    : current
+      ? (currentText?.title ?? current.id)
+      : chosen
+        ? `Manual: ${chosen.idea.title}`
+        : "Manual";
 
   return (
     <div className="manual">
-      <div className="viewer-area">
+      <div className="viewer-area" style={{ bottom: VIEWER_GAP_PX }}>
         {glbUrl ? (
           <ManualViewer
             manifest={manifest}
@@ -178,6 +320,8 @@ export function ManualScreen({
             explode={explode}
             toolTexts={toolTexts}
             onLoaded={setMissing}
+            covered={covered}
+            finished={finished}
           />
         ) : (
           <p className="viewer-message">The 3D model files are not available for this job.</p>
@@ -198,8 +342,12 @@ export function ManualScreen({
         ref={sheet}
         isOpen
         onClose={() => sheet.current?.snapTo(PEEK_SNAP)}
+        // The opening animation sometimes ends at full height, before the sheet knows its own height; the
+        // manual starts with the model in view, so it goes back to its peek.
+        onOpenEnd={() => sheet.current?.snapTo(PEEK_SNAP)}
         snapPoints={SNAP_POINTS}
         initialSnap={PEEK_SNAP}
+        onSnap={setSnap}
         disableDismiss
         disableScrollLocking
       >
@@ -207,27 +355,53 @@ export function ManualScreen({
           <Sheet.Header className="sheet-header">
             <div className="drag-handle" aria-hidden="true" />
             <div className="step-nav">
-              <button onClick={() => play(stepIndex - 1)} disabled={stepIndex <= -1} aria-label="Previous step">
-                Back
-              </button>
+              {/* Before step 1 there is nothing to go back to: that place starts "Play all" instead. */}
+              {stepIndex < 0 && !finished ? (
+                <button
+                  className="play-all"
+                  onClick={playAll}
+                  aria-label={`Play all ${steps.length} steps, about ${allMinutes} min`}
+                >
+                  Play all
+                </button>
+              ) : (
+                <button onClick={() => play(stepIndex - 1)} disabled={stepIndex <= -1} aria-label="Previous step">
+                  Back
+                </button>
+              )}
               <div className="step-heading">
                 <span className="step-count">
-                  {current
-                    ? `${PHASE_TEXT[phaseOf(current.id)]}: step ${stepIndex + 1} of ${steps.length}`
-                    : `${steps.length} steps`}
+                  {finished
+                    ? `Done: ${steps.length} of ${steps.length} steps`
+                    : current
+                      ? `${PHASE_TEXT[phaseOf(current.id)]}: step ${stepIndex + 1} of ${steps.length}`
+                      : `${steps.length} steps`}
                 </span>
                 <strong>{title}</strong>
                 {/* Visible with the panel down, so nobody has to pull it up to learn which tool the step takes. */}
-                {currentText && <span className="step-tool">{toolLine(currentText)}</span>}
+                {currentText && !finished && <span className="step-tool">{toolLine(currentText)}</span>}
               </div>
-              <button
-                className="primary"
-                onClick={() => play(stepIndex + 1)}
-                disabled={stepIndex >= steps.length - 1}
-                aria-label={stepIndex < 0 ? "Start at step 1" : "Next step"}
-              >
-                {stepIndex < 0 ? "Start" : "Next"}
-              </button>
+              {finished ? (
+                <button className="primary" onClick={() => play(0)} aria-label="Start the manual again at step 1">
+                  Again
+                </button>
+              ) : autoplay ? (
+                <button className="primary" onClick={() => setAutoplay(false)} aria-label="Stop playing every step">
+                  Pause
+                </button>
+              ) : last ? (
+                <button className="primary" onClick={() => setFinished(true)} aria-label="Finish the manual">
+                  Finish
+                </button>
+              ) : (
+                <button
+                  className="primary"
+                  onClick={() => play(stepIndex + 1)}
+                  aria-label={stepIndex < 0 ? "Start at step 1" : `Next step: ${nextText?.title ?? ""}`}
+                >
+                  {stepIndex < 0 ? "Start" : "Next"}
+                </button>
+              )}
             </div>
             {/* How far through the manual this step is; the count above says the same in words. */}
             <div className="step-progress" aria-hidden="true">
@@ -236,16 +410,33 @@ export function ManualScreen({
           </Sheet.Header>
           <Sheet.Content className="sheet-content">
             <div className="sheet-body">
-              {current ? (
+              {finished ? (
+                <section className="finish" aria-label="Finished">
+                  <p>
+                    {chosen
+                      ? `From the dead drive: ${chosen.idea.parts_used
+                          .filter((id) => partOrigin(id, extraIds) === "device")
+                          .map((id) => nameOf(names, id).toLowerCase())
+                          .join(", ")}. From your drawer: ${chosen.idea.extras.map((extra) => extra.name).join(", ")}.`
+                      : "Every step is done."}{" "}
+                    Take what is left of the drive to an e-waste drop-off.
+                  </p>
+                  <button onClick={() => play(stepIndex)}>Play the last step again</button>
+                  <UnderTheHood />
+                </section>
+              ) : current ? (
                 <>
-                  <StepDetail step={currentText} names={names} sources={teardownSources} />
+                  <StepDetail step={currentText} names={names} sources={teardownSources} extraIds={extraIds} />
                   <button onClick={() => play(stepIndex)}>Play this step again</button>
                 </>
               ) : (
-                <p>
-                  Tap Start to play step 1. Each step shows what moves; parts you already dealt with turn see-through.
-                  Pull this panel up for the full list.
-                </p>
+                <>
+                  {chosen && <WhatYouNeed idea={chosen.idea} names={names} extraIds={extraIds} />}
+                  <p>
+                    Tap Start to go step by step, or Play all to watch every step in turn. Each step shows what moves;
+                    parts you already dealt with turn see-through. Pull this panel up for the full list.
+                  </p>
+                </>
               )}
 
               <div className="controls">

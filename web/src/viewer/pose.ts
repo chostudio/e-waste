@@ -232,17 +232,26 @@ export function ghostedParts(model: Model, index: number): Set<string> {
     // Only what the user brings (inv_ ids): a device part that a build step reuses is still in the device.
     for (const id of touched("build")) if (isInventory(id) && !inTeardown.has(id)) ghosts.add(id);
   } else {
-    const inBuild = new Set<string>();
-    for (const buildStep of model.steps) {
-      if (buildStep.phase !== "build" || !model.parts.has(buildStep.anim.target)) continue;
-      for (const id of subtree(model, buildStep.anim.target)) inBuild.add(id);
-    }
+    const inBuild = buildParts(model);
     for (const id of model.parts.keys()) if (!inBuild.has(id)) ghosts.add(id);
   }
   if (model.parts.has(step.anim.target)) {
     for (const id of subtree(model, step.anim.target)) ghosts.delete(id);
   }
   return ghosts;
+}
+
+/**
+ * Every part the build steps up to and including step `index` move or fade, with what moves along with them:
+ * what is built so far. With no index, the whole build.
+ */
+export function buildParts(model: Model, index = model.steps.length - 1): Set<string> {
+  const parts = new Set<string>();
+  for (const step of model.steps.slice(0, index + 1)) {
+    if (step.phase !== "build" || !model.parts.has(step.anim.target)) continue;
+    for (const id of subtree(model, step.anim.target)) parts.add(id);
+  }
+  return parts;
 }
 
 export function displayOpacity(opacity: number, ghosted: boolean): number {

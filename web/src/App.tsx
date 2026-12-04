@@ -1,14 +1,16 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { screenFor } from "./api/polling";
+import { confirmFollowUp, nextRecordedInput } from "./api/recorded";
 import { useJob } from "./api/useJob";
 import { BlockedScreen } from "./screens/BlockedScreen";
 import { CaptureScreen } from "./screens/CaptureScreen";
 import { ConfirmScreen } from "./screens/ConfirmScreen";
 import { ConsentScreen } from "./screens/ConsentScreen";
 import { IdeasScreen } from "./screens/IdeasScreen";
-import { FailedScreen, ProgressScreen } from "./screens/ProgressScreen";
+import { AgentTicker, FailedScreen, ProgressScreen } from "./screens/ProgressScreen";
 import { LIVE_UPLOADS, type OwnStep, ownStep } from "./screens/start";
 import { StartScreen } from "./screens/StartScreen";
+import { toPlay } from "./screens/ticker";
 import { UploadScreen } from "./screens/UploadScreen";
 import { useUpload } from "./upload/useUpload";
 
@@ -27,6 +29,29 @@ export default function App() {
   useEffect(() => {
     if (!problem) setDismissed(null);
   }, [problem]);
+  // The recorded demo's stages the ticker has already played, for the job they belong to (screens/ticker.ts).
+  const [played, setPlayed] = useState<{ id: string | null; names: ReadonlySet<string> }>({ id: null, names: new Set() });
+  const jobId = job?.id ?? null;
+  const queue = job?.replay ? toPlay(job.stages, played.id === jobId ? played.names : new Set()) : [];
+  const queueKey = queue.join(",");
+  const finishTicker = useCallback(() => {
+    if (!jobId) return;
+    setPlayed((old) => ({
+      id: jobId,
+      names: new Set([...(old.id === jobId ? old.names : []), ...queueKey.split(",")]),
+    }));
+  }, [jobId, queueKey]);
+  // The confirm screen's one tap sends the recorded inventory, then the confirmation. The id of the job still owed
+  // its confirmation lives here, not in the screen: the stage ticker may replace the screen between the two sends.
+  const [owedConfirm, setOwedConfirm] = useState<string | null>(null);
+  useEffect(() => {
+    if (!job || owedConfirm !== job.id || busy) return;
+    const followUp = confirmFollowUp(job);
+    if (followUp === "wait") return;
+    setOwedConfirm(null);
+    const next = nextRecordedInput(job);
+    if (followUp === "send" && next) void send(next);
+  }, [job, owedConfirm, busy, send]);
 
   if (restoring) return <main className="page wait"><p className="lead">Loading your job...</p></main>;
 
@@ -73,7 +98,10 @@ export default function App() {
     );
   }
 
-  const onSend = (input: Parameters<typeof send>[0]) => void send(input);
+  const onSend = (input: Parameters<typeof send>[0], thenConfirm = false) => {
+    if (thenConfirm) setOwedConfirm(job.id);
+    void send(input);
+  };
   const onDelete = () => void remove();
   // Every recording starts at the consent screen (web-client requirement 1).
   const onRecordAgain = () =>
@@ -91,6 +119,17 @@ export default function App() {
       </div>
     ) : null;
 
+  // A job that stopped shows why at once; only a job still on its way plays its stages.
+  const stopped = job.status === "failed" || job.status === "blocked";
+  if (queue.length > 0 && !stopped) {
+    return (
+      <>
+        {banner}
+        <AgentTicker job={job} queue={queue} onDone={finishTicker} />
+      </>
+    );
+  }
+
   switch (screenFor(job.status)) {
     case "manual":
       return (
@@ -106,7 +145,13 @@ export default function App() {
       return (
         <>
           {banner}
-          <ConfirmScreen job={job} onSend={onSend} onDelete={onDelete} busy={busy} />
+          <ConfirmScreen
+            job={job}
+            onSend={onSend}
+            onDelete={onDelete}
+            busy={busy}
+            confirming={owedConfirm === job.id}
+          />
         </>
       );
     case "ideas":

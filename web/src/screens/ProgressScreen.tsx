@@ -1,7 +1,9 @@
+import { useEffect, useState } from "react";
 import { failureNote } from "../api/failure";
 import { backLabel } from "../api/saved";
-import { STATUS_LABELS, type StatusDocument } from "../api/status";
+import { STAGE_LABELS, STATUS_LABELS, type StatusDocument } from "../api/status";
 import { DeleteJobButton, ScreenHeader, StageList } from "./common";
+import { TICK_MS, tickerStages } from "./ticker";
 import { trailStep } from "./trail";
 
 export interface JobActions {
@@ -48,6 +50,33 @@ export function ProgressScreen({ job, onDelete, onRecordAgain, busy }: { job: St
       ) : (
         <DeleteJobButton job={job} screen="progress" onDelete={onDelete} busy={busy} own />
       )}
+    </main>
+  );
+}
+
+/**
+ * The recorded demo's stages, played one by one (screens/ticker.ts): the run arrives at once, and this shows
+ * the pipeline at work before the next screen. Calls `onDone` after the last stage of `queue`.
+ */
+export function AgentTicker({ job, queue, onDone }: { job: StatusDocument; queue: readonly string[]; onDone: () => void }) {
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    const timer = window.setTimeout(step < queue.length ? () => setStep(step + 1) : onDone, TICK_MS);
+    return () => window.clearTimeout(timer);
+  }, [step, queue.length, onDone]);
+  const running = queue[Math.min(step, queue.length - 1)];
+  return (
+    <main className="page">
+      <ScreenHeader
+        at={trailStep(job.status)}
+        recorded
+        title="Working on your device"
+        lead={running ? `${STAGE_LABELS[running] ?? running}...` : undefined}
+        live
+      />
+      <section className="card">
+        <StageList stages={tickerStages(job.stages, queue, step)} />
+      </section>
     </main>
   );
 }
