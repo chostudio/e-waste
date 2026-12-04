@@ -111,6 +111,9 @@ AWS_ACCESS_KEY_ID = os.environ.get("S3_ACCESS_KEY_ID") or os.environ.get("AWS_AC
 AWS_SECRET_ACCESS_KEY = (
     os.environ.get("S3_SECRET_ACCESS_KEY") or os.environ.get("AWS_SECRET_ACCESS_KEY") or None
 )
+# Whether POST /api/jobs hands out upload URLs at all. Off unless set to 1: the web client's VITE_LIVE_UPLOADS
+# only hides the button, so a public host that serves the recorded demo alone refuses uploads here.
+LIVE_UPLOADS = os.environ.get("LIVE_UPLOADS") == "1"
 # How long the presigned upload URL stays valid, and the largest video POST /uploaded accepts. A 30-second
 # 4K60 HEVC phone clip is about 220 MB.
 UPLOAD_URL_SECONDS = int(os.environ.get("UPLOAD_URL_SECONDS", "600"))
@@ -158,6 +161,8 @@ CONTAINER_HOST = os.environ.get("CONTAINER_HOST") or "unix:///run/podman/podman.
 
 # POST /inventory stores a new version each time; a job takes at most this many.
 MAX_INVENTORY_VERSIONS = int(os.environ.get("MAX_INVENTORY_VERSIONS", "20"))
+# POST /identify reruns the Researcher (a model call and a search) each time; a job takes at most this many.
+MAX_IDENTIFICATIONS = int(os.environ.get("MAX_IDENTIFICATIONS", "3"))
 
 # Housekeeping (jobs/housekeeping.py), run by Celery beat on its own `housekeeping` queue, whose one small
 # worker also runs beat (`worker-housekeeping`; one beat per deployment). The sweep deletes raw videos 24

@@ -82,6 +82,8 @@ SEGMENTS: dict[int, tuple[tuple[str, ...], State]] = {
     1: (("media", "detector", "researcher"), State.AWAITING_PRODUCT_CONFIRM),
     2: (("teardown", "safety", "ideator"), State.AWAITING_BUILD_CHOICE),
     3: (("manual", "modeler", "bpy_worker"), State.READY),
+    # POST /identify: the user typed the model, so the Researcher runs again and the job rests where it was.
+    4: (("researcher",), State.AWAITING_PRODUCT_CONFIRM),
 }
 
 

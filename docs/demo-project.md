@@ -23,11 +23,11 @@ Contract examples for this device are in `schemas/examples/hdd_demo/`, one per s
 
 **Researcher.** Verdict `match` for that candidate. The rule is to find the official product page and at least two reference images, then check four features: label layout, connectors, logo position and shape [04]. In the example, the manufacturer page (S1) is named but no lookup result from it is recorded, and the two reference images come from a retailer listing (S2). Three features match; logo position is `unclear`, because glare covers the logo corner in every frame.
 
-Code, not the model, then computes `VerifiedProduct.confidence` from `confidence_basis`: +0.5 when OCR and the model agree on the model string, +0.3 when a lookup validates an identifier, +0.2 when three of the four features match, and −0.4 for a conflicting identifier. The UI acts on the result [04]:
+Code, not the model, then computes `VerifiedProduct.confidence` from `confidence_basis`: +0.5 when OCR and the model agree on the model string, +0.3 when a lookup validates an identifier, +0.3 when OCR reads the same brand and model on at least 2 frames, +0.3 when the user typed the model, +0.2 when three of the four features match, and −0.4 for a conflicting identifier. The UI acts on the result [04]:
 
 - at 0.8 or more, the Confirm screen shows a single candidate;
 - from 0.5 to 0.8, the user picks the product from a top-3 list;
-- below 0.5, the app asks for a still photo of the label or a typed model number.
+- below 0.5, the app asks for a typed model number (`POST /api/jobs/{id}/identify`; a label photo is not built).
 
 The example earns `ocr_model_agree` and `visual_features_match`, so its confidence is **0.7**. No lookup validated an identifier: the drive has no FCC ID, no UPC was scanned, and no manufacturer-page result is recorded. So the demo drive lands on the top-3 list. The example DetectionResult holds only one candidate, so that list shows one row.
 

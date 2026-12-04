@@ -15,6 +15,7 @@ from rest_framework.decorators import api_view, throttle_classes
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from agents.researcher import label
 from agents.tools import model_files
 
 from . import demo, housekeeping, storage
@@ -26,6 +27,7 @@ from .validation import ContractError
 
 logger = logging.getLogger(__name__)
 STORAGE_DOWN = "File storage is not reachable right now. Try again in a minute."
+UPLOADS_OFF = "This site runs the recorded demo only; uploading your own video is turned off."
 # ASCII digits only: `\d` would also take the digits of other scripts.
 ZIP_CODE = re.compile(r"([0-9]{5})?")
 
@@ -113,8 +115,11 @@ def create_job(request: Request) -> Response:
     """Start a job for the user's own video and say where to PUT it; POST /uploaded then starts segment 1.
 
     The body is ignored, so nothing a client sends here can set `replay` (requirement 11). `delete_after` is
-    set now as well, so a video that arrives but is never confirmed is still swept 24 hours later.
+    set now as well, so a video that arrives but is never confirmed is still swept 24 hours later. A host
+    without LIVE_UPLOADS refuses before it makes anything.
     """
+    if not settings.LIVE_UPLOADS:
+        return Response({"error": UPLOADS_OFF}, status=403)
     job = Job.objects.create(delete_after=timezone.now() + housekeeping.KEEP_FOR)
     seconds = settings.UPLOAD_URL_SECONDS
     try:
@@ -238,6 +243,35 @@ def _inventory(job: Job, data: dict[str, Any]) -> None:
     job.add_artifact(Kind.USER_INVENTORY, data)
 
 
+MODEL_TEXT_LENGTH = (3, 80)
+
+
+def _identify(job: Job, data: dict[str, Any]) -> int:
+    """The user typed the model from the label: add it as candidate 0 and run the Researcher again.
+
+    The Detector's frames and OCR stay as they were, so only the Researcher reruns (identify-by-label, 3).
+    """
+    text = data.get("model_text")
+    if set(data) != {"model_text"} or not isinstance(text, str):
+        raise BadInput('the body must be exactly {"model_text": a string}')
+    text = text.strip()
+    low, high = MODEL_TEXT_LENGTH
+    if not low <= len(text) <= high:
+        raise BadInput(f"model_text must have {low} to {high} characters")
+    if not text.isprintable() or not any(char.isalnum() for char in text):
+        raise BadInput("model_text must be printable text with a letter or a digit in it")
+    limit = settings.MAX_IDENTIFICATIONS
+    if job.artifacts.filter(kind=Kind.USER_IDENTIFICATION).count() >= limit:
+        raise Conflict(f"a job takes at most {limit} typed models; this one has them all")
+    detection = job.latest(Kind.DETECTION_RESULT)
+    if detection is None:
+        raise Conflict("the job has no detection to add the model to")
+    job.add_artifact(Kind.USER_IDENTIFICATION, {"model_text": text})
+    job.add_artifact(Kind.DETECTION_RESULT, label.with_typed_candidate(detection.payload, text))
+    job.to_researching()
+    return 4
+
+
 def _choose(job: Job, data: dict[str, Any]) -> int:
     ideas = job.latest(Kind.BUILD_IDEAS)
     offered = ideas.payload["ideas"] if ideas else []
@@ -258,6 +292,7 @@ PAUSE_ENDPOINTS: dict[str, tuple[frozenset[State], PauseHandler]] = {
     "/confirm": (frozenset({State.AWAITING_PRODUCT_CONFIRM}), _confirm),
     "/inventory": (frozenset({State.AWAITING_PRODUCT_CONFIRM, State.AWAITING_BUILD_CHOICE}), _inventory),
     "/choose": (frozenset({State.AWAITING_BUILD_CHOICE}), _choose),
+    "/identify": (frozenset({State.AWAITING_PRODUCT_CONFIRM}), _identify),
 }
 
 
