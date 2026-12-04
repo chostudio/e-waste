@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StageStatus } from "../api/status";
-import { tickerStages, toPlay } from "./ticker";
+import { tickerLead, tickerStages, toPlay } from "./ticker";
 
 const stages: StageStatus[] = [
   { name: "media", status: "done" },
@@ -35,5 +35,19 @@ describe("the stage list while the ticker plays", () => {
 
   it("shows the server's own statuses once the whole queue has played", () => {
     expect(statuses(3)).toEqual(stages.map((stage) => stage.status));
+  });
+});
+
+describe("the lead line while the ticker plays", () => {
+  const queue = ["media", "detector"];
+
+  it("names the running stage", () => {
+    expect(tickerLead(queue, 0)).toBe("Read the video...");
+    expect(tickerLead(queue, 1)).toBe("Identify the device...");
+  });
+
+  it("says the run is done once the whole queue has played, instead of the last stage", () => {
+    expect(tickerLead(queue, 2)).toBe("Done. Opening the result...");
+    expect(tickerLead([], 0)).toBe("Done. Opening the result...");
   });
 });

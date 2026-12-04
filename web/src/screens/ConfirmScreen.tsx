@@ -58,9 +58,12 @@ function ProductCard({ product }: { product: VerifiedProduct }) {
   return (
     <details className="card disclosure">
       <summary>
-        What we checked: <strong>{product.verdict}</strong>
-        {confidence !== undefined && <>, {confidenceWord(confidence)} confidence</>}
-        {sources > 0 && <>, {sources} {sources === 1 ? "source" : "sources"}</>}
+        {/* One flex item: the summary is a space-between row, which would pull bare text pieces apart. */}
+        <span>
+          What we checked: <strong>{product.verdict}</strong>
+          {confidence !== undefined && <>, {confidenceWord(confidence)} confidence</>}
+          {sources > 0 && <>, {sources} {sources === 1 ? "source" : "sources"}</>}
+        </span>
       </summary>
       {product.confidence_basis && product.confidence_basis.length > 0 && (
         <p className="fine">Confidence comes from: {product.confidence_basis.map((b) => BASIS_TEXT[b]).join("; ")}.</p>

@@ -12,14 +12,10 @@ function IdeaCard({
   idea,
   names,
   choice,
-  busy,
-  onChoose,
 }: {
   idea: BuildIdea;
   names: Record<string, string>;
   choice: RecordedInput | null;
-  busy: boolean;
-  onChoose: (input: RecordedInput) => void;
 }) {
   const extras: readonly Extra[] = idea.extras;
   const cost = extras.reduce((sum, extra) => sum + extra.qty * extra.est_cost_usd, 0);
@@ -71,14 +67,8 @@ function IdeaCard({
           </ul>
         </details>
       )}
-      {choice && (
-        <>
-          {notes && <p className="fine">Your note: {notes}</p>}
-          <button className="primary big" disabled={busy} onClick={() => onChoose(choice)}>
-            {busy ? "Sending..." : `Build this: ${idea.title}`}
-          </button>
-        </>
-      )}
+      {/* The Build button for this idea sits in the screen's sticky bar (IdeasScreen), always in view. */}
+      {notes && <p className="fine">Your note: {notes}</p>}
     </article>
   );
 }
@@ -100,6 +90,7 @@ export function IdeasScreen({
   const next = nextRecordedInput(job);
   const choice = next?.endpoint === "/choose" ? next : null;
   const chosenId = typeof choice?.body.idea_id === "string" ? choice.body.idea_id : null;
+  const chosenTitle = ideas?.ideas.find((idea) => idea.idea_id === chosenId)?.title ?? null;
 
   return (
     <main className="page ideas">
@@ -133,13 +124,19 @@ export function IdeasScreen({
                 idea={idea}
                 names={names}
                 choice={idea.idea_id === chosenId ? choice : null}
-                busy={busy}
-                onChoose={onSend}
               />
             ))}
           </section>
         ))}
       </div>
+      {choice && chosenTitle && (
+        // Always in view, as on the confirm screen: the one action of this screen.
+        <div className="actions sticky-actions">
+          <button className="primary big" disabled={busy} onClick={() => onSend(choice)}>
+            {busy ? "Sending..." : `Build this: ${chosenTitle}`}
+          </button>
+        </div>
+      )}
       {ideas && ideas.rejected.length > 0 && (
         <details className="card disclosure rejected">
           <summary>
