@@ -8,7 +8,7 @@
       "id": "fan_frame",
       "node_name": "fan_frame",
       "bbox_mm": { "min": [-60.0, -60.0, 0.0], "max": [60.0, 60.0, 25.0] },
-      "explode_vector": [0.0, 0.0, 1.0]
+      "explode_vector": [0.0, 0.0, 0.5]
     },
     {
       "id": "fan_impeller",
@@ -26,7 +26,7 @@
       "id": "fan_connector",
       "node_name": "fan_connector",
       "bbox_mm": { "min": [38.0, -3.8, 20.5], "max": [52.0, 3.8, 25.0] },
-      "explode_vector": [0.0, 0.0, 1.0]
+      "explode_vector": [0.0, 0.0, 0.5]
     },
     {
       "id": "inv_usb_cable",
