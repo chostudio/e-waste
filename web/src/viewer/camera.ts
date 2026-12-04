@@ -147,8 +147,11 @@ export function focalShift(view: OpenView, distance: number, fovDeg = FOV_DEG): 
   return view.lift * distance * Math.tan(((fovDeg / 2) * Math.PI) / 180);
 }
 
-/** Where the finished build is seen from: in front, a little to the right and well above, onto its face. */
-export const FINISHED_SIDE: CameraPreset = { position: normalize([0.35, -0.8, 1.3]), target: [0, 0, 0] };
+/**
+ * Where the finished build is seen from: nearly straight onto its face, a little from the front and right, so a
+ * clock reads as a round dial, as it will hang on a wall.
+ */
+export const FINISHED_SIDE: CameraPreset = { position: normalize([0.12, -0.3, 1.3]), target: [0, 0, 0] };
 
 /** A front-right-above view (like the manifest's iso_front presets) that frames every part's home box. */
 export function overviewCamera(parts: readonly ManifestPart[], fovDeg = FOV_DEG): CameraPreset {
