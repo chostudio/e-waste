@@ -18,10 +18,11 @@ from django.conf import settings
 from jobs import storage
 from jobs.models import Job
 
-from . import video
-from .index import INDEX_KEY, TextBox, build_index, crop_key, frame_key, label_regions, plan_crops
+from . import labels, video
+from .index import INDEX_KEY, Region, TextBox, build_index, crop_key, frame_key, label_regions, plan_crops
 from .ocr import OcrEngine, rapid_ocr, read_upright
 from .selection import select_frames
+from .video import Image
 
 MAX_SECONDS = 30
 # A phone clip stopped at "0:30" measures 30.0x s; refuse only what is clearly longer.
@@ -66,6 +67,15 @@ def store_recorded(prefix: str) -> None:
             storage.put(f"{prefix}media/{path.name}", path.read_bytes(), content_type)
 
 
+def read_again(image: Image, region: Region, boxes: list[TextBox], engine: OcrEngine) -> list[TextBox]:
+    """The frame's boxes plus what OCR finds in its best label region enlarged (label-aware-frames 3.1)."""
+    x, y, w, h = region.box
+    cut = video.enlarge(image[y : y + h, x : x + w], labels.SECOND_READ_SCALE)
+    found = read_upright(cut, engine)[1]
+    size = (image.shape[1], image.shape[0])
+    return labels.add_new_boxes(boxes, found, (x, y), labels.SECOND_READ_SCALE, size)
+
+
 def process(prefix: str, video_key: str, workdir: Path, *, etag: str = "") -> dict[str, Any]:
     """Decode, choose frames, read text, cut label crops, store everything and return the index.
 
@@ -101,12 +111,24 @@ def process(prefix: str, video_key: str, workdir: Path, *, etag: str = "") -> di
         image = video.read(path)
         sharpness.append(round(video.sharpness(image), 3))
         hashes.append(video.dhash(image))
-    selection = select_frames(sharpness, hashes)
+    engine = ocr_engine()
+    # The sharpest frames are read for their label text before the choice; a frame is read once
+    # (label-aware-frames 1.1, 1.4).
+    read_boxes: dict[int, list[TextBox]] = {}
+    for index in labels.candidate_frames(sharpness, labels.candidate_limit()):
+        read_boxes[index] = read_upright(video.read(paths[index]), engine)[1]
+    scores = {index: labels.label_score(boxes) for index, boxes in read_boxes.items()}
+    selection = select_frames(sharpness, hashes, scores)
 
     frames = {index: video.read(paths[index]) for index in selection.kept}
-    engine = ocr_engine()
-    ocr: dict[int, list[TextBox]] = {index: read_upright(image, engine)[1] for index, image in frames.items()}
+    ocr: dict[int, list[TextBox]] = {
+        index: read_boxes[index] if index in read_boxes else read_upright(image, engine)[1]
+        for index, image in frames.items()
+    }
     sizes = {index: (image.shape[1], image.shape[0]) for index, image in frames.items()}
+    best = label_regions(ocr, sizes)[:1]
+    if best:
+        ocr[best[0].frame] = read_again(frames[best[0].frame], best[0], ocr[best[0].frame], engine)
     crops = plan_crops(label_regions(ocr, sizes), len(frames))
     media_index = build_index(
         video_sha256=video_sha256,

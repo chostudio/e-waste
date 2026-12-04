@@ -121,6 +121,11 @@ def fit_long_edge(image: Image, limit: int) -> Image:
     return cv2.resize(image, size, interpolation=cv2.INTER_AREA)
 
 
+def enlarge(image: Image, factor: int) -> Image:
+    """The image at `factor` times its width and height, with cubic interpolation (label-aware-frames 3.1)."""
+    return cv2.resize(image, None, fx=factor, fy=factor, interpolation=cv2.INTER_CUBIC)
+
+
 def jpeg(image: Image) -> bytes:
     """JPEG bytes under MAX_IMAGE_BYTES, at quality 90 when that fits (requirement 6)."""
     for quality in range(JPEG_QUALITY, 10, -10):
