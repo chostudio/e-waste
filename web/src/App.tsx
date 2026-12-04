@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { screenFor } from "./api/polling";
+import { confirmFollowUp, nextRecordedInput } from "./api/recorded";
 import { useJob } from "./api/useJob";
 import { BlockedScreen } from "./screens/BlockedScreen";
 import { CaptureScreen } from "./screens/CaptureScreen";
@@ -40,6 +41,17 @@ export default function App() {
       names: new Set([...(old.id === jobId ? old.names : []), ...queueKey.split(",")]),
     }));
   }, [jobId, queueKey]);
+  // The confirm screen's one tap sends the recorded inventory, then the confirmation. The id of the job still owed
+  // its confirmation lives here, not in the screen: the stage ticker may replace the screen between the two sends.
+  const [owedConfirm, setOwedConfirm] = useState<string | null>(null);
+  useEffect(() => {
+    if (!job || owedConfirm !== job.id || busy) return;
+    const followUp = confirmFollowUp(job);
+    if (followUp === "wait") return;
+    setOwedConfirm(null);
+    const next = nextRecordedInput(job);
+    if (followUp === "send" && next) void send(next);
+  }, [job, owedConfirm, busy, send]);
 
   if (restoring) return <main className="page wait"><p className="lead">Loading your job...</p></main>;
 
@@ -86,7 +98,10 @@ export default function App() {
     );
   }
 
-  const onSend = (input: Parameters<typeof send>[0]) => void send(input);
+  const onSend = (input: Parameters<typeof send>[0], thenConfirm = false) => {
+    if (thenConfirm) setOwedConfirm(job.id);
+    void send(input);
+  };
   const onDelete = () => void remove();
   // Every recording starts at the consent screen (web-client requirement 1).
   const onRecordAgain = () =>
@@ -130,7 +145,13 @@ export default function App() {
       return (
         <>
           {banner}
-          <ConfirmScreen job={job} onSend={onSend} onDelete={onDelete} busy={busy} />
+          <ConfirmScreen
+            job={job}
+            onSend={onSend}
+            onDelete={onDelete}
+            busy={busy}
+            confirming={owedConfirm === job.id}
+          />
         </>
       );
     case "ideas":

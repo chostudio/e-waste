@@ -1,6 +1,6 @@
 // Decision 1: confirm the product (web-client requirements 4 and 15). The template pick for a tie or no match
 // is deferred (docs/kiro-inputs/SLICE.md), so this screen only shows the match.
-import { type ReactNode, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { candidatesToShow, confidenceWord, needsLabelHelp } from "../api/confirm";
 import type { UserInventory, VerifiedProduct } from "../api/contracts";
 import { nextRecordedInput } from "../api/recorded";
@@ -110,11 +110,15 @@ export function ConfirmScreen({
   onSend,
   onDelete,
   busy,
+  confirming,
 }: {
   job: StatusDocument;
-  onSend: (input: RecordedInput) => void;
+  /** `thenConfirm`: after this send, App also sends the recorded confirmation. */
+  onSend: (input: RecordedInput, thenConfirm?: boolean) => void;
   onDelete: () => void;
   busy: boolean;
+  /** True while the one tap still owes its confirmation. */
+  confirming: boolean;
 }) {
   const detection = job.artifacts.detection_result?.payload;
   const verified = job.artifacts.verified_product?.payload;
@@ -124,15 +128,6 @@ export function ConfirmScreen({
   const sentInventory = job.artifacts.user_inventory?.payload;
   const shown = detection ? candidatesToShow(detection.candidates, verified?.confidence, verified?.candidate_index) : [];
   const confirmIndex = typeof recordedConfirm?.body.candidate_index === "number" ? recordedConfirm.body.candidate_index : null;
-  // Set while the one tap is between its two sends: the inventory went, the confirmation follows.
-  const [confirming, setConfirming] = useState(false);
-  useEffect(() => {
-    if (!confirming || busy) return;
-    setConfirming(false);
-    // The job took the inventory: send the confirmation. Anything else means the first send failed, and the
-    // banner already says why; the button is free again.
-    if (next?.endpoint === "/confirm") onSend(next);
-  }, [confirming, busy, next, onSend]);
 
   return (
     <main className="page">
@@ -189,14 +184,12 @@ export function ConfirmScreen({
 
       <div className="actions sticky-actions">
         {/* One answer for the user. The demo's recorded path sends the inventory first; the same tap sends it,
-            and the effect above sends the confirmation once the job has taken the inventory. */}
+            and App sends the confirmation once the job has taken the inventory (api/recorded.ts, confirmFollowUp). */}
         <button
           className="primary big"
           disabled={busy || confirming || (next?.endpoint !== "/confirm" && next?.endpoint !== "/inventory")}
           onClick={() => {
-            if (!next) return;
-            if (next.endpoint === "/inventory") setConfirming(true);
-            onSend(next);
+            if (next) onSend(next, next.endpoint === "/inventory");
           }}
         >
           {busy || confirming ? "Sending..." : "Yes, this is my device"}
