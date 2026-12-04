@@ -1,6 +1,7 @@
 """Tests for the Kiro hook scripts. Run: uv run --with pytest pytest scripts/kiro -q"""
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -28,6 +29,19 @@ def test_guard_blocks_secret_paths(path):
 @pytest.mark.parametrize("path", ["backend/app.py", ".env.example", "web/src/env.ts", "docs/keys.md"])
 def test_guard_allows_ordinary_paths(path):
     assert run_guard(json.dumps({"input": {"path": path, "text": "line one\nline two"}})) == 0
+
+
+@pytest.mark.parametrize(
+    "command",
+    ["printf 'X=1\\n' > .env.test-hook", "echo hi >> backend/.env", "cp .env.example .env", "tee deploy/kubeconfig < x", "rm .gitignore"],
+)
+def test_guard_blocks_shell_writes_to_secret_paths(command):
+    assert run_guard(json.dumps({"tool_name": "execute_bash", "tool_input": {"command": command}})) == 2
+
+
+@pytest.mark.parametrize("command", ["cat .env", "grep X .gitignore 2>&1", "echo hi > notes.txt", "cp .env.example .env.local.example"])
+def test_guard_allows_shell_reads_and_ordinary_writes(command):
+    assert run_guard(json.dumps({"tool_name": "execute_bash", "tool_input": {"command": command}})) == 0
 
 
 @pytest.mark.parametrize("stdin", ["", "not json", "{truncated"])
@@ -121,7 +135,7 @@ def test_usage_log_counts_only_what_each_turn_changed(tmp_path):
 # HOOK_FIELDS is that page's field reference (enabled and confirm included); TRIGGERS are the PascalCase names that
 # https://kiro.dev/docs/ide/whats-new-v1/hooks/ maps the IDE triggers to, plus PreCompact and PostCompact from
 # https://kiro.dev/docs/hooks/types/. Checked against those pages on 2026-11-09; docs/research/evidence/02-kiro.json
-# does not quote these lists yet, and no Kiro run has loaded the files yet.
+# does not quote these lists yet. kiro-cli 3.7.1 loaded and fired the hook files on 2026-12-04 (docs/kiro/proof.md).
 
 ROOT = HERE.parent.parent
 HOOK_FILES = sorted((ROOT / ".kiro" / "hooks").glob("*.json"))
@@ -200,3 +214,29 @@ def test_agent_resources_exist_and_name_matches_file(path):
             assert any(p.is_file() for p in ROOT.glob(resource)), resource
         else:
             assert (ROOT / resource).is_file(), resource
+
+
+def test_e_waste_dev_inline_hooks_call_existing_scripts():
+    lines = front_matter((ROOT / ".kiro" / "agents" / "e-waste-dev.md").read_text())
+    commands = [line.split("command:", 1)[1] for line in lines if line.strip().startswith("command:")]
+    assert len(commands) == 4, "guard-secrets (write and shell), usage-log and post-task-checks"
+    for command in commands:
+        script = next(word for word in command.split() if word.startswith("scripts/kiro/"))
+        assert (ROOT / script).is_file(), script
+
+
+def test_post_task_fast_mode_skips_the_slow_suites():
+    result = subprocess.run(
+        ["bash", "scripts/kiro/post-task.sh"], cwd=ROOT, env={**os.environ, "KIRO_FAST": "1"},
+        capture_output=True, text=True, timeout=60, check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert " passed in " not in result.stdout, "fast mode must not run pytest"
+
+
+def test_run_headless_scrub_replaces_private_shapes():
+    import run_headless
+
+    text = "acct 123456789012, i-0123456789abcdef0, sg-0abc123, ami-0abc123, a@b.com, 10.1.2.3"
+    assert "<scrubbed>" in run_headless.scrub(text)
+    assert not re.search(r"\d{12}|i-0|sg-0|ami-0|@|\d+\.\d+\.\d+\.\d+", run_headless.scrub(text))

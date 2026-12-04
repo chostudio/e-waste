@@ -4,6 +4,10 @@ Newest notes first. The `usage-log` hook appends one row to the table at the bot
 
 ## Notes
 
+### 2026-12-04: the hooks and agents ran for the first time, by Kiro Crew
+
+- `kiro-cli 3.7.1` loaded the three agents in `.kiro/agents/` and fired the hooks in `.kiro/hooks/` in headless runs. The rows at the bottom of this file from `2026-12-04T18:3xZ` on are those runs, written by the `usage-log` hook. Commands, results and transcripts: `docs/kiro/proof.md`.
+
 ### 2026-12-03: Researcher stage (spec `researcher`), built by Kiro Crew
 
 - Spec: `.kiro/specs/researcher/` (requirements in EARS, 11 requirements and 42 criteria; design with 7 correctness properties; tasks). `scripts/kiro/traceability.py`: every criterion covered.
@@ -32,3 +36,15 @@ Newest notes first. The `usage-log` hook appends one row to the table at the bot
 
 | Time (UTC) | Branch | Files changed | Specs touched |
 |---|---|---|---|
+| 2026-12-04T18:37Z | kiro/kiro-depth | 3 | - |
+| 2026-12-04T18:37Z | kiro/kiro-depth | 2 | - |
+| 2026-12-04T18:38Z | kiro/kiro-depth | 1 | - |
+| 2026-12-04T18:38Z | kiro/kiro-depth | 3 | _probe |
+| 2026-12-04T18:39Z | kiro/kiro-depth | 4 | _probe |
+| 2026-12-04T18:40Z | kiro/kiro-depth | 5 | - |
+| 2026-12-04T18:40Z | kiro/kiro-depth | 1 | - |
+| 2026-12-04T18:40Z | kiro/kiro-depth | 1 | - |
+| 2026-12-04T18:41Z | kiro/kiro-depth | 5 | - |
+| 2026-12-04T18:41Z | kiro/kiro-depth | 1 | - |
+| 2026-12-04T18:42Z | kiro/kiro-depth | 2 | - |
+| 2026-12-04T18:42Z | kiro/kiro-depth | 4 | - |

@@ -1,7 +1,6 @@
 ---
-# Fields follow Kiro's custom-agent configuration reference (Markdown format), read on 2026-11-09. Research backs
-# only Markdown agents with tool tags (docs/research/02-kiro.md [55]) and steering through resources ([40]); the
-# other keys and the permission-rule shape are not in docs/research/evidence yet, and no Kiro run has loaded this file.
+# Format: Kiro CLI V3 / IDE 1.0 custom agent, Markdown (https://kiro.dev/docs/custom-agents/configuration-reference/).
+# Loaded and run headless with kiro-cli 3.7.1 on 2026-12-04, workspace origin; see docs/kiro/proof.md and docs/kiro/runs/. The blender MCP server is in its tool catalogue; calling it needs Blender running with the add-on.
 name: blender-dev
 description: Builds and debugs the headless bpy worker in blender/ and the dimension tables, using MCP for Blender against a Blender running on this machine. Local use only.
 tools: ["read", "write", "shell", "@blender"]
