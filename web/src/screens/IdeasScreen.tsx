@@ -59,11 +59,17 @@ function IdeaCard({
         </div>
       </dl>
       {idea.safety_notes && idea.safety_notes.length > 0 && (
-        <ul className="warnings">
-          {idea.safety_notes.map((note) => (
-            <li key={note}>{note}</li>
-          ))}
-        </ul>
+        // The idea the user picks shows its warnings; the others fold them under one line.
+        <details className="warnings-fold" open={Boolean(choice)}>
+          <summary>
+            {idea.safety_notes.length} safety {idea.safety_notes.length === 1 ? "note" : "notes"}
+          </summary>
+          <ul className="warnings">
+            {idea.safety_notes.map((note) => (
+              <li key={note}>{note}</li>
+            ))}
+          </ul>
+        </details>
       )}
       {choice && (
         <>
@@ -96,7 +102,7 @@ export function IdeasScreen({
   const chosenId = typeof choice?.body.idea_id === "string" ? choice.body.idea_id : null;
 
   return (
-    <main className="page">
+    <main className="page ideas">
       <ScreenHeader
         at={1}
         title="What do you want to build?"
@@ -112,6 +118,7 @@ export function IdeasScreen({
           </button>
         </Card>
       )}
+      <div className="tiers">
       {ideas &&
         groupByTier(ideas.ideas).map((group) => (
           <section key={group.tier} className="tier">
@@ -132,8 +139,12 @@ export function IdeasScreen({
             ))}
           </section>
         ))}
+      </div>
       {ideas && ideas.rejected.length > 0 && (
-        <Card title="Ideas we turned down" className="rejected">
+        <details className="card disclosure rejected">
+          <summary>
+            {ideas.rejected.length} {ideas.rejected.length === 1 ? "idea" : "ideas"} we turned down
+          </summary>
           <p className="fine">Every idea must use only your device's parts and your inventory, and pass the safety rules.</p>
           <ul>
             {ideas.rejected.map((idea) => (
@@ -144,7 +155,7 @@ export function IdeasScreen({
               </li>
             ))}
           </ul>
-        </Card>
+        </details>
       )}
       {inventory && (
         <details className="card disclosure">

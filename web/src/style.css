@@ -1618,3 +1618,31 @@ button.quiet {
 .under-hood a {
   color: var(--accent);
 }
+
+/* Build ideas: the tiers stack on a phone and stand side by side on a wide screen. */
+.tiers {
+  display: grid;
+  gap: var(--s4);
+}
+
+@media (min-width: 1100px) {
+  .page.ideas {
+    max-width: 1200px;
+  }
+
+  .tiers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.warnings-fold > summary {
+  color: var(--warn);
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.warnings-fold[open] > summary {
+  margin-bottom: var(--s2);
+}
