@@ -43,6 +43,45 @@ Two things follow for `kiro-cli 3.7.1`:
 | `PostFileSave` hooks | `.kiro/hooks/spec-traceability.json`, `.kiro/hooks/validate-contracts.json` | `... --agent e-waste-dev "Create two throwaway probe files: .kiro/specs/_probe/requirements.md ... templates/categories/_probe.json ..."` | Both fired. `validate-contracts` ran `schemas/check.py` and the agent quoted its output: `14 schemas, 47 data files, 9 errors` for the probe file. The probe files were deleted afterwards and are not in this PR | `runs/2026-12-04-file-save-hooks.md` |
 | Specs | `.kiro/specs/{researcher,ideator,manual-order-check,identify-by-label}/` | `python3 scripts/kiro/traceability.py`, run by the `contract-reviewer` agent and again by hand | The checker reads all four specs; `identify-by-label` has 10 criteria that no task or property covers (finding 6 below) | `runs/2026-12-04-contract-reviewer.md` |
 | MCP config | `.kiro/settings/mcp.json` | `... --model claude-haiku-5.5 --trust-tools=@context7 "Use the context7 MCP server ... resolve the library id for 'django' ..."` | The default agent read the file, loaded `context7`, called `resolve-library-id` and returned `/django/django`. `aws-docs` and `blender` were not called | `runs/2026-12-04-mcp-context7.md` |
+| Kiro Power, installed | `powers/e-waste-contracts/` (`plugin.json`, `dev.kiro/`, `skills/`) | `kiro-cli powers install <repo>/powers/e-waste-contracts` | `Installed power "e-waste-contracts"`; the power's folder is copied to the user's Kiro home (not into the repo) | section "Kiro Power" below |
+| Kiro Power, activated by a prompt | same | `python3 scripts/kiro/run_headless.py --model claude-sonnet-5.5 --trust-tools read,shell,kiro_powers -- "Check that the PartsList schema and its example agree. Edit nothing."` | Kiro called its `Kiro Powers` tool with `plugin::e-waste-contracts::skill::check-contracts`, got the skill text back, then ran the command the skill names: `14 schemas, 46 data files, 0 errors`. The reply cites the power's steering ("eight invariants in the contract-workflow steering") | `runs/2026-12-04-power-e-waste-contracts.md` |
+| Kiro Power, second skill | same | same flags, prompt "Is every requirement in the Kiro specs covered by a task? Edit nothing." | Kiro loaded `check-traceability` and ran `scripts/kiro/traceability.py`, which exited 1 on `identify-by-label` and `label-aware-frames` (the checker does not read "2.1 to 2.4" ranges; the skill says so). The agent's own conclusion that the ranges cover the ids was not re-checked by me | `runs/2026-12-04-power-e-waste-contracts-traceability.md` |
+
+## Kiro Power
+
+`powers/e-waste-contracts/` is a Power in the Agent Plugins format that Kiro's docs call current for new powers. It
+holds `plugin.json` (name, version, `keywords` that trigger activation), `dev.kiro/INSTRUCTIONS.md` (shown on
+activation), `dev.kiro/steering/contract-workflow.md` (steering the power ships; it points at `.kiro/steering/contracts.md`
+and `testing.md` instead of copying them, so there is one source of truth) and two skills: `check-contracts` (runs
+`schemas/check.py`) and `check-traceability` (runs `scripts/kiro/traceability.py`). Both only read.
+
+What I checked in the docs, and what follows:
+
+- The docs name no fixed folder for a power in a repo: it "can live at the root of a repository or within a folder",
+  and an import takes a folder with a `plugin.json`. This repo uses `powers/e-waste-contracts/`.
+- The docs' table shows creating and using powers on IDE and on CLI v3. `kiro-cli 3.7.1` has `kiro-cli powers install <name|path>`
+  and `uninstall <name>`; the CLI changelog 2.25 adds `/powers install` in a V3 session. There is no `powers list`.
+- The power format has no place for hooks. Hooks stay in `.kiro/hooks/` and the agent files. The power bundles no MCP
+  server either: `mcp.json` is optional, and `context7` already comes from `.kiro/settings/mcp.json`; a second copy would
+  start the same server twice. No secrets and no paid servers are involved.
+- In a `--no-interactive` run, calling a power's skill asks for the tool `kiro_powers`. With `--trust-tools read,shell` the
+  call failed with "The permission request failed before it was answered" (two earlier runs, overwritten by the passing run).
+  Adding `kiro_powers` to `--trust-tools` fixed it. The id comes from the stream's `toolId`.
+
+Install, for a judge:
+
+```bash
+# CLI (V3 agent)
+kiro-cli powers install ./powers/e-waste-contracts
+# IDE: Powers panel -> Add Custom Power -> Import power from a folder -> pick powers/e-waste-contracts
+# IDE or any machine with the repo on GitHub: Import power from a repository URL, with the URL of the powers/e-waste-contracts folder
+```
+
+Not verified: the IDE install path (not run here), and the GitHub-URL install. Only the CLI route ran.
+The power stays installed in the machine's Kiro home after these runs; `kiro-cli powers uninstall e-waste-contracts` removes it.
+
+Sources: https://kiro.dev/docs/powers/ , https://kiro.dev/docs/powers/create/ , https://kiro.dev/docs/powers/installation ,
+https://kiro.dev/changelog/cli/2-25/ , and `kiro-cli powers --help` on 3.7.1.
 
 ## Not run
 

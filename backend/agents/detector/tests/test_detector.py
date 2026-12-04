@@ -1,4 +1,4 @@
-"""The Detector stage (detector spec input, requirements 1, 2, 3, 4, 5, 7, 8, and its properties)."""
+"""The Detector stage (.kiro/specs/detector/): example tests; the property tests are in test_properties.py."""
 
 import base64
 import json
@@ -16,6 +16,8 @@ from agents.detector.run import Detection, MediaNotReady, prompt_inputs, run
 from agents.llm import providers
 from agents.llm.canonical import MAX_IMAGE_BLOCKS, Call, Prompt, canonical_request
 from agents.llm.tests.helpers import FakeClient, detections
+from agents.researcher import gather
+from agents.tools import web
 from jobs import demo
 from jobs.models import Job
 from jobs.tests.s3 import mocked_bucket
@@ -59,17 +61,17 @@ def recorded_media(settings, tmp_path) -> Path:
 # Requirement 1: the demo job and a request with frames
 
 
-def test_the_demo_job_replays_the_seeded_example__detector_1():
+def test_the_demo_job_replays_the_seeded_example__detector_1_4():
     """The committed seeded fixture (`seed_fixture detector`) is the demo's answer."""
     assert run(Job(replay=True), {}) == {"detection_result": EXAMPLE}
 
 
-def test_without_recorded_media_the_request_says_nothing_was_extracted__detector_1(settings, tmp_path):
+def test_without_recorded_media_the_request_says_nothing_was_extracted__detector_1_3(settings, tmp_path):
     settings.FIXTURES_ROOT = tmp_path
     assert prompt_inputs(Job(replay=True), {}) == [llm.Text(request.NO_IMAGES), llm.Text(request.NO_OCR)]
 
 
-def test_frames_and_crops_reach_the_model_labelled_and_in_base64__detector_1_7(
+def test_frames_and_crops_reach_the_model_labelled_and_in_base64__detector_6_4__detector_6_5(
     recorded_media, settings, monkeypatch
 ):
     client = FakeClient(Detection.model_validate(EXAMPLE))
@@ -95,7 +97,7 @@ def test_frames_and_crops_reach_the_model_labelled_and_in_base64__detector_1_7(
     assert kinds == ["text", "text", "image", "text", "image", "text", "image", "text", "image", "text"]
 
 
-def test_every_image_identity_comes_from_its_video_filter_frame_and_box__detector_1(recorded_media):
+def test_every_image_identity_comes_from_its_video_filter_frame_and_box__detector_6_6(recorded_media):
     def identities(index) -> list[str]:
         loader = request.local_loader(recorded_media)
         return [block.identity for block in request.blocks(index, loader) if isinstance(block, llm.Image)]
@@ -106,7 +108,7 @@ def test_every_image_identity_comes_from_its_video_filter_frame_and_box__detecto
         assert not set(identities(other)) & set(same)
 
 
-def test_a_replay_job_with_recorded_media_replays_its_own_fixture__detector_1(recorded_media):
+def test_a_replay_job_with_recorded_media_replays_its_own_fixture__detector_1_4(recorded_media):
     answer = with_example()
     answer["identifiers"][0]["ocr_agrees"] = False
     llm.seed(llm.make_call("detector", prompt_inputs(Job(replay=True), {}), Detection), answer)
@@ -115,7 +117,7 @@ def test_a_replay_job_with_recorded_media_replays_its_own_fixture__detector_1(re
     assert payload == EXAMPLE
 
 
-def test_a_job_whose_media_stage_stored_no_index_cannot_be_detected__detector_1(settings):
+def test_a_job_whose_media_stage_stored_no_index_cannot_be_detected__detector_1_5(settings):
     with mocked_bucket(settings), pytest.raises(MediaNotReady, match="stored no frame index"):
         run(Job(replay=False), {})
 
@@ -123,7 +125,7 @@ def test_a_job_whose_media_stage_stored_no_index_cannot_be_detected__detector_1(
 # Requirements 2, 3, 5: rules a live answer must follow, or it gets the repair retry
 
 
-def test_a_model_number_must_be_read_from_an_identifier__detector_2():
+def test_a_model_number_must_be_read_from_an_identifier__detector_2_1():
     guessed = with_example()
     guessed["candidates"][0]["model"] = "WD5000AAKS"
     with pytest.raises(ValidationError, match="not the value of any identifier"):
@@ -133,13 +135,13 @@ def test_a_model_number_must_be_read_from_an_identifier__detector_2():
         Detection.model_validate(unread)
 
 
-def test_an_unreadable_character_is_kept_as_a_question_mark__detector_2():
+def test_an_unreadable_character_is_kept_as_a_question_mark__detector_2_2():
     partial = with_example()
     partial["identifiers"][0]["value"] = partial["candidates"][0]["model"] = "WD5000A?KX"
     assert Detection.model_validate(partial).candidates[0].model == "WD5000A?KX"
 
 
-def test_a_candidate_always_has_a_category__detector_3():
+def test_a_candidate_always_has_a_category__detector_3_1__detector_3_2():
     blank = with_example()
     blank["candidates"][0]["category"] = "  "
     with pytest.raises(ValidationError, match="has no category"):
@@ -149,7 +151,7 @@ def test_a_candidate_always_has_a_category__detector_3():
     assert Detection.model_validate(unknown_brand).candidates[0].category == "3.5in SATA hard drive"
 
 
-def test_no_readable_label_is_a_normal_answer_with_a_refilm_hint__detector_5():
+def test_no_readable_label_is_a_normal_answer_with_a_refilm_hint__detector_5_1__detector_5_2():
     no_label = with_example(identifiers=[], label_found=False, refilm_hint=None)
     no_label["candidates"][0]["model"] = None
     with pytest.raises(ValidationError, match="refilm_hint"):
@@ -177,7 +179,9 @@ def test_no_readable_label_is_a_normal_answer_with_a_refilm_hint__detector_5():
         ("WD5000AAKX", [], False),
     ],
 )
-def test_ocr_agrees_when_ocr_read_the_same_identifier__detector_4(value, ocr, agrees):
+def test_ocr_agrees_when_ocr_read_the_same_identifier__detector_4_1__detector_4_2__detector_4_3(
+    value, ocr, agrees
+):
     answer = with_example()
     answer["identifiers"][0] |= {"value": value, "ocr_agrees": False}
     answer["candidates"][0]["model"] = value
@@ -186,7 +190,7 @@ def test_ocr_agrees_when_ocr_read_the_same_identifier__detector_4(value, ocr, ag
 
 
 @pytest.mark.parametrize("claimed", [True, False])
-def test_with_an_ocr_table_the_table_decides_ocr_agrees_in_both_directions__detector_4(claimed):
+def test_with_an_ocr_table_the_table_decides_ocr_agrees_in_both_directions__detector_4_2(claimed):
     """A string OCR did not read must not keep the model's claim that it did; one OCR read agrees whatever
     the model said."""
     answer = with_example()
@@ -198,14 +202,14 @@ def test_with_an_ocr_table_the_table_decides_ocr_agrees_in_both_directions__dete
     assert [identifier["ocr_agrees"] for identifier in settled["identifiers"]] == [True, False]
 
 
-def test_a_replay_job_without_ocr_rows_keeps_the_models_ocr_agrees__detector_4():
+def test_a_replay_job_without_ocr_rows_keeps_the_models_ocr_agrees__detector_4_4():
     """The demo's request carries no OCR rows, and its seeded answer is hand-written (the demo chain)."""
     answer = with_example()
     assert rules.settle(answer, [], replay=True)["identifiers"] == answer["identifiers"]
 
 
 @pytest.mark.parametrize("claimed", [True, False])
-def test_a_live_job_whose_ocr_read_nothing_gets_ocr_agrees_false__detector_4(claimed):
+def test_a_live_job_whose_ocr_read_nothing_gets_ocr_agrees_false__detector_4_2(claimed):
     """No OCR text means OCR agrees with no identifier, whatever the model said."""
     answer = with_example()
     for identifier in answer["identifiers"]:
@@ -221,7 +225,7 @@ tokens = st.text(alphabet="ABCDEFGHJKMNPRSTWXYZ0123456789-", min_size=1, max_siz
 
 
 @given(value=tokens, before=st.lists(tokens, max_size=3), after=st.lists(tokens, max_size=3))
-def test_an_identifier_ocr_read_among_other_text_agrees__detector_4(value, before, after):
+def test_an_identifier_ocr_read_among_other_text_agrees__detector_4_1(value, before, after):
     answer = with_example()
     answer["identifiers"][0] |= {"value": value, "ocr_agrees": False}
     ocr_text = " ".join([*before, f"MDL: {value.lower()};", *after])
@@ -233,7 +237,7 @@ def test_an_identifier_ocr_read_among_other_text_agrees__detector_4(value, befor
 
 @hypothesis_settings(max_examples=60, deadline=None)
 @given(answer=detections(), ocr=st.lists(st.text(max_size=30), max_size=4))
-def test_the_output_always_validates_against_the_schema__detector_1(answer, ocr):
+def test_the_output_always_validates_against_the_schema__detector_1_1(answer, ocr):
     payload = rules.settle(answer.model_dump(mode="json", by_alias=True, exclude_unset=True), ocr)
     validate("detection_result", payload)
     assert 1 <= len(payload["candidates"]) <= 3
@@ -241,7 +245,7 @@ def test_the_output_always_validates_against_the_schema__detector_1(answer, ocr)
 
 @hypothesis_settings(max_examples=60, deadline=None)
 @given(answer=detections())
-def test_every_identifier_frame_appears_in_frames_used__detector_8(answer):
+def test_every_identifier_frame_appears_in_frames_used__detector_7_1(answer):
     payload = rules.settle(answer.model_dump(mode="json", exclude_unset=True), [])
     for identifier in payload.get("identifiers", []):
         assert set(identifier["frames"]) <= set(payload["frames_used"])
@@ -288,7 +292,7 @@ def media_indices(draw):
 
 
 @given(index=media_indices())
-def test_a_request_never_exceeds_20_image_blocks__detector_7(index):
+def test_a_request_never_exceeds_20_image_blocks__detector_6_3(index):
     blocks = request.blocks(index, request.local_loader(Path("/nonexistent")))
     images = [block for block in blocks if isinstance(block, llm.Image)]
     assert len(images) <= MAX_IMAGE_BLOCKS
@@ -299,7 +303,7 @@ def test_a_request_never_exceeds_20_image_blocks__detector_7(index):
 
 
 @given(index=media_indices())
-def test_the_detector_sends_the_sharpest_frames_and_whole_label_regions__detector_1(index):
+def test_the_detector_sends_the_sharpest_frames_and_whole_label_regions__detector_6_1__detector_6_2(index):
     sent = request.frames(index)
     assert len(sent) == min(len(index["frames"]), request.MAX_FRAMES)
     assert [frame["index"] for frame in sent] == sorted(frame["index"] for frame in sent)
@@ -315,3 +319,112 @@ def test_the_detector_sends_the_sharpest_frames_and_whole_label_regions__detecto
 
 def region(crop) -> tuple:
     return crop["frame"], tuple(crop["box"])
+
+
+# Requirement 1.2: one repair retry
+
+
+def test_an_answer_that_breaks_a_rule_gets_one_repair_retry_that_names_the_rule__detector_1_2(
+    recorded_media, settings, monkeypatch
+):
+    guessed = with_example()
+    guessed["candidates"][0]["model"] = "WD5000AAKS"
+    client = FakeClient(json.dumps(guessed), Detection.model_validate(EXAMPLE))
+    settings.LLM_PROVIDER = "bedrock"
+    monkeypatch.setattr(providers, "make_client", lambda call: client)
+    assert llm.run("detector", prompt_inputs(Job(replay=True), {}), Detection) == Detection.model_validate(
+        EXAMPLE
+    )
+    assert len(client.calls) == 2
+    repair = client.calls[1]["messages"][0]["content"][-1]["text"]
+    assert "not the value of any identifier" in repair
+
+
+def test_a_second_answer_that_breaks_a_rule_fails_the_stage__detector_1_2(
+    recorded_media, settings, monkeypatch
+):
+    guessed = json.dumps(with_example() | {"identifiers": []})
+    client = FakeClient(guessed, guessed, Detection.model_validate(EXAMPLE))
+    settings.LLM_PROVIDER = "bedrock"
+    monkeypatch.setattr(providers, "make_client", lambda call: client)
+    with pytest.raises(ValidationError, match="never from appearance alone"):
+        llm.run("detector", prompt_inputs(Job(replay=True), {}), Detection)
+    assert len(client.calls) == 2
+
+
+# Requirements 2.3 and 5.3: what the prompt tells the model
+
+
+def test_the_prompt_tells_the_model_to_copy_identifiers_exactly__detector_2_3():
+    system = llm.load_prompt("detector").system
+    for phrase in (
+        "exactly as printed",
+        "Write ? for each character you cannot read",
+        "Never infer a model number",
+        "A candidate's model must be exactly the value of one of your identifiers",
+    ):
+        assert phrase in system
+
+
+def test_the_prompt_tells_the_model_what_to_answer_when_nothing_was_extracted__detector_5_3():
+    system = llm.load_prompt("detector").system
+    assert "no frames or crops were extracted" in system
+    assert "set label_found to false, and give a refilm_hint" in system
+
+
+# Requirement 6.4: no image over 5 MiB
+
+
+def test_an_image_over_5_mib_stops_the_call_before_it_is_made__detector_6_4(
+    recorded_media, settings, monkeypatch
+):
+    (recorded_media / "f_013.jpg").write_bytes(b"x" * (5 * 1024 * 1024 + 1))
+    client = FakeClient(Detection.model_validate(EXAMPLE))
+    settings.LLM_PROVIDER = "bedrock"
+    monkeypatch.setattr(providers, "make_client", lambda call: client)
+    with pytest.raises(llm.LLMError, match="limit is"):
+        llm.run("detector", prompt_inputs(Job(replay=True), {}), Detection)
+    assert client.calls == []
+
+
+# Requirement 8: a UL file number is not looked up as an FCC ID (eval problem 5)
+
+
+def surestore_answer() -> dict:
+    """The SureStore drive of the first eval run: `E64383` typed fcc_id, a UL file number."""
+    answer = with_example()
+    answer["identifiers"] = [
+        {"type": "model_number", "value": "C3725S", "frames": [59], "ocr_agrees": True},
+        {"type": "fcc_id", "value": "E64383", "frames": [86], "ocr_agrees": False},
+    ]
+    answer["candidates"][0] |= {"brand": "SureStore", "model": "C3725S"}
+    return answer
+
+
+def test_a_ul_file_number_typed_as_an_fcc_id_is_retyped_and_looked_up_nowhere__detector_8_3__detector_8_4(
+    monkeypatch,
+):
+    def refuse(*args, **kwargs):
+        raise AssertionError("an FCC lookup ran")
+
+    monkeypatch.setattr(web, "fcc_lookup", refuse)
+    settled = rules.settle(surestore_answer(), ["C3725S", "E64383"])
+    assert [(i["type"], i["value"]) for i in settled["identifiers"]] == [
+        ("model_number", "C3725S"),
+        ("other", "E64383"),
+    ]
+    validate("detection_result", settled)
+    assert gather.lookups(settled["identifiers"], ["SureStore"], first_source=1, replay=True) == []
+
+
+def test_an_fcc_id_with_its_shape_is_still_looked_up__detector_8_4(monkeypatch):
+    asked = []
+    monkeypatch.setattr(
+        web, "fcc_lookup", lambda value, replay: asked.append(value) or {"id": value, "found": False}
+    )
+    fcc = [{"type": "fcc_id", "value": "2AB12-XYZ", "frames": [1], "ocr_agrees": False}]
+    answer = with_example(identifiers=fcc)
+    answer["candidates"][0]["model"] = None
+    settled = rules.settle(answer, [])
+    assert gather.lookups(settled["identifiers"], [], first_source=1, replay=True)
+    assert asked == ["2AB12-XYZ"]

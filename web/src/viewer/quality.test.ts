@@ -6,6 +6,7 @@ import {
   initialQuality,
   maxPixelRatio,
   nextQuality,
+  occlusionOn,
   type Report,
 } from "./quality";
 
@@ -68,5 +69,18 @@ describe("the ratio the monitor settles on", () => {
     expect(fallbackPixelRatio(1.25)).toBe(1.25);
     expect(fallbackPixelRatio(1)).toBe(1);
     expect(fallbackPixelRatio(undefined)).toBe(1);
+  });
+});
+
+describe("occlusion", () => {
+  it("is on before any report and after an up", () => {
+    expect(occlusionOn(initialQuality(2))).toBe(true);
+    expect(occlusionOn(nextQuality(initialQuality(2), "up", 2))).toBe(true);
+  });
+
+  it("goes off with a down and back on with an up", () => {
+    const down = nextQuality(initialQuality(2), "down", 2);
+    expect(occlusionOn(down)).toBe(false);
+    expect(occlusionOn(nextQuality(down, "up", 2))).toBe(true);
   });
 });
