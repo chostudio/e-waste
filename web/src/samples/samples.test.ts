@@ -8,6 +8,11 @@ describe("parseSamples", () => {
     expect(parseSamples([])).toBeNull();
   });
 
+  it("is null for a single sample, so one card does not replace the demo button", () => {
+    expect(parseSamples([{ id: "hdd35", title: "Hard drive into a wall clock", device: "WD5000AAKX hard drive", depth: "manual" }])).toBeNull();
+    expect(parseSamples([{ id: "hdd35", device: "WD5000AAKX hard drive" }, { id: "", device: "no id" }])).toBeNull();
+  });
+
   it("keeps well-formed samples, fills a missing cover from ours, and reads only manual as manual", () => {
     const samples = parseSamples([
       { id: "hdd_demo", title: "Hard drive to wall clock", device: "Western Digital WD5000AAKX", depth: "manual" },
