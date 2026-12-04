@@ -2,7 +2,7 @@
 
 Expected values come from the requirements and from the hand-written example chains in schemas/examples/:
 the demo drive (hdd_demo), the USB fan (pc_fan) and the speaker with an amplifier board (bluetooth_speaker).
-Requirement 7 and invariant 5 are checks.py's, built separately, and are not tested here.
+Requirement 7 and invariants 4 and 5 are checks.py's and are tested in test_checks.py.
 """
 
 import copy

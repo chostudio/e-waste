@@ -1,6 +1,6 @@
 """The Manual stage: PartsList, ChosenBuild, SafetyReport and UserInventory in, one StepGraph out.
 
-docs/kiro-inputs/manual.md, requirements 1 to 6. run(job, inputs) asks the model through llm.run with
+docs/kiro-inputs/manual.md, requirements 1 to 7. run(job, inputs) asks the model through llm.run with
 replay=job.replay, so the demo job replays its fixture whatever LLM_PROVIDER says. The answer is checked twice
 (contracts.md): by the generated StepGraph model, which Manual extends with the rules of rules.py, and then,
 after rules.tidy, against the JSON Schema.
@@ -17,7 +17,7 @@ from contracts.step_graph_schema import StepGraph
 from jobs.models import Job, Kind
 from jobs.validation import validate
 
-from . import request, rules
+from . import checks, request, rules
 
 STAGE = "manual"
 
@@ -35,11 +35,10 @@ class Manual(StepGraph):
     def follow_the_rules(self) -> Self:
         step_graph = self.model_dump(mode="json", by_alias=True, exclude_unset=True)
         found = rules.problems(step_graph, _INPUTS.get())
-        # Requirement 7 and invariant 5 of contracts.md are checked here, once checks.py exists (it is
-        # built separately, in Kiro): when the inputs are set, add the problems of
-        # checks.check_step_graph(step_graph, inputs.parts_list, inputs.safety_report) to `found`. A live
-        # answer with its teardown out of order then gets the one repair retry ("the Manual reruns once
-        # with the error"), and a replayed one fails the job with the problems in its error.
+        inputs = _INPUTS.get()
+        if inputs is not None:
+            # Requirement 7 and invariants 4 and 5 of contracts.md: the order check (checks.py).
+            found += checks.check_step_graph(step_graph, inputs.parts_list, inputs.safety_report)
         if found:
             raise ValueError("; ".join(found))
         return self
