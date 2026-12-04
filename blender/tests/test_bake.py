@@ -92,7 +92,7 @@ def demo(tmp_path_factory) -> tuple[Bake, float]:
     return bake, time.monotonic() - started
 
 
-def test_the_demo_plan_bakes_all_five_files_in_under_a_minute__bpy_worker_3_6_9(demo):
+def test_the_demo_plan_bakes_all_five_files_in_under_a_minute__modeler_11_1_14_1_15_1_17_1(demo):
     bake, seconds = demo
     manifest = bake.manifest()
     assert (
@@ -113,7 +113,7 @@ def test_the_demo_plan_bakes_all_five_files_in_under_a_minute__bpy_worker_3_6_9(
     assert seconds < 60
 
 
-def test_the_manifest_matches_its_schema__bpy_worker_5(demo):
+def test_the_manifest_matches_its_schema__modeler_12_1(demo):
     jsonschema = pytest.importorskip("jsonschema")
     from referencing import Registry, Resource
 
@@ -125,7 +125,7 @@ def test_the_manifest_matches_its_schema__bpy_worker_5(demo):
     assert [error.message for error in validator.iter_errors(demo[0].manifest())] == []
 
 
-def test_the_built_boxes_and_vectors_match_the_hand_written_manifest__bpy_worker_4(demo):
+def test_the_built_boxes_and_vectors_match_the_hand_written_manifest__modeler_12_1_12_3(demo):
     built = {entry["id"]: entry for entry in demo[0].manifest()["parts"]}
     assert list(built) == [entry["id"] for entry in PLAN["parts"]]
     for hand in HAND_WRITTEN["parts"]:
@@ -136,7 +136,7 @@ def test_the_built_boxes_and_vectors_match_the_hand_written_manifest__bpy_worker
         assert made["explode_vector"] == pytest.approx(hand["explode_vector"], abs=1e-3), hand["id"]
 
 
-def test_a_shape_has_softened_edges_and_keeps_its_box__bpy_worker_1(demo):
+def test_a_shape_has_softened_edges_and_keeps_its_box__modeler_9_4(demo):
     """A box with razor edges catches no light on them and reads as a drawing. The worker rounds every sharp
     edge a little and exports its own normals; the part's box stays the plan's (the test above)."""
     path = demo[0].out_dir / "model.glb"
@@ -163,7 +163,7 @@ def test_a_shape_has_softened_edges_and_keeps_its_box__bpy_worker_1(demo):
     assert len(normals("spindle_motor")) > 66
 
 
-def test_the_built_steps_and_cameras_match_the_hand_written_manifest__bpy_worker_5(demo):
+def test_the_built_steps_and_cameras_match_the_hand_written_manifest__modeler_13_1(demo):
     manifest = demo[0].manifest()
     assert manifest["steps"] == HAND_WRITTEN["steps"]
     assert set(manifest["cameras"]) == set(HAND_WRITTEN["cameras"])
@@ -173,7 +173,7 @@ def test_the_built_steps_and_cameras_match_the_hand_written_manifest__bpy_worker
 
 
 @pytest.mark.parametrize("key", ["glb_key", "exploded_glb_key"])
-def test_each_glb_has_one_node_per_part_named_by_its_id__bpy_worker_1_2(demo, key):
+def test_each_glb_has_one_node_per_part_named_by_its_id__modeler_9_1_10_1(demo, key):
     bake = demo[0]
     document = glb_json(bake.out_dir / bake.manifest()[key])
     nodes = document["nodes"]
@@ -191,7 +191,7 @@ def test_each_glb_has_one_node_per_part_named_by_its_id__bpy_worker_1_2(demo, ke
     assert "animations" not in document
 
 
-def test_the_exploded_glb_carries_the_textures_and_model_glb_none__bpy_worker_1(demo):
+def test_the_exploded_glb_carries_the_textures_and_model_glb_none__modeler_10_2(demo):
     bake = demo[0]
     plain, exploded = (glb_json(bake.out_dir / name) for name in ("model.glb", "model_exploded.glb"))
     by_name = {entry["name"]: entry for entry in exploded["materials"]}
@@ -208,13 +208,13 @@ def test_the_exploded_glb_carries_the_textures_and_model_glb_none__bpy_worker_1(
     assert (bake.out_dir / "model_exploded.usdz").stat().st_size < 2_000_000
 
 
-def test_the_thumbnail_is_640_by_480__bpy_worker_7(demo):
+def test_the_thumbnail_is_640_by_480__modeler_15_1(demo):
     bake = demo[0]
     width, height = struct.unpack(">II", (bake.out_dir / "thumbnail.png").read_bytes()[16:24])
     assert (width, height) == (640, 480)
 
 
-def test_every_part_sits_at_its_plan_position_and_a_child_under_its_parent__bpy_worker_1(demo):
+def test_every_part_sits_at_its_plan_position_and_a_child_under_its_parent__modeler_9_3(demo):
     bake = demo[0]
     document = glb_json(bake.out_dir / "model.glb")
     nodes = document["nodes"]
@@ -229,7 +229,7 @@ def test_every_part_sits_at_its_plan_position_and_a_child_under_its_parent__bpy_
     assert [nodes[index]["name"] for index in arm.get("children", [])] == ["head_flex_block"]
 
 
-def test_the_exploded_files_show_each_part_80_mm_along_its_vector__bpy_worker_6(demo):
+def test_the_exploded_files_show_each_part_80_mm_along_its_vector__modeler_14_1(demo):
     bake = demo[0]
     vectors = {entry["id"]: entry["explode_vector"] for entry in bake.manifest()["parts"]}
     nodes = glb_json(bake.out_dir / "model_exploded.glb")["nodes"]
@@ -246,7 +246,7 @@ def test_the_exploded_files_show_each_part_80_mm_along_its_vector__bpy_worker_6(
     assert vectors["torx_screwdriver"] == vectors["inv_clock_movement"] == [0.0, 0.0, 0.0]
 
 
-def test_the_demo_tools_bring_the_credits_of_their_models__bpy_worker_1(demo):
+def test_the_demo_tools_bring_the_credits_of_their_models__modeler_9_2(demo):
     credits = [
         json.loads((REPO / "assets" / f"{name}.json").read_text()) for name in ("torx_screwdriver", "spudger")
     ]
@@ -255,7 +255,7 @@ def test_the_demo_tools_bring_the_credits_of_their_models__bpy_worker_1(demo):
     assert all("AI-generated" in credit["license"] for credit in credits)
 
 
-def test_placeholder_tools_carry_no_credit__bpy_worker_1(bake, tmp_path):
+def test_placeholder_tools_carry_no_credit__modeler_9_2(bake, tmp_path):
     assets = tmp_path / "assets"
     assets.mkdir()
     shutil.copy(REPO / "assets" / "placeholders.json", assets / "placeholders.json")
@@ -270,7 +270,7 @@ def test_placeholder_tools_carry_no_credit__bpy_worker_1(bake, tmp_path):
 # Refusals
 
 
-def test_a_repeated_id_stops_the_bake_with_a_json_error__bpy_worker_8(bake):
+def test_a_repeated_id_stops_the_bake_with_a_json_error__modeler_9_6_16_1(bake):
     bake.no_pictures()
     bake.edit("scene_plan.json", lambda plan: plan["parts"].append(dict(part(plan, "pcb"))))
     result = bake.run()
@@ -281,7 +281,7 @@ def test_a_repeated_id_stops_the_bake_with_a_json_error__bpy_worker_8(bake):
     assert not (bake.out_dir / "model.glb").exists()
 
 
-def test_a_device_part_outside_the_envelope_stops_the_bake__bpy_worker_8(bake):
+def test_a_device_part_outside_the_envelope_stops_the_bake__modeler_16_1(bake):
     bake.no_pictures()
     bake.edit("scene_plan.json", lambda plan: part(plan, "pcb").update(position=[300, 0, 0.8]))
     result = bake.run()
@@ -291,7 +291,7 @@ def test_a_device_part_outside_the_envelope_stops_the_bake__bpy_worker_8(bake):
     assert not (bake.out_dir / "manifest.json").exists()
 
 
-def test_a_build_extra_may_sit_anywhere__bpy_worker_8(bake):
+def test_a_build_extra_may_sit_anywhere__modeler_16_1(bake):
     bake.no_pictures()
     bake.edit("scene_plan.json", lambda plan: part(plan, "inv_clock_hands").update(position=[900, -900, 1]))
     assert bake.run().returncode == 0
@@ -299,7 +299,7 @@ def test_a_build_extra_may_sit_anywhere__bpy_worker_8(bake):
     assert sorted(path.name for path in bake.out_dir.iterdir()) == ["manifest.json", "model.glb"]
 
 
-def test_the_dimension_table_is_the_envelope_when_the_product_has_none__bpy_worker_8(bake):
+def test_the_dimension_table_is_the_envelope_when_the_product_has_none__modeler_16_2(bake):
     bake.no_pictures()
     bake.edit("verified_product.json", lambda product: product["product"].pop("dimensions_mm"))
     bake.edit("scene_plan.json", lambda plan: part(plan, "pcb").update(position=[300, 0, 0.8]))
@@ -307,7 +307,7 @@ def test_the_dimension_table_is_the_envelope_when_the_product_has_none__bpy_work
     assert bake.error()["part"] == "pcb"
 
 
-def test_with_no_envelope_at_all_the_check_is_skipped_with_a_warning__bpy_worker_8(bake):
+def test_with_no_envelope_at_all_the_check_is_skipped_with_a_warning__modeler_16_2(bake):
     bake.no_pictures()
     bake.edit("verified_product.json", lambda product: product["product"].pop("dimensions_mm"))
     (bake.in_dir / "dimensions.json").unlink()
@@ -317,7 +317,7 @@ def test_with_no_envelope_at_all_the_check_is_skipped_with_a_warning__bpy_worker
     assert "the envelope check is skipped" in result.stderr
 
 
-def test_an_asset_with_no_file_and_no_placeholder_stops_the_bake__bpy_worker_1(bake):
+def test_an_asset_with_no_file_and_no_placeholder_stops_the_bake__modeler_9_2(bake):
     bake.no_pictures()
     bake.edit("scene_plan.json", lambda plan: part(plan, "spudger").update(asset_ref="crowbar"))
     result = bake.run()
@@ -338,7 +338,7 @@ bpy.ops.export_scene.gltf(filepath=sys.argv[1], export_format="GLB")
 """
 
 
-def test_a_downloaded_asset_becomes_one_node_and_brings_its_credit__bpy_worker_1(bake, tmp_path):
+def test_a_downloaded_asset_becomes_one_node_and_brings_its_credit__modeler_9_2(bake, tmp_path):
     assets = tmp_path / "assets"
     assets.mkdir()
     made = subprocess.run(
@@ -367,7 +367,7 @@ def test_a_downloaded_asset_becomes_one_node_and_brings_its_credit__bpy_worker_1
     assert driver["bbox_mm"]["max"][1] - driver["bbox_mm"]["min"][1] == pytest.approx(115, abs=0.5)
 
 
-def test_an_asset_without_its_credit_file_stops_the_bake__bpy_worker_1(bake, tmp_path):
+def test_an_asset_without_its_credit_file_stops_the_bake__modeler_9_2(bake, tmp_path):
     assets = tmp_path / "assets"
     assets.mkdir()
     (assets / "spudger.glb").write_bytes(b"glTF")
@@ -381,7 +381,7 @@ def test_an_asset_without_its_credit_file_stops_the_bake__bpy_worker_1(bake, tmp
 # Found in review
 
 
-def test_an_asset_ref_that_is_a_path_stops_the_bake__bpy_worker_1(bake):
+def test_an_asset_ref_that_is_a_path_stops_the_bake__modeler_9_2(bake):
     bake.no_pictures()
     bake.edit(
         "scene_plan.json", lambda plan: part(plan, "spudger").update(asset_ref="../schemas/common.schema")
@@ -391,14 +391,14 @@ def test_an_asset_ref_that_is_a_path_stops_the_bake__bpy_worker_1(bake):
     assert (bake.error()["part"], "not a plain asset name" in bake.error()["error"]) == ("spudger", True)
 
 
-def test_a_plan_that_says_nothing_about_the_thumbnail_gets_one__bpy_worker_7(bake):
+def test_a_plan_that_says_nothing_about_the_thumbnail_gets_one__modeler_15_1(bake):
     bake.edit("scene_plan.json", lambda plan: plan.update(export={"glb": True, "usdz_exploded": False}))
     assert bake.run().returncode == 0
     assert bake.manifest()["thumbnail_key"] == "thumbnail.png"
     assert (bake.out_dir / "thumbnail.png").stat().st_size > 1000
 
 
-def test_a_failed_rerun_leaves_none_of_the_earlier_files__bpy_worker_8(bake):
+def test_a_failed_rerun_leaves_none_of_the_earlier_files__modeler_16_3(bake):
     bake.no_pictures()
     assert bake.run().returncode == 0
     assert (bake.out_dir / "manifest.json").exists()
@@ -410,7 +410,7 @@ def test_a_failed_rerun_leaves_none_of_the_earlier_files__bpy_worker_8(bake):
     assert sorted(path.name for path in bake.out_dir.iterdir()) == ["manifest.json", "model.glb"]
 
 
-def test_a_step_without_its_camera_stops_the_bake_with_a_json_error__bpy_worker_8(bake):
+def test_a_step_without_its_camera_stops_the_bake_with_a_json_error__modeler_16_3(bake):
     bake.no_pictures()
     bake.edit("step_graph.json", lambda graph: graph["steps"][0].pop("camera"))
     result = bake.run()
@@ -418,7 +418,7 @@ def test_a_step_without_its_camera_stops_the_bake_with_a_json_error__bpy_worker_
     assert bake.error() == {"error": "the inputs cannot be read as a plan: KeyError: 'camera'", "part": None}
 
 
-def test_an_id_too_long_for_a_node_name_stops_the_bake__bpy_worker_1(bake):
+def test_an_id_too_long_for_a_node_name_stops_the_bake__modeler_9_1(bake):
     bake.no_pictures()
     long_id = "inv_" + "x" * 300  # Blender 5 keeps 255 bytes of a name
     bake.edit("scene_plan.json", lambda plan: part(plan, "inv_clock_hands").update(id=long_id))
