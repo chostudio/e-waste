@@ -17,7 +17,10 @@ pytestmark = pytest.mark.django_db(transaction=True)
 
 EXAMPLES = settings.DATA_ROOT / "schemas" / "examples" / "hdd_demo"
 # BuildIdeas may differ in the wording of a rejection's detail; the ModelManifest is the baked one.
-SAME_AS_EXAMPLE = sorted(set(Kind.values) - {Kind.DISPOSAL_HANDOFF, Kind.BUILD_IDEAS, Kind.MODEL_MANIFEST})
+SAME_AS_EXAMPLE = sorted(
+    set(Kind.values)
+    - {Kind.DISPOSAL_HANDOFF, Kind.BUILD_IDEAS, Kind.MODEL_MANIFEST, Kind.USER_IDENTIFICATION}
+)
 
 
 @pytest.fixture(scope="module")

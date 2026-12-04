@@ -1,0 +1,7 @@
+# Squash merges that hold both Kiro commits and other commits. A squash commit carries the message of its
+# last commit only as trailers, so usage-stats.sh would count the whole merge as one tool. For each one listed
+# here it counts the lines of the PR branch's own commits instead, one commit per tool. The numbers come from
+#   git log --no-merges <branch> --not <squash>^ --numstat --format='@@ %h %(trailers:key=Built-with,valueonly)'
+# summed per tool. Columns, tab-separated: squash commit, Kiro added, Kiro removed, other added, other removed.
+007f10b792ae27c4fd778ff735185fcf7ce48e8f	145	50	31	23
+fc4e6143203c5d7030caa34664bd8e9a12d1ca9d	204	26	22	12

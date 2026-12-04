@@ -28,7 +28,7 @@ from jobs import storage
 from jobs.models import Job, Kind
 from jobs.validation import validate
 
-from . import gather, request, rules
+from . import gather, label, request, rules
 from .evidence import Evidence
 
 STAGE = "researcher"
@@ -77,14 +77,17 @@ def _loader(job: Job) -> request.Loader:
     return lambda key: partial(storage.get, prefix + key)
 
 
-def _frames(job: Job, detection: dict[str, Any]) -> list[Block]:
-    return request.frames(media_index(job), detection["frames_used"], _loader(job))
-
-
 def _blocks(job: Job, detection: dict[str, Any]) -> tuple[list[Block], rules.Offered, Evidence]:
-    """The user turn, what it offers the model to cite, and the evidence behind it."""
-    evidence = gather.gather(detection, job_id=job.id, replay=job.replay)
-    frames = _frames(job, detection)
+    """The user turn, what it offers the model to cite, and the evidence behind it.
+
+    The Detector's answer first passes `label.prepare`: what OCR contradicts is not searched or looked up
+    (identify requirement 2), and the user's typed model is checked against the OCR table.
+    """
+    index = media_index(job)
+    ocr = (index or {}).get("ocr", [])
+    detection = label.prepare(detection, ocr)
+    evidence = gather.gather(detection, job_id=job.id, replay=job.replay, ocr=ocr)
+    frames = request.frames(index, detection["frames_used"], _loader(job))
     offered = replace(evidence.offered, frames_sent=sum(isinstance(block, Image) for block in frames))
     return request.blocks(detection, evidence, frames), offered, evidence
 

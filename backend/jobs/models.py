@@ -41,6 +41,7 @@ class Kind(models.TextChoices):
 
     DETECTION_RESULT = "detection_result"
     VERIFIED_PRODUCT = "verified_product"
+    USER_IDENTIFICATION = "user_identification"
     PARTS_LIST = "parts_list"
     SAFETY_REPORT = "safety_report"
     DISPOSAL_HANDOFF = "disposal_handoff"
@@ -96,7 +97,10 @@ class Job(ConcurrentTransitionMixin, models.Model):
     @transition(field=status, source=State.EXTRACTING_FRAMES, target=State.DETECTING)
     def to_detecting(self) -> None: ...
 
-    @transition(field=status, source=State.DETECTING, target=State.RESEARCHING)
+    # From the product-confirm pause too: POST /identify reruns the Researcher (identify-by-label, 3.5).
+    @transition(
+        field=status, source=[State.DETECTING, State.AWAITING_PRODUCT_CONFIRM], target=State.RESEARCHING
+    )
     def to_researching(self) -> None: ...
 
     @transition(field=status, source=State.RESEARCHING, target=State.AWAITING_PRODUCT_CONFIRM)

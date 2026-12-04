@@ -15,7 +15,7 @@ from typing import Any
 from agents.tools import web
 from jobs import storage
 
-from . import plan
+from . import label, plan
 from .evidence import CandidateEvidence, Evidence, Image, Lookup, Page
 from .rules import Offered
 
@@ -135,7 +135,9 @@ def lookups(
     return found
 
 
-def gather(detection: Mapping[str, Any], *, job_id: Any, replay: bool) -> Evidence:
+def gather(
+    detection: Mapping[str, Any], *, job_id: Any, replay: bool, ocr: Sequence[Mapping[str, Any]] = ()
+) -> Evidence:
     """All the evidence for a DetectionResult, and the `Offered` the answer is checked against."""
     candidates = detection["candidates"][: plan.MAX_CANDIDATES]
     taken: set[str] = set()
@@ -172,5 +174,7 @@ def gather(detection: Mapping[str, Any], *, job_id: Any, replay: bool) -> Eviden
         sources=sources,
         images=images,
         lookups=[{"validated": item.validated, "conflict": item.conflict} for item in looked],
+        ocr=ocr,
+        typed_index=label.typed_index(candidates),
     )
     return Evidence(tuple(found), tuple(looked), offered)

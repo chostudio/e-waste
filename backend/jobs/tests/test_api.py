@@ -64,7 +64,8 @@ def test_the_demo_job_reaches_ready_on_its_recorded_inputs__orchestrator_11_14(a
     assert seen == ["awaiting_product_confirm", "awaiting_build_choice", "ready"]
 
     final = api.get(f"/api/jobs/{doc['id']}").json()
-    assert set(final["artifacts"]) == set(Kind.values) - {Kind.DISPOSAL_HANDOFF}
+    # The demo takes no typed model, so it has no UserIdentification.
+    assert set(final["artifacts"]) == set(Kind.values) - {Kind.DISPOSAL_HANDOFF, Kind.USER_IDENTIFICATION}
     assert [stage["name"] for stage in final["stages"]] == [
         "media",
         "detector",

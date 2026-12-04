@@ -15,6 +15,7 @@ from rest_framework.decorators import api_view, throttle_classes
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from agents.researcher import label
 from agents.tools import model_files
 
 from . import demo, housekeeping, storage
@@ -242,6 +243,35 @@ def _inventory(job: Job, data: dict[str, Any]) -> None:
     job.add_artifact(Kind.USER_INVENTORY, data)
 
 
+MODEL_TEXT_LENGTH = (3, 80)
+
+
+def _identify(job: Job, data: dict[str, Any]) -> int:
+    """The user typed the model from the label: add it as candidate 0 and run the Researcher again.
+
+    The Detector's frames and OCR stay as they were, so only the Researcher reruns (identify-by-label, 3).
+    """
+    text = data.get("model_text")
+    if set(data) != {"model_text"} or not isinstance(text, str):
+        raise BadInput('the body must be exactly {"model_text": a string}')
+    text = text.strip()
+    low, high = MODEL_TEXT_LENGTH
+    if not low <= len(text) <= high:
+        raise BadInput(f"model_text must have {low} to {high} characters")
+    if not text.isprintable() or not any(char.isalnum() for char in text):
+        raise BadInput("model_text must be printable text with a letter or a digit in it")
+    limit = settings.MAX_IDENTIFICATIONS
+    if job.artifacts.filter(kind=Kind.USER_IDENTIFICATION).count() >= limit:
+        raise Conflict(f"a job takes at most {limit} typed models; this one has them all")
+    detection = job.latest(Kind.DETECTION_RESULT)
+    if detection is None:
+        raise Conflict("the job has no detection to add the model to")
+    job.add_artifact(Kind.USER_IDENTIFICATION, {"model_text": text})
+    job.add_artifact(Kind.DETECTION_RESULT, label.with_typed_candidate(detection.payload, text))
+    job.to_researching()
+    return 4
+
+
 def _choose(job: Job, data: dict[str, Any]) -> int:
     ideas = job.latest(Kind.BUILD_IDEAS)
     offered = ideas.payload["ideas"] if ideas else []
@@ -262,6 +292,7 @@ PAUSE_ENDPOINTS: dict[str, tuple[frozenset[State], PauseHandler]] = {
     "/confirm": (frozenset({State.AWAITING_PRODUCT_CONFIRM}), _confirm),
     "/inventory": (frozenset({State.AWAITING_PRODUCT_CONFIRM, State.AWAITING_BUILD_CHOICE}), _inventory),
     "/choose": (frozenset({State.AWAITING_BUILD_CHOICE}), _choose),
+    "/identify": (frozenset({State.AWAITING_PRODUCT_CONFIRM}), _identify),
 }
 
 
