@@ -81,7 +81,7 @@ const STUDIO_BLUR = 0.02;
 
 /** The backdrop, in the page's own blue paper (--bg, theme.ts): its middle, and its darker corners. */
 const BACKDROP_MIDDLE: Rgba8 = [...channels(BACKGROUND), 255];
-// The corners fall only to the sheet's own surface (--surface #0a2a66), so the 3D view sits on the same paper as
+// The corners fall only to a light grey just under --bg, so the 3D view sits on the same paper as
 // every other screen instead of a darker vignette.
 const BACKDROP_CORNER: Rgba8 = [226, 226, 224, 255];
 /** What the pool of light on the bench adds to the backdrop at its middle: a little more of the paper's blue. */

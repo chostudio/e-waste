@@ -1455,7 +1455,7 @@ button.quiet {
   border-bottom: 0;
   border-radius: var(--r-lg) var(--r-lg) 0 0 !important;
   background: var(--surface) !important;
-  box-shadow: 0 -16px 48px rgb(0 0 0 / 40%) !important;
+  box-shadow: 0 -12px 40px rgb(15 14 18 / 12%) !important;
 }
 
 /* On a wide screen the sheet keeps its full width (it covers the lower edge of the 3D view) and its text is a
