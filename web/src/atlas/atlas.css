@@ -77,12 +77,12 @@
 
 .atlas-key i.good,
 .atlas-verdict.good::before {
-  background: #6fdc96;
+  background: var(--good);
 }
 
 .atlas-key i.bad,
 .atlas-verdict.bad::before {
-  background: #ffa3c3;
+  background: var(--bad);
 }
 
 .atlas-modes {
@@ -140,7 +140,7 @@
 .atlas-label.now {
   background: var(--accent);
   border-color: var(--accent) !important;
-  color: #0a2a66;
+  color: var(--accent-text);
   transform: scale(1.12);
 }
 
@@ -149,7 +149,7 @@
   padding: 2px 8px;
   border: 1px solid;
   border-radius: 2px;
-  background: rgb(10 42 102 / 82%);
+  background: rgb(255 255 255 / 88%);
   color: var(--text);
   font-family: var(--font-cond);
   font-size: var(--fs-meta);
@@ -183,7 +183,7 @@
 
 /* Our renders wear a white inner frame, as on the map. */
 .atlas-frame img.big.ours {
-  outline: 2px solid #f2f6ff;
+  outline: 2px solid #ffffff;
   outline-offset: -5px;
 }
 
@@ -205,11 +205,11 @@
 }
 
 .atlas-verdict.good {
-  color: #6fdc96;
+  color: var(--good);
 }
 
 .atlas-verdict.bad {
-  color: #ffa3c3;
+  color: var(--bad);
 }
 
 .atlas-pair {

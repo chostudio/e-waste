@@ -46,16 +46,16 @@ export interface Atlas {
   frames: AtlasFrame[];
 }
 
-/** One colour per stage, light enough to read on the blue paper. Yellow stays the page's own mark. */
+/** One colour per stage, dark enough to read on the light paper. The orange stays the page's own mark. */
 export const STAGE_COLOURS: Record<string, string> = {
-  sealed: "#8fb8ff",
-  lid: "#5fd3c6",
-  arm: "#ff9f7a",
-  platter: "#c3a6ff",
-  board: "#a8e070",
-  build: "#ff8fc0",
-  clock: "#e8eef8",
-  other: "#6d84b0",
+  sealed: "#2f62c8",
+  lid: "#0f8a7e",
+  arm: "#c2410c",
+  platter: "#6d3fc8",
+  board: "#4a7d14",
+  build: "#c02a6c",
+  clock: "#3a3d45",
+  other: "#8a8d94",
 };
 
 export const TEARDOWN = new Set(["sealed", "lid", "arm", "platter", "board"]);

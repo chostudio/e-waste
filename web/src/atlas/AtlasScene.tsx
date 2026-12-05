@@ -41,9 +41,10 @@ const SHEETS = 5;
 const FOV = 40;
 const SIZE = 0.065; // a picture's width in map units; build.py keeps frames at least 0.045 apart
 const REVEAL = 2.4; // seconds for all frames to appear on load
-const GOOD = "#6fdc96";
-const BAD = "#ffa3c3";
-const PAPER_LINE = "#2a5aa8";
+const GOOD = "#17703c"; // --good
+const BAD = "#b3203a"; // --bad
+const INK = "#0f0e12"; // --text, for lines over the light paper
+const PAPER_LINE = "#d6d6d3"; // a faint rule on the light paper
 
 const VERTEX = /* glsl */ `
 attribute vec2 aCell;
@@ -288,14 +289,14 @@ function Paths({ atlas, state }: { atlas: Atlas; state: SceneState }) {
   return (
     <>
       {state.showPath && all.length > 1 && (
-        <Line points={all} color="#eaf2ff" lineWidth={1} transparent opacity={quiet ? 0.12 : 0.28} />
+        <Line points={all} color={INK} lineWidth={1} transparent opacity={quiet ? 0.12 : 0.28} />
       )}
       {state.showPath && travelled.length > 1 && (
         <Line points={travelled} color={ACCENT} lineWidth={2.2} transparent opacity={quiet ? 0.35 : 0.95} />
       )}
       {state.showLinks && state.mode === "b" && <Links atlas={atlas} source="t" faint={quiet} />}
       {state.showLinks && state.showFilm && <Links atlas={atlas} source="f" faint />}
-      {near && <Line points={near} segments color="#eaf2ff" lineWidth={1.2} transparent opacity={0.9} />}
+      {near && <Line points={near} segments color={INK} lineWidth={1.2} transparent opacity={0.9} />}
     </>
   );
 }

@@ -43,7 +43,7 @@ export function fallbackPoster(id: string, device: string): string | undefined {
 
 /** The list the backend is to serve, as the client expects it; used by the dev-only `?samples=mock` view. */
 export const MOCK_SAMPLES: readonly unknown[] = [
-  { id: "hdd_demo", title: "Hard drive into a wall clock", device: "WD5000AAKX hard drive", depth: "manual" },
+  { id: "hdd35", title: "Hard drive into a wall clock", device: "WD5000AAKX hard drive", depth: "manual" },
   { id: "router", title: "Wi-Fi router", device: "TP-Link TL-WR840N", depth: "ideas" },
   { id: "mouse", title: "Wireless mouse", device: "Logitech B170", depth: "ideas" },
   { id: "controller", title: "Game controller", device: "MSI GC30 V2", depth: "ideas" },
